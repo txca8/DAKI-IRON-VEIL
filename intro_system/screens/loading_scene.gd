@@ -10,16 +10,11 @@ var _progress: ProgressBar
 var _percent: Label
 var _pulse := 0.0
 var _indeterminate := true
-var _dust: Array[Vector3] = []
+var _last_progress_percent := 0.0
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = UiStyle.BG
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
 
 	_background = TextureRect.new()
 	_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -28,11 +23,6 @@ func _ready() -> void:
 	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_background)
 	set_background(LOADING_ART)
-
-	for i in range(34):
-		var x := fposmod(float(i) * 0.6180339, 1.0)
-		var y := fposmod(float(i) * 0.3819660, 1.0)
-		_dust.append(Vector3(x, y, 0.35 + float(i % 5) * 0.12))
 
 	_status = Label.new()
 	_status.text = "Preparing resources"
@@ -61,6 +51,8 @@ func _ready() -> void:
 
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
+	_progress.min_value = 0.0
+	_progress.max_value = 100.0
 	_progress.anchor_left = 0.06
 	_progress.anchor_right = 0.94
 	_progress.anchor_top = 0.90
@@ -74,47 +66,52 @@ func set_background(path: String) -> void:
 		return
 	if ResourceLoader.exists(path):
 		_background.texture = load(path)
-	else:
-		_background.texture = null
 
 
 func _process(delta: float) -> void:
-	_pulse += delta
 	if _indeterminate:
-		_progress.max_value = 100
+		_pulse += delta
 		_progress.value = fposmod(_pulse * 55.0, 100.0)
-	queue_redraw()
-
-
-func _draw() -> void:
-	var view := get_viewport_rect().size
-	for i in range(_dust.size()):
-		var p := _dust[i]
-		var drift := fposmod(p.y - _pulse * (0.006 + p.z * 0.004), 1.0)
-		var x := p.x * view.x + sin(_pulse * 0.22 + float(i)) * 5.0
-		var y := drift * view.y
-		var alpha := 0.12 + 0.16 * absf(sin(_pulse * 0.7 + float(i) * 1.7))
-		draw_circle(Vector2(x, y), 0.7 + p.z * 1.2, Color(0.58, 0.82, 0.94, alpha))
 
 
 func set_status(message: String) -> void:
-	_status.text = message
+	if is_instance_valid(_status):
+		_status.text = message
 
 
 func set_progress(done: int, total: int) -> void:
-	if total > 0:
-		_indeterminate = false
-		_progress.max_value = total
-		_progress.value = clampi(done, 0, total)
-		_percent.text = "%d%%" % int(float(done) / float(total) * 100.0)
-	else:
-		_indeterminate = true
-		_percent.text = "—"
+	if total <= 0:
+		return
+	_indeterminate = false
+	var candidate := clampf(float(done) / float(total) * 100.0, 0.0, 99.0)
+	# ResourceManager may discover more work while scanning. Never let the
+	# visible progress jump backwards when its denominator grows.
+	_last_progress_percent = maxf(_last_progress_percent, candidate)
+	_progress.value = _last_progress_percent
+	_percent.text = "%d%%" % int(floor(_last_progress_percent))
+
+
+func set_complete() -> void:
+	_indeterminate = false
+	_last_progress_percent = 100.0
+	_progress.value = 100.0
+	_percent.text = "100%"
+
+
+func reset_progress() -> void:
+	_indeterminate = true
+	_pulse = 0.0
+	_last_progress_percent = 0.0
+	_progress.value = 0.0
+	_percent.text = "—"
 
 
 func show_error(message: String) -> void:
-	_status.text = message
+	set_status(message)
+	if has_node("RetryButton"):
+		return
 	var retry := Button.new()
+	retry.name = "RetryButton"
 	retry.text = "RETRY"
 	retry.pressed.connect(func(): retry_requested.emit())
 	retry.anchor_left = 0.72
