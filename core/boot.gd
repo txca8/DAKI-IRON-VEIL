@@ -1,8 +1,7 @@
 extends Node
-## Entry scene: routes to the dedicated-server bootstrap or the client menu
-## (PLAN §3.5.2: server mode comes from the `dedicated_server` feature tag or
-## the `--server` user argument, never from `--headless` alone).
+## Entry scene: routes dedicated servers, diagnostics, and the normal client startup flow.
 
+const STARTUP_FLOW := "res://intro_system/flow/startup_flow.tscn"
 const MAIN_MENU := "res://ui/main_menu/main_menu.tscn"
 const SERVER_MAIN := "res://server/server_main.tscn"
 const TEST_CLIENTS := "res://game/test_clients.tscn"
@@ -24,10 +23,16 @@ func _ready() -> void:
 	if Platform.user_args.has("--lighting-test"):
 		get_tree().change_scene_to_file.call_deferred("res://maps/lighting_test/lighting_test.tscn")
 		return
-	var target := SERVER_MAIN if Platform.is_dedicated_server() else MAIN_MENU
-	if not Platform.is_dedicated_server() and Platform.user_args.has("--test-clients"):
-		target = TEST_CLIENTS
-	get_tree().change_scene_to_file.call_deferred(target)
+
+	if Platform.is_dedicated_server():
+		get_tree().change_scene_to_file.call_deferred(SERVER_MAIN)
+		return
+
+	if Platform.user_args.has("--test-clients"):
+		get_tree().change_scene_to_file.call_deferred(TEST_CLIENTS)
+		return
+
+	get_tree().change_scene_to_file.call_deferred(STARTUP_FLOW)
 
 
 ## Release check (PLAN §3.16): every translated string accented, 40% longer
