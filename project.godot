@@ -1,6 +1,6 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
-; since the parameters that go here are not all obvious.
+; since the parameters here are not all obvious.
 ;
 ; Format:
 ;   [section] ; section goes between []
@@ -19,8 +19,8 @@ config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://art/icon/daki_logo.png"
 boot_splash/bg_color=Color(0.02, 0.04, 0.08, 1)
 boot_splash/show_image=true
-boot_splash/image="res://art/icon/daki_logo.png"
-boot_splash/fullsize=false
+boot_splash/image="res://art/splash/ionfall_boot_splash.png"
+boot_splash/stretch_mode=4
 boot_splash/use_filter=true
 config/project_settings_override="user://renderer.cfg"
 
