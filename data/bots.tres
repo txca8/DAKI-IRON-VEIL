@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BotConfig" format=3 uid="uid://oqqyog258bxv"]
+
+[ext_resource type="Script" uid="uid://s5kqme6px11w" path="res://bots/bot_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://bt5v2g1xxtmnh" path="res://bots/bot_difficulty.gd" id="2"]
+
+[sub_resource type="Resource" id="Easy"]
+script = ExtResource("2")
+name = "Easy"
+reaction_ticks = 30
+turn_speed_degrees_per_second = 206.26
+aim_error_degrees = 6.02
+moving_target_error_degrees = 1.03
+grenade_chance = 0.05
+recoil_control = 0.3
+
+[sub_resource type="Resource" id="Normal"]
+script = ExtResource("2")
+name = "Normal"
+turn_speed_degrees_per_second = 343.77
+recoil_control = 0.55
+
+[sub_resource type="Resource" id="Hard"]
+script = ExtResource("2")
+name = "Hard"
+reaction_ticks = 9
+turn_speed_degrees_per_second = 481.28
+aim_error_degrees = 1.89
+moving_target_error_degrees = 0.34
+grenade_chance = 0.25
+recoil_control = 0.75
+
+[sub_resource type="Resource" id="Insane"]
+script = ExtResource("2")
+name = "Insane"
+reaction_ticks = 5
+turn_speed_degrees_per_second = 618.79
+aim_error_degrees = 1.2
+moving_target_error_degrees = 0.23
+grenade_chance = 0.3
+recoil_control = 0.9
+
+[resource]
+script = ExtResource("1")
+difficulties = Array[ExtResource("2")]([SubResource("Easy"), SubResource("Normal"), SubResource("Hard"), SubResource("Insane")])
+field_of_view_degrees = 126.51

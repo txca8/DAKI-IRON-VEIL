@@ -1,0 +1,14 @@
+{
+  "version": "v3.4.1",
+  "godotCppVersion": "v4.2.0",
+  "serverUrl": "https://ziva.sh",
+  "branch": "main",
+  "commit": "a4c4f8c",
+  "runtime": {
+    "android-arm64": {
+      "asset": "ziva-runtime-v3.4.1-android-arm64.tar.zst",
+      "sha256": "ed09afee764ba90bab4b153babc8a2163512cc2261ac31ce57589f60a1f0e48f",
+      "size": 58323929
+    }
+  }
+}
