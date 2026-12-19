@@ -646,17 +646,17 @@ func _fill_stats() -> void:
 	var deaths: int = s.vs_players.deaths + s.vs_bots.deaths
 	var assists: int = s.vs_players.assists + s.vs_bots.assists
 	var minutes := floori(s.seconds_played / 60.0)
-	_set(&"kills", str(kills))
-	_set(&"kd", "%.2f" % (float(kills) / maxf(deaths, 1)))
-	_set(&"headshots", str(s.headshot_kills))
-	_set(&"deaths", str(deaths))
-	_set(&"playtime", ("%dh %dm" % [floori(minutes / 60.0), minutes % 60]) if minutes >= 60 else "%dm" % minutes)
-	_set(&"assists", str(assists))
-	_set(&"matches", str(s.matches))
-	_set(&"streak", str(s.best_streak))
-	_set(&"total_xp", _thousands(d.xp()))
-	_set(&"shots", _thousands(s.shots))
-	_set(&"hits", _thousands(s.hits))
+	_set_stat_value(&"kills", str(kills))
+	_set_stat_value(&"kd", "%.2f" % (float(kills) / maxf(deaths, 1)))
+	_set_stat_value(&"headshots", str(s.headshot_kills))
+	_set_stat_value(&"deaths", str(deaths))
+	_set_stat_value(&"playtime", ("%dh %dm" % [floori(minutes / 60.0), minutes % 60]) if minutes >= 60 else "%dm" % minutes)
+	_set_stat_value(&"assists", str(assists))
+	_set_stat_value(&"matches", str(s.matches))
+	_set_stat_value(&"streak", str(s.best_streak))
+	_set_stat_value(&"total_xp", _thousands(d.xp()))
+	_set_stat_value(&"shots", _thousands(s.shots))
+	_set_stat_value(&"hits", _thousands(s.hits))
 	_balance.set_values(kills, deaths)
 	var hs_rate := float(s.headshot_kills) / maxf(kills, 1)
 	var accuracy := float(s.hits) / maxf(s.shots, 1)
@@ -673,7 +673,7 @@ func _fill_stats() -> void:
 	_notes.visible = not notes.is_empty()
 
 
-func _set(id: StringName, text: String) -> void:
+func _set_stat_value(id: StringName, text: String) -> void:
 	(_values[id] as Label).text = text
 
 
