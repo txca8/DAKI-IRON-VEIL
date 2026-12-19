@@ -51,6 +51,7 @@ const TP_RIGHT_ELBOW := Vector3(-1.0, -0.6, 0.5)
 ## and forward, keeping the forearm off the chest as it reaches across for
 ## the fore-end; down and back, it lay along the Sentinel's chest plate.
 const TP_LEFT_ELBOW := Vector3(1.0, -0.4, 0.2)
+const TP_HANDLE_OUTSET := {"sentinel": 0.075, "vanguard": 0.075, "operative": 0.075, "spacer": 0.075}
 ## Holding a weapon the chest turns this far to the right (a bladed stance),
 ## bringing the left shoulder forward so the left hand reaches the fore-end.
 const BLADE := deg_to_rad(40.0)
@@ -586,9 +587,9 @@ func _hold_weapon() -> void:
 	# The lobby hold is in rig space: turned with the aim, it would swing the
 	# hands off the chest.
 	var handle: Vector3 = shoulder + (Basis() if display_pose else aim) * (hold[0] as Vector3)
-    if not display_pose and _weapon_id != &"mag_pistol":
-        var outset := float(TP_HANDLE_OUTSET.get(str(get("character")), 0.0))
-        handle += Vector3(outset, 0.0, 0.0)
+	if not display_pose and _weapon_id != &"mag_pistol":
+		var outset := float(TP_HANDLE_OUTSET.get(str(get("character")), 0.0))
+		handle += Vector3(outset, 0.0, 0.0)
 	handle -= aim * Vector3.FORWARD * _pull_back(handle, held * (_support_at - _grip_at), aim * Vector3.FORWARD, _max_pull_back())
 	_weapon_local = Transform3D(held, handle - held * _grip_at)
 	if _ik:
