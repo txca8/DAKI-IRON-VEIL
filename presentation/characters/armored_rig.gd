@@ -586,6 +586,9 @@ func _hold_weapon() -> void:
 	# The lobby hold is in rig space: turned with the aim, it would swing the
 	# hands off the chest.
 	var handle: Vector3 = shoulder + (Basis() if display_pose else aim) * (hold[0] as Vector3)
+    if not display_pose and _weapon_id != &"mag_pistol":
+        var outset := float(TP_HANDLE_OUTSET.get(str(get("character")), 0.0))
+        handle += Vector3(outset, 0.0, 0.0)
 	handle -= aim * Vector3.FORWARD * _pull_back(handle, held * (_support_at - _grip_at), aim * Vector3.FORWARD, _max_pull_back())
 	_weapon_local = Transform3D(held, handle - held * _grip_at)
 	if _ik:
@@ -712,11 +715,7 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		s_palm = (s_palm - s_fingers * s_palm.dot(s_fingers)).normalized()
 		var s_local: Basis = fp[3] if fp.size() > 3 else local
 		support_basis = Basis(s_fingers.cross(s_palm), s_fingers, s_palm) * s_local.inverse()
-		if two_hand and fp.size() > 3:
-			# Third person: put the palm (not the wrist) under the fore-end.
-			var l: Basis = fp[3]
-			var palm_centre := Basis(-l.x, l.y, l.z) * Vector3(-0.01, 0.08, 0.02)
-			support += -w.z * 0.076 + w.y * 0.004 - support_basis.orthonormalized() * palm_centre
+            # Keep the left wrist target at the weapon Support marker.
 	support = to_skel.affine_inverse() * _within_reach(1, to_skel * support, to_skel * handle)
 	# Elbows down, out and slightly back in first person; third person turns
 	# them as TP_RIGHT_ELBOW and TP_LEFT_ELBOW (skeleton space: the body faces
