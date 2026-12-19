@@ -6,8 +6,12 @@ extends GutTest
 
 func test_versions_and_function_patterns() -> void:
 	assert_eq(QrCode.encode("HI").size, 21, "version 1")
-	var qr := QrCode.encode("daki://join?host=192.168.1.42&port=47710")
-	assert_eq(qr.size, 33, "a join link fits version 4")
+	var join_link := "daki://join?host=192.168.1.42&port=47710"
+	var qr := QrCode.encode(join_link)
+	assert_eq(join_link.to_utf8_buffer().size(), 40)
+	assert_eq(qr.size, 29, "40 bytes fit version 3-M (42-byte capacity)")
+	assert_eq(QrCode.encode("x".repeat(42)).size, 29, "version 3-M capacity")
+	assert_eq(QrCode.encode("x".repeat(43)).size, 33, "version 4 is used above version 3-M capacity")
 	# Finder corners: dark ring, light ring, dark 3x3 centre.
 	for c: Vector2i in [Vector2i(0, 0), Vector2i(qr.size - 7, 0), Vector2i(0, qr.size - 7)]:
 		assert_true(qr.is_dark(c.x, c.y))

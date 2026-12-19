@@ -22,6 +22,8 @@ func test_compact_keeps_only_used_vertices() -> void:
 ## The characters halve their triangles and drop over half their vertices.
 func test_characters_reduce_to_their_first_lod() -> void:
 	for c: String in CharacterRig.SELECTABLE:
+		if MeshyRig.MIXAMO.has(c):
+			continue
 		var mesh: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
 		var arrays := mesh.surface_get_arrays(0)
 		var lods := ReducedMesh.lods_of(mesh, 0)
@@ -39,11 +41,38 @@ func test_characters_reduce_to_their_first_lod() -> void:
 				(r[0][Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * bones_per, c + ": skin weights kept per vertex")
 
 
+## Native GLBs use their own material-specific LODs rather than Meshy tiers.
+func test_native_characters_keep_their_source_lods() -> void:
+	for c: String in CharacterRig.SELECTABLE:
+		if not MeshyRig.MIXAMO.has(c):
+			continue
+		var model: Node = (load(MeshyRig.scene_path(c)) as PackedScene).instantiate()
+		var mesh := (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh as ArrayMesh
+		assert_gt(mesh.get_surface_count(), 1, c + ": native material surfaces retained")
+		var largest_surface := 0
+		for surface in mesh.get_surface_count():
+			largest_surface = maxi(largest_surface, mesh.surface_get_array_len(surface))
+		var lod_surfaces := 0
+		for surface in mesh.get_surface_count():
+			var lods := ReducedMesh.lods_of(mesh, surface)
+			if lods.is_empty():
+				assert_lt(mesh.surface_get_array_len(surface), largest_surface / 10,
+						"%s surface %d: only tiny details omit source LODs" % [c, surface])
+				continue
+			lod_surfaces += 1
+			assert_lt((lods[0][1] as PackedInt32Array).size(), mesh.surface_get_array_index_len(surface),
+					"%s surface %d: LOD reduces indices" % [c, surface])
+		assert_gt(lod_surfaces, 0, c + ": source LODs retained")
+		model.free()
+
+
 ## The saved tier meshes (tools/bake_character_tiers.gd) are the current
 ## full meshes: high in full, medium from LOD 1, low from LOD 2, each with
 ## its coarser LODs and no material.
 func test_saved_tier_meshes_match_the_full_ones() -> void:
 	for c: String in CharacterRig.SELECTABLE:
+		if MeshyRig.MIXAMO.has(c):
+			continue
 		var full: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
 		var lods := ReducedMesh.lods_of(full, 0)
 		var high: ArrayMesh = load(MeshyRig.tier_mesh_path(c, "high"))
@@ -68,6 +97,8 @@ func test_saved_tier_meshes_match_the_full_ones() -> void:
 ## stylized shader.
 func test_tier_materials() -> void:
 	for c: String in CharacterRig.SELECTABLE:
+		if MeshyRig.MIXAMO.has(c):
+			continue
 		var high: ShaderMaterial = load(MeshyRig.tier_material_path(c, "high"))
 		var medium: ShaderMaterial = load(MeshyRig.tier_material_path(c, "medium"))
 		var low: ShaderMaterial = load(MeshyRig.tier_material_path(c, "low"))
@@ -102,10 +133,19 @@ func test_rigs_pick_the_tier_for_their_view() -> void:
 			"first person: arms cut from the full mesh")
 
 
-## The rig scene carries no mesh or material, so a character loads only its
-## tier's textures.
-func test_rig_scenes_load_no_source_textures() -> void:
+## Meshy rigs load only their tier's textures; native Mixamo rigs keep their
+## source scene's own mesh and materials.
+func test_rig_scenes_match_their_character_pipeline() -> void:
 	for c: String in CharacterRig.SELECTABLE:
+		if MeshyRig.MIXAMO.has(c):
+			var native: Node = (load(MeshyRig.scene_path(c)) as PackedScene).instantiate()
+			var native_meshes := native.find_children("*", "MeshInstance3D", true, false)
+			assert_eq(native_meshes.size(), 1, c)
+			assert_not_null((native_meshes[0] as MeshInstance3D).mesh, c + ": native mesh kept")
+			assert_not_null((native_meshes[0] as MeshInstance3D).mesh.surface_get_material(0), c + ": native material kept")
+			assert_eq(native.find_children("*", "Skeleton3D", true, false).size(), 1, c + ": skeleton kept")
+			native.free()
+			continue
 		var model: Node = (load(MeshyRig.rig_scene_path(c)) as PackedScene).instantiate()
 		var mis := model.find_children("*", "MeshInstance3D", true, false)
 		assert_eq(mis.size(), 1, c)

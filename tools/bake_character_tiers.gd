@@ -27,6 +27,8 @@ const LEVELS := 5
 func _init() -> void:
 	var missing := false
 	for c: String in CharacterRig.SELECTABLE:
+		if MeshyRig.MIXAMO.has(c):
+			continue
 		missing = _bake(c) or missing
 	if missing:
 		print("New textures written: run `godot --headless --import`, then this tool again for the materials.")

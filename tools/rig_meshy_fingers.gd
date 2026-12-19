@@ -20,6 +20,10 @@ const MIN_HAND := 0.5  ## vertices mostly on the hand place the bones
 
 func _init() -> void:
 	var character: String = OS.get_cmdline_user_args()[0]
+	if MeshyRig.MIXAMO.has(character):
+		push_error("rig_meshy_fingers: %s already has native finger bones; use bake_native_character_meshes.gd" % character)
+		quit(1)
+		return
 	var scene: Node = (load(MeshyRig.scene_path(character)) as PackedScene).instantiate()
 	var mi: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
 	var arrays := mi.mesh.surface_get_arrays(0)

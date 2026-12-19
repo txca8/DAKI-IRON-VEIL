@@ -1197,28 +1197,28 @@ size = Vector3(3, 1.8, 0.15)
 size = Vector3(3.4, 0.3, 14.559039)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hw08f"]
-size = Vector3(0.14, 0.9, 14.559039)
+size = Vector3(0.14, 0.3, 14.559039)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8wpht"]
-size = Vector3(0.14, 0.9, 14.559039)
+size = Vector3(0.14, 0.3, 14.559039)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kny37"]
 size = Vector3(3.4, 0.3, 14.55904)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_65vt1"]
-size = Vector3(0.14, 0.9, 14.55904)
+size = Vector3(0.14, 0.3, 14.55904)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7ne2b"]
-size = Vector3(0.14, 0.9, 14.55904)
+size = Vector3(0.14, 0.3, 14.55904)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xtejf"]
 size = Vector3(3.4, 0.3, 14.559039)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kict2"]
-size = Vector3(0.14, 0.9, 14.559039)
+size = Vector3(0.14, 0.3, 14.559039)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1qean"]
-size = Vector3(0.14, 0.9, 14.559039)
+size = Vector3(0.14, 0.3, 14.559039)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o8ht8"]
 size = Vector3(3.8, 0.55, 1.8)

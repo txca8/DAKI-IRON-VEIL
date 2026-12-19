@@ -93,8 +93,8 @@ func test_refuses_paths_outside_the_stage() -> void:
 func test_windows_script_waits_copies_and_restarts() -> void:
 	var script := UpdateLogic.windows_script("C:/Games/DAKI_IRON_VEIL/.update", "C:/Games/DAKI_IRON_VEIL", "DAKI_IRON_VEIL.exe", 4242)
 	assert_string_contains(script, "PID eq 4242")
-	assert_string_contains(script, "xcopy \"C:\\Games\\DAKI: IRON VEIL\\.update\\ready\" \"C:\\Games\\DAKI: IRON VEIL\" /E /I /Y")
-	assert_string_contains(script, "start \"\" \"C:\\Games\\DAKI: IRON VEIL\\DAKI_IRON_VEIL.exe\"")
+	assert_string_contains(script, "xcopy \"C:\\Games\\DAKI_IRON_VEIL\\.update\\ready\" \"C:\\Games\\DAKI_IRON_VEIL\" /E /I /Y")
+	assert_string_contains(script, "start \"\" \"C:\\Games\\DAKI_IRON_VEIL\\DAKI_IRON_VEIL.exe\"")
 
 
 func test_release_notes_preview() -> void:

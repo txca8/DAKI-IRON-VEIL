@@ -140,13 +140,18 @@ static func scene_path(c: String) -> String:
 	return DIR + c + "/" + c + ".glb"
 
 
-## The re-weighted mesh and the skin with the finger binds
-## (tools/rig_meshy_fingers.gd).
+## The mesh and skin with finger binds: Meshy resources are baked by
+## tools/rig_meshy_fingers.gd; native GLB resources by
+## tools/bake_native_character_meshes.gd.
 static func finger_mesh_path(c: String) -> String:
+	if MIXAMO.has(c):
+		return "res://art/characters/heroes/%s/%s_fingers_mesh.res" % [c, c]
 	return DIR + c + "/" + c + "_fingers_mesh.res"
 
 
 static func finger_skin_path(c: String) -> String:
+	if MIXAMO.has(c):
+		return "res://art/characters/heroes/%s/%s_fingers_skin.tres" % [c, c]
 	return DIR + c + "/" + c + "_fingers_skin.tres"
 
 
