@@ -178,7 +178,39 @@ jobs:
               exit 1
             fi
             CONFIG=release
-            (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks")
+            export KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+            if ! python3 - <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+          import sys
+
+          encoded = os.environ["KEYSTORE_BASE64"].replace("\\r", "").replace("\\n", "")
+          encoded = "".join(encoded.split()).translate(str.maketrans("-_", "+/"))
+          if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", encoded):
+              sys.exit(1)
+          padding = len(encoded) - len(encoded.rstrip("="))
+          if padding and len(encoded) % 4:
+              sys.exit(1)
+          encoded = encoded.rstrip("=")
+          if len(encoded) % 4 == 1:
+              sys.exit(1)
+          encoded += "=" * (-len(encoded) % 4)
+          try:
+              keystore = base64.b64decode(encoded, validate=True)
+          except binascii.Error:
+              sys.exit(1)
+          if not keystore:
+              sys.exit(1)
+          fd = os.open(os.environ["KEYSTORE_PATH"], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+          with os.fdopen(fd, "wb") as output:
+              output.write(keystore)
+          PY
+            then
+              echo "::error::Android release keystore must be valid Base64"
+              exit 1
+            fi
             trap 'rm -f "$RUNNER_TEMP/upload.jks"' EXIT
             if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KEY_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
               echo "::error::Android release keystore validation failed"
@@ -197,6 +229,7 @@ jobs:
           unzip -l build/android/daki-iron-veil.apk | grep -q "lib/arm64-v8a/libdaki_native"
           bash tools/check_16kb.sh build/android/daki-iron-veil.apk
           if [ "$CONFIG" = release ]; then
+            "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify --verbose build/android/daki-iron-veil.apk
             mkdir -p dist
             cp build/android/daki-iron-veil.apk "dist/daki-$VERSION-android-arm64.apk"
           fi
