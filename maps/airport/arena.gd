@@ -9,9 +9,10 @@ extends Node3D
 ## Frame-rate governor (phones and Web): the 3D scale falls a step when the
 ## frame rate drops and climbs back when there is headroom. Textures and
 ## settings are untouched, and the interface stays sharp.
-## Phone look: exposure replaces the map's 1.42 and far small props are dropped.
-const MOBILE_EXPOSURE := 1.0
-const SMALL_PROP_REACH := 45.0
+## Keep small map details visible farther away at higher quality tiers.
+const SMALL_PROP_REACH := {"low": 38.0, "medium": 58.0, "high": 88.0}
+const BATCH_REACH_SCALE := {"low": 0.75, "medium": 0.9, "high": 1.0}
+const DECAL_FADE := {"low": Vector2(26.0, 14.0), "medium": Vector2(48.0, 20.0)}
 const GOV_MIN := 0.6
 const GOV_STEP := 0.05
 var _gov_max := 1.0
@@ -20,16 +21,16 @@ var _gov_calm := 0.0
 
 
 func _ready() -> void:
-	# Mobile platforms and compatibility-class renderers have no occlusion
-	# culling or decals, and every shadow pass is paid in full.
 	var renderer := RenderingServer.get_current_rendering_method()
-	var mobile := Platform.is_mobile() or Platform.is_web() or renderer in ["mobile", "gl_compatibility"]
+	var mobile := Platform.is_mobile() or Platform.is_web()
+	var detail := str(Settings.video("detail"))
+	var reach_scale := float(BATCH_REACH_SCALE.get(detail, 1.0))
+	var small_prop_reach := float(SMALL_PROP_REACH.get(detail, 88.0))
+	var shadows_enabled := bool(Settings.video("shadows"))
 	_gov_max = get_viewport().scaling_3d_scale
 	set_process(mobile)
 	for batch in instance_batches:
-		var reach: float = batch[5]
-		if mobile and reach > 26.0:
-			reach = 26.0
+		var reach: float = float(batch[5]) * reach_scale
 		var transforms:PackedFloat32Array=batch[3]
 		var multi:=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D;multi.mesh=batch[1]
 		multi.instance_count=transforms.size()/12;multi.buffer=transforms
@@ -37,7 +38,7 @@ func _ready() -> void:
 		node.material_override=batch[2];node.gi_mode=batch[4]
 		# An optional 7th entry switches shadow casting off (grass, small clutter).
 		if batch.size()>6:node.cast_shadow=batch[6]
-		if mobile:node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not shadows_enabled:node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if reach>0 and not fixed_geometry_visibility:
 			node.visibility_range_end=reach;node.visibility_range_end_margin=reach*.15
 			node.visibility_range_fade_mode=GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -66,30 +67,31 @@ func _ready() -> void:
 	for env: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
 		if env.environment == null:
 			continue
-		env.environment.ssao_enabled = not mobile
-		env.environment.ssil_enabled = not mobile
-		env.environment.volumetric_fog_enabled = not mobile
-	if mobile:
-		for decal: Decal in find_children("*", "Decal", true, false):
+		if renderer != "forward_plus":
+			env.environment.ssao_enabled = false
+			env.environment.ssil_enabled = false
+			env.environment.volumetric_fog_enabled = false
+		else:
+			env.environment.ssao_enabled = Settings.video("ssao") == true
+	for decal: Decal in find_children("*", "Decal", true, false):
+		if renderer == "gl_compatibility":
 			decal.visible = false
-		for sun: DirectionalLight3D in find_children("*", "DirectionalLight3D", true, false):
-			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-			sun.directional_shadow_max_distance = minf(sun.directional_shadow_max_distance, 45.0)
-		for env: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
-			if env.environment != null:
-				env.environment.glow_enabled = false
-				# The Forward+ look relies on SSAO/SSIL and a 1.42 exposure; without
-				# them it washes out, so the phone profile is a little darker.
-				env.environment.ambient_light_energy = minf(env.environment.ambient_light_energy, 0.8)
-			if env.camera_attributes is CameraAttributesPractical:
-				(env.camera_attributes as CameraAttributesPractical).exposure_multiplier = MOBILE_EXPOSURE
-		# Many small props: draw them nearer in and without shadows.
-		for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-			if mesh.mesh == null or mesh.mesh.get_aabb().get_longest_axis_size() > 2.5:
-				continue
+		elif DECAL_FADE.has(detail):
+			var fade: Vector2 = DECAL_FADE[detail]
+			decal.distance_fade_enabled = true
+			decal.distance_fade_begin = fade.x
+			decal.distance_fade_length = fade.y
+	# Detail distance and small-object shadows follow the selected quality tier,
+	# not the platform. Low retains readable details while dropping tiny shadows.
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or mesh.mesh.get_aabb().get_longest_axis_size() > 2.5:
+			continue
+		if detail == "low" or not shadows_enabled:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if mesh.visibility_range_end == 0.0 or mesh.visibility_range_end > SMALL_PROP_REACH:
-				mesh.visibility_range_end = SMALL_PROP_REACH
+		if mesh.visibility_range_end == 0.0 or mesh.visibility_range_end > small_prop_reach:
+			mesh.visibility_range_end = small_prop_reach
+			mesh.visibility_range_end_margin = small_prop_reach * 0.2
+			mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	# Fixture lights are fully baked (direct, bounce and shadows) and reach
 	# dynamic objects through the lightmap probes. Rendering them again at run
 	# time only re-draws their shadow maps, which cost 5-7 ms of GPU per frame.

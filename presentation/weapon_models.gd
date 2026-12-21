@@ -36,6 +36,7 @@ const GRENADE := "frag_grenade"
 ## on a phone. Only one of the two draws at a time.
 const FAR_RANGE := 5.0
 const FAR_MARGIN := 0.5
+const FAR_RANGE_BY_DETAIL := {"low": 4.0, "medium": FAR_RANGE, "high": 8.0}
 
 
 ## Every model file, for loading ahead of a match.
@@ -107,8 +108,19 @@ static func grenade(height: float) -> Node3D:
 static func _load(name: String) -> Node3D:
 	var model: Node3D = (load(DIR + name + ".glb") as PackedScene).instantiate()
 	var far_mesh: Mesh = load(far_path(DIR + name + ".glb")) if ResourceLoader.exists(far_path(DIR + name + ".glb")) else null
+	var detail := str(Settings.video("detail"))
+	var far_range := float(FAR_RANGE_BY_DETAIL.get(detail, FAR_RANGE))
+	var material_copies := {}
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mi.mesh != null and detail != "high":
+			for surface in mi.mesh.get_surface_count():
+				var source := mi.get_active_material(surface) as BaseMaterial3D
+				if source == null:
+					continue
+				if not material_copies.has(source):
+					material_copies[source] = MapDetail.simplified(source, detail)
+				mi.set_surface_override_material(surface, material_copies[source])
 		if far_mesh == null:
 			continue
 		var far := MeshInstance3D.new()
@@ -117,9 +129,9 @@ static func _load(name: String) -> Node3D:
 		far.transform = mi.transform
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		far.set_surface_override_material(0, mi.get_active_material(0))
-		far.visibility_range_begin = FAR_RANGE
+		far.visibility_range_begin = far_range
 		far.visibility_range_begin_margin = FAR_MARGIN
-		mi.visibility_range_end = FAR_RANGE
+		mi.visibility_range_end = far_range
 		mi.visibility_range_end_margin = FAR_MARGIN
 		mi.add_sibling(far)
 	return model
