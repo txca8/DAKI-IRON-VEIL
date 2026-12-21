@@ -33,7 +33,19 @@ func test_baked_presentation_has_lightmap_and_navigation() -> void:
 	var lightmaps := presentation.find_children("*", "LightmapGI", true, false)
 	assert_eq(lightmaps.size(), 1)
 	if lightmaps.size() == 1:
-		assert_not_null((lightmaps[0] as LightmapGI).light_data)
+		var data := (lightmaps[0] as LightmapGI).light_data
+		assert_not_null(data)
+		if data != null:
+			var light_texture := data.get_light_texture() as TextureLayered
+			var shadow_textures: Array = data.get_lightmap_textures()
+			assert_not_null(light_texture)
+			if light_texture != null:
+				assert_eq(light_texture.get_width(), 512)
+				assert_eq(light_texture.get_height(), 512)
+				assert_eq(light_texture.get_layers(), 24)
+			assert_eq(shadow_textures.size(), 1)
+			if shadow_textures.size() == 1:
+				assert_eq(shadow_textures[0].get_layers(), 24)
 	var regions := presentation.find_children("*", "NavigationRegion3D", true, false)
 	assert_eq(regions.size(), 1)
 	if regions.size() == 1:
@@ -73,3 +85,72 @@ func test_every_spawn_reaches_every_other() -> void:
 			if not path.is_empty():
 				assert_lt(path[-1][0].distance_to(b.origin), 1.5,
 						"path %s -> %s arrives" % [a.origin, b.origin])
+
+
+func test_airport_ground_materials_and_mobile_exposure() -> void:
+	var terrain := presentation.get_node_or_null("Terrain") as MeshInstance3D
+	assert_not_null(terrain)
+	if terrain == null:
+		return
+	var mesh := terrain.mesh as ArrayMesh
+	assert_not_null(mesh)
+	if mesh == null:
+		return
+	var arrays := mesh.surface_get_arrays(0)
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	assert_eq(colors.size(), vertices.size())
+	var has_splat_weights := false
+	for color: Color in colors:
+		if color.r > 0.001 or color.g > 0.001 or color.b > 0.001:
+			has_splat_weights = true
+			break
+	var material := terrain.material_override as ShaderMaterial
+	assert_not_null(material)
+	if material != null:
+		assert_eq(material.shader.resource_path, "res://content/materials/ground.gdshader")
+		assert_eq(material.get_shader_parameter("use_vertex_splat"), has_splat_weights)
+		for parameter in ["base_albedo", "base_normal", "base_arm"]:
+			var texture := material.get_shader_parameter(parameter) as Texture2D
+			assert_not_null(texture)
+	var ground := presentation.get_node_or_null("Navigation/Ground0/@MeshInstance3D@2") as MeshInstance3D
+	assert_not_null(ground)
+	if ground != null:
+		var ground_mesh := ground.mesh as ArrayMesh
+		var ground_arrays := ground_mesh.surface_get_arrays(0)
+		var ground_colors: PackedColorArray = ground_arrays[Mesh.ARRAY_COLOR]
+		assert_eq(ground_colors.size(), (ground_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		var has_red_weight := false
+		for color: Color in ground_colors:
+			if color.r > 0.001:
+				has_red_weight = true
+				break
+		assert_true(has_red_weight)
+		var ground_material := ground.material_override as ShaderMaterial
+		assert_eq(ground_material.shader.resource_path, "res://content/materials/ground.gdshader")
+		for parameter in ["base_albedo", "base_normal", "base_arm", "r_albedo", "g_albedo", "b_albedo"]:
+			assert_not_null(ground_material.get_shader_parameter(parameter))
+	var airport_floor_materials := 0
+	for mesh_instance: MeshInstance3D in presentation.find_children("*", "MeshInstance3D", true, false):
+		var shader_material := mesh_instance.material_override as ShaderMaterial
+		if shader_material == null or shader_material.shader.resource_path != "res://content/materials/airport_floor.gdshader":
+			continue
+		airport_floor_materials += 1
+		assert_not_null(shader_material.get_shader_parameter("grain_tex"))
+	assert_gt(airport_floor_materials, 0)
+	var environments := presentation.find_children("*", "WorldEnvironment", true, false)
+	var environment_node := environments[0] as WorldEnvironment if not environments.is_empty() else null
+	assert_not_null(environment_node)
+	if environment_node == null:
+		return
+	var camera_attributes := environment_node.camera_attributes as CameraAttributesPractical
+	if environment_node != null and environment_node.environment != null and camera_attributes != null:
+		var renderer := RenderingServer.get_current_rendering_method()
+		if Platform.is_mobile() or Platform.is_web() or renderer in ["mobile", "gl_compatibility"]:
+			assert_almost_eq(camera_attributes.exposure_multiplier, 1.0, 0.001)
+			assert_almost_eq(environment_node.environment.ambient_light_energy, 0.8, 0.001)
+			assert_false(environment_node.environment.ssao_enabled)
+			assert_false(environment_node.environment.ssil_enabled)
+			assert_false(environment_node.environment.volumetric_fog_enabled)
+		MapDetail.apply(presentation, "airport", "high")
+		assert_almost_eq(environment_node.environment.tonemap_exposure, Maps.LIST.airport.exposure, 0.001)

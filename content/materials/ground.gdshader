@@ -31,6 +31,8 @@ uniform float blend_sharpness = 4.0;
 // Terrain: the rock layer is projected along the dominant world axis
 // (triplanar) so cliffs are not smeared by the top-down UVs.
 uniform bool steep_projection = false;
+// Large terrain meshes can intentionally use only their base material.
+uniform bool use_vertex_splat = true;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -54,7 +56,6 @@ float sharpen(float weight, float detail) {
 
 void fragment() {
 	vec2 uv = UV * base_scale;
-	float height = texture(base_height, uv).r;
 	// Two decorrelated samples of the base, blended by a low-frequency mask.
 	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.63 + vec2(0.37, 0.11);
 	float mask = smoothstep(0.35, 0.65, texture(breakup_tex, UV * 0.021).r);
@@ -63,35 +64,38 @@ void fragment() {
 	vec3 normal = mix(texture(base_normal, uv).rgb, texture(base_normal, uv_b).rgb, mask);
 	float roughness = arm.g;
 	float ao = arm.r;
-	float detail = texture(breakup_tex, UV * 0.17).r;
-	float wr = sharpen(COLOR.r, detail);
-	float wg = sharpen(COLOR.g, 1.0 - detail);
-	float wb = sharpen(COLOR.b, detail * 0.7 + height * 0.3);
-	// Evaluate filtered samples uniformly: derivatives inside weight-dependent
-	// branches are undefined at splat boundaries and can choose unstable mip levels.
-	vec3 rock = steep_projection ? triplanar(r_albedo, world_pos * r_scale, world_normal) : texture(r_albedo, UV * r_scale).rgb;
-	vec3 red_normal = texture(r_normal, UV * r_scale).rgb;
-	vec3 green_albedo = texture(g_albedo, UV * g_scale).rgb;
-	vec3 green_normal = texture(g_normal, UV * g_scale).rgb;
-	vec3 blue_albedo = texture(b_albedo, UV * b_scale).rgb;
-	vec3 blue_normal = texture(b_normal, UV * b_scale).rgb;
-	if (wr > 0.001) {
-		albedo = mix(albedo, rock, wr);
-		normal = mix(normal, steep_projection ? vec3(0.5, 0.5, 1.0) : red_normal, wr);
-		roughness = mix(roughness, r_roughness, wr);
-		ao = mix(ao, 1.0, wr);
-	}
-	if (wg > 0.001) {
-		albedo = mix(albedo, green_albedo, wg);
-		normal = mix(normal, green_normal, wg);
-		roughness = mix(roughness, g_roughness, wg);
-		ao = mix(ao, 1.0, wg);
-	}
-	if (wb > 0.001) {
-		albedo = mix(albedo, blue_albedo, wb);
-		normal = mix(normal, blue_normal, wb);
-		roughness = mix(roughness, b_roughness, wb);
-		ao = mix(ao, 1.0, wb);
+	if (use_vertex_splat) {
+		float height = texture(base_height, uv).r;
+		float detail = texture(breakup_tex, UV * 0.17).r;
+		float wr = sharpen(COLOR.r, detail);
+		float wg = sharpen(COLOR.g, 1.0 - detail);
+		float wb = sharpen(COLOR.b, detail * 0.7 + height * 0.3);
+		// Evaluate filtered samples uniformly: derivatives inside weight-dependent
+		// branches are undefined at splat boundaries and can choose unstable mip levels.
+		vec3 rock = steep_projection ? triplanar(r_albedo, world_pos * r_scale, world_normal) : texture(r_albedo, UV * r_scale).rgb;
+		vec3 red_normal = texture(r_normal, UV * r_scale).rgb;
+		vec3 green_albedo = texture(g_albedo, UV * g_scale).rgb;
+		vec3 green_normal = texture(g_normal, UV * g_scale).rgb;
+		vec3 blue_albedo = texture(b_albedo, UV * b_scale).rgb;
+		vec3 blue_normal = texture(b_normal, UV * b_scale).rgb;
+		if (wr > 0.001) {
+			albedo = mix(albedo, rock, wr);
+			normal = mix(normal, steep_projection ? vec3(0.5, 0.5, 1.0) : red_normal, wr);
+			roughness = mix(roughness, r_roughness, wr);
+			ao = mix(ao, 1.0, wr);
+		}
+		if (wg > 0.001) {
+			albedo = mix(albedo, green_albedo, wg);
+			normal = mix(normal, green_normal, wg);
+			roughness = mix(roughness, g_roughness, wg);
+			ao = mix(ao, 1.0, wg);
+		}
+		if (wb > 0.001) {
+			albedo = mix(albedo, blue_albedo, wb);
+			normal = mix(normal, blue_normal, wb);
+			roughness = mix(roughness, b_roughness, wb);
+			ao = mix(ao, 1.0, wb);
+		}
 	}
 	float macro = texture(breakup_tex, UV * 0.0061 + vec2(0.3, 0.7)).r;
 	albedo *= 1.0 + (macro - 0.5) * macro_amount * 2.0;

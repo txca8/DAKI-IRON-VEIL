@@ -20,10 +20,10 @@ var _gov_calm := 0.0
 
 
 func _ready() -> void:
-	# Phones and the Web run the Compatibility renderer: no occlusion culling or
-	# decals there, and every shadow pass is paid in full. So foliage is drawn
-	# nearer in, casts no shadow, and the sun's shadow reaches a shorter way.
-	var mobile := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	# Mobile platforms and compatibility-class renderers have no occlusion
+	# culling or decals, and every shadow pass is paid in full.
+	var renderer := RenderingServer.get_current_rendering_method()
+	var mobile := Platform.is_mobile() or Platform.is_web() or renderer in ["mobile", "gl_compatibility"]
 	_gov_max = get_viewport().scaling_3d_scale
 	set_process(mobile)
 	for batch in instance_batches:
@@ -63,6 +63,12 @@ func _ready() -> void:
 		probe.update_mode=ReflectionProbe.UPDATE_ONCE
 		probe.ambient_mode=ReflectionProbe.AMBIENT_DISABLED
 		add_child(probe)
+	for env: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
+		if env.environment == null:
+			continue
+		env.environment.ssao_enabled = not mobile
+		env.environment.ssil_enabled = not mobile
+		env.environment.volumetric_fog_enabled = not mobile
 	if mobile:
 		for decal: Decal in find_children("*", "Decal", true, false):
 			decal.visible = false
