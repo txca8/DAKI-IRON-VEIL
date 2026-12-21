@@ -316,11 +316,11 @@ func set_value(section: String, key: String, value: Variant) -> void:
 ## (changing them by hand switches the preset to "custom"); the rest is
 ## applied from the preset ("custom" keeps the last preset's extras).
 const QUALITY := {
-	"low": {"render_scale": 0.6, "shadows": false, "glow": false, "effects": 0.4, "upscale": "bilinear", "msaa": 0,
+	"low": {"render_scale": 0.75, "shadows": false, "glow": false, "effects": 0.4, "upscale": "fsr", "msaa": 0,
 			"fxaa": false, "shadow_size": 1024, "soft_shadows": 0, "aniso": 0, "lod": 4.0, "detail": "low", "probe": false, "lights": false},
-	## Phone default: sized to hold 60 fps on the Mi 11X (docs/perf/m2-station.md,
-	## m4.md: FXAA off kept GPU frames under the vsync budget).
-	"medium": {"render_scale": 0.6, "shadows": false, "glow": true, "effects": 0.7, "upscale": "fsr", "msaa": 0,
+	## Phone default: retain the measured medium-cost effects and lift internal
+	## resolution; adaptive quality can still step it down on slower devices.
+	"medium": {"render_scale": 0.85, "shadows": false, "glow": true, "effects": 0.7, "upscale": "fsr", "msaa": 0,
 			"fxaa": false, "shadow_size": 2048, "soft_shadows": 0, "aniso": 2, "lod": 2.0, "detail": "medium", "probe": true, "lights": false},
 	"high": {"render_scale": 1.0, "shadows": true, "glow": true, "effects": 1.0, "upscale": "bilinear", "msaa": 1,
 			"fxaa": false, "shadow_size": 4096, "soft_shadows": 2, "aniso": 3, "lod": 1.0, "detail": "high", "ssao": true, "probe": true, "lights": true},

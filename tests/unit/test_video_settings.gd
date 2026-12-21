@@ -46,6 +46,14 @@ func test_platform_default_quality() -> void:
 	assert_true(Settings.QUALITY.has(Settings.default_quality()))
 
 
+func test_quality_render_scales_are_distinct_and_avoid_low_resolution_presets() -> void:
+	assert_gt(Settings.QUALITY.low.render_scale, 0.6)
+	assert_gt(Settings.QUALITY.medium.render_scale, Settings.QUALITY.low.render_scale)
+	assert_eq(Settings.QUALITY.high.render_scale, 1.0)
+	assert_eq(Settings.QUALITY.ultra.render_scale, 1.0)
+	assert_eq(Settings.QUALITY.low.upscale, "fsr")
+
+
 ## Phones leave the reflection probe off on Medium (~0.9 ms of GPU on the
 ## Mi 11X, m4.md); desktops keep it, and other presets are unchanged.
 func test_phone_medium_has_no_reflection_probe() -> void:
