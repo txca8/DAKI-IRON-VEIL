@@ -177,13 +177,11 @@ func apply_video() -> void:
 		res_scale = clampf(float(res.y) / maxf(DisplayServer.window_get_size().y, 1.0), 0.25, 1.0)
 	var preset := quality_preset()
 	var scale := clampf(float(video("render_scale")) * res_scale, 0.25, 1.0)
-	# FSR only helps when actually upscaling; it also sharpens. The Mobile
-	# renderer doesn't support it and would warn, so it gets bilinear.
-	if preset.upscale == "fsr" and scale < 0.99 and RenderingServer.get_current_rendering_method() == "forward_plus":
-		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	# FSR is selected only on Forward+; Mobile and Compatibility use bilinear.
+	root.scaling_3d_mode = upscaling_mode_for(
+			str(preset.upscale), RenderingServer.get_current_rendering_method(), scale)
+	if root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR:
 		root.fsr_sharpness = 0.35
-	else:
-		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = scale
 	# "auto" follows the preset's MSAA, or the governor's step-down of it.
 	var aa := anti_aliasing_for(str(get_value("video", "anti_aliasing")), preset.merged({"msaa": video("msaa")}, true))
@@ -316,11 +314,11 @@ func set_value(section: String, key: String, value: Variant) -> void:
 ## (changing them by hand switches the preset to "custom"); the rest is
 ## applied from the preset ("custom" keeps the last preset's extras).
 const QUALITY := {
-	"low": {"render_scale": 0.6, "shadows": false, "glow": false, "effects": 0.4, "upscale": "bilinear", "msaa": 0,
+	"low": {"render_scale": 0.75, "shadows": false, "glow": false, "effects": 0.4, "upscale": "auto", "msaa": 0,
 			"fxaa": false, "shadow_size": 1024, "soft_shadows": 0, "aniso": 0, "lod": 4.0, "detail": "low", "probe": false, "lights": false},
-	## Phone default: sized to hold 60 fps on the Mi 11X (docs/perf/m2-station.md,
-	## m4.md: FXAA off kept GPU frames under the vsync budget).
-	"medium": {"render_scale": 0.6, "shadows": false, "glow": true, "effects": 0.7, "upscale": "fsr", "msaa": 0,
+	## Phone default: retain the measured medium-cost effects and lift internal
+	## resolution; adaptive quality can still step it down on slower devices.
+	"medium": {"render_scale": 0.85, "shadows": false, "glow": true, "effects": 0.7, "upscale": "auto", "msaa": 0,
 			"fxaa": false, "shadow_size": 2048, "soft_shadows": 0, "aniso": 2, "lod": 2.0, "detail": "medium", "probe": true, "lights": false},
 	"high": {"render_scale": 1.0, "shadows": true, "glow": true, "effects": 1.0, "upscale": "bilinear", "msaa": 1,
 			"fxaa": false, "shadow_size": 4096, "soft_shadows": 2, "aniso": 3, "lod": 1.0, "detail": "high", "ssao": true, "probe": true, "lights": true},
@@ -330,7 +328,7 @@ const QUALITY := {
 ## Phone-only changes to a preset's extras. The reflection probe costs the
 ## Mi 11X ~0.9 ms of GPU time, so phones leave it off on Medium; desktops
 ## keep it (m4.md). Phones get 2x MSAA on Medium: on tile-based GPUs it
-## resolves in tile memory, and at 0.6 render scale the edges need it. If the
+## resolves in tile memory and helps edge quality at reduced render scales. If the
 ## phone can't afford it, AdaptiveQuality turns it off first (`--aa-bench`
 ## measures its cost on the device).
 const MOBILE_EXTRAS := {"medium": {"probe": false, "msaa": 1}}
@@ -338,6 +336,27 @@ const QUALITY_NAMES := ["low", "medium", "high", "ultra", "custom"]
 const PRESET_KEYS := ["render_scale", "shadows", "glow", "effects"]
 
 var _applying_preset: bool = false
+
+
+## FSR is available only in Forward+; other renderers use their supported
+## bilinear path. Full-resolution output does not need an upscaler.
+static func upscaling_mode_for(choice: String, renderer: String, scale: float) -> int:
+	if choice == "auto" and renderer == "forward_plus" and scale < 0.99:
+		return Viewport.SCALING_3D_MODE_FSR
+	return Viewport.SCALING_3D_MODE_BILINEAR
+
+
+## Upgrade only the old Low/Medium preset value. Custom values and all other
+## saved options remain untouched.
+static func _migrate_legacy_render_scale(cfg: ConfigFile) -> bool:
+	var quality := str(cfg.get_value("video", "quality", ""))
+	if quality not in ["low", "medium"] or not cfg.has_section_key("video", "render_scale"):
+		return false
+	var saved_scale: Variant = cfg.get_value("video", "render_scale")
+	if typeof(saved_scale) not in [TYPE_FLOAT, TYPE_INT] or not is_equal_approx(float(saved_scale), 0.6):
+		return false
+	cfg.set_value("video", "render_scale", QUALITY[quality].render_scale)
+	return true
 
 
 ## Phones start on Medium (Mi 11X budget), browsers on Low, desktops on High.
@@ -462,6 +481,12 @@ func load_settings() -> void:
 	if not text.is_empty():
 		var err := _cfg.parse(text)
 		Log.i("settings", "loaded %s: %s" % [PATH, error_string(err)])
+		if err == OK and _migrate_legacy_render_scale(_cfg):
+			Log.i("settings", "migrated saved %s render scale" % str(_cfg.get_value("video", "quality")))
+			if Platform.storage_available:
+				save_settings()
+			else:
+				Log.w("settings", "could not persist migrated render scale: user storage is unavailable")
 	else:
 		Log.i("settings", "no saved settings: defaults (%s)" % ("unreadable file" if FileAccess.file_exists(PATH) else "first start"))
 

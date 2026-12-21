@@ -46,6 +46,49 @@ func test_platform_default_quality() -> void:
 	assert_true(Settings.QUALITY.has(Settings.default_quality()))
 
 
+func test_quality_render_scales_are_distinct_and_avoid_low_resolution_presets() -> void:
+	assert_gt(Settings.QUALITY.low.render_scale, 0.6)
+	assert_gt(Settings.QUALITY.medium.render_scale, Settings.QUALITY.low.render_scale)
+	assert_eq(Settings.QUALITY.high.render_scale, 1.0)
+	assert_eq(Settings.QUALITY.ultra.render_scale, 1.0)
+	assert_eq(Settings.QUALITY.low.upscale, "auto")
+
+
+func test_legacy_saved_low_and_medium_scales_migrate_without_changing_other_settings() -> void:
+	for quality: String in ["low", "medium"]:
+		var saved := ConfigFile.new()
+		saved.set_value("video", "quality", quality)
+		saved.set_value("video", "render_scale", 0.6)
+		saved.set_value("video", "fps_cap", 120)
+		saved.set_value("profile", "name", "saved player")
+		assert_true(Settings._migrate_legacy_render_scale(saved))
+		assert_eq(saved.get_value("video", "render_scale"), Settings.QUALITY[quality].render_scale)
+		assert_eq(saved.get_value("video", "fps_cap"), 120)
+		assert_eq(saved.get_value("profile", "name"), "saved player")
+
+
+func test_legacy_scale_migration_preserves_custom_and_nonlegacy_values() -> void:
+	var custom := ConfigFile.new()
+	custom.set_value("video", "quality", "custom")
+	custom.set_value("video", "render_scale", 0.6)
+	assert_false(Settings._migrate_legacy_render_scale(custom))
+	assert_eq(custom.get_value("video", "render_scale"), 0.6)
+
+	var adjusted := ConfigFile.new()
+	adjusted.set_value("video", "quality", "low")
+	adjusted.set_value("video", "render_scale", 0.7)
+	assert_false(Settings._migrate_legacy_render_scale(adjusted))
+	assert_eq(adjusted.get_value("video", "render_scale"), 0.7)
+
+
+func test_upscaling_uses_only_renderer_supported_modes() -> void:
+	assert_eq(Settings.upscaling_mode_for("auto", "forward_plus", 0.85), Viewport.SCALING_3D_MODE_FSR)
+	assert_eq(Settings.upscaling_mode_for("auto", "mobile", 0.85), Viewport.SCALING_3D_MODE_BILINEAR)
+	assert_eq(Settings.upscaling_mode_for("auto", "gl_compatibility", 0.75), Viewport.SCALING_3D_MODE_BILINEAR)
+	assert_eq(Settings.upscaling_mode_for("bilinear", "forward_plus", 0.85), Viewport.SCALING_3D_MODE_BILINEAR)
+	assert_eq(Settings.upscaling_mode_for("auto", "forward_plus", 1.0), Viewport.SCALING_3D_MODE_BILINEAR)
+
+
 ## Phones leave the reflection probe off on Medium (~0.9 ms of GPU on the
 ## Mi 11X, m4.md); desktops keep it, and other presets are unchanged.
 func test_phone_medium_has_no_reflection_probe() -> void:
@@ -56,8 +99,8 @@ func test_phone_medium_has_no_reflection_probe() -> void:
 	assert_eq(Settings.preset_for("medium", true).render_scale, Settings.QUALITY.medium.render_scale)
 
 
-## Phones' Medium has 2x MSAA (resolved in tile memory); desktops' Medium
-## upscales with FSR and has none.
+## Phones' Medium has 2x MSAA (resolved in tile memory); non-phone Medium
+## requests automatic upscaling and has no MSAA.
 func test_phone_medium_has_msaa_2x() -> void:
 	assert_eq(Settings.anti_aliasing_for("auto", Settings.preset_for("medium", true)), Vector2i(1, 0))
 	assert_eq(Settings.anti_aliasing_for("auto", Settings.preset_for("medium", false)), Vector2i(0, 0))
