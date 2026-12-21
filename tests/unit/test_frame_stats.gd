@@ -24,3 +24,8 @@ func test_ring_buffer_keeps_latest_samples() -> void:
 	assert_eq(stats.count(), 4)
 	assert_eq(stats.percentile(100.0), 4.0, "old 100 ms samples were overwritten")
 	assert_almost_eq(stats.average(), 2.5, 0.0001)
+
+
+func test_frame_time_uses_wall_clock_when_engine_delta_is_clamped() -> void:
+	assert_almost_eq(Diagnostics.measured_frame_ms(0.15, 850_000), 850.0, 0.001)
+	assert_almost_eq(Diagnostics.measured_frame_ms(0.02, 16_000), 20.0, 0.001)

@@ -92,6 +92,8 @@ var _results_applied: bool = false
 var _perf_ms := FrameStats.new(7200)  ## frame times of the current minute
 var _perf_gpu := FrameStats.new(7200)  ## GPU time per frame (ms)
 var _perf_cpu := FrameStats.new(7200)  ## main thread: process + physics time (ms)
+var _perf_process := FrameStats.new(7200)  ## main-thread process time (ms)
+var _perf_physics := FrameStats.new(7200)  ## physics processing time (ms)
 var _perf_render_cpu := FrameStats.new(7200)  ## rendering CPU time (ms)
 var _perf_minute_start_ms: int = 0
 var _perf_frames: int = 0
@@ -103,6 +105,7 @@ var _adaptive := AdaptiveQuality.new()
 var _perf_hitches: int = 0  ## frames over HITCH_MS this minute (cold-start stutter, PLAN §5)
 var _warming: bool = false
 var _perf_peaks := Vector3i.ZERO  ## this minute's most draw calls, primitives, live particles
+var _perf_objects_peak: int = 0
 
 
 func _ready() -> void:
@@ -506,7 +509,7 @@ func _process(delta: float) -> void:
 	if not _started:
 		return
 	_time += delta
-	_log_perf(delta)
+	_log_perf()
 	var t0 := Time.get_ticks_usec()
 	var events: Array[Dictionary] = server.drain_host_events() if server != null else client.drain_events()
 	for e in events:
@@ -860,30 +863,37 @@ func _render_client(delta: float) -> void:
 const HITCH_MS := 50.0
 
 
-func _log_perf(delta: float) -> void:
+func _log_perf() -> void:
 	if _warming:
 		return
 	Platform.report_frame_work((Performance.get_monitor(Performance.TIME_PROCESS) \
 			+ Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0 + RenderingServer.get_frame_setup_time_cpu())
 	# Not during an AA benchmark: a step-down would change what it measures.
 	if Settings.get_value("video", "adaptive_quality") and not _paused and not AaBench.running:
-		var step := _adaptive.add_frame(delta, int(Settings.get_value("video", "fps_cap")))
+		var step := _adaptive.add_frame(Diagnostics.frame_time_ms / 1000.0,
+				int(Settings.get_value("video", "fps_cap")))
 		if not step.is_empty():
 			Platform.perf_log("QUALITY step-down %s" % step)
 	var now := Time.get_ticks_msec()
 	if _perf_minute_start_ms == 0:
 		_perf_minute_start_ms = now
-	_perf_ms.add(delta * 1000.0)
+	_perf_ms.add(Diagnostics.frame_time_ms)
 	var vp := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	_perf_gpu.add(RenderingServer.viewport_get_measured_render_time_gpu(vp))
-	_perf_cpu.add((Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0)
+	var process_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	var physics_ms := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+	_perf_cpu.add(process_ms + physics_ms)
+	_perf_process.add(process_ms)
+	_perf_physics.add(physics_ms)
 	_perf_render_cpu.add(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
 	_perf_frames += 1
-	if delta * 1000.0 > HITCH_MS:
+	if Diagnostics.frame_time_ms > HITCH_MS:
 		_perf_hitches += 1
 	_perf_peaks = _perf_peaks.max(Vector3i(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), effects.live_particles))
+	_perf_objects_peak = maxi(_perf_objects_peak,
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)))
 	if now - _perf_minute_start_ms < 60000:
 		return
 	var seconds := (now - _perf_minute_start_ms) / 1000.0
@@ -896,6 +906,9 @@ func _log_perf(delta: float) -> void:
 	line += " gpu_p50=%.1f gpu_p95=%.1f main_p50=%.1f main_p95=%.1f render_cpu_p50=%.1f render_cpu_p95=%.1f" % [
 			_perf_gpu.percentile(50.0), _perf_gpu.percentile(95.0), _perf_cpu.percentile(50.0), _perf_cpu.percentile(95.0),
 			_perf_render_cpu.percentile(50.0), _perf_render_cpu.percentile(95.0)]
+	line += " process_p50=%.2f process_p95=%.2f physics_p50=%.2f physics_p95=%.2f" % [
+			_perf_process.percentile(50.0), _perf_process.percentile(95.0),
+			_perf_physics.percentile(50.0), _perf_physics.percentile(95.0)]
 	if server != null:
 		line += " tick_p50=%.2f tick_p99=%.2f sim_p99=%.2f players=%d clients=%d" % [_tick_ms.percentile(50.0),
 				_tick_ms.percentile(99.0), _sim_ms.percentile(99.0), server.world.players.size(), server.clients.size()]
@@ -904,15 +917,19 @@ func _log_perf(delta: float) -> void:
 	if client != null:
 		line += " rtt=%.0f corrections=%d visible=%d snaps=%d" % [client.clock.rtt_ms, client.corrections,
 				client.visible_corrections, client.snaps]
-	line += " draws_max=%d prims_max=%d particles_max=%d tex_mib=%.0f" % [_perf_peaks.x, _perf_peaks.y, _perf_peaks.z,
+	line += " draws_max=%d objects_max=%d prims_max=%d particles_max=%d tex_mib=%.0f" % [_perf_peaks.x,
+			_perf_objects_peak, _perf_peaks.y, _perf_peaks.z,
 			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0]
 	line += " thermal=%d headroom=%.2f scale=%.2f autopilot=%s" % [Platform.thermal_status(), Platform.thermal_headroom(),
 			get_tree().root.scaling_3d_scale, Diagnostics.autopilot]
 	_perf_peaks = Vector3i.ZERO
+	_perf_objects_peak = 0
 	Platform.perf_log(line)
 	_perf_ms = FrameStats.new(7200)
 	_perf_gpu = FrameStats.new(7200)
 	_perf_cpu = FrameStats.new(7200)
+	_perf_process = FrameStats.new(7200)
+	_perf_physics = FrameStats.new(7200)
 	_perf_render_cpu = FrameStats.new(7200)
 	_perf_frames = 0
 	_perf_minute_start_ms = now

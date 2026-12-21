@@ -98,7 +98,10 @@ func test_preload_lists_existing_mesh_files_map_first() -> void:
 	for map_id: String in Maps.PLAYABLE:
 		var files := MatchPreload.paths(map_id)
 		assert_gt(files.size(), 20, map_id)
+		var seen := {}
 		for f in files:
+			assert_false(seen.has(f), "%s is listed only once" % f)
+			seen[f] = true
 			assert_true(ResourceLoader.exists(f), f)
 		var scene: String = Maps.LIST[map_id].presentation
 		assert_true(files.has(scene))
@@ -110,7 +113,23 @@ func test_preload_lists_existing_mesh_files_map_first() -> void:
 
 func test_idle_pool_wait_returns_and_preload_holds_until_release() -> void:
 	await MatchPreload.wait_for_idle_pool(get_tree())
-	await MatchPreload.run(get_tree(), PackedStringArray([WeaponModels.DIR + "mag_pistol.glb", "res://missing.glb"]))
+	var progress: Array[float] = []
+	var error := await MatchPreload.run(get_tree(), PackedStringArray(["res://missing.glb", "res://missing.glb"]),
+			func(fraction: float) -> void: progress.append(fraction))
+	assert_true(error.contains("res://missing.glb"))
+	assert_true(progress.is_empty(), "failed preflight must not report progress")
+	assert_eq(MatchPreload._held.size(), 0)
+	MatchPreload.release()
+	assert_eq(MatchPreload._held.size(), 0)
+
+
+func test_threaded_preload_deduplicates_and_reports_completed_resources() -> void:
+	var progress: Array[float] = []
+	var path := "res://data/movement_config.tres"
+	var error := await MatchPreload.run(get_tree(), PackedStringArray([path, path]),
+			func(fraction: float) -> void: progress.append(fraction))
+	assert_true(error.is_empty(), error)
 	assert_eq(MatchPreload._held.size(), 1)
+	assert_eq(progress, [1.0])
 	MatchPreload.release()
 	assert_eq(MatchPreload._held.size(), 0)

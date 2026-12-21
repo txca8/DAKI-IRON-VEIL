@@ -193,7 +193,11 @@ static func change_scene(tree: SceneTree, scene: String) -> void:
 	await tree.process_frame
 	var map_id: String = MatchConfig.pending.map if MatchConfig.pending != null else ""
 	cover.stage(0.0, PRELOAD_SHARE)
-	await MatchPreload.run(tree, MatchPreload.paths(map_id), cover.set_progress)
+	var preload_error := await MatchPreload.run(tree, MatchPreload.paths(map_id), cover.set_progress)
+	if not preload_error.is_empty():
+		tree.root.disable_3d = false
+		cover.queue_free()
+		return
 	cover.stage(PRELOAD_SHARE, 1.0)
 	tree.root.disable_3d = false
 	tree.change_scene_to_file(scene)

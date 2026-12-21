@@ -20,6 +20,8 @@ var _sections: Dictionary = {}
 var _frame_us: Dictionary = {}
 ## Log each frame over 50 ms with its section times (set by the match).
 var hitch_log: bool = false
+## Wall-clock time between process frames, used instead of the engine-clamped delta.
+var frame_time_ms: float = 0.0
 ## Pipeline compilations by kind (Performance monitors), last frame's totals.
 const PIPELINES := {"canvas": Performance.PIPELINE_COMPILATIONS_CANVAS, "mesh": Performance.PIPELINE_COMPILATIONS_MESH,
 		"surface": Performance.PIPELINE_COMPILATIONS_SURFACE, "draw": Performance.PIPELINE_COMPILATIONS_DRAW,
@@ -52,12 +54,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	frame_stats.add(delta * 1000.0)
 	# The engine clamps `delta` on long frames; the hitch log wants the wall
 	# clock (cold-cache pipeline compiles stall single frames for seconds).
 	var now_us := Time.get_ticks_usec()
-	var frame_ms := maxf(delta * 1000.0, (now_us - _last_frame_us) / 1000.0) if _last_frame_us > 0 else delta * 1000.0
+	frame_time_ms = measured_frame_ms(delta, now_us - _last_frame_us) if _last_frame_us > 0 else delta * 1000.0
 	_last_frame_us = now_us
+	frame_stats.add(frame_time_ms)
 	# A hitch: log what the slow frame's sections took (autoloads process
 	# first, so _frame_us still holds that frame's sums).
 	var compiled := PackedStringArray()
@@ -66,17 +68,21 @@ func _process(delta: float) -> void:
 		if n != int(_pipelines.get(kind, n)):
 			compiled.append("%s+%d" % [kind, n - int(_pipelines[kind])])
 		_pipelines[kind] = n
-	if frame_ms > 50.0 and hitch_log and _hitches_logged < 40:
+	if frame_time_ms > 50.0 and hitch_log and _hitches_logged < 40:
 		_hitches_logged += 1
 		var parts := PackedStringArray()
 		for name: String in _frame_us:
 			parts.append("%s=%.1f" % [name, _frame_us[name] / 1000.0])
-		Platform.perf_log("HITCH %.0f ms %s pipelines[%s]" % [frame_ms, " ".join(parts), ",".join(compiled)])
+		Platform.perf_log("HITCH %.0f ms %s pipelines[%s]" % [frame_time_ms, " ".join(parts), ",".join(compiled)])
 	for name: String in _frame_us:
 		if not _sections.has(name):
 			_sections[name] = FrameStats.new(7200)
 		(_sections[name] as FrameStats).add(_frame_us[name] / 1000.0)
 		_frame_us[name] = 0
+
+
+static func measured_frame_ms(delta: float, elapsed_usec: int) -> float:
+	return maxf(delta * 1000.0, elapsed_usec / 1000.0)
 
 
 ## Adds `usec` (since `Time.get_ticks_usec()` at the start) to this frame's
