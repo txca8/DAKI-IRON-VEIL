@@ -47,8 +47,10 @@ func test_weapons_have_a_far_stand_in() -> void:
 	assert_not_null(far, "stand-in present (tools/bake_weapon_proxies.gd)")
 	if far == null:
 		return
-	assert_eq(near.visibility_range_end, WeaponModels.FAR_RANGE)
-	assert_eq(far.visibility_range_begin, WeaponModels.FAR_RANGE)
+	var detail := str(Settings.video("detail"))
+	var expected_range := float(WeaponModels.FAR_RANGE_BY_DETAIL.get(detail, WeaponModels.FAR_RANGE))
+	assert_eq(near.visibility_range_end, expected_range)
+	assert_eq(far.visibility_range_begin, expected_range)
 	assert_eq(far.transform, near.transform)
 	var tris := func(m: Mesh) -> int: return (m.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 	assert_lt(tris.call(far.mesh), 1600)

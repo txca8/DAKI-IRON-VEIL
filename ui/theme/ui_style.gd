@@ -390,8 +390,11 @@ func _ui_player(volume: float) -> AudioStreamPlayer:
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton and not node.has_meta("silent"):
 		var b := node as BaseButton
-		b.mouse_entered.connect(_hover_sound.bind(b))
-		b.pressed.connect(_click_sound)
+		var hover := _hover_sound.bind(b)
+		if not b.mouse_entered.is_connected(hover):
+			b.mouse_entered.connect(hover)
+		if not b.pressed.is_connected(_click_sound):
+			b.pressed.connect(_click_sound)
 
 
 func _hover_sound(b: BaseButton) -> void:

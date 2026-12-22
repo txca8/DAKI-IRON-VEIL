@@ -589,7 +589,7 @@ func _hold_weapon() -> void:
 	var handle: Vector3 = shoulder + (Basis() if display_pose else aim) * (hold[0] as Vector3)
 	if not display_pose and _weapon_id != &"mag_pistol":
 		var outset := float(TP_HANDLE_OUTSET.get(str(get("character")), 0.0))
-		handle += Vector3(-outset, 0.0, 0.0)
+		handle += Vector3.RIGHT * outset
 	handle -= aim * Vector3.FORWARD * _pull_back(handle, held * (_support_at - _grip_at), aim * Vector3.FORWARD, _max_pull_back())
 	_weapon_local = Transform3D(held, handle - held * _grip_at)
 	if _ik:

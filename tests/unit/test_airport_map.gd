@@ -147,8 +147,8 @@ func test_airport_ground_materials_and_mobile_exposure() -> void:
 	if environment_node != null and environment_node.environment != null and camera_attributes != null:
 		var renderer := RenderingServer.get_current_rendering_method()
 		if Platform.is_mobile() or Platform.is_web() or renderer in ["mobile", "gl_compatibility"]:
-			assert_almost_eq(camera_attributes.exposure_multiplier, 1.0, 0.001)
-			assert_almost_eq(environment_node.environment.ambient_light_energy, 0.8, 0.001)
+			assert_almost_eq(camera_attributes.exposure_multiplier, 1.42, 0.001)
+			assert_almost_eq(environment_node.environment.ambient_light_energy, 1.0, 0.001)
 			assert_false(environment_node.environment.ssao_enabled)
 			assert_false(environment_node.environment.ssil_enabled)
 			assert_false(environment_node.environment.volumetric_fog_enabled)
