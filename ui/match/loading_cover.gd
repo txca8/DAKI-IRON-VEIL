@@ -21,11 +21,14 @@ var _blurb := UiStyle.label("", &"DimLabel")
 var _status := UiStyle.label("LOADING_MAP", &"DimLabel")
 var _percent := UiStyle.label("0%", &"HeaderLabel", HORIZONTAL_ALIGNMENT_RIGHT)
 var _tip := UiStyle.label("", &"", HORIZONTAL_ALIGNMENT_RIGHT)
+var _retry_button := Button.new()
+var _retry_action: Callable
 var _target: float = 0.0
 var _shown: float = 0.0
 var _time: float = 0.0
 var _tip_index: int = 0
 var _stage := Vector2(0.0, 1.0)
+var _load_failed := false
 
 
 func _init() -> void:
@@ -109,6 +112,15 @@ func _init() -> void:
 	_percent.offset_right = -144
 	_percent.offset_bottom = -50
 	root.add_child(_percent)
+	_retry_button.text = tr("LOADING_RETRY")
+	_retry_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_retry_button.offset_left = 72
+	_retry_button.offset_top = -64
+	_retry_button.offset_right = 232
+	_retry_button.offset_bottom = -24
+	_retry_button.visible = false
+	_retry_button.pressed.connect(_on_retry_pressed)
+	root.add_child(_retry_button)
 	_tip_index = randi() % TIPS.size()
 	_show_tip()
 	if MatchConfig.pending != null:
@@ -140,11 +152,39 @@ func show_slow_note() -> void:
 	_status.text = tr("LOADING_FIRST_RUN")
 
 
+func show_load_error(retry_action: Callable) -> void:
+	_load_failed = true
+	_status.text = tr("LOADING_FAILED")
+	_percent.text = ""
+	_retry_action = retry_action
+	_retry_button.visible = retry_action.is_valid()
+
+
+func begin_load() -> void:
+	_load_failed = false
+	_status.text = tr("LOADING_MAP")
+	_percent.text = "0%"
+	_retry_button.hide()
+	_retry_action = Callable()
+	_target = 0.0
+	_shown = 0.0
+
+
+func _on_retry_pressed() -> void:
+	if not _retry_action.is_valid():
+		return
+	var retry := _retry_action
+	_retry_action = Callable()
+	begin_load()
+	retry.call()
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	# Ease towards the target, never quite resting short of it.
 	_shown = minf(_target, _shown + maxf((_target - _shown) * delta * 6.0, delta * 0.05))
-	_percent.text = "%d%%" % floori(_shown * 100.0)
+	if not _load_failed:
+		_percent.text = "%d%%" % floori(_shown * 100.0)
 	# A slow push-in on the map art.
 	var s := 1.0 + 0.04 * sin(_time * 0.12)
 	_art.pivot_offset = _art.size * 0.5
@@ -188,6 +228,11 @@ static func change_scene(tree: SceneTree, scene: String) -> void:
 	if cover == null:
 		cover = LoadingCover.new()
 		tree.root.add_child(cover)
+	await _change_scene_with_cover(tree, scene, cover)
+
+
+static func _change_scene_with_cover(tree: SceneTree, scene: String, cover: LoadingCover) -> void:
+	cover.begin_load()
 	await tree.process_frame
 	tree.root.disable_3d = true
 	await tree.process_frame
@@ -196,11 +241,14 @@ static func change_scene(tree: SceneTree, scene: String) -> void:
 	var preload_error := await MatchPreload.run(tree, MatchPreload.paths(map_id), cover.set_progress)
 	if not preload_error.is_empty():
 		tree.root.disable_3d = false
-		cover.queue_free()
+		cover.show_load_error(func() -> void: _change_scene_with_cover(tree, scene, cover))
 		return
 	cover.stage(PRELOAD_SHARE, 1.0)
 	tree.root.disable_3d = false
-	tree.change_scene_to_file(scene)
+	var error := tree.change_scene_to_file(scene)
+	if error != OK:
+		Log.e("loading", "could not change to match scene %s: %s" % [scene, error_string(error)])
+		cover.show_load_error(func() -> void: _change_scene_with_cover(tree, scene, cover))
 
 
 ## The cover a menu put up, moved under `owner` (freed with it), or a new one.

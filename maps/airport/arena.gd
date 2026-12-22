@@ -1,3 +1,4 @@
+class_name AirportArena
 extends Node3D
 ## Presentation half of Chateau Mirelle: builds instanced detail, hides baked lights.
 @export var nav_region: NavigationRegion3D
@@ -20,15 +21,23 @@ var _gov_clock := 0.0
 var _gov_calm := 0.0
 
 
+static func governor_enabled_for(renderer: String, mobile: bool, web: bool) -> bool:
+	return mobile or web or renderer == "mobile"
+
+
+static func governor_target_fps(refresh_rate: float, fps_cap: int) -> float:
+	var target := clampf(refresh_rate if refresh_rate > 0.0 else 60.0, 30.0, 60.0)
+	return minf(target, float(fps_cap)) if fps_cap > 0 else target
+
+
 func _ready() -> void:
 	var renderer := RenderingServer.get_current_rendering_method()
-	var mobile := Platform.is_mobile() or Platform.is_web()
 	var detail := str(Settings.video("detail"))
 	var reach_scale := float(BATCH_REACH_SCALE.get(detail, 1.0))
 	var small_prop_reach := float(SMALL_PROP_REACH.get(detail, 88.0))
 	var shadows_enabled := bool(Settings.video("shadows"))
 	_gov_max = get_viewport().scaling_3d_scale
-	set_process(mobile)
+	set_process(governor_enabled_for(renderer, Platform.is_mobile(), Platform.is_web()))
 	for batch in instance_batches:
 		var reach: float = float(batch[5]) * reach_scale
 		var transforms:PackedFloat32Array=batch[3]
@@ -114,7 +123,7 @@ func _process(delta: float) -> void:
 		return
 	_gov_clock = 0.0
 	var refresh := DisplayServer.screen_get_refresh_rate()
-	var target := clampf(refresh if refresh > 0.0 else 60.0, 30.0, 60.0)
+	var target := governor_target_fps(refresh, int(Settings.video("fps_cap")))
 	var fps := Engine.get_frames_per_second()
 	var vp := get_viewport()
 	if fps < target * 0.9:

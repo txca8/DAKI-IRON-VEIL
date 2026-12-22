@@ -154,3 +154,21 @@ func test_airport_ground_materials_and_mobile_exposure() -> void:
 			assert_false(environment_node.environment.volumetric_fog_enabled)
 		MapDetail.apply(presentation, "airport", "high")
 		assert_almost_eq(environment_node.environment.tonemap_exposure, Maps.LIST.airport.exposure, 0.001)
+
+
+func test_governor_tracks_mobile_renderer_on_desktop() -> void:
+	assert_true(AirportArena.governor_enabled_for("mobile", false, false))
+	assert_false(AirportArena.governor_enabled_for("forward_plus", false, false))
+	assert_true(AirportArena.governor_enabled_for("forward_plus", true, false))
+	assert_true(AirportArena.governor_enabled_for("gl_compatibility", false, true))
+	assert_eq(AirportArena.governor_target_fps(120.0, 30), 30.0)
+	assert_eq(AirportArena.governor_target_fps(120.0, 90), 60.0)
+	assert_eq(AirportArena.governor_target_fps(0.0, 0), 60.0)
+
+
+func test_airport_detail_ranges_keep_quality_tiers_ordered() -> void:
+	assert_eq(AirportArena.SMALL_PROP_REACH.low, 38.0)
+	assert_eq(AirportArena.SMALL_PROP_REACH.medium, 58.0)
+	assert_eq(AirportArena.SMALL_PROP_REACH.high, 88.0)
+	assert_lt(AirportArena.BATCH_REACH_SCALE.low, AirportArena.BATCH_REACH_SCALE.medium)
+	assert_lt(AirportArena.BATCH_REACH_SCALE.medium, AirportArena.BATCH_REACH_SCALE.high)
