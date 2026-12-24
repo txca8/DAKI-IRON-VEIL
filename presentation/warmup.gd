@@ -85,15 +85,22 @@ func _exit_tree() -> void:
 ## compiled). Reflection probes come last, so they capture the whole map.
 func _reveal(camera: Camera3D) -> void:
 	var root := get_parent()
-	var groups: Dictionary = {}  # material set -> [[geometry, its layers]]
+	var held_geometry: Array = []
+	var pending: Array = []
+	var sampled: Dictionary = {}  # exact mesh/material/render variant -> one representative
 	var bounds := AABB()
 	for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
 		if (g.layers & ~HOLD_LAYER) == 0 or not g.is_visible_in_tree():
 			continue
+		var held := [g, g.layers]
+		held_geometry.append(held)
 		var key := _materials_of(g)
-		if not groups.has(key):
-			groups[key] = []
-		groups[key].append([g, g.layers])
+		# Identical mesh resources with identical active materials and render
+		# state use the same shader pipeline. Compile that variant once, not
+		# once for every placed copy across the map.
+		if not sampled.has(key):
+			sampled[key] = true
+			pending.append(held)
 		g.layers = HOLD_LAYER
 		var box := g.global_transform * g.get_aabb()
 		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
@@ -107,36 +114,40 @@ func _reveal(camera: Camera3D) -> void:
 	overview.make_current()
 	get_viewport().disable_3d = false
 	_hid_3d = false
-	# Reveal individual geometry instances, not whole material groups. A
-	# material can be shared by hundreds of map pieces; revealing the entire
-	# group in one frame caused a long first-frame pipeline compile on phones
-	# and left the loading cover apparently frozen around 30%.
-	var pending: Array = []
-	for group: Array in groups.values():
-		for held: Array in group:
-			pending.append(held)
+	# Airport contains thousands of placed geometry instances. Re-drawing every
+	# copy is redundant: a pipeline is keyed by mesh layout, material and render
+	# state, not by the object's world transform. Draw one representative of
+	# each exact variant, then hide it again so prior samples do not accumulate
+	# into an increasingly expensive full-map draw during warm-up.
 	var total := maxi(pending.size(), 1)
 	var batch := 1
 	var cold := false
 	progress.emit(0.0)
 	while not pending.is_empty():
 		var count := mini(batch, pending.size())
-		for i in count:
-			var held: Array = pending[i]
+		var active_batch: Array = pending.slice(0, count)
+		for held: Array in active_batch:
 			if is_instance_valid(held[0]):
 				(held[0] as GeometryInstance3D).layers = held[1]
 		pending = pending.slice(count)
-		progress.emit(0.85 * (1.0 - float(pending.size()) / total))
 		var started := Time.get_ticks_msec()
-		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		for held: Array in active_batch:
+			if is_instance_valid(held[0]):
+				(held[0] as GeometryInstance3D).layers = HOLD_LAYER
 		if Time.get_ticks_msec() - started >= QUICK_MS and not cold:
-			cold = true  # a cold cache: keep each reveal to one geometry per frame
+			cold = true
 			slow.emit()
+		progress.emit(0.85 * (1.0 - float(pending.size()) / total))
 		batch = 1 if cold else mini(batch * 2, 8)
+	# Restore every map object together only after the pipeline samples finish.
+	for held: Array in held_geometry:
+		if is_instance_valid(held[0]):
+			(held[0] as GeometryInstance3D).layers = held[1]
 	for probe in probes:
 		if is_instance_valid(probe):
 			probe.visible = true
-	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
 	camera.make_current()
 	overview.queue_free()
 	progress.emit(0.88)
@@ -159,12 +170,30 @@ static func _overview(bounds: AABB, cull_mask: int) -> Camera3D:
 
 ## What a geometry draws with: geometries sharing one compile together.
 static func _materials_of(g: GeometryInstance3D) -> String:
-	var parts := PackedStringArray([g.get_class(), str(g.material_override.get_instance_id() if g.material_override else 0)])
-	var mi := g as MeshInstance3D
-	if mi != null and mi.mesh != null:
-		for i in mi.mesh.get_surface_count():
-			var m := mi.get_active_material(i)
-			parts.append(str(m.get_instance_id() if m else 0))
+	var parts := PackedStringArray([
+		g.get_class(),
+		str(g.material_override.get_instance_id() if g.material_override else 0),
+		str(g.cast_shadow),
+		str(g.gi_mode),
+		str(g.visibility_range_fade_mode)
+	])
+	var mesh: Mesh
+	if g is MeshInstance3D:
+		mesh = (g as MeshInstance3D).mesh
+	elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
+		mesh = (g as MultiMeshInstance3D).multimesh.mesh
+	if mesh != null:
+		parts.append(str(mesh.get_instance_id()))
+		for i in mesh.get_surface_count():
+			parts.append(str(mesh.surface_get_format(i)))
+			var material: Material
+			if g is MeshInstance3D:
+				material = (g as MeshInstance3D).get_active_material(i)
+			elif g.material_override != null:
+				material = g.material_override
+			else:
+				material = mesh.surface_get_material(i)
+			parts.append(str(material.get_instance_id() if material else 0))
 	return ",".join(parts)
 
 
