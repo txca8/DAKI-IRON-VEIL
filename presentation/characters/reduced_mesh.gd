@@ -51,7 +51,7 @@ static func preserve_bone_regions(arrays: Array, lods: Array, skin: Skin, bone_n
 	var full_indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
 	if vertices.is_empty() or bones.is_empty() or weights.is_empty() or full_indices.is_empty():
 		return lods
-	var stride := weights.size() / vertices.size()
+	var stride := int(weights.size() / vertices.size())
 	if (stride != 4 and stride != 8) or bones.size() != weights.size():
 		return lods
 	var protected_binds: Dictionary = {}
