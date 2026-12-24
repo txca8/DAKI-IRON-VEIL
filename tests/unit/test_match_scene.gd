@@ -18,7 +18,8 @@ func after_each() -> void:
 
 func test_offline_match_runs_with_dummies() -> void:
 	var m := _spawn(MatchConfig.make(MatchConfig.Mode.OFFLINE, "Solo", 3))
-	await wait_seconds(1.0)
+	await wait_until(func() -> bool: return m._started and m.server != null, 10.0)
+	assert_true(m._started, "offline match session started")
 	assert_not_null(m.server)
 	assert_false(m.server.networked, "offline runs without networking")
 	assert_eq(m.server.world.players.size(), 4)
@@ -31,7 +32,8 @@ func test_host_and_client_see_each_other() -> void:
 	var host_cfg := MatchConfig.make(MatchConfig.Mode.HOST, "Hoster", 2)
 	host_cfg.port = SimHarness.free_udp_port()
 	var host := _spawn(host_cfg)
-	await wait_seconds(0.3)
+	await wait_until(func() -> bool: return host._started and host.server != null and host.server.networked, 10.0)
+	assert_true(host._started, "host session started")
 	assert_true(host.server.networked)
 	var join_cfg := MatchConfig.make(MatchConfig.Mode.JOIN, "Joiner", 0, "127.0.0.1")
 	join_cfg.port = host_cfg.port
@@ -56,7 +58,8 @@ func test_leaving_a_hosted_match_asks_first() -> void:
 	var cfg := MatchConfig.make(MatchConfig.Mode.HOST, "Hoster", 1)
 	cfg.port = SimHarness.free_udp_port()
 	var m := _spawn(cfg)
-	await wait_seconds(0.3)
+	await wait_until(func() -> bool: return m._started and m.server != null and m.server.networked, 10.0)
+	assert_true(m._started, "host session started")
 	m._set_paused(true)
 	m._ask_leave()
 	assert_true(m._confirm_panel.visible, "the confirmation opens")
