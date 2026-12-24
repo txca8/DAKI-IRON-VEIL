@@ -499,6 +499,7 @@ func _advance(delta: float) -> void:
 	_anim_dt = 0.0
 	if not _ik:
 		_hold_weapon()  # the modifier is off: just aim the weapon
+		_level_head()  # the modifier is off too: preserve aim-facing head at far LOD
 		_place_weapon()
 
 
