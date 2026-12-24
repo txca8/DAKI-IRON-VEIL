@@ -1258,6 +1258,10 @@ func _update_banner() -> void:
 
 
 func _handle_event(e: Dictionary) -> void:
+	# Events are only valid after the match session has been created. Keep
+	# early/manual events from dereferencing a missing server or client.
+	if server == null and client == null:
+		return
 	if not effects.first_time(e):
 		return
 	_track_tally(e)
