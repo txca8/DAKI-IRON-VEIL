@@ -70,7 +70,7 @@ const MESHY_GRIP_SCALE := 2.0  ## a touch smaller than ArmoredRig: slimmer hands
 const FP_FORWARD := {"spacer": 0.05}
 ## Third person: the slim characters bring a long gun back a little for the
 ## left hand to reach its fore-end (ArmoredRig.MAX_PULL_BACK, metres).
-const PULL_BACK := {"operative": 0.04, "spacer": 0.035}
+const PULL_BACK := {"operative": 0.16, "spacer": 0.16}
 ## First person: the Spacer's long, spiked glove fingers stood out past the
 ## weapon even closed; its hands are drawn smaller still
 ## (ArmoredRig.FP_HAND_SCALE).
