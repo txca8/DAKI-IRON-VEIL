@@ -203,7 +203,6 @@ static func _materials_of(g: GeometryInstance3D) -> String:
 	if mesh != null:
 		parts.append(str(mesh.get_instance_id()))
 		for i in mesh.get_surface_count():
-			parts.append(str(mesh.surface_get_format(i)))
 			var material: Material
 			if g is MeshInstance3D:
 				material = (g as MeshInstance3D).get_active_material(i)
