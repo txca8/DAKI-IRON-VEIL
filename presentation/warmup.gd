@@ -171,7 +171,7 @@ func _reveal(camera: Camera3D) -> void:
 			probe.visible = true
 	camera.make_current()
 	overview.queue_free()
-	await RenderingServer.frame_post_draw
+	await _wait_for_render_frame()
 	progress.emit(0.85)
 
 
