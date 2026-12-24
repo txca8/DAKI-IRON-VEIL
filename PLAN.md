@@ -22,7 +22,7 @@
 | Movement | Sprint, slide, double-jump, mantle (wall-run was dropped in revision 5). No portals/abilities. **Players block each other** (added after 0.9.1, §3.2: the server pushes overlapping players apart; clients predict it against the players they see) |
 | Health | Shield + health, both regenerate (§2.2) |
 | Weapons | Loadout (primary + sidearm + grenades) + power weapons at fixed map spots (§2.3) |
-| Art | Stylized low-poly sci-fi with baked lighting; CC0-first assets under a written license policy (§4) |
+| Art | **High-detail / Realistic Military Sci-Fi**, with physically based materials, detailed geometry and surfaces, cinematic lighting, and platform-scaled rendering; CC0-first assets under a written license policy (§4) |
 | Test devices | **For now: the devices already on hand**: Xiaomi Mi 11X (Snapdragon 870 / Adreno 650, 120 Hz) + the dev Linux PC (+ a second device if available). A min-spec phone and an iGPU laptop are required before the public Play release (§3.10) |
 | Distribution | PC builds + Android now; Google Play later (signed AAB built from M0 onward) |
 | Persistence | Local profile: name, settings, stats, XP, cosmetic unlocks (§3.13) |
