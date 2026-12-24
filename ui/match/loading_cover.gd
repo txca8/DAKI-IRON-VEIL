@@ -181,8 +181,10 @@ func _on_retry_pressed() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# Ease towards the target, never quite resting short of it.
-	_shown = minf(_target, _shown + maxf((_target - _shown) * delta * 6.0, delta * 0.05))
+	# The bar represents completed work, not an animated estimate. Do not
+	# ease behind the real loader progress: the match-start gate waits for the
+	# final 100% frame to be presented.
+	_shown = _target
 	if not _load_failed:
 		_percent.text = "%d%%" % floori(_shown * 100.0)
 	# A slow push-in on the map art.
