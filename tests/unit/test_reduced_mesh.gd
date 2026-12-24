@@ -4,6 +4,33 @@ extends GutTest
 ## character screen keep the full mesh.
 
 
+func test_protected_head_triangles_survive_skinned_lods() -> void:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(0, 2, 0), Vector3(1, 2, 0), Vector3(0, 3, 0),
+		Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(0, 1, 0)
+	])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 3, 4, 5])
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for vertex in 6:
+		bones.append(0 if vertex < 3 else 1)
+		bones.append_array(PackedInt32Array([0, 0, 0]))
+		weights.append(1.0)
+		weights.append_array(PackedFloat32Array([0.0, 0.0, 0.0]))
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var skin := Skin.new()
+	skin.add_named_bind("Head", Transform3D.IDENTITY)
+	skin.add_named_bind("Hips", Transform3D.IDENTITY)
+	var lods: Array = [[12.0, PackedInt32Array([3, 4, 5])]]
+	var preserved := ReducedMesh.preserve_bone_regions(arrays, lods, skin, PackedStringArray(["Head", "neck"]))
+	assert_eq(preserved.size(), 1)
+	assert_eq(preserved[0][1], PackedInt32Array([3, 4, 5, 0, 1, 2]),
+			"keep the simplified body triangle and restore the original head triangle")
+
+
 func test_compact_keeps_only_used_vertices() -> void:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
