@@ -1058,6 +1058,13 @@ func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float
 	var shoulder := to_rig * (_skeleton.get_bone_global_pose(_arms[1][3]) * (rests[3] as Vector3))
 	var unit := to_rig.affine_inverse().basis.get_scale().x
 	var reach: float = (rests[4] + rests[5]) * SUPPORT_REACH / unit
+	# The fore-end marker is where the palm should sit, not the wrist. The
+	# support wrist is offset from it by the palm centre; include that offset
+	# in the reach calculation or _within_reach has to pull the wrist off the
+	# weapon line on slim rigs.
+	var fp := _fp_hand()
+	if not fp.is_empty() and not HOLDS.has(_weapon_id) and fp.size() > 4:
+		reach = maxf(reach - (fp[4] as Vector3).length() * _hand_scale / unit, 0.01)
 	# Least t >= 0 with |handle + support - t forward - shoulder| <= reach.
 	var f := handle + support - shoulder
 	var b := -2.0 * f.dot(forward)
