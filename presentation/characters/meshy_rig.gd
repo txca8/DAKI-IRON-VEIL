@@ -324,6 +324,16 @@ func _arm_chains() -> Array:
 	return [["RightArm", "RightForeArm", "RightHand"], ["LeftArm", "LeftForeArm", "LeftHand"]]
 
 
+## Meshy characters keep their native Mixamo bone names; map the directional
+## gait generator to those actual bones instead of ArmoredRig's mannequin names.
+func _leg_bones() -> Dictionary:
+	return {
+		"hips": "Hips",
+		"legs": [["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase"],
+				["RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]],
+	}
+
+
 func _chest_bone() -> String:
 	return "Spine"
 
