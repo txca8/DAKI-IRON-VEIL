@@ -30,7 +30,11 @@ func test_offline_match_follows_a_bot_and_switches() -> void:
 	MatchConfig.pending = config
 	var m := MATCH.instantiate()
 	add_child_autofree(m)
-	await wait_until(func() -> bool: return m._started and m.server != null and m.spectating(), 10.0)
+	await wait_until(func() -> bool:
+		return m._started and m.server != null and m.spectating() and m._spec_target != 0 \
+				and m.server.world.players.has(m._spec_target) and m.server.bots.has(m._spec_target) \
+				and m._visuals.size() >= 3,
+			10.0)
 	assert_true(m._started, "spectator session started")
 	assert_true(m.spectating())
 	assert_eq(m.server.world.players.size(), 4, "1 + 3 bots, all bots")
