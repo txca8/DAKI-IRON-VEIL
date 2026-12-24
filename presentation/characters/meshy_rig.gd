@@ -53,7 +53,7 @@ const SAMPLE_FPS := 30.0
 ## trigger), the left cups the fore-end.
 const GRIP_CURL := {"Thumb": [15.0, 30.0, 25.0], "Index": [25.0, 50.0, 35.0], "Middle": [70.0, 80.0, 50.0],
 		"Ring": [75.0, 80.0, 50.0], "Pinky": [80.0, 80.0, 50.0]}
-const SUPPORT_CURL := {"Thumb": [10.0, 20.0, 15.0], "Index": [35.0, 40.0, 25.0], "Middle": [40.0, 45.0, 30.0],
+const SUPPORT_CURL := {"Thumb": [16.0, 28.0, 20.0], "Index": [48.0, 56.0, 36.0], "Middle": [56.0, 62.0, 42.0],
 		"Ring": [45.0, 45.0, 30.0], "Pinky": [50.0, 45.0, 30.0]}
 ## First person the left hand cradles the fore-end from below
 ## (ArmoredRig.FP_SUPPORT_PALM): its fingers close further, round the far
@@ -70,7 +70,7 @@ const MESHY_GRIP_SCALE := 2.0  ## a touch smaller than ArmoredRig: slimmer hands
 const FP_FORWARD := {"spacer": 0.05}
 ## Third person: the slim characters bring a long gun back a little for the
 ## left hand to reach its fore-end (ArmoredRig.MAX_PULL_BACK, metres).
-const PULL_BACK := {"operative": 0.06, "spacer": 0.06}
+const PULL_BACK := {"operative": 0.04, "spacer": 0.035}
 ## First person: the Spacer's long, spiked glove fingers stood out past the
 ## weapon even closed; its hands are drawn smaller still
 ## (ArmoredRig.FP_HAND_SCALE).
@@ -316,7 +316,8 @@ func _grip_local() -> Transform3D:
 func _fp_hand() -> Array:
 	var h := _hand_frame(_skeleton, "Right")
 	var l := _hand_frame(_skeleton, "Left")
-	return [h.y, h.z, h * FP_PALM_CENTRE * (0.01 if MIXAMO.has(character) else 1.0), Basis(-l.x, l.y, l.z)]
+	var scale := 0.01 if MIXAMO.has(character) else 1.0
+	return [h.y, h.z, h * FP_PALM_CENTRE * scale, Basis(-l.x, l.y, l.z), l * FP_PALM_CENTRE * scale]
 
 
 func _arm_chains() -> Array:
