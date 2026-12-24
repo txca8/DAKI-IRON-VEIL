@@ -497,6 +497,10 @@ func _advance(delta: float) -> void:
 		return
 	_tree.advance(_anim_dt)
 	_anim_dt = 0.0
+	# AnimationTree updates bone poses before the Skeleton3D's deferred transform pass.
+	# Far LOD reads the animated hand immediately to anchor the weapon, so flush
+	# the skeleton here rather than using the previous frame's cached bone globals.
+	_skeleton.force_update_all_bone_transforms()
 	if not _ik:
 		_hold_weapon()  # the modifier is off: just aim the weapon
 		_level_head()  # the modifier is off too: preserve aim-facing head at far LOD
