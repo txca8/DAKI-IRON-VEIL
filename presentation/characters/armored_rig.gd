@@ -804,7 +804,10 @@ func _hold_weapon() -> void:
 	if _weapon_node == null or not _tree.active or not is_inside_tree():
 		return  # first person poses the arms itself (pose_first_person)
 	if display_pose:
-		# Lobby stance: reset the idle pose, then spread the thighs slightly.
+		# Lobby stance: start from the rig's neutral upper body and a relaxed,
+		# slightly widened leg stance. The same two-arm IK used in a live match
+		# then places both hands on the weapon; never leave the lobby weapon
+		# attached to the right hand while the arms remain in the idle clip.
 		for bone_name: String in ["Hips", "Spine02", "Spine01", "Spine", "neck", "Head",
 				"LeftShoulder", "RightShoulder", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase",
 				"RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]:
@@ -821,9 +824,9 @@ func _hold_weapon() -> void:
 			var spread := Basis(Vector3.BACK, leg[1]) * _skeleton.get_bone_global_pose(thigh).basis
 			_skeleton.set_bone_pose_rotation(thigh, (_skeleton.get_bone_global_pose(
 					_skeleton.get_bone_parent(thigh)).basis.inverse() * spread).get_rotation_quaternion())
-	
-		_place_weapon()
-		return
+		var lobby_offset: Vector3 = LOBBY_HOLDS.get(str(get("character")), SHOULDER_TO_HANDLE)
+		_hold_offset = lobby_offset
+		_hold_blade = BLADE
 	var target_hold: Array = HOLDS.get(_weapon_id, [SHOULDER_TO_HANDLE, BLADE])
 	if not _hold_ready:
 		_hold_offset = target_hold[0]
