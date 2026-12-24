@@ -455,6 +455,8 @@ func _cache_bones() -> void:
 	for b: int in _b_spine:
 		_spine_rests.append(sk.get_bone_global_rest(b).basis.orthonormalized())
 	_b_head = sk.find_bone("Head")
+	if _b_head < 0:
+		_b_head = sk.find_bone("head")
 	_b_head_parent = sk.get_bone_parent(_b_head)
 	if _b_head >= 0:
 		_head_rest = sk.get_bone_global_rest(_b_head).basis.orthonormalized()
@@ -862,12 +864,14 @@ func _hold_weapon() -> void:
 	if sw > 0.001 or sprint > 0.001:
 		aim = aim * Basis.from_euler(Vector3(-0.42 * sw - 0.14 * sprint, 0.32 * sw + 0.34 * sprint, 0.18 * sw))
 	var held := aim.scaled_local(Vector3.ONE * _grip_scale())
-	var offset := _hold_offset + RECOIL_KICK * _recoil \
-			+ Vector3(-0.03, -0.10, 0.05) * sw + Vector3(-0.04, -0.05, 0.02) * sprint
+	var offset := _hold_offset + Vector3(-0.03, -0.10, 0.05) * sw 			+ Vector3(-0.04, -0.05, 0.02) * sprint
 	var handle: Vector3 = shoulder + Basis(Vector3.RIGHT, _look_pitch) * offset
 	if _weapon_id != &"mag_pistol":
 		handle += Vector3.RIGHT * float(TP_HANDLE_OUTSET.get(str(get("character")), 0.0))
 	handle -= aim * Vector3.FORWARD * _pull_back(handle, held * (_support_at - _grip_at), aim * Vector3.FORWARD, _max_pull_back())
+	# Apply the firing impulse after reach compensation so the support-arm
+	# solver cannot cancel the weapon's backward kick.
+	handle += aim * RECOIL_KICK * _recoil
 	_weapon_local = Transform3D(held, handle - held * _grip_at)
 	_pose_arms(_weapon_local, handle, _weapon_local * _support_at)
 
@@ -905,8 +909,12 @@ func hold_model(w: Node3D) -> void:
 	# barrel where the player looks.
 	add_child(w)
 	_weapon_node = w
-	_grip_at = (w.get_node("Grip") as Node3D).position
-	_support_at = (w.get_node("Support") as Node3D).position
+	# Markers may be nested under transformed weapon nodes. Cache their full
+	# positions in weapon-root space, not just their immediate-parent offsets.
+	var grip_marker := w.get_node("Grip") as Node3D
+	var support_marker := w.get_node("Support") as Node3D
+	_grip_at = w.to_local(grip_marker.global_position)
+	_support_at = w.to_local(support_marker.global_position)
 	# Compute an immediate valid placement so the new weapon never flashes at
 	# the origin or at the previous weapon's hold for a frame.
 	if _tree != null and _tree.active and is_inside_tree():
