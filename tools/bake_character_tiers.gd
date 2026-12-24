@@ -39,13 +39,16 @@ func _init() -> void:
 func _bake(c: String) -> bool:
 	var dir := MeshyRig.DIR + c + "/"
 	var full: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
+	var skin: Skin = load(MeshyRig.finger_skin_path(c))
 	var base := full.surface_get_material(0) as StandardMaterial3D
 	var sources := {"albedo": base.albedo_texture.resource_path, "mr": base.metallic_texture.resource_path,
 			"normal": base.normal_texture.resource_path}
-	# Meshes: the full one without its material, and two reductions.
+	# Meshes: the full one without its material, and two reductions. Keep the
+	# head/neck triangles intact in both reduced tiers; only the remaining
+	# geometry is simplified for the mobile presets.
 	_save(_without_materials(full), MeshyRig.tier_mesh_path(c, "high"))
-	_save(ReducedMesh.build(full, 1), MeshyRig.tier_mesh_path(c, "medium"))
-	_save(ReducedMesh.build(full, 2), MeshyRig.tier_mesh_path(c, "low"))
+	_save(ReducedMesh.build(full, 1, skin), MeshyRig.tier_mesh_path(c, "medium"))
+	_save(ReducedMesh.build(full, 2, skin), MeshyRig.tier_mesh_path(c, "low"))
 	_save_rig_scene(c)
 	# Textures.
 	var pending := false
