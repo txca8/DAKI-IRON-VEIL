@@ -479,8 +479,8 @@ func _cache_bones() -> void:
 
 
 ## Animation detail, for characters far away or off screen (PlayerVisual):
-## `ik` off leaves the arms and head in the clips' pose (the HoldWeapon
-## modifier is off; the weapon still follows the aim); the tree advances
+## `ik` off leaves the arms in the clips' pose and uses the modifier's
+## lightweight hand-anchored weapon placement; the tree advances
 ## every `anim_every` frames (0: paused), `phase` spreading those frames
 ## across characters.
 func set_detail(ik: bool, anim_every: int, phase: int = 0) -> void:
@@ -488,7 +488,9 @@ func set_detail(ik: bool, anim_every: int, phase: int = 0) -> void:
 	_anim_every = anim_every
 	_anim_phase = phase
 	if _hold != null:
-		_hold.active = ik
+		# The modifier must still run at far LOD to keep the weapon attached
+		# to the animated hand. _hold_weapon skips the full arm IK when _ik is false.
+		_hold.active = true
 
 
 func _advance(delta: float) -> void:
@@ -502,8 +504,8 @@ func _advance(delta: float) -> void:
 	# the skeleton here rather than using the previous frame's cached bone globals.
 	_skeleton.force_update_all_bone_transforms()
 	if not _ik:
-		_hold_weapon()  # the modifier is off: just aim the weapon
-		_level_head()  # the modifier is off too: preserve aim-facing head at far LOD
+		_hold_weapon()  # keep far-LOD weapon placement current between modifier passes
+		_level_head()
 		_place_weapon()
 
 
