@@ -35,6 +35,20 @@ runs:
       shell: bash
       run: bash tools/ci_version.sh
 
+    # The official Sentry addon ships prebuilt platform binaries. Keep it
+    # out of Git/LFS and cache the checksum-verified upstream package.
+    - name: Cache Sentry Godot SDK
+      id: cache-sentry
+      uses: actions/cache@v6
+      with:
+        path: addons/sentry
+        key: sentry-godot-2.6.1-v1
+
+    - name: Install Sentry Godot SDK
+      if: steps.cache-sentry.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash tools/install_sentry_godot.sh
+
     - name: Cache Godot
       id: cache-godot
       uses: actions/cache@v6
