@@ -1,5 +1,31 @@
 # IONFALL: Project Plan
 
+## Current project status — V1.0.01 direction
+
+This plan describes an existing, advanced game. It is **not** a greenfield production plan and must not be interpreted as permission to rebuild the project from scratch.
+
+The repository audit identified substantial existing systems and content, including:
+- Four existing maps: Station, Spire, Foundry and Airport, each with gameplay/presentation scene separation.
+- Existing character and weapon presentation pipelines, including Meshy character/weapon assets, rigging, animation, grip configuration and quality/LOD handling.
+- Existing match, simulation, presentation, diagnostics, adaptive-quality, loading and multiplayer systems.
+- Existing LAN and EOS-based online paths, bots, multiple match modes and spectator functionality.
+
+### V1.0.01 development direction
+
+The next visual-development cycle targets **High-Detail / Realistic Military Sci-Fi** while preserving the current game's identity, gameplay, map layouts and existing content:
+1. Audit and refine existing character models, armor, rigs, hand poses, weapon grips and combat animations.
+2. Upgrade existing weapons and equipment with detailed geometry, attachments, realistic PBR materials and improved handling presentation.
+3. Improve the four existing environments through architectural detail, surface quality, wear, lighting, shadows, reflections and atmosphere—without changing map size or core layout.
+4. Establish consistent PBR material standards and realistic lighting/VFX/audio presentation.
+5. Review quality tiers and platform-specific asset handling so Android, Windows and Linux retain the same art direction with measured scalability.
+6. Polish UI and application presentation, including the adaptive icon and map-thumbnail issues identified in the audit.
+7. Run a focused QA pass across existing gameplay, maps, assets and platform paths.
+
+These are planned targets, not completed features. Source inspection did not verify final rendered visual quality, and there is no current representative Android/PC performance baseline. Do not claim visual parity, FPS, thermal behavior or platform support without fresh rendered and device-level verification. Web remains deferred and must not consume resources ahead of the primary Android, Windows and Linux targets.
+
+**Preservation rules:** do not rebuild existing systems, redesign or resize maps, remove original assets, or make unrelated gameplay/Lobby/boot changes as part of this art-direction work. Any asset replacement or risky architectural change requires explicit approval.
+
+
 **Premise:** in orbit above a ruined Earth, the Ion Trials pit soldiers against each other in hard-light arenas aboard a research station. Combatants "fall" into each round as ion-charged teleports, which is also the in-game respawn effect.
 
 **Plan status:** revision 5 (2026-10-23): the owner dropped all further dedicated-server work (M7: `server.cfg`, rotation, admin console, Manager, systemd/Docker), our own hosted servers (O1–O4), gamepad support and wall-run; the existing LAN dedicated server ships as is. Revision 4 (2026-10-22): M0–M4 done; internet play (player-hosted over Epic Online Services), the multiplayer lobby and the menu and touch-control redesigns were added after M4 (§6 "Post-M4"); M5 slimmed to what v1.0 needs (§3.5.2, §6). Revision 3 addressed both Codex reviews: the original findings (C1–C2, H1–H19, M1–M17, L1–L3) and the re-review findings (NH1–NH14, NM1–NM10, NL1–NL2). Numbers marked *(provisional)* are starting points that get measured and fixed during the vertical slice (M1). Milestones have no time estimates until M1 is finished (§6).
@@ -22,7 +48,7 @@
 | Movement | Sprint, slide, double-jump, mantle (wall-run was dropped in revision 5). No portals/abilities. **Players block each other** (added after 0.9.1, §3.2: the server pushes overlapping players apart; clients predict it against the players they see) |
 | Health | Shield + health, both regenerate (§2.2) |
 | Weapons | Loadout (primary + sidearm + grenades) + power weapons at fixed map spots (§2.3) |
-| Art | Stylized low-poly sci-fi with baked lighting; CC0-first assets under a written license policy (§4) |
+| Art | High-Detail / Realistic Military Sci-Fi; detailed geometry, consistent PBR materials and cinematic lighting with measured platform-scaled rendering; CC0-first assets under a written license policy (§4) |
 | Test devices | **For now: the devices already on hand**: Xiaomi Mi 11X (Snapdragon 870 / Adreno 650, 120 Hz) + the dev Linux PC (+ a second device if available). A min-spec phone and an iGPU laptop are required before the public Play release (§3.10) |
 | Distribution | PC builds + Android now; Google Play later (signed AAB built from M0 onward) |
 | Persistence | Local profile: name, settings, stats, XP, cosmetic unlocks (§3.13) |
