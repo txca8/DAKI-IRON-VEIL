@@ -152,11 +152,16 @@ func _ready() -> void:
 	Log.i("match", "map %s loaded in %d ms (detail %s)" % [config.map, Time.get_ticks_msec() - load_start,
 			MeshyRig.current_tier()])
 	audio.caption.connect(hud.show_caption)
+	var warmup: Warmup
 	if not Platform.user_args.has("--no-warmup"):  # dev: cold-start comparison
-		_warm_up()
+		warmup = _warm_up()
 	else:
 		LoadingCover.take(self, config).queue_free()
 		MatchPreload.release()
+	# Do not create/start the server or connect a client until every warm-up
+	# pipeline has been drawn and the 100% cover frame has actually rendered.
+	if warmup != null:
+		await warmup.finished
 	get_tree().root.get_window().focus_exited.connect(_on_focus_lost)
 	Diagnostics.net_info = _net_info
 	if Platform.user_args.has("--aa-bench"):  # dev: MSAA vs FXAA on the device (AaBench)
@@ -376,7 +381,7 @@ func _reconnect_step() -> void:
 
 
 ## Shader warm-up behind a loading cover (Warmup).
-func _warm_up() -> void:
+func _warm_up() -> Warmup:
 	var cover := LoadingCover.take(self, config)
 	# A kill-feed row too: its fonts' first glyphs cost up to ~0.6 s on the
 	# Mi 11X (m4.md), which used to land on the first kill.
@@ -397,6 +402,7 @@ func _warm_up() -> void:
 	var started := Time.get_ticks_msec()
 	warm.finished.connect(func() -> void: Platform.perf_log("Warmup: %d ms" % (Time.get_ticks_msec() - started)))
 	warm.start(view.camera, effects)
+	return warm
 
 
 ## The sun's realtime shadows and the map's reflection probe (PLAN §3.10
