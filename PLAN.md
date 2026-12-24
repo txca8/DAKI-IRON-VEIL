@@ -10,18 +10,72 @@ The repository audit identified substantial existing systems and content, includ
 - Existing match, simulation, presentation, diagnostics, adaptive-quality, loading and multiplayer systems.
 - Existing LAN and EOS-based online paths, bots, multiple match modes and spectator functionality.
 
-### V1.0.01 development direction
+### Official 12-stage execution roadmap
 
-The next visual-development cycle targets **High-Detail / Realistic Military Sci-Fi** while preserving the current game's identity, gameplay, map layouts and existing content:
-1. Audit and refine existing character models, armor, rigs, hand poses, weapon grips and combat animations.
-2. Upgrade existing weapons and equipment with detailed geometry, attachments, realistic PBR materials and improved handling presentation.
-3. Improve the four existing environments through architectural detail, surface quality, wear, lighting, shadows, reflections and atmosphere—without changing map size or core layout.
-4. Establish consistent PBR material standards and realistic lighting/VFX/audio presentation.
-5. Review quality tiers and platform-specific asset handling so Android, Windows and Linux retain the same art direction with measured scalability.
-6. Polish UI and application presentation, including the adaptive icon and map-thumbnail issues identified in the audit.
-7. Run a focused QA pass across existing gameplay, maps, assets and platform paths.
+This is the complete V1.0.01 development sequence. The stages are not seven broad categories and must not be collapsed into them. Work proceeds in order; each stage requires review and owner approval before the next stage begins.
 
-These are planned targets, not completed features. Source inspection did not verify final rendered visual quality, and there is no current representative Android/PC performance baseline. Do not claim visual parity, FPS, thermal behavior or platform support without fresh rendered and device-level verification. Web remains deferred and must not consume resources ahead of the primary Android, Windows and Linux targets.
+1. **Full Project Audit**
+   - Inspect the current repository, architecture, gameplay systems, scenes, scripts, assets, licenses, platform configuration and existing documentation.
+   - Classify existing content as KEEP, UPGRADE, REPLACE (approval required), or UNVERIFIED.
+   - Verify the actual rendered game, identify technical and visual risks, and record what cannot yet be verified.
+   - Establish a prioritized, evidence-backed baseline without changing unrelated gameplay or replacing assets.
+
+2. **Realistic Characters**
+   - Improve the existing character roster, armor, clothing, equipment, proportions, materials and visual consistency.
+   - Review rigs, skeleton mapping, animation retargeting, facial/hand details where available, and LOD behavior.
+   - Correct unnatural poses, clipping and character-to-world integration while preserving approved source assets.
+
+3. **Weapons & Equipment**
+   - Upgrade the existing weapon and equipment presentation: geometry, attachments, sights, magazines, grips, surface wear and PBR response.
+   - Refine hand placement, weapon alignment, recoil, firing, reload and weapon-switch animation.
+   - Preserve weapon behavior, loadouts and gameplay balance unless a separate gameplay change is explicitly approved.
+
+4. **Environment & Architecture**
+   - Upgrade Station, Spire, Foundry and Airport using detailed military sci-fi architecture, props, structural variation, signage and environmental storytelling.
+   - Preserve existing map boundaries, layouts, sightlines, collision, navigation and playable space; no map resizing.
+   - Review each map's presentation and asset references, including thumbnails and scene-specific issues.
+
+5. **PBR Materials**
+   - Establish consistent physically based material standards for Albedo, Metallic, Roughness, Normal and Ambient Occlusion.
+   - Improve material scale, texel density, surface wear, decals, trim sheets and texture import/compression settings.
+   - Preserve original source assets; optimize derived copies only where needed and approved.
+
+6. **Lighting & Shadows**
+   - Refine the cinematic lighting language, baked lighting, LightmapGI, probes, reflections, practical/emissive lights and shadow quality.
+   - Validate renderer-specific support and visual results on Mobile, Forward+ and Compatibility where applicable.
+   - Maintain the same art direction across platforms with measured quality scaling, not a deliberately low-detail visual style.
+
+7. **Visual Effects (VFX)**
+   - Polish muzzle flashes, impacts, sparks, smoke, explosions, hit feedback, spawn effects and environmental effects.
+   - Keep effects readable during combat and scale density/cost by quality tier without changing gameplay feedback semantics.
+   - Pool and cap effects where profiling demonstrates a need.
+
+8. **Audio & Animation Polish**
+   - Refine weapon layers, impacts, footsteps, ambience, reverb zones, UI feedback and mix consistency.
+   - Polish locomotion, aiming, firing, recoil, reloads, transitions and character reactions.
+   - Keep camera shake and motion effects optional and verify synchronization with gameplay events.
+
+9. **Performance Engineering**
+   - Profile CPU, GPU, physics, rendering, memory, loading and sustained thermal behavior before optimizing.
+   - Apply evidence-led improvements to LOD/HLOD, visibility, occlusion, draw calls, texture memory, shaders and loading.
+   - Establish representative Android, Windows and Linux baselines; never claim FPS, thermal gains or parity without measurements.
+
+10. **UI & Presentation**
+    - Refine menus, HUD, settings, loading presentation, typography, responsive layouts and platform-specific interaction.
+    - Correct the adaptive application icon composition and verified map-thumbnail issues.
+    - Preserve the approved original Intro and Loading artwork; no redraw or replacement without explicit approval.
+
+11. **QA & Validation**
+    - Validate core gameplay, multiplayer, bots, modes, maps, character/weapon presentation, loading, save data and regression paths.
+    - Run the platform test matrix on actual supported hardware and record exact build, device, settings, results and unresolved issues.
+    - Confirm there are no new errors/warnings and that release criteria are met; untested platforms remain NOT VERIFIED.
+
+12. **Final Release**
+    - Freeze scope, resolve release-blocking defects, verify licenses and asset provenance, and review versioning and release notes.
+    - Produce and validate approved platform exports, signatures, package requirements, checksums and distribution artifacts.
+    - Publish only after explicit release approval and a complete QA handover.
+
+**Stage gate:** Do not start the next stage until the current stage has an evidence-backed report and explicit owner approval. This roadmap does not authorize rebuilding systems, resizing maps, replacing assets, changing gameplay/Lobby/boot behavior, running builds/tests/CI, or publishing releases without the required task scope and approval.
 
 **Preservation rules:** do not rebuild existing systems, redesign or resize maps, remove original assets, or make unrelated gameplay/Lobby/boot changes as part of this art-direction work. Any asset replacement or risky architectural change requires explicit approval.
 
