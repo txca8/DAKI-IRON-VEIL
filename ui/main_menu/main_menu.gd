@@ -656,9 +656,15 @@ func _stat_row(parent: Control, caption: String) -> ProgressBar:
 
 
 func _build_home_hero() -> void:
-	# Load the new characters' models in the background, before they are picked.
-	for c: String in MeshyRig.MIXAMO:
-		ResourceLoader.load_threaded_request(MeshyRig.scene_path(c))
+	# Start loading the selected operator's complete rig in parallel with the
+	# menu UI. Previously Meshy rigs were loaded synchronously inside setup(),
+	# stalling menu construction until their mesh, skin and animation were read.
+	var style := CharacterRig.selectable_style(MatchConfig.profile_character())
+	for resource_path in _hero_resource_paths(style):
+		var request_error := ResourceLoader.load_threaded_request(resource_path, "", true)
+		if request_error != OK and request_error != ERR_BUSY:
+			Log.w("lobby", "could not start threaded hero load for %s: %s" % [
+					resource_path, error_string(request_error)])
 	# Drag across the operator to turn it.
 	var drag := Control.new()
 	drag.name = "HeroDrag"
@@ -693,9 +699,39 @@ func _hero_color() -> Color:
 
 
 ## Builds the selected operator with its weapon and hands it to the Backdrop.
+func _hero_resource_paths(style: String) -> PackedStringArray:
+	var paths := PackedStringArray()
+	if MeshyRig.MIXAMO.has(style):
+		paths.append(MeshyRig.scene_path(style))
+		if ResourceLoader.exists(MeshyRig.anims_path(style)):
+			paths.append(MeshyRig.anims_path(style))
+	else:
+		paths.append_array([
+			MeshyRig.rig_scene_path(style),
+			MeshyRig.tier_mesh_path(style, "high"),
+			MeshyRig.tier_material_path(style, "high"),
+			MeshyRig.finger_skin_path(style),
+			MeshyRig.anims_path(style)
+		])
+	return paths
+
+
 func _spawn_hero_rig() -> void:
+	var style := CharacterRig.selectable_style(MatchConfig.profile_character())
+	# Wait without blocking the main thread; the rest of the lobby remains
+	# interactive while the selected model's resources finish loading.
+	for resource_path in _hero_resource_paths(style):
+		while true:
+			var status := ResourceLoader.load_threaded_get_status(resource_path)
+			if status == ResourceLoader.THREAD_LOAD_LOADED:
+				ResourceLoader.load_threaded_get(resource_path)
+				break
+			if status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				Log.w("lobby", "threaded hero load failed for %s; setup will use the normal loader" % resource_path)
+				break
+			await get_tree().process_frame
 	_hero_time = 0.0
-	_hero_rig = CharacterRig.create(CharacterRig.selectable_style(MatchConfig.profile_character()))
+	_hero_rig = CharacterRig.create(style)
 	if _hero_rig is MeshyRig:
 		(_hero_rig as MeshyRig).full_detail = true
 	$Backdrop.set_hero(_hero_rig)
