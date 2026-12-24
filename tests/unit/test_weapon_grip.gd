@@ -79,8 +79,12 @@ func test_both_hands_hold_the_weapon() -> void:
 			var on_gun := Geometry3D.get_closest_point_to_segment(left_palm, grip, support)
 			var slack := 0.12 if ArmoredRig.HOLDS.has(id) else 0.03
 			assert_lt(left_palm.distance_to(on_gun), slack, "%s %s: left palm on the weapon" % [style, id])
-			assert_true(left_palm.distance_to(support) < 0.1 or left_palm.distance_to(grip) > 0.18,
-					"%s %s: left palm near the support" % [style, id])
+			if ArmoredRig.HOLDS.has(id):
+				assert_lt(left_palm.distance_to(grip), 0.12,
+						"%s %s: pistol support hand wraps the grip" % [style, id])
+			else:
+				assert_true(left_palm.distance_to(support) < 0.1 or left_palm.distance_to(grip) > 0.18,
+						"%s %s: left palm near the support" % [style, id])
 
 
 ## First person (FirstPersonView): both hands reach the weapon on every
