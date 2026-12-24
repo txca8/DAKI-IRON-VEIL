@@ -2,6 +2,9 @@
 .godot/
 /android/
 *.translation
+# Official Sentry addon is downloaded at setup time and verified by SHA-256.
+# Keep its prebuilt platform binaries out of Git and Git LFS.
+addons/sentry/
 
 # Build outputs
 /build/
