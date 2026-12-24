@@ -181,7 +181,11 @@ static func _materials_of(g: GeometryInstance3D) -> String:
 	if g is MeshInstance3D:
 		mesh = (g as MeshInstance3D).mesh
 	elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
-		mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		var multi := (g as MultiMeshInstance3D).multimesh
+		mesh = multi.mesh
+		parts.append(str(multi.transform_format))
+		parts.append(str(multi.use_colors))
+		parts.append(str(multi.use_custom_data))
 	if mesh != null:
 		parts.append(str(mesh.get_instance_id()))
 		for i in mesh.get_surface_count():
@@ -194,6 +198,10 @@ static func _materials_of(g: GeometryInstance3D) -> String:
 			else:
 				material = mesh.surface_get_material(i)
 			parts.append(str(material.get_instance_id() if material else 0))
+	else:
+		# Unknown GeometryInstance3D subclasses may carry their own mesh
+		# layout, so do not merge them based on material alone.
+		parts.append(str(g.get_instance_id()))
 	return ",".join(parts)
 
 
