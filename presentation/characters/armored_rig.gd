@@ -759,7 +759,7 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 ## Keeps the head upright and facing the aim direction after the animation:
 ## undoes the legs' strafe twist and pitches smoothly with the look angle.
 func _level_head() -> void:
-	if _b_head < 0 or _b_head_parent < 0 or not _tree.active:
+	if _b_head < 0 or _b_head_parent < 0 or not _tree.active or display_pose:
 		return
 	# The skeleton faces +Z (the model is turned to face -Z by PI + _twist), so
 	# right in the aim frame is LEFT turned by -_twist.
