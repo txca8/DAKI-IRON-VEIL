@@ -179,7 +179,9 @@ static func _materials_of(g: GeometryInstance3D) -> String:
 	])
 	var mesh: Mesh
 	if g is MeshInstance3D:
-		mesh = (g as MeshInstance3D).mesh
+		var instance := g as MeshInstance3D
+		mesh = instance.mesh
+		parts.append(str(instance.skin != null))
 	elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
 		var multi := (g as MultiMeshInstance3D).multimesh
 		mesh = multi.mesh
