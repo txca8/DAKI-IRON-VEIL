@@ -101,13 +101,17 @@ func test_saved_tier_meshes_match_the_full_ones() -> void:
 		if MeshyRig.MIXAMO.has(c):
 			continue
 		var full: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
+		var skin: Skin = load(MeshyRig.finger_skin_path(c))
 		var lods := ReducedMesh.lods_of(full, 0)
+		var arrays := full.surface_get_arrays(0)
 		var high: ArrayMesh = load(MeshyRig.tier_mesh_path(c, "high"))
 		assert_eq(high.surface_get_array_index_len(0), full.surface_get_array_index_len(0), c + ": high is the full mesh")
 		for t: int in [1, 2]:
 			var saved: ArrayMesh = load(MeshyRig.tier_mesh_path(c, MeshyRig.TIERS[t]))
-			assert_eq(saved.surface_get_array_index_len(0), (lods[t - 1][1] as PackedInt32Array).size(),
-					"%s %s: base is LOD %d" % [c, MeshyRig.TIERS[t], t])
+			var protected_lods := ReducedMesh.preserve_bone_regions(arrays, lods.slice(t - 1), skin,
+					PackedStringArray(["Head", "neck"]))
+			assert_eq(saved.surface_get_array_index_len(0), (protected_lods[0][1] as PackedInt32Array).size(),
+					"%s %s: base LOD keeps original head/neck triangles" % [c, MeshyRig.TIERS[t]])
 			assert_eq(ReducedMesh.lods_of(saved, 0).size(), lods.size() - t, c + ": coarser LODs kept")
 			assert_eq(saved.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS,
 					full.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS, c + ": same skinning")
