@@ -782,27 +782,23 @@ func _hold_weapon() -> void:
 	if _weapon_node == null or not _tree.active or not is_inside_tree():
 		return  # first person poses the arms itself (pose_first_person)
 	if display_pose:
-		var hold: Array = HOLDS.get(_weapon_id, [SHOULDER_TO_HANDLE, BLADE])
-		if display_pose:
-			hold = [LOBBY_HOLDS.get(str(get("character")), Vector3(-0.09, -0.19, -0.23)), 0.0]
-			# A still, square stance: drop the idle clip's twist and lean (body and
-			# legs back to rest), then set the thighs a little apart.
-			for bone_name: String in ["Hips", "Spine02", "Spine01", "Spine", "neck", "Head",
-					"LeftShoulder", "RightShoulder", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase",
-					"RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]:
-				var bone := _skeleton.find_bone(bone_name)
-				if bone < 0:
-					continue
-				_skeleton.set_bone_pose_rotation(bone, _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
-				if bone_name == "Hips":
-					_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_rest(bone).origin)
-			for leg: Array in [["RightUpLeg", -0.09], ["LeftUpLeg", 0.09]]:
-				var thigh := _skeleton.find_bone(leg[0])
-				if thigh < 0:
-					continue
-				var spread := Basis(Vector3.BACK, leg[1]) * _skeleton.get_bone_global_pose(thigh).basis
-				_skeleton.set_bone_pose_rotation(thigh, (_skeleton.get_bone_global_pose(
-						_skeleton.get_bone_parent(thigh)).basis.inverse() * spread).get_rotation_quaternion())
+		# Lobby stance: reset the idle pose, then spread the thighs slightly.
+		for bone_name: String in ["Hips", "Spine02", "Spine01", "Spine", "neck", "Head",
+				"LeftShoulder", "RightShoulder", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase",
+				"RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]:
+			var bone := _skeleton.find_bone(bone_name)
+			if bone < 0:
+				continue
+			_skeleton.set_bone_pose_rotation(bone, _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+			if bone_name == "Hips":
+				_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_rest(bone).origin)
+		for leg: Array in [["RightUpLeg", -0.09], ["LeftUpLeg", 0.09]]:
+			var thigh := _skeleton.find_bone(leg[0])
+			if thigh < 0:
+				continue
+			var spread := Basis(Vector3.BACK, leg[1]) * _skeleton.get_bone_global_pose(thigh).basis
+			_skeleton.set_bone_pose_rotation(thigh, (_skeleton.get_bone_global_pose(
+					_skeleton.get_bone_parent(thigh)).basis.inverse() * spread).get_rotation_quaternion())
 	
 		_place_weapon()
 		return
@@ -866,6 +862,8 @@ func on_fire() -> void:
 	var heavy: bool = _weapon_id in [&"arc_launcher", &"rail_sniper", &"scatter_gun"]
 	var impulse := 18.0 if heavy else 11.0
 	_recoil_vel = minf(_recoil_vel + impulse, 26.0)
+
+
 func muzzle_position() -> Vector3:
 	var m: Node3D = _weapon_node.get_node_or_null("Muzzle") if _weapon_node != null else null
 	return m.global_position if m != null else Vector3.INF
