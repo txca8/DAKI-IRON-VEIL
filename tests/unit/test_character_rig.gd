@@ -109,7 +109,7 @@ func test_head_stays_level_while_aiming() -> void:
 		s.move_state = PlayerSimState.Move.GROUND
 		s.velocity = Vector3(0, 0, -4)
 		var sk: Skeleton3D = rig._skeleton
-		var head := sk.find_bone("Head")
+		var head: int = rig._b_head
 		var final_up := [Vector3.ZERO]
 		# Read after the HoldWeapon modifier (_level_head) has run.
 		sk.skeleton_updated.connect(func() -> void: final_up[0] = sk.get_bone_global_pose(head).basis.orthonormalized().y)
@@ -133,7 +133,7 @@ func test_head_faces_aim_while_strafing() -> void:
 	rig.setup(Color.WHITE)
 	rig.set_weapon(&"pulse_rifle")
 	var sk := rig._skeleton
-	var head := sk.find_bone("Head")
+	var head: int = rig._b_head
 	var leg_spec: Dictionary = rig._leg_bones()
 	var left_leg: Array = leg_spec["legs"][0]
 	var l_foot := sk.find_bone(String(left_leg[2]))
@@ -215,7 +215,7 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	var hand_world := sk.global_transform * sk.get_bone_global_pose(rig._arms[0][2]).origin
 	var grip_world := (rig._weapon_node.get_node("Grip") as Node3D).global_position
 	assert_lt(hand_world.distance_to(grip_world), 0.12, "far LOD keeps weapon grip at the right hand")
-	var head := sk.find_bone("Head")
+	var head: int = rig._b_head
 	var to_rig := rig.global_transform.affine_inverse() * sk.global_transform
 	var head_up_rig := (to_rig.basis * sk.get_bone_global_pose(head).basis).orthonormalized().y
 	var rest_up_rig := (Basis(Vector3.UP, PI) * sk.get_bone_global_rest(head).basis.orthonormalized()).y
