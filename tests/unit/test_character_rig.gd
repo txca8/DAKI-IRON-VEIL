@@ -134,7 +134,9 @@ func test_head_faces_aim_while_strafing() -> void:
 	rig.set_weapon(&"pulse_rifle")
 	var sk := rig._skeleton
 	var head := sk.find_bone("Head")
-	var l_foot := sk.find_bone("LeftFoot")
+	var leg_spec: Dictionary = rig._leg_bones()
+	var left_leg: Array = leg_spec["legs"][0]
+	var l_foot := sk.find_bone(String(left_leg[2]))
 	var rest_fwd_rig := (Basis(Vector3.UP, PI) * sk.get_bone_global_rest(head).basis.orthonormalized()).z
 	var head_fwd := [Vector3.ZERO]
 	var foot_x := [0.0]
