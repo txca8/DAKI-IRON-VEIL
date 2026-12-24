@@ -27,6 +27,21 @@ const GRIP_SCALE := 2.6
 ## How much of the look pitch the head follows (the rest is the aim pose's
 ## arms and spine).
 const HEAD_PITCH := 0.6
+## Upper-spine response to look pitch; arms and weapon take the remaining aim.
+const SPINE_PITCH := 0.45
+## Third-person weapon switch and procedural recoil tuning from the 12 Dec rig.
+const SWITCH_SECONDS := 0.28
+const RECOIL_KICK := Vector3(0.0, 0.018, 0.065)
+const RECOIL_PITCH := 0.16
+const RECOIL_TORSO_PITCH := 0.09
+## Progressive weights from the lower spine to the chest.
+const SPINE_WEIGHTS := [0.45, 0.78, 1.0]
+## Two-handed pistol support pose and palm offsets used by procedural IK.
+const PISTOL_SUPPORT_FINGERS := Vector3(0.85, -0.1, -0.5)
+const PISTOL_SUPPORT_PALM := Vector3(0.4, 0.45, 0.8)
+const TP_PALM_AT := Vector3(-0.005, 0.012, -0.016)
+const TP_SUPPORT_AT := Vector3(-0.005, -0.018, 0.0)
+const FP_SUPPORT_AT := Vector3(0.0, -0.012, 0.0)
 ## Third person: the weapon is shouldered, its handle this far from the
 ## right shoulder (look-direction axes: right, up, forward is -Z); the arms
 ## reach for it (HoldWeapon), the left hand to the model's Support marker.
