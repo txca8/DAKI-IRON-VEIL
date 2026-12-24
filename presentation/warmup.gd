@@ -78,12 +78,22 @@ func start(camera: Camera3D, effects: Effects) -> void:
 	progress.emit(1.0)
 	# Present the completed bar before the owner is allowed to start play and
 	# remove the cover. This is a render-frame boundary, not a timed delay.
-	await RenderingServer.frame_post_draw
+	await _wait_for_render_frame()
 	finished.emit()
 	# Stays, hidden, until the match ends: freeing the set right away froze
 	# a cold-cache client for 8-15 s on its first frame of play (some
 	# compile restarting once the set's last users were gone).
 	visible = false
+
+
+## Headless CI has no render loop, so frame_post_draw never arrives there.
+## A process-frame boundary keeps the coroutine/test progressing; real clients
+## still wait for an actual completed draw before advancing warm-up.
+func _wait_for_render_frame() -> void:
+	if DisplayServer.get_name() == "headless":
+		await get_tree().process_frame
+	else:
+		await RenderingServer.frame_post_draw
 
 
 func _exit_tree() -> void:
@@ -143,7 +153,7 @@ func _reveal(camera: Camera3D) -> void:
 				(held[0] as GeometryInstance3D).layers = held[1]
 		pending = pending.slice(count)
 		var started := Time.get_ticks_msec()
-		await RenderingServer.frame_post_draw
+		await _wait_for_render_frame()
 		for held: Array in active_batch:
 			if is_instance_valid(held[0]):
 				(held[0] as GeometryInstance3D).layers = HOLD_LAYER
