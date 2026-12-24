@@ -1,4 +1,4 @@
-# What's coming in V1.0.01?
+# What's coming in V1.0.01 ?
 
 **IONFALL: DAKI – IRON VEIL** is an existing, advanced military sci-fi FPS project. V1.0.01 is planned as a quality and presentation upgrade to the current game—not a rebuild and not a replacement of its gameplay systems.
 
