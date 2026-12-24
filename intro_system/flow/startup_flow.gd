@@ -4,7 +4,6 @@ extends Control
 const MAIN_MENU := "res://ui/main_menu/main_menu.tscn"
 const STARTUP_ART := "res://intro_system/art/1000078276.png"
 const LOADING_SCENE := preload("res://intro_system/screens/loading_scene.tscn")
-const MIN_STARTUP_DISPLAY_SECONDS := 1.4
 
 var _manager: ResourceManager
 var _screen: Control
@@ -36,22 +35,12 @@ func _start_resource_check() -> void:
 
 
 func _run_resource_check() -> void:
-	var started_at := Time.get_ticks_msec()
 	var result: Dictionary = await _manager.run_startup()
 	_checking = false
 
 	if not result.get("ok", false):
 		_screen.show_error(str(result.get("error", "Resource preparation failed.")))
 		return
-
-	# If no packs are configured yet, keep the indeterminate activity bar visible
-	# briefly instead of showing a false percentage or jumping straight to 100%.
-	var elapsed := float(Time.get_ticks_msec() - started_at) / 1000.0
-	var remaining := MIN_STARTUP_DISPLAY_SECONDS - elapsed
-	if remaining > 0.0:
-		await get_tree().create_timer(remaining).timeout
-		if not is_inside_tree():
-			return
 
 	_screen.set_status("Resources ready")
 	_screen.set_complete()
