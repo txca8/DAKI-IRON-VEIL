@@ -64,6 +64,9 @@ func start(camera: Camera3D, effects: Effects) -> void:
 	for f in FRAMES:
 		await get_tree().process_frame
 	progress.emit(1.0)
+	# Present the completed bar before the owner is allowed to start play and
+	# remove the cover. This is a render-frame boundary, not a timed delay.
+	await RenderingServer.frame_post_draw
 	finished.emit()
 	# Stays, hidden, until the match ends: freeing the set right away froze
 	# a cold-cache client for 8-15 s on its first frame of play (some
