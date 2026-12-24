@@ -30,7 +30,8 @@ func test_offline_match_follows_a_bot_and_switches() -> void:
 	MatchConfig.pending = config
 	var m := MATCH.instantiate()
 	add_child_autofree(m)
-	await wait_seconds(1.0)
+	await wait_until(func() -> bool: return m._started and m.server != null and m.spectating(), 10.0)
+	assert_true(m._started, "spectator session started")
 	assert_true(m.spectating())
 	assert_eq(m.server.world.players.size(), 4, "1 + 3 bots, all bots")
 	assert_true(m.server.bots.has(m.local_id()), "the view follows a bot")
@@ -56,7 +57,8 @@ func test_spectating_earns_no_xp() -> void:
 	MatchConfig.pending = config
 	var m := MATCH.instantiate()
 	add_child_autofree(m)
-	await wait_seconds(0.5)
+	await wait_until(func() -> bool: return m._started and m.server != null and m.spectating(), 10.0)
+	assert_true(m._started, "spectator session started before results")
 	var xp_before := Profile.data.xp()
 	var watched: int = m.local_id()
 	var row := {"id": watched, "bot": true, "name": "Bot", "score": 25, "team": GameMode.NO_TEAM,
