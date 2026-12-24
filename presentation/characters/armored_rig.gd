@@ -75,7 +75,7 @@ const BLADE := deg_to_rad(40.0)
 ## left hand reaches without; brought back, the right hand went into the
 ## bulkier chests. The slim characters still bring it back a little
 ## (_max_pull_back).
-const MAX_PULL_BACK := 0.0
+const MAX_PULL_BACK := 0.16
 ## Weapons held otherwise than shouldered: id -> [handle from the right
 ## shoulder (as SHOULDER_TO_HANDLE), chest turn]. The pistol is pushed out
 ## in front, both hands on it, the chest squarer.
