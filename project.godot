@@ -69,3 +69,13 @@ anti_aliasing/quality/use_debanding=true
 textures/default_filters/anisotropic_filtering_level.mobile=2
 lightmapping/lightmap_gi/use_bicubic_filter.mobile=false
 rendering_device/fallback_to_opengl3=true
+
+[sentry]
+
+schema_version=5
+options/auto_init=true
+options/dsn="https://6bed877f074fe75d788e6e2b6af1cfc2@o4512656829906944.ingest.de.sentry.io/4512656836132944"
+options/tracing/traces_sample_rate=0.1
+options/attach_scene_tree=true
+options/send_default_pii=false
+options/attach_log=false
