@@ -15,7 +15,7 @@ extends RefCounted
 ## `mesh` with LOD `base_lod` (1 = the first coarser level) as its base level
 ## and no surface materials (the rig brings its quality tier's), or `mesh`
 ## itself where it has no LODs (or no CPU-side data).
-static func build(mesh: ArrayMesh, base_lod: int = 1) -> ArrayMesh:
+static func build(mesh: ArrayMesh, base_lod: int = 1, skin: Skin = null) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	out.custom_aabb = mesh.custom_aabb
 	for s in mesh.get_surface_count():
@@ -23,6 +23,11 @@ static func build(mesh: ArrayMesh, base_lod: int = 1) -> ArrayMesh:
 		var lods := lods_of(mesh, s).slice(base_lod - 1)
 		if lods.is_empty() or (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
 			return mesh
+		# Godot's skinned-mesh LOD simplifier can collapse small but important
+		# regions such as the head. Replace those regions in each LOD with their
+		# original triangles before compacting the vertex buffers.
+		if skin != null:
+			lods = preserve_bone_regions(arrays, lods, skin, PackedStringArray(["Head", "neck"]))
 		var levels: Array[PackedInt32Array] = []
 		for l: Array in lods:
 			levels.append(l[1])
@@ -34,6 +39,62 @@ static func build(mesh: ArrayMesh, base_lod: int = 1) -> ArrayMesh:
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, reduced[0], [], coarser, flags)
 		out.surface_set_name(s, mesh.surface_get_name(s))
 	return out
+
+
+## Replaces simplified triangles touching protected bone regions with the
+## original triangles, preserving the silhouette while retaining reduction
+## elsewhere. Skin bind indices are the same indices stored in ARRAY_BONES.
+static func preserve_bone_regions(arrays: Array, lods: Array, skin: Skin, bone_names: PackedStringArray) -> Array:
+	var vertices := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var bones := arrays[Mesh.ARRAY_BONES] as PackedInt32Array
+	var weights := arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array
+	var full_indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
+	if vertices.is_empty() or bones.is_empty() or weights.is_empty() or full_indices.is_empty():
+		return lods
+	var stride := weights.size() / vertices.size()
+	if (stride != 4 and stride != 8) or bones.size() != weights.size():
+		return lods
+	var protected_binds: Dictionary = {}
+	for bind in skin.get_bind_count():
+		if bone_names.has(String(skin.get_bind_name(bind))):
+			protected_binds[bind] = true
+	if protected_binds.is_empty():
+		return lods
+	var protected := PackedByteArray()
+	protected.resize(vertices.size())
+	protected.fill(0)
+	for vertex in vertices.size():
+		for influence in stride:
+			var at := vertex * stride + influence
+			if weights[at] > 0.01 and protected_binds.has(bones[at]):
+				protected[vertex] = 1
+				break
+	var original_region := PackedInt32Array()
+	for i in range(0, full_indices.size(), 3):
+		var a := full_indices[i]
+		var b := full_indices[i + 1]
+		var c := full_indices[i + 2]
+		if protected[a] != 0 or protected[b] != 0 or protected[c] != 0:
+			original_region.append(a)
+			original_region.append(b)
+			original_region.append(c)
+	if original_region.is_empty():
+		return lods
+	var preserved: Array = []
+	for level: Array in lods:
+		var source := level[1] as PackedInt32Array
+		var indices := PackedInt32Array()
+		for i in range(0, source.size(), 3):
+			var a := source[i]
+			var b := source[i + 1]
+			var c := source[i + 2]
+			if protected[a] == 0 and protected[b] == 0 and protected[c] == 0:
+				indices.append(a)
+				indices.append(b)
+				indices.append(c)
+		indices.append_array(original_region)
+		preserved.append([level[0], indices])
+	return preserved
 
 
 ## Surface `s`'s LODs, finest first: [edge length, indices] pairs.
