@@ -18,7 +18,9 @@ func after_each() -> void:
 
 func test_offline_match_runs_with_dummies() -> void:
 	var m := _spawn(MatchConfig.make(MatchConfig.Mode.OFFLINE, "Solo", 3))
-	await wait_until(func() -> bool: return m._started and m.server != null, 10.0)
+	await wait_until(func() -> bool:
+		return m._started and m.server != null and m.server.world.tick > 30 and m._visuals.size() >= 3,
+			10.0)
 	assert_true(m._started, "offline match session started")
 	assert_not_null(m.server)
 	assert_false(m.server.networked, "offline runs without networking")
