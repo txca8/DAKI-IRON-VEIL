@@ -24,6 +24,11 @@ func _ready() -> void:
 	_manager.status_changed.connect(_on_status)
 	_manager.progress_changed.connect(_on_progress)
 
+	# Load the destination scene while resource verification runs, so the
+	# transition does not synchronously parse the whole menu on the main thread.
+	var menu_request_error := ResourceLoader.load_threaded_request(MAIN_MENU, "", true)
+	if menu_request_error != OK and menu_request_error != ERR_BUSY:
+		Log.w("startup", "could not start threaded main-menu load: %s" % error_string(menu_request_error))
 	_start_resource_check()
 
 
@@ -42,11 +47,27 @@ func _run_resource_check() -> void:
 		_screen.show_error(str(result.get("error", "Resource preparation failed.")))
 		return
 
+	_screen.set_status("Loading main menu")
+	var menu: PackedScene
+	while true:
+		var status := ResourceLoader.load_threaded_get_status(MAIN_MENU)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			menu = ResourceLoader.load_threaded_get(MAIN_MENU) as PackedScene
+			break
+		if status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			Log.w("startup", "threaded main-menu load failed; using synchronous fallback")
+			menu = load(MAIN_MENU) as PackedScene
+			break
+		await get_tree().process_frame
+
+	if menu == null:
+		_screen.show_error("The main menu could not be loaded.")
+		return
 	_screen.set_status("Resources ready")
 	_screen.set_complete()
 	await get_tree().process_frame
 	if is_inside_tree():
-		get_tree().change_scene_to_file(MAIN_MENU)
+		get_tree().change_scene_to_packed(menu)
 
 
 func _retry() -> void:
