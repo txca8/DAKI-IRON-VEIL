@@ -36,6 +36,16 @@ func start(camera: Camera3D, effects: Effects) -> void:
 	_hid_3d = true
 	await get_tree().process_frame
 	var fronts: Array[Vector3] = []
+	var character_count := 0
+	for style: String in CharacterRig.SELECTABLE:
+		if not MeshyRig.MIXAMO.has(style):
+			character_count += 1
+	# The loading bar now accounts for the expensive scene construction too.
+	# Previously all preview characters and weapons were instantiated in one
+	# uninterrupted main-thread block while the cover sat at 30–33%.
+	var total_items := 2 * (character_count + Weapons.ALL.size() + 1)
+	var completed_items := 0
+	progress.emit(0.0)
 	# Two sets: one lit by an omni light, one not. Moving objects pick up
 	# the map's (baked) accent lights at runtime, and on the Mobile renderer
 	# an object first lit by an omni light compiles another pipeline
@@ -51,10 +61,12 @@ func start(camera: Camera3D, effects: Effects) -> void:
 				light.omni_range = 2.5
 				light.light_bake_mode = Light3D.BAKE_DISABLED
 				light.global_position = at
-		_draw_set(front, eye.basis.x)
+		completed_items = await _draw_set(front, eye.basis.x, completed_items, total_items)
 	await _reveal(camera)
-	for front in fronts:
-		effects.warm_up(front)
+	for i in fronts.size():
+		effects.warm_up(fronts[i])
+		progress.emit(0.85 + 0.02 * float(i + 1) / fronts.size())
+		await get_tree().process_frame
 	for f in FRAMES:
 		await get_tree().process_frame
 	progress.emit(0.93)
@@ -122,7 +134,7 @@ func _reveal(camera: Camera3D) -> void:
 	var total := maxi(pending.size(), 1)
 	var batch := 1
 	var cold := false
-	progress.emit(0.0)
+	progress.emit(0.15)
 	while not pending.is_empty():
 		var count := mini(batch, pending.size())
 		var active_batch: Array = pending.slice(0, count)
@@ -138,7 +150,7 @@ func _reveal(camera: Camera3D) -> void:
 		if Time.get_ticks_msec() - started >= QUICK_MS and not cold:
 			cold = true
 			slow.emit()
-		progress.emit(0.85 * (1.0 - float(pending.size()) / total))
+		progress.emit(0.15 + 0.70 * (1.0 - float(pending.size()) / total))
 		batch = 1 if cold else mini(batch * 2, 8)
 	# Restore every map object together only after the pipeline samples finish.
 	for held: Array in held_geometry:
@@ -150,7 +162,7 @@ func _reveal(camera: Camera3D) -> void:
 	camera.make_current()
 	overview.queue_free()
 	await RenderingServer.frame_post_draw
-	progress.emit(0.88)
+	progress.emit(0.85)
 
 
 ## A camera looking straight down on `bounds`, all of it in view.
@@ -207,7 +219,7 @@ static func _materials_of(g: GeometryInstance3D) -> String:
 	return ",".join(parts)
 
 
-func _draw_set(front: Vector3, right: Vector3) -> void:
+func _draw_set(front: Vector3, right: Vector3, completed: int, total: int) -> int:
 	var i := 0
 	for style: String in CharacterRig.SELECTABLE:
 		# The .glb characters use plain materials and bake their clips on first
@@ -220,14 +232,19 @@ func _draw_set(front: Vector3, right: Vector3) -> void:
 		v.global_position = front + right * (i - 1) * 0.5 - Vector3.UP
 		v.flash_hit(true)
 		i += 1
+		completed += 1
+		progress.emit(0.15 * float(completed) / total)
+		await get_tree().process_frame
 	var w := 0
 	for data: WeaponData in Weapons.ALL:
 		var model := WeaponModels.instantiate(data.id)
-		if model == null:
-			continue
-		add_child(model)
-		model.global_position = front + right * (w - 3) * 0.2 + Vector3.UP * 0.8
-		w += 1
+		if model != null:
+			add_child(model)
+			model.global_position = front + right * (w - 3) * 0.2 + Vector3.UP * 0.8
+			w += 1
+		completed += 1
+		progress.emit(0.15 * float(completed) / total)
+		await get_tree().process_frame
 	# Contact shadows (BlobShadows, when realtime shadows are off): their
 	# instanced pipeline, compiled here rather than when the first one shows.
 	var blobs := BlobShadows.new()
@@ -235,3 +252,7 @@ func _draw_set(front: Vector3, right: Vector3) -> void:
 	add_child(blobs)
 	blobs.visible = true
 	blobs.show_at(PackedVector3Array([front - Vector3.UP]))
+	completed += 1
+	progress.emit(0.15 * float(completed) / total)
+	await get_tree().process_frame
+	return completed
