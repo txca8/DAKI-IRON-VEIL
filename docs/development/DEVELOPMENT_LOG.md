@@ -200,3 +200,43 @@ Do not describe planned work as completed work.
 ## 2026-12-25T17:14:36+03:00 — Arm IK preflight cached at setup
 - Full arm-chain topology and rest-geometry validation now runs once at `_cache_bones()`, not repeatedly inside per-frame IK paths. Missing chain bones are captured as invalid without reading their rest transforms. The regression fixture now initializes the cached validity through the same validator.
 - Event EVT-20261225-171436-01; source de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a; test 7aace230bae62c88d1fb42430adf5b85c7fca061. No tests or performance measurements run.
+
+
+## 2026-12-25T17:21:21+03:00 — First-/third-person presentation integration
+- Centralized requested/effective view-mode handling in FirstPersonView after scope blending; ADS/death/spectator constraints resolve to the effective first-person mode.
+- FirstPersonView owns first-person arms, viewmodel and muzzle-light visibility and skips hidden first-person animation/IK while third person is active.
+- Local third-person recoil, muzzle flash and tracer now use the visible body weapon and its cached Muzzle marker; the touch view button retains its selected-state highlight.
+- Files: presentation/first_person_view.gd, presentation/input/touch_controls.gd, game/match.gd, tests/unit/test_view_mode_integration.gd.
+- Issue E2P7M5Q; FIX-CHAR-038; QA-CHAR-034; event EVT-20261225-172121-01; commit c341c9922d4833f614e8bafabaa67352603433c9.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/import/runtime/device/visual checks run. Practical validation remains deferred to Phase 11.
+
+## 2026-12-25T18:18:32+03:00 — Arm IK transform propagation and animation pause recovery
+- Refreshed only affected Skeleton3D child subtrees after spine/collarbone pose changes and before dependent shoulder/arm global reads and immediate weapon attachment. Removed deprecated full-skeleton refresh and duplicate far-LOD pose work; HoldWeapon remains the single post-AnimationMixer modifier pass.
+- Added Hips/Spine setup validation and a synthetic parent-rotation regression.
+- Reset animation delta when dependencies are unavailable, AnimationTree is inactive, or animation detail is zero; added pause/resume backlog regression coverage.
+- Files: presentation/characters/armored_rig.gd, tests/unit/test_character_rig.gd.
+- Issues E5A7N2K / E5A7N2M; fixes FIX-CHAR-039 / FIX-CHAR-040; QA-CHAR-035; events EVT-20261225-181832-01 / EVT-20261225-181832-02.
+- Commits: 9c19519c5cdd0fc4b39877d9726fd8b77be2db72, 7b4736586fa278e981123d2369e76b2a7c0b8442, fe58b9c1d26d2a5cfb793fad60953e35a0947c83, 050a1790b204c5a769a2c520d56d439d96cad56e, 414fd72593e7e90f28691be2f6c28ac7b4d6cd0d, cdb909758bf2ac9d63dbdea83a715b395b58d595, 449fc7cbb008a876014c3dce1dffa43b4303625d.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No tests/runtime/visual/performance checks run.
+
+## 2026-12-25T18:22:06+03:00 — First-person support-hand Grip anchor correction
+- Changed support-wrist reach clamping to originate from the actual weapon Grip marker rather than the right wrist after its palm-centre/grip offset; the support palm-centre correction remains separate.
+- Added a synthetic regression proving the Grip anchor is used.
+- Files: presentation/characters/armored_rig.gd, tests/unit/test_character_rig.gd.
+- Issue E5A7N2P; FIX-CHAR-041; QA-CHAR-035; event EVT-20261225-182206-01.
+- Commits: bead524e715b8e26271c8ed615c7129596713ce6, cf610ba8afd59ff94a8400d2754b85e7fa8fcc11, 242ea2189002a186c59d8b3c6de2366e12502a71.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No tests/runtime/visual checks run.
+
+## 2026-12-25T18:25:31+03:00 — Stage 2 branch consolidation review
+- Retained phase-2/first-third-person-integration as the single Stage 2 integration branch. The 14 other phase-2/* task branches are ancestors already included in it; no duplicate cherry-picks are required.
+- Reviewed the related fix/* branches: body-yaw work is present; the older Low-tier material and weapon-grip implementations are superseded; out-of-scope legacy cache experiments were not imported.
+- Preserved the four unrelated branches: audit/high-detail-realistic-direction, didactic-enigma, docs/v1-0-01-project-direction, and integration/sentry-godot.
+- No branches were deleted, no PR was merged to main, and main remains untouched. Branch deletion was unavailable through the connected GitHub actions and still requires explicit approval.
+- Event EVT-20261225-182531-01. Practical validation remains deferred to Phase 11.
+
+## 2026-12-25T18:38:31+03:00 — Stage 2 documentation reconciliation
+- Audited the current Phase 2 source branch against the phase summary, issue/audit/fix/QA registers, event history and development log.
+- Corrected stale Mantle status, retarget/Mantle cache version expectations, and the missing development-log records for first-/third-person integration, final arm IK fixes and branch consolidation.
+- Added the missing current-state issue/audit and QA index entries without changing the historical event ledger.
+- Documentation-only change on phase-2/documentation-reconciliation, based on phase-2/first-third-person-integration.
+- No source/assets/scenes/gameplay/Lobby/boot files changed. No tests, imports, builds, exports, CI, runtime or visual checks were run.
