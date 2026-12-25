@@ -31,12 +31,20 @@ static func step(p: SimPlayer, cmd: PlayerCommand, executed: int) -> void:
 	var wish := right * mv.x + fwd * mv.y
 	var wish_len := wish.length()
 	var wish_dir := wish / wish_len if wish_len > 0.001 else Vector3.ZERO
-	# Aim keeps the body aligned to the view for strafing; otherwise turn
-	# the body smoothly towards the requested movement direction.
+	# Aim keeps the body aligned to the view for strafing. During a slide,
+	# face the momentum direction: slide movement is velocity-driven and does
+	# not follow the current movement wish direction.
+	var facing_dir := wish_dir
+	var facing_speed := wish_len
+	if s.move_state == Move.SLIDE:
+		var slide_velocity := Vector3(s.velocity.x, 0.0, s.velocity.z)
+		facing_speed = slide_velocity.length()
+		if facing_speed > 0.1:
+			facing_dir = slide_velocity / facing_speed
 	if cmd.is_held(Held.AIM):
 		s.body_yaw = s.yaw
-	elif wish_len > 0.1:
-		var target_body_yaw := atan2(-wish_dir.x, -wish_dir.z)
+	elif facing_speed > 0.1:
+		var target_body_yaw := atan2(-facing_dir.x, -facing_dir.z)
 		var max_turn := deg_to_rad(540.0) * Sim.TICK_DT
 		var yaw_delta := wrapf(target_body_yaw - s.body_yaw + PI, 0.0, TAU) - PI
 		s.body_yaw = wrapf(s.body_yaw + clampf(yaw_delta, -max_turn, max_turn), -PI, PI)

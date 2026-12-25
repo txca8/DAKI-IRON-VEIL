@@ -24,3 +24,5 @@ For each new entry include:
 Do not describe planned work as completed work.
 | 2026-12-25 | 2 — Realistic Characters | Harden Meshy retarget-library acceptance: require every runtime clip and a finite, non-singular grip transform; narrow Meshy-specific regression loops to Sentinel, Vanguard, Operative, Spacer | `fix/movement-body-facing` | `FIX_REGISTER.md` — FIX-CHAR-009 | FIXED IN SOURCE — NOT VERIFIED; tests/import/runtime not run; `CharacterRig.SELECTABLE` unchanged |
 | 2026-12-25T13:55:21+03:00 | 2 — Realistic Characters | Fix remote player body-facing interpolation: interpolate `body_yaw` with shortest-angle path and add midpoint/wrap regression tests | `fix/movement-body-facing` | `FIX_REGISTER.md` — FIX-CHAR-010 | FIXED IN SOURCE — NOT VERIFIED; no tests/build/CI or live multiplayer visual validation run |
+
+| 2026-12-25T13:58:12+03:00 | 2 — Realistic Characters | Correct slide body-facing to follow momentum instead of reversed movement wish; add focused regression coverage | `fix/movement-body-facing` | E43JM72 / FIX-CHAR-011 | FIXED IN SOURCE — NOT VERIFIED; no tests/build/CI/runtime checks run |

@@ -74,3 +74,10 @@ Phase 2 is not complete until:
 - Added shortest-angle interpolation for `body_yaw` and regression coverage for midpoint and +/- PI wrap.
 - Issue `E26TR90`, event `EVT-20261225-135521-01`, fix `FIX-CHAR-010`.
 - Source changes are NOT VERIFIED: the tests and live multiplayer visuals have not been run. No simulation rules, wire format, character assets, weapons, Lobby scenes, or boot flow changed.
+
+
+## Slide Body-Facing Momentum Correction (2026-12-25)
+- Static call-path review found that `body_yaw` followed the current movement wish during `Move.SLIDE`, although slide velocity is momentum-driven and does not use that wish for horizontal acceleration.
+- Updated `PlayerMovement.step()` to face horizontal slide velocity unless the player is aiming; existing turn-rate cap and slide physics remain unchanged.
+- Added `test_slide_body_facing_uses_momentum_not_reversed_input` in `tests/unit/test_movement.gd`.
+- Issue E43JM72; event EVT-20261225-135812-01; fix FIX-CHAR-011. Source change is NOT VERIFIED; test and runtime visual check have not been run.

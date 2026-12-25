@@ -89,6 +89,22 @@ func test_slide_from_sprint() -> void:
 	assert_ne(p.state.move_state, Move.SLIDE, "releasing crouch ends the slide")
 
 
+
+func test_slide_body_facing_uses_momentum_not_reversed_input() -> void:
+	_place_open(Vector3(-2, 0.05, 19), PI * 0.5)
+	_run(40, Vector2(0, 1), Held.SPRINT)
+	_run(1, Vector2(0, 1), Held.SPRINT | Held.CROUCH)
+	assert_eq(p.state.move_state, Move.SLIDE)
+
+	# Reverse the requested input while the slide retains its momentum.
+	_run(6, Vector2(0, -1), Held.CROUCH)
+	var slide_velocity := Vector3(p.state.velocity.x, 0.0, p.state.velocity.z)
+	assert_gt(slide_velocity.length(), 0.1, "slide still has horizontal momentum")
+	var body_forward := Vector3(-sin(p.state.body_yaw), 0.0, -cos(p.state.body_yaw))
+	assert_gt(body_forward.dot(slide_velocity.normalized()), 0.98,
+			"body facing stays aligned with slide momentum, not reversed input")
+
+
 func _mantle_attempt(ledge_x: float, double_jump: bool) -> float:
 	# Ledges are 2 m deep, front face at z = 13. Start 0.6 m away, facing -Z.
 	input.yaw = 0.0
