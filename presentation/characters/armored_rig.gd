@@ -1205,6 +1205,9 @@ func make_first_person() -> bool:
 			var b: int = stack.pop_back()
 			keep[_skeleton.get_bone_name(b)] = true
 			stack.append_array(_skeleton.get_bone_children(b))
+	for chain: Array in _arm_chains():
+		if _skeleton.find_bone(chain[2]) < 0:
+			return false
 	var replacements := {}
 	var eligible := 0
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
@@ -1227,10 +1230,7 @@ func make_first_person() -> bool:
 	_skeleton.reset_bone_poses()
 	_hand_scale = _fp_hand_scale()
 	for chain: Array in _arm_chains():
-		var hand_bone := _skeleton.find_bone(chain[2])
-		if hand_bone < 0:
-			return false
-		_skeleton.set_bone_pose_scale(hand_bone, Vector3.ONE * _hand_scale)
+		_skeleton.set_bone_pose_scale(_skeleton.find_bone(chain[2]), Vector3.ONE * _hand_scale)
 	_model.rotation.y = PI
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1314,7 +1314,7 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 				weights.append(value)
 		else:
 			return ArrayMesh.new()
-		var per := 8 if mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS else 4
+		var per := 8 if (mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0 else 4
 		if bones.size() != verts.size() * per or weights.size() != verts.size() * per:
 			return ArrayMesh.new()
 		for i in bones.size():
