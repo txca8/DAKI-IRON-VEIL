@@ -157,3 +157,10 @@ Phase 2 is not complete until:
 - Bumped the legacy per-user cache key from `hero_anims_v1` to `hero_anims_v2`. Existing v1 user cache files are left untouched.
 - The four core baked `*_anims.res` resources have not been regenerated or overwritten. The existing `tools/rig_meshy_fingers.gd` bake workflow saves the version-stamped library returned by `MeshyRig._retarget_to()`; run it for Sentinel, Vanguard, Operative, and Spacer before final packaging. Explicit `rebake=true` now bypasses the in-memory cache too, preserving the old entry until successful regeneration.
 - Issue E77DJ13; fix FIX-CHAR-022; QA-CHAR-017. Status: FIXED IN SOURCE — NOT VERIFIED; no parser/tests/bake/save/reload/runtime checks.
+
+
+## Read-Only Baked Animation Library Validation (2026-12-25)
+- Extended `tools/inspect_character_retarget.gd` to load each core character's checked-in `*_anims.res` and run the same structural validator used by runtime cache acceptance.
+- The diagnostic now reports the baked resource path, `retarget_version`, and rig-relative Skeleton3D track path; it fails on missing resources, outdated/unversioned metadata, incomplete clips/keys/grip data, or a mismatched skeleton path.
+- This check is read-only. It does not invoke the bake tool, save resources, or modify any model, Skin, animation, or scene asset.
+- Godot 4.7.2 `ResourceLoader.exists()` and `load()` APIs are documented for this resource lookup. Source change is NOT VERIFIED; QA-CHAR-018 remains NOT RUN.
