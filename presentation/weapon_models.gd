@@ -59,6 +59,41 @@ static func has(id: StringName) -> bool:
 	return MODELS.has(id)
 
 
+## Resolve one uniquely named Node3D marker anywhere below a weapon root.
+## Nested markers are supported; duplicate names are rejected as ambiguous.
+static func find_marker(root: Node3D, marker_name: String) -> Node3D:
+	if root == null or marker_name.is_empty():
+		return null
+	var found: Node3D
+	for candidate: Node3D in root.find_children("*", "Node3D", true, false):
+		if String(candidate.name) != marker_name:
+			continue
+		if found != null:
+			return null
+		found = candidate
+	return found
+
+
+## The presentation contract shared by third-person rigs and the first-person
+## viewmodel. Every weapon must expose exactly one finite Muzzle, Grip and
+## Support marker; malformed models are rejected before replacing a held gun.
+static func marker_errors(root: Node3D) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if root == null:
+		errors.append("weapon root is null")
+		return errors
+	for marker_name: String in ["Muzzle", "Grip", "Support"]:
+		var marker := find_marker(root, marker_name)
+		if marker == null:
+			errors.append("weapon must contain exactly one Node3D marker named '%s'" % marker_name)
+			continue
+		var local_transform := root.global_transform.affine_inverse() * marker.global_transform
+		if not local_transform.origin.is_finite() or not local_transform.basis.is_finite() \\
+				or absf(local_transform.basis.determinant()) < 1e-8:
+			errors.append("weapon marker '%s' has a non-finite or singular transform" % marker_name)
+	return errors
+
+
 ## A ready-to-add model for `id` (markers as children "Muzzle", "Grip", the
 ## middle of the handle, and "Support", for the other hand), or null.
 static func instantiate(id: StringName) -> Node3D:
