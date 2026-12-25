@@ -46,3 +46,8 @@ Do not describe planned work as completed work.
 - Tool: `tools/inspect_character_retarget.gd`; issue E91QP26; event EVT-20261225-150552-01; QA-CHAR-016.
 - NOT VERIFIED: no Godot parser, import, diagnostic run, tests, build, or runtime validation.
 
+## Retarget Cache Versioning (2026-12-25)
+- Added cache version 2 metadata to generated AnimationLibraries, rejected missing/outdated versions, and bumped the per-user cache filename to v2.
+- Added regression coverage for current, stale, and missing cache versions. Existing bake tool persists metadata from the generated library; no baked assets were changed.
+- Issue E77DJ13; FIX-CHAR-022; QA-CHAR-017; event EVT-20261225-150837-01.
+- NOT VERIFIED: Godot parser/tests, four-character rebake, resource save/reload, and runtime acceptance were not executed.
