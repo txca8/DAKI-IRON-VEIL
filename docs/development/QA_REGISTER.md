@@ -33,6 +33,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-014 | In-memory retarget cache invalidation | Run `test_meshy_in_memory_animation_cache_revalidates_skeleton_path`; verify matching path reuses the library and restores grip metadata, mismatched path evicts both caches, and retarget rebuilds correctly in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
 
+| QA-CHAR-015 | Imported core-character and UAL retarget inspection | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; retain full stdout/stderr and exit code for all four core rigs and UAL source | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
