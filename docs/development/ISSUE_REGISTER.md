@@ -19,7 +19,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 | E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
-| E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |
+| E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |\n| E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
@@ -234,3 +234,12 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Rollback: revert source commits c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f, plus test commit 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef on phase-2/full-rest-frame-retargeting.
 - Tracking: FIX-CHAR-035; QA-CHAR-031; event EVT-20261225-165221-01.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run.
+
+
+## 2026-12-25T16:58:29+03:00 — Finger-chain rest-frame snapshot correction
+- Follow-up audit of FIX-CHAR-035 found an incomplete coordinate-frame fix: _axis_in_hand_parent() recomputed the parent's global rest frame inside the mutation loop. Curling proximal joints changes descendant global rest frames, so distal curl axes could still depend on finger iteration order.
+- Added _finger_parent_rest_frames() to snapshot all relevant parent frames before any joint mutation, plus _axis_in_rest_frame() to calculate each axis from the immutable snapshot. _curl() now uses the original hand and parent frames for the entire operation.
+- Added test_meshy_finger_curl_parent_frames_are_stable_during_mutation. It captures the proximal frame, simulates its curl, and checks that the distal axis remains derived from the original frame rather than the mutated one.
+- This is a completion of the same E6T3P9Q root issue, not a duplicate issue. FIX-CHAR-036; QA-CHAR-032; EVT-20261225-165829-01. Source and test changes are on branch phase-2/finger-chain-rest-frame-stability.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No GLB, Skin, baked animation, mesh, scene, gameplay, Lobby, or boot assets were modified. Existing v3 retarget and v2 Mantle cache resources remain pending regeneration in Phase 11.
+\n### E6T3P9Q — Finger curl parent-frame mutation order\n- Severity: MEDIUM (procedural grip curl may twist distal finger joints differently depending on iteration order).\n- Evidence: `_curl()` updates each joint's rest before processing later joints; `get_bone_global_rest(parent)` was re-read inside the loop, so a distal joint could use a parent frame already altered by the proximal curl.\n- Fix: snapshot every affected parent global-rest basis and the hand frame before any mutation; compute every curl axis from those immutable frames.\n- Regression: `test_meshy_finger_curl_parent_frames_are_stable_during_mutation`.\n- Rollback: revert the source and test commits recorded in FIX-CHAR-036 on the task branch.\n- Status: FIXED IN SOURCE — NOT VERIFIED. Godot validation remains deferred to Phase 11.\n
