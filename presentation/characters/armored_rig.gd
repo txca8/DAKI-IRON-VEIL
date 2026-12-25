@@ -508,6 +508,8 @@ func _cache_bones() -> void:
 ## every `anim_every` frames (0: paused), `phase` spreading those frames
 ## across characters.
 func set_detail(ik: bool, anim_every: int, phase: int = 0) -> void:
+	if _skeleton == null:
+		return
 	_ik = ik
 	_anim_every = anim_every
 	_anim_phase = phase
@@ -519,6 +521,8 @@ func set_detail(ik: bool, anim_every: int, phase: int = 0) -> void:
 
 
 func _advance(delta: float) -> void:
+	if _tree == null or _skeleton == null:
+		return
 	_anim_dt += delta
 	if not _tree.active or _anim_every <= 0 or (Engine.get_process_frames() + _anim_phase) % _anim_every != 0:
 		return
@@ -790,6 +794,8 @@ static func _animation_state_for(move_state: PlayerSimState.Move, stance: Player
 
 
 func animate(state: PlayerSimState, delta: float, _height: float) -> void:
+	if _tree == null or _skeleton == null or _model == null:
+		return
 	var dt := minf(delta, 0.05)
 	var flat := Vector3(state.velocity.x, 0.0, state.velocity.z)
 	var speed := flat.length()
@@ -1256,6 +1262,8 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 		sk.set_bone_pose_rotation(f, (upper.inverse() * fore).get_rotation_quaternion())
 		sk.set_bone_pose_rotation(h, (fore.inverse() * hand_basis).get_rotation_quaternion())
 func make_first_person() -> bool:
+	if _model == null or _skeleton == null or _tree == null:
+		return false
 	# Build every cut mesh before changing the rig. A malformed surface must
 	# leave the third-person model intact so FirstPersonView can use its fallback.
 	var keep := {}
