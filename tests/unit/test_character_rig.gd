@@ -143,6 +143,25 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 			"restoring valid tracks and grip makes the library valid")
 
 
+func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
+	const cache_key := "__cache_path_regression__"
+	var library := AnimationLibrary.new()
+	library.set_meta("grip", Transform3D.IDENTITY)
+	for clip: String in ArmoredRig.CLIPS:
+		library.add_animation(clip, _valid_meshy_animation())
+	MeshyRig._libraries[cache_key] = library
+	MeshyRig._grips[cache_key] = Transform3D.IDENTITY
+
+	assert_eq(MeshyRig._take_cached_library(cache_key, "Skeleton3D"), library,
+			"a valid in-memory cache is reused for its matching skeleton path")
+	assert_null(MeshyRig._take_cached_library(cache_key, "Armature/Skeleton3D"),
+			"a cache for another skeleton path is rejected")
+	assert_false(MeshyRig._libraries.has(cache_key),
+			"invalid in-memory cache is evicted")
+	assert_false(MeshyRig._grips.has(cache_key),
+			"grip metadata cache is evicted with invalid animation data")
+
+
 func _valid_meshy_animation() -> Animation:
 	var animation := Animation.new()
 	animation.length = 1.0
