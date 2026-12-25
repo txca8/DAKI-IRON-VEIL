@@ -239,3 +239,9 @@ Phase 2 is not complete until:
 - Low-tier match preload now requests the exact `*_albedo_1k.png` used by `make_tier_material()` instead of the unused legacy `*_mat_low.tres`; Medium/High continue to preload their material resources.
 - Regression added for Sentinel, Vanguard, Operative and Spacer: `test_tier_preload_paths_match_runtime_materials`.
 - Issue E9L2Q4A; FIX-CHAR-031; QA-CHAR-027; EVT-20261225-163256-01. Source `0021892f5ad2ebb918de57efc87a28c8329d536b`; test `ddf9feb926d2825dd4009f9b6663dce0c974043c`. FIXED IN SOURCE — NOT VERIFIED; practical checks remain deferred to Phase 11.
+
+
+## First-person mesh preload follow-up — 2026-12-25T16:34:53+03:00
+- Low/Medium match preloads now include the selected body mesh and the High mesh required by `MeshyRig.make_first_person()`; High tier includes the High mesh only once.
+- Regression coverage extended across Sentinel, Vanguard, Operative, Spacer and Low/Medium/High.
+- E9L2Q4A; FIX-CHAR-032; QA-CHAR-028; EVT-20261225-163453-01. Source `77eae9abf98dff405a5e7033a307ea18b034f62a`; test `e278e67779eb72207b3b0468ad9d199bab16bcdc`. FIXED IN SOURCE — NOT VERIFIED; practical validation remains deferred to Phase 11.
