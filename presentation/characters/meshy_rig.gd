@@ -103,6 +103,8 @@ var _mat: ShaderMaterial
 ## Original finger rests, cached before procedural curl so perspective changes
 ## can rebuild the intended grip without accumulating rotations.
 var _finger_rest_poses: Dictionary = {}
+var _setup_ready := false
+var _setup_error := ""
 
 
 func _init(p_character: String = "sentinel") -> void:
@@ -226,86 +228,110 @@ static func make_tier_material(c: String, t: String, team_color: Color) -> Shade
 
 
 func setup(color: Color) -> void:
+	_setup_ready = false
+	_setup_error = ""
 	_finger_rest_poses.clear()
-	# The aim-up clip retargets badly onto these skeletons (the right hand
-	# drops to the hip): looking up keeps the level aim pose; the weapon
-	# still tilts.
 	_aim_up = 0.0
 	_color = color
 	tier = "high" if full_detail else current_tier()
 	if MIXAMO.has(character):
 		_setup_mixamo()
 		return
-	var rig_scene := load(rig_scene_path(character)) as PackedScene
-	if rig_scene == null:
-		push_error("MeshyRig: missing or invalid rig scene '%s'." % rig_scene_path(character))
+	if not CORE_CHARACTERS.has(character):
+		_fail_setup("unsupported Meshy character '%s'" % character)
 		return
-	_model = rig_scene.instantiate()
+	if is_instance_valid(_model):
+		if _model.get_parent() == self:
+			remove_child(_model)
+		_model.free()
+	_model = null
+	_skeleton = null
+	_tree = null
+	_hold = null
+	_mat = null
+	var rig_path := rig_scene_path(character)
+	var rig_scene := load(rig_path) as PackedScene
+	if rig_scene == null:
+		_fail_setup("missing or invalid rig scene '%s'" % rig_path)
+		return
+	_model = rig_scene.instantiate() as Node3D
 	if _model == null:
-		push_error("MeshyRig: could not instantiate rig scene for '%s'." % character)
+		_fail_setup("rig scene '%s' did not instantiate a Node3D root" % rig_path)
 		return
 	var skeletons := _model.find_children("*", "Skeleton3D", true, false)
 	if skeletons.size() != 1:
-		push_error("MeshyRig: expected one Skeleton3D for '%s', found %d." % [character, skeletons.size()])
-		_model.free()
-		_model = null
+		_fail_setup("expected exactly one Skeleton3D in '%s', found %d" % [rig_path, skeletons.size()])
 		return
 	_skeleton = skeletons[0] as Skeleton3D
-	var skin := load(finger_skin_path(character)) as Skin
+	var skin_path := finger_skin_path(character)
+	var skin := load(skin_path) as Skin
 	var finger_errors := _finger_skin_errors(_skeleton, skin)
 	if not finger_errors.is_empty():
-		push_error("MeshyRig: invalid finger skin for '%s': %s" % [character, "; ".join(finger_errors)])
-		_model.free()
-		_model = null
-		_skeleton = null
+		_fail_setup("invalid finger/body Skin '%s': %s" % [skin_path, "; ".join(finger_errors)])
 		return
 	if not _add_finger_bones(_skeleton, skin):
-		push_error("MeshyRig: failed to add finger bones for '%s' after skin validation." % character)
-		_model.free()
-		_model = null
-		_skeleton = null
+		_fail_setup("failed to add validated finger bones from '%s'" % skin_path)
 		return
 	var meshes := _model.find_children("*", "MeshInstance3D", true, false)
 	if meshes.size() != 1:
-		push_error("MeshyRig: expected one skinned MeshInstance3D for '%s', found %d." % [character, meshes.size()])
-		_model.free()
-		_model = null
-		_skeleton = null
+		_fail_setup("expected exactly one skinned MeshInstance3D for '%s', found %d" % [character, meshes.size()])
 		return
-	var tier_mesh := load(tier_mesh_path(character, tier)) as Mesh
+	var mesh_instance := meshes[0] as MeshInstance3D
+	var mesh_path := tier_mesh_path(character, tier)
+	var tier_mesh := load(mesh_path) as Mesh
 	if tier_mesh == null:
-		push_error("MeshyRig: missing tier mesh '%s'." % tier_mesh_path(character, tier))
-		_model.free()
-		_model = null
-		_skeleton = null
+		_fail_setup("missing or invalid tier mesh '%s'" % mesh_path)
 		return
 	_mat = make_tier_material(character, tier, color)
 	if _mat == null:
-		push_error("MeshyRig: missing material resources for '%s' tier '%s'." % [character, tier])
-		_model.free()
-		_model = null
-		_skeleton = null
+		_fail_setup("could not construct PBR material for '%s' tier '%s'" % [character, tier])
 		return
 	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
 	if library == null:
-		push_error("MeshyRig: animation retargeting was stopped for character '%s'." % character)
-		_mat = null
-		_model.free()
-		_model = null
-		_skeleton = null
+		_fail_setup("retargeting did not produce a valid AnimationLibrary for '%s'" % character)
 		return
-	var mesh_instance := meshes[0] as MeshInstance3D
 	mesh_instance.mesh = tier_mesh
 	mesh_instance.skin = skin
 	mesh_instance.material_override = _mat
 	if tier == "high":
 		mesh_instance.lod_bias = HIGH_LOD_BIAS
-	_model.rotation.y = PI  # faces +Z; Godot forward is -Z
+	_model.rotation.y = PI
 	add_child(_model)
 	_curl_hands()
-	for a: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
-		a.queue_free()  # Meshy's rig-check clip; the tree drives the skeleton
+	for animation_player: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
+		animation_player.queue_free()
 	_build_tree(library, MESHY_UPPER)
+	if _tree == null or _hold == null or not is_instance_valid(_tree) or not is_instance_valid(_hold):
+		_fail_setup("AnimationTree or HoldWeapon modifier failed to initialize for '%s'" % character)
+		return
+	_setup_ready = true
+
+
+## Roll back the incomplete, unattached character model and retain a readable
+## failure reason. Callers can choose a fallback without touching a null rig.
+func _fail_setup(reason: String) -> void:
+	_setup_ready = false
+	_setup_error = reason
+	push_error("MeshyRig: setup failed for '%s': %s" % [character, reason])
+	if is_instance_valid(_model):
+		if _model.get_parent() == self:
+			remove_child(_model)
+		_model.free()
+	_model = null
+	_skeleton = null
+	_tree = null
+	_hold = null
+	_mat = null
+	_finger_rest_poses.clear()
+
+
+## Core characters become ready only after their complete rig, animation tree,
+## and weapon modifier have been committed. Secondary Meshy characters retain
+## their previous setup contract and remain outside this phase's audit scope.
+func is_setup_ready() -> bool:
+	return not CORE_CHARACTERS.has(character) or (
+			_setup_ready and is_instance_valid(_model) and is_instance_valid(_skeleton)
+			and is_instance_valid(_tree) and is_instance_valid(_hold))
 
 
 func _setup_mixamo() -> void:
@@ -342,7 +368,7 @@ func _setup_mixamo() -> void:
 ## Open the first-person fingers during a vault, then restore their weapon
 ## grip curls when first-person IK resumes.
 func set_first_person_mantle(active: bool) -> void:
-	if not has_first_person_mantle():
+	if (CORE_CHARACTERS.has(character) and not is_setup_ready()) or not has_first_person_mantle() or _skeleton == null:
 		return
 	super.set_first_person_mantle(active)
 	if _finger_rest_poses.is_empty():
@@ -416,12 +442,28 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 ## centimetres from them), and the left hand cradles the fore-end
 ## (FP_SUPPORT_CURL).
 func make_first_person() -> bool:
+	if CORE_CHARACTERS.has(character) and not is_setup_ready():
+		return false
+	if _model == null or _skeleton == null or _tree == null:
+		return false
+	var meshes := _model.find_children("*", "MeshInstance3D", true, false)
+	if meshes.size() != 1:
+		return false
+	var mesh_instance := meshes[0] as MeshInstance3D
+	var original_mesh := mesh_instance.mesh
 	if not MIXAMO.has(character):
-		for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-			mi.mesh = load(tier_mesh_path(character, "high"))
+		var high_mesh_path := tier_mesh_path(character, "high")
+		var high_mesh := load(high_mesh_path) as Mesh
+		if high_mesh == null:
+			push_error("MeshyRig: cannot build first-person arms; missing High mesh '%s'." % high_mesh_path)
+			return false
+		mesh_instance.mesh = high_mesh
 	var ok := super()
+	if not ok:
+		mesh_instance.mesh = original_mesh
+		return false
 	_curl_hands()
-	return ok
+	return true
 
 
 ## Adds the skin's binds that `sk` lacks as bones: "<Side>Hand<Finger><n>",
