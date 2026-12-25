@@ -39,3 +39,10 @@ Do not describe planned work as completed work.
 | 2026-12-25T14:59:11+03:00 | 2 — Realistic Characters | Extend retarget animation regression cases for zero quaternion, infinite pelvis position, and out-of-range key time | `phase-2/character-completion` | E82KM41 / FIX-CHAR-020 — `1bdc0406dc94b9696a8a7dc55c0cec47534de87c` | FIXED IN SOURCE — NOT VERIFIED; no Godot test execution |
 | 2026-12-25T15:01:56+03:00 | 2 — Realistic Characters | Revalidate in-memory retarget cache against the current Skeleton3D path; evict stale cache and restore grip metadata; add regression coverage | `phase-2/character-completion` | E82KM41 / FIX-CHAR-021 — `8a623cce7eb5571e710e10e80410600c2aa9b5e9`; `bbf685f0c2bf93523d575892365acd1726c3f2d5`; `2e5a6cff1edde1700b5105693f182c5331234212`; `9ecd439a94d870415ff8fcd62e6a5f2cb9ef00ff` | FIXED IN SOURCE — NOT VERIFIED; no Godot test execution |
 | 2026-12-25T15:03:20+03:00 | 2 — Realistic Characters | Add read-only Godot diagnostic for imported UAL Skeleton3D track paths and the four core Meshy rig/Skin structures | `phase-2/character-completion` | E91QP26 / QA-CHAR-015 — `e33031de473712210db1bdc2e22691bad64ff949` | IN PROGRESS; diagnostic not parsed or run in Godot |
+
+
+## Character Retarget Diagnostic Hardening (2026-12-25)
+- Narrowed UAL track-path validation to mapped source-bone tracks, avoiding false failures from unrelated animated nodes while preserving strict path checks for mapped bones.
+- Tool: `tools/inspect_character_retarget.gd`; issue E91QP26; event EVT-20261225-150552-01; QA-CHAR-016.
+- NOT VERIFIED: no Godot parser, import, diagnostic run, tests, build, or runtime validation.
+
