@@ -18,6 +18,8 @@ const SHADER := preload("res://presentation/characters/meshy_character.gdshader"
 ## high = full mesh, 2K PBR textures; medium = half the triangles, 1K
 ## textures; low = a quarter, one 1K albedo with scalar PBR values.
 const TIERS := ["high", "medium", "low"]
+## Phase 2 retarget-cache scope: only the four primary selectable characters.
+const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
 ## High keeps the full mesh's finer levels further out (its LODs dropped to
 ## a quarter of the triangles from 4 m).
 const HIGH_LOD_BIAS := 3.0
@@ -412,10 +414,10 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	if _libraries.has(c):
 		return _libraries[c]
 	# Baked on this device once: the new characters ship without clips.
-	var cached := "user://hero_anims_v2_%s.res" % c
-	if not rebake and ResourceLoader.exists(cached):
+	var cached := "user://hero_anims_v2_%s.res" % c if CORE_CHARACTERS.has(c) else "user://hero_anims_v1_%s.res" % c
+	if not rebake and (CORE_CHARACTERS.has(c) or MIXAMO.has(c)) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
-		var saved_errors := _animation_library_errors(saved, skel_path)
+		var saved_errors := _animation_library_errors(saved, skel_path, CORE_CHARACTERS.has(c))
 		if saved_errors.is_empty():
 			_grips[c] = saved.get_meta("grip")
 			_libraries[c] = saved
@@ -423,7 +425,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		push_warning("MeshyRig: ignoring invalid retarget cache '%s': %s" % [cached, "; ".join(saved_errors)])
 	if not rebake and ResourceLoader.exists(anims_path(c)):
 		var baked := load(anims_path(c)) as AnimationLibrary
-		var baked_errors := _animation_library_errors(baked, skel_path)
+		var baked_errors := _animation_library_errors(baked, skel_path, CORE_CHARACTERS.has(c))
 		if baked_errors.is_empty():
 			_grips[c] = baked.get_meta("grip")
 			_libraries[c] = baked
@@ -521,12 +523,13 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 			out.loop_mode = Animation.LOOP_LINEAR
 		library.add_animation(clip, out)
 	src.free()
-	var library_errors := _animation_library_errors(library, skel_path)
+	var library_errors := _animation_library_errors(library, skel_path, CORE_CHARACTERS.has(c))
 	if not library_errors.is_empty():
 		push_error("MeshyRig: generated animation library for '%s' is incomplete: %s" % [c, "; ".join(library_errors)])
 		return null
-	var save_error := ResourceSaver.save(library, cached)
-	if save_error != OK:
+	if CORE_CHARACTERS.has(c) or MIXAMO.has(c):
+		var save_error := ResourceSaver.save(library, cached)
+		if save_error != OK:
 		push_warning("MeshyRig: could not save retarget cache '%s': %s" % [cached, error_string(save_error)])
 	_libraries[c] = library
 	return library
@@ -534,24 +537,25 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 
 ## Reject a cache or baked library unless every runtime clip and the weapon grip
 ## transform are present and usable before the AnimationTree consumes them.
-static func _animation_library_errors(library: AnimationLibrary, expected_skeleton_path: String = "") -> PackedStringArray:
+static func _animation_library_errors(library: AnimationLibrary, expected_skeleton_path: String = "", require_retarget_metadata: bool = true) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if library == null:
 		errors.append("resource is not an AnimationLibrary")
 		return errors
-	if not library.has_meta("retarget_version") or typeof(library.get_meta("retarget_version")) != TYPE_INT:
-		errors.append("missing or invalid retarget_version metadata")
-	elif int(library.get_meta("retarget_version")) != RETARGET_VERSION:
-		errors.append("retarget version %d does not match current version %d" % [int(library.get_meta("retarget_version")), RETARGET_VERSION])
-	if not library.has_meta("retarget_source") or typeof(library.get_meta("retarget_source")) != TYPE_STRING:
-		errors.append("missing or invalid retarget_source metadata")
-	elif String(library.get_meta("retarget_source")) != ANIM_SOURCE:
-		errors.append("retarget source does not match '%s'" % ANIM_SOURCE)
-	if expected_skeleton_path != "":
-		if not library.has_meta("skeleton_path") or typeof(library.get_meta("skeleton_path")) != TYPE_STRING:
-			errors.append("missing or invalid skeleton_path metadata")
-		elif String(library.get_meta("skeleton_path")) != expected_skeleton_path:
-			errors.append("skeleton path '%s' does not match '%s'" % [String(library.get_meta("skeleton_path")), expected_skeleton_path])
+	if require_retarget_metadata:
+		if not library.has_meta("retarget_version") or typeof(library.get_meta("retarget_version")) != TYPE_INT:
+			errors.append("missing or invalid retarget_version metadata")
+		elif int(library.get_meta("retarget_version")) != RETARGET_VERSION:
+			errors.append("retarget version %d does not match current version %d" % [int(library.get_meta("retarget_version")), RETARGET_VERSION])
+		if not library.has_meta("retarget_source") or typeof(library.get_meta("retarget_source")) != TYPE_STRING:
+			errors.append("missing or invalid retarget_source metadata")
+		elif String(library.get_meta("retarget_source")) != ANIM_SOURCE:
+			errors.append("retarget source does not match '%s'" % ANIM_SOURCE)
+		if expected_skeleton_path != "":
+			if not library.has_meta("skeleton_path") or typeof(library.get_meta("skeleton_path")) != TYPE_STRING:
+				errors.append("missing or invalid skeleton_path metadata")
+			elif String(library.get_meta("skeleton_path")) != expected_skeleton_path:
+				errors.append("skeleton path '%s' does not match '%s'" % [String(library.get_meta("skeleton_path")), expected_skeleton_path])
 	for clip: String in ArmoredRig.CLIPS:
 		if not library.has_animation(clip):
 			errors.append("missing required animation '%s'" % clip)
