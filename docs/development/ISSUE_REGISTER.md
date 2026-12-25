@@ -9,12 +9,12 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | OPEN | EVT-20261225-132827-01 |
 | E82KM41 | Invalid cached/baked animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135126-01 |
 | E91QP26 | Skeleton maps and rest-pose validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-134821-01 |
-| E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-133700-01 |
+| E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-135218-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
 | E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
-| E43JM72 | Slide body facing follows input instead of momentum | UNKNOWN; registered 2026-12-25T13:58:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135812-01 |
+| E43JM72 | Slide body facing follows input instead of momentum | UNKNOWN; registered 2026-12-25T13:58:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135855-01 |
 | E26TR90 | Remote player body yaw snaps between snapshots | UNKNOWN; registered 2026-12-25T13:55:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135521-01 |
-| E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140025-01 |
+| E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140137-01 |
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
 
 ## Status definitions
