@@ -81,10 +81,15 @@ func _inspect_source_clip(player: AnimationPlayer, skeleton: Skeleton3D, expecte
 		if track_type != Animation.TYPE_ROTATION_3D and track_type != Animation.TYPE_POSITION_3D:
 			continue
 		var track_path := animation.track_get_path(track_index)
-		var node_path := String(track_path.get_concatenated_names())
 		var bone_name := String(track_path.get_concatenated_subnames())
+		# The imported clip may also animate non-skeleton nodes. Only mapped
+		# source-bone tracks belong to this retarget check; unrelated node
+		# transforms must not produce a false failure.
+		if not MeshyRig.BONE_MAP.has(bone_name):
+			continue
+		var node_path := String(track_path.get_concatenated_names())
 		if node_path != expected_path:
-			_fail("Clip '%s' track '%s' targets '%s'; expected '%s'." % [
+			_fail("Clip '%s' mapped bone '%s' targets '%s'; expected '%s'." % [
 					clip, bone_name, node_path, expected_path])
 			continue
 		var bone_index := skeleton.find_bone(bone_name)
