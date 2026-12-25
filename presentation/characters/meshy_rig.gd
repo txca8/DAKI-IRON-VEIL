@@ -724,11 +724,15 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 						errors.append("source animation '%s' rotation track '%s' has a non-quaternion key" % [clip, bone_name])
 					else:
 						var rotation: Quaternion = key_value
-					if not rotation.is_finite() or rotation.length_squared() < 1e-8 or absf(rotation.length_squared() - 1.0) > 0.01:
-						errors.append("source animation '%s' rotation track '%s' has an invalid rotation key" % [clip, bone_name])
+						if not rotation.is_finite() or rotation.length_squared() < 1e-8 or absf(rotation.length_squared() - 1.0) > 0.01:
+							errors.append("source animation '%s' rotation track '%s' has an invalid rotation key" % [clip, bone_name])
 				elif bone_name == BONE_MAP["pelvis"]:
-					if typeof(key_value) != TYPE_VECTOR3 or not (key_value as Vector3).is_finite():
+					if typeof(key_value) != TYPE_VECTOR3:
 						errors.append("source animation '%s' pelvis position track has an invalid key" % clip)
+					else:
+						var position: Vector3 = key_value
+						if not position.is_finite():
+							errors.append("source animation '%s' pelvis position track has an invalid key" % clip)
 			if track_type == Animation.TYPE_ROTATION_3D:
 				if rotations.has(bone_name):
 					errors.append("source animation '%s' has duplicate rotation track '%s'" % [clip, bone_name])
