@@ -1174,7 +1174,10 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 						source.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
 						expected_parent_name])
 		elif source_name == "pelvis" and actual_parent >= 0:
-			errors.append("source pelvis '%s' must be a root bone" % source_name)
+			# Some valid UAL exports place pelvis directly below one root helper.
+			# Reject deeper helper chains, but do not require pelvis itself to be root.
+			if source.get_bone_parent(actual_parent) >= 0:
+				errors.append("source pelvis '%s' must be a root bone or direct child of a root helper" % source_name)
 		if CHAIN.has(source_name):
 			var child_name: String = CHAIN[source_name]
 			var child := source.find_bone(child_name)
