@@ -120,3 +120,9 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: test_meshy_fingers and the new invalid-Skin checks pass for Sentinel, Vanguard, Operative, and Spacer; verify first-/third-person hand pose visually.
 - Rollback: revert df5e110e097c04ce432f256ff1e5abd75bfbed52 and cb37ec651b4c1e827a1dbd4f30bdff5fb647cef3.
 - Status: FIXED IN SOURCE — NOT VERIFIED; no Godot execution or visual validation.
+
+### E91QP26 follow-up — exhaustive topology regression (2026-12-25T15:26:22+03:00)
+- Expanded `test_meshy_source_parent_topology_is_enforced` to test every source edge in `MeshyRig.PARENT`; expanded `test_meshy_target_parent_topology_is_enforced` across all four core characters and every mapped edge.
+- Each test records the original parent, temporarily unparents the mapped bone, asserts validator rejection, and restores the original parent.
+- QA: QA-CHAR-020. Commit: `b6be973a5566237fe2e5ea25d19968e55325fcb7` on `phase-2/character-topology-regression`.
+- NOT VERIFIED: test code has not been parsed or executed in Godot 4.7.2. E91QP26 remains IN PROGRESS pending imported-resource and runtime acceptance.
