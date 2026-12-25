@@ -133,3 +133,9 @@ Phase 2 is not complete until:
 ## Animation Key Failure Regression Coverage (2026-12-25)
 - Extended `test_meshy_animation_library_validation_rejects_incomplete_resources` to cover three corrupt-data cases: zero-length rotation quaternion, non-finite pelvis position, and a key time beyond the clip duration.
 - Commit: `1bdc0406dc94b9696a8a7dc55c0cec47534de87c`. Status: FIXED IN SOURCE — NOT VERIFIED; test was authored but not run in Godot.
+
+## In-Memory Retarget Cache Revalidation (2026-12-25)
+- Static review found `_retarget_to()` returned `_libraries[character]` immediately, bypassing the expected Skeleton3D node-path validation performed for disk caches. This could reuse a process-wide AnimationLibrary after the expected rig-relative skeleton path changed.
+- Added `_take_cached_library()` to run the same animation structure/path validator before reuse. Invalid entries are evicted together with `_grips`; valid entries restore the grip Transform3D from the AnimationLibrary metadata to keep the two caches coherent.
+- Added `test_meshy_in_memory_animation_cache_revalidates_skeleton_path` for valid reuse, grip metadata restoration, mismatched-path rejection, and eviction. Commits: `8a623cce7eb5571e710e10e80410600c2aa9b5e9`, `bbf685f0c2bf93523d575892365acd1726c3f2d5`, `2e5a6cff1edde1700b5105693f182c5331234212`, `9ecd439a94d870415ff8fcd62e6a5f2cb9ef00ff`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, tests, import, runtime, or visual checks were run; no assets changed.
