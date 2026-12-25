@@ -24,7 +24,7 @@ func test_animation_transition_maps_all_movement_states() -> void:
 	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.SLIDE, PlayerSimState.Stance.SLIDE),
 			"crouch", "sliding uses the crouch fallback")
 	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.MANTLE, PlayerSimState.Stance.STAND),
-			"air", "mantling does not play ground locomotion without a mantle clip")
+			"mantle", "mantling uses the dedicated vault clip")
 
 
 func test_every_style_animates() -> void:
@@ -67,6 +67,10 @@ func test_meshy_retarget() -> void:
 		assert_true(lib.has_animation(clip), clip)
 	for clip: String in ArmoredRig.DIRECTIONAL_CLIPS:
 		assert_true(lib.has_animation(clip), "directional clip: " + clip)
+	assert_true(lib.has_animation(ArmoredRig.MANTLE_CLIP), "core Meshy rig has the retargeted SafetyVault clip")
+	var mantle := lib.get_animation(ArmoredRig.MANTLE_CLIP)
+	assert_almost_eq(mantle.length, 22.0 / 30.0, 0.02, "vault source duration is preserved")
+	assert_eq(mantle.loop_mode, Animation.LOOP_NONE, "vault clip is one-shot")
 	var idle := lib.get_animation("Idle")
 	assert_eq(idle.get_track_count(), MeshyRig.BONE_MAP.size() + 1, "a rotation per mapped bone plus hips position")
 	var hips: Vector3 = idle.track_get_key_value(idle.get_track_count() - 1, 0)
@@ -89,6 +93,12 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
 			"complete clips with all mapped bone tracks and identity grip are accepted")
+	assert_true(str(MeshyRig._animation_library_errors(missing_clip, "", true)).contains("Mantle"),
+			"core-four validation requires a versioned mantle clip")
+	missing_clip.set_meta("mantle_version", MeshyRig.MANTLE_CACHE_VERSION)
+	missing_clip.add_animation(ArmoredRig.MANTLE_CLIP, _valid_meshy_animation())
+	assert_true(MeshyRig._animation_library_errors(missing_clip, "", true).is_empty(),
+			"versioned core-four library accepts a valid one-shot mantle clip")
 	assert_true(MeshyRig._animation_library_errors(missing_clip, "Skeleton3D").is_empty(),
 			"all animation tracks target the expected Skeleton3D path")
 	assert_true(str(MeshyRig._animation_library_errors(missing_clip, "Armature/Skeleton3D")).contains("targets node path"),
