@@ -81,3 +81,14 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: `test_first_person_arm_cut_accepts_unindexed_float_bone_arrays`, `test_first_person_arm_cut_rejects_invalid_skin_arrays`, and `test_first_person_shoulder_cut_ignores_degenerate_segments`.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/runtime visual checks remain deferred until final validation.
 - Evidence: E4P9N31, event EVT-20261225-155600-01; FIX-CHAR-028; branch phase-2/first-person-arm-mesh-preflight.
+
+
+## QA-CHAR-025 — Core-four mantle animation source, retarget, and view integration
+- Source: `art/animations/sources/ual2_safety_vault_cc0.glb`; imported source must contain exactly one AnimationPlayer and Skeleton3D, valid mapped rest hierarchy, and the `SafetyVault` clip targeting that skeleton.
+- Retarget: Sentinel, Vanguard, Operative, Spacer each require a non-looping `Mantle` clip with valid mapped rotation tracks, pelvis position, target Skeleton3D paths, and `mantle_version=1`. Secondary characters must retain their previous airborne fallback and cache behavior.
+- Timing: source duration 22/30 s; AnimationNodeTimeScale 2.444444; expected playback approximately 0.3 s to match 18 simulation ticks at 60 Hz. No root motion is applied by the clip.
+- Third person: mantle suppresses aim/weapon IK, keeps the weapon attached to the animated right hand, and allows the left arm to vault. First person: hide the weapon viewmodel, play the arm-only mantle clip, then restore IK immediately after the state exits.
+- Regression tests: `test_animation_transition_maps_all_movement_states`, `test_meshy_retarget`, `test_meshy_animation_library_validation_rejects_incomplete_resources`, `test_first_person_mantle_plays_on_arm_only_rig`.
+- Read-only diagnostic: `tools/inspect_character_retarget.gd`; bake path: `tools/rig_meshy_fingers.gd`.
+- Status: NOT RUN. Godot 4.7.2 import/parser/GUT/retarget bake/runtime/visual validation remains deferred to final QA.
+- Evidence: E7M4Q29, FIX-CHAR-029, event EVT-20261225-161708-01; branch `phase-2/mantle-animation-integration`.
