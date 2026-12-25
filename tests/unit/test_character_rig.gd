@@ -148,6 +148,36 @@ func test_meshy_finger_curl_axis_uses_parent_rest_frame() -> void:
 	skeleton.free()
 
 
+## Curl axes for distal phalanges must use the parent frames captured
+## before proximal phalanges are modified during the same curl operation.
+func test_meshy_finger_curl_parent_frames_are_stable_during_mutation() -> void:
+	var skeleton := Skeleton3D.new()
+	var hand := skeleton.add_bone("RightHand")
+	var proximal := skeleton.add_bone("RightHandIndex1")
+	skeleton.set_bone_parent(proximal, hand)
+	var distal := skeleton.add_bone("RightHandIndex2")
+	skeleton.set_bone_parent(distal, proximal)
+	skeleton.set_bone_rest(proximal, Transform3D(Basis.IDENTITY, Vector3.RIGHT))
+	skeleton.set_bone_rest(distal, Transform3D(Basis.IDENTITY, Vector3.RIGHT))
+	var curl := {"Index": [25.0, 50.0, 35.0]}
+	var parent_frames := MeshyRig._finger_parent_rest_frames(skeleton, "Right", curl)
+	assert_true(parent_frames.has(proximal), "distal phalanx parent frame is captured")
+	var hand_frame := skeleton.get_bone_global_rest(hand).basis.orthonormalized()
+	var captured_frame: Basis = parent_frames[proximal]
+	var captured_axis := MeshyRig._axis_in_rest_frame(hand_frame, captured_frame, Vector3.RIGHT)
+
+	# Simulate the proximal joint's curl before the distal joint is processed.
+	skeleton.set_bone_rest(proximal, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3.RIGHT))
+	var mutated_parent_frame := skeleton.get_bone_global_rest(proximal).basis.orthonormalized()
+	var live_axis := MeshyRig._axis_in_rest_frame(hand_frame, mutated_parent_frame, Vector3.RIGHT)
+	var stable_axis := MeshyRig._axis_in_rest_frame(hand_frame, parent_frames[proximal], Vector3.RIGHT)
+	assert_false(live_axis.is_equal_approx(captured_axis),
+			"re-reading the parent after proximal mutation changes the distal bend axis")
+	assert_true(stable_axis.is_equal_approx(captured_axis),
+			"the captured original parent frame keeps distal curl independent of loop order")
+	skeleton.free()
+
+
 func test_meshy_retarget() -> void:
 	var rig := MeshyRig.new("vanguard")
 	add_child_autofree(rig)
