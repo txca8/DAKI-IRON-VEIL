@@ -64,13 +64,18 @@ static func has(id: StringName) -> bool:
 static func find_marker(root: Node3D, marker_name: String) -> Node3D:
 	if root == null or marker_name.is_empty():
 		return null
+	var pending: Array[Node] = []
+	for child: Node in root.get_children():
+		pending.append(child)
 	var found: Node3D
-	for candidate: Node3D in root.find_children("*", "Node3D", true, false):
-		if String(candidate.name) != marker_name:
-			continue
-		if found != null:
-			return null
-		found = candidate
+	while not pending.is_empty():
+		var candidate := pending.pop_back()
+		if candidate is Node3D and String(candidate.name) == marker_name:
+			if found != null:
+				return null
+			found = candidate as Node3D
+		for child: Node in candidate.get_children():
+			pending.append(child)
 	return found
 
 
