@@ -61,7 +61,7 @@ const MESHY_UPPER := ["Spine01", "Spine", "neck", "Head", "LeftShoulder", "LeftA
 		"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 const SAMPLE_FPS := 30.0
 ## Increment whenever retarget sampling, mapping, rest correction, or grip math changes.
-const RETARGET_CACHE_VERSION := 2
+const RETARGET_CACHE_VERSION := 3
 ## Finger curl in degrees per joint (base, middle, tip), towards the palm:
 ## the right hand closes around the grip (the index finger less, on the
 ## trigger), the left cups the fore-end.
@@ -636,7 +636,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	if memory_cached != null:
 		return memory_cached
 	# Baked on this device once: the new characters ship without clips.
-	var cached := "user://hero_anims_v2_%s.res" % c
+	var cached := "user://hero_anims_v3_%s.res" % c
 	if not rebake and MIXAMO.has(c) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
 		var saved_errors := _animation_library_errors(saved, skel_path, CORE_CHARACTERS.has(c))
@@ -691,13 +691,9 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	# source's (A-pose arms to T-pose), so source-rest maps to target T-pose.
 	var fix := {}
 	for s: String in BONE_MAP:
-		if CHAIN.has(s):
-			var a: Vector3 = src_rest[sb.call(CHAIN[s])].origin - src_rest[sb.call(s)].origin
-			var b: Vector3 = dst_rest[tb.call(CHAIN[s])].origin - dst_rest[tb.call(s)].origin
-			fix[s] = Quaternion(b.normalized(), a.normalized())
-	for s: String in BONE_MAP:
-		if not fix.has(s):
-			fix[s] = fix[src_skel.get_bone_name(src_skel.get_bone_parent(sb.call(s)))]
+		var source_basis: Basis = src_rest[sb.call(s)].basis.orthonormalized()
+		var target_basis: Basis = dst_rest[tb.call(s)].basis.orthonormalized()
+		fix[s] = _rest_frame_correction(source_basis, target_basis)
 	var hips_ratio: float = dst_rest[tb.call("pelvis")].origin.y / src_rest[sb.call("pelvis")].origin.y
 	# The weapon grip, carried into this skeleton's hand space.
 	var hand_fix: Basis = dst_rest[tb.call("hand_r")].basis.orthonormalized().inverse() \
@@ -813,37 +809,11 @@ static func _retarget_external_clip(target: Skeleton3D, skel_path: String, sourc
 	var tb := func(n: String) -> int: return target.find_bone(BONE_MAP[n])
 	var fix := {}
 	for name: String in BONE_MAP:
-		if not CHAIN.has(name):
-			continue
 		var source_bone: int = sb.call(name)
-		var source_child: int = sb.call(CHAIN[name])
 		var target_bone: int = tb.call(name)
-		var target_child: int = tb.call(CHAIN[name])
-		if source_bone < 0 or source_child < 0 or target_bone < 0 or target_child < 0:
-			push_error("MeshyRig: external retarget is missing a mapped chain '%s'." % name)
-			src.free()
-			return null
-		var source_axis: Vector3 = src_rest[source_child].origin - src_rest[source_bone].origin
-		var target_axis: Vector3 = dst_rest[target_child].origin - dst_rest[target_bone].origin
-		if source_axis.length_squared() < 1e-8 or target_axis.length_squared() < 1e-8:
-			push_error("MeshyRig: external retarget has a degenerate rest segment '%s'." % name)
-			src.free()
-			return null
-		fix[name] = Quaternion(target_axis.normalized(), source_axis.normalized())
-	for name: String in BONE_MAP:
-		if fix.has(name):
-			continue
-		var parent := source.get_bone_parent(sb.call(name))
-		if parent < 0:
-			push_error("MeshyRig: external source bone '%s' has no mapped correction parent." % name)
-			src.free()
-			return null
-		var parent_name := source.get_bone_name(parent)
-		if not fix.has(parent_name):
-			push_error("MeshyRig: external source correction parent '%s' is not mapped." % parent_name)
-			src.free()
-			return null
-		fix[name] = fix[parent_name]
+		fix[name] = _rest_frame_correction(
+				src_rest[source_bone].basis.orthonormalized(),
+				dst_rest[target_bone].basis.orthonormalized())
 	var hips_ratio: float = dst_rest[tb.call("pelvis")].origin.y / src_rest[sb.call("pelvis")].origin.y
 	if not is_finite(hips_ratio) or hips_ratio <= 0.0:
 		push_error("MeshyRig: external retarget produced an invalid pelvis scale.")
@@ -1158,6 +1128,15 @@ static func _source_of(target_bone: String) -> String:
 		if BONE_MAP[s] == target_bone:
 			return s
 	return ""
+
+
+static func _rest_frame_correction(source_rest: Basis, target_rest: Basis) -> Quaternion:
+	## Align the complete target rest frame to the source frame, including
+	## axial roll. Direction-only alignment leaves one rotational degree of
+	## freedom and causes hand/forearm twist to differ between auto-rigs.
+	var source_frame := source_rest.orthonormalized()
+	var target_frame := target_rest.orthonormalized()
+	return (source_frame * target_frame.inverse()).get_rotation_quaternion()
 
 
 static func _global_rests(sk: Skeleton3D) -> Array[Transform3D]:
