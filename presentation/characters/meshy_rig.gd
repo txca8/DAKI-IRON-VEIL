@@ -13,7 +13,6 @@ extends ArmoredRig
 
 const DIR := "res://art/characters/meshy/"
 const SHADER := preload("res://presentation/characters/meshy_character.gdshader")
-const STYLIZED_SHADER := preload("res://presentation/characters/meshy_character_stylized.gdshader")
 ## Quality tiers (Settings preset "detail"), each its own mesh and
 ## material baked from the one source model (tools/bake_character_tiers.gd):
 ## high = full mesh, 2K PBR textures; medium = half the triangles, 1K
@@ -165,21 +164,25 @@ static func anims_path(c: String) -> String:
 ## Low keeps its lightweight 1K albedo but uses the same PBR shader as High
 ## and Medium, avoiding a stylized lighting downgrade on mobile.
 static func make_tier_material(c: String, t: String, team_color: Color) -> ShaderMaterial:
-	var source := load(tier_material_path(c, t)) as ShaderMaterial
-	if source == null:
-		return null
-	var material := source.duplicate() as ShaderMaterial
+	var material: ShaderMaterial
 	if t == "low":
+		# Build Low directly so the legacy posterized material/texture is never loaded.
+		material = ShaderMaterial.new()
+		material.shader = SHADER
 		var albedo_path := DIR + c + "/" + c + "_albedo_1k.png"
 		var albedo := load(albedo_path) as Texture2D
 		if albedo == null:
 			push_error("MeshyRig: missing low-tier albedo '%s'." % albedo_path)
 			return null
-		material.shader = SHADER
 		material.set_shader_parameter("albedo_tex", albedo)
 		material.set_shader_parameter("use_pbr_maps", false)
 		material.set_shader_parameter("fallback_roughness", 0.72)
 		material.set_shader_parameter("fallback_metallic", 0.35)
+	else:
+		var source := load(tier_material_path(c, t)) as ShaderMaterial
+		if source == null:
+			return null
+		material = source.duplicate() as ShaderMaterial
 	material.set_shader_parameter("team_color", team_color)
 	return material
 
