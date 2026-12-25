@@ -13,14 +13,22 @@ uniform float rim = 0.35;
 uniform float floor_light = 0.04;
 uniform float glow = 0.0;
 uniform float flash = 0.0;
+uniform bool use_pbr_maps = true;
+uniform float fallback_roughness = 0.72;
+uniform float fallback_metallic = 0.35;
 
 void fragment() {
 	float strip;
 	ALBEDO = team_albedo(texture(albedo_tex, UV).rgb, team_color, plate_tint, strip);
-	vec4 mr = texture(mr_tex, UV);
-	ROUGHNESS = mr.g;
-	METALLIC = mr.b;
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
+	if (use_pbr_maps) {
+		vec4 mr = texture(mr_tex, UV);
+		ROUGHNESS = mr.g;
+		METALLIC = mr.b;
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+	} else {
+		ROUGHNESS = fallback_roughness;
+		METALLIC = fallback_metallic;
+	}
 	EMISSION = team_color * strip * (1.6 + glow * 2.0) + team_color * glow * 0.25 + vec3(flash * 1.5)
 			+ rim_and_floor(ALBEDO, NORMAL, VIEW, team_color, rim, floor_light);
 }
