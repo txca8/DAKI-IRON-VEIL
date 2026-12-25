@@ -44,3 +44,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Scope: Sentinel, Vanguard, Operative, Spacer. No original or generated assets changed.
 - E91QP26; FIX-CHAR-027; QA-CHAR-023; event EVT-20261225-154756-01; commits 3e333e95714870dbf67c661b8df135469237b88c, d008c6932297bb465b57bb5f43b715d4289e7ec7.
 - NOT VERIFIED: no Godot parser, GUT test, import, retarget, runtime, build, CI, or visual validation.
+
+
+## 2026-12-25T15:56:00+03:00 — First-person arm mesh extraction integrity
+- First-person arm extraction now preflights all visible skinned surfaces before mutating the rig. It validates triangle topology, vertex/index bounds, 4/8 influence array lengths, finite normalized-range weights, and Skin bind indices; it accepts both documented integer/float bone-index arrays and Float32/Float64 weight arrays, generates indices for valid non-indexed triangles, and rejects incomplete cuts so the caller can fall back to its next rig. Degenerate shoulder segments are ignored safely.
+- Added regression coverage for non-indexed float-bone surfaces, out-of-range bind indices, truncated weights, and zero-length shoulder segments.
+- Scope: existing first-person character presentation only. No source assets, GLBs, meshes, skins, animations, gameplay, Lobby, or boot files changed.
+- Issue E4P9N31; FIX-CHAR-028; QA-CHAR-024; event EVT-20261225-155600-01. Source commits c372975752355ec132c3d1cfaa5c338253354eea and 6a922a38011736a74b2a6a8ea36e08d93ee27adb; test commit d7b53ded028f18a60d8431064231e0f3c927f935; branch phase-2/first-person-arm-mesh-preflight.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT tests, import, runtime, build, CI, or visual checks were run. Rollback: revert these three commits on this branch.
