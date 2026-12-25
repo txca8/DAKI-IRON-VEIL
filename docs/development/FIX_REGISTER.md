@@ -67,3 +67,11 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd.
 - Commits: source 34f7f57e2700da92753bfe9eab515e9fc8a8c62d, 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot execution or visual acceptance. v2 baked assets were not overwritten; rebake is deferred to the planned validation stage.
+
+## FIX-CHAR-035 — Finger curl axes in each joint's parent frame
+- Problem: finger joints 2/3 were assigned a hand-space curl axis as though their parent-local coordinate frames were identical to the hand. Thumb direction calculation mixed child-local rest offsets with the hand-space palm frame and changed while earlier joints were curled.
+- Change: transform hand-space axes into each joint's current parent rest frame; derive thumb segment directions from global rest positions; snapshot thumb axes before changing any finger rest.
+- Regression: test_meshy_finger_curl_axis_uses_parent_rest_frame.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd.
+- Commits: source c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f; test 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run; no assets were modified.
