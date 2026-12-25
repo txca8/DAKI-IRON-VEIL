@@ -343,18 +343,24 @@ func update_view(feet: Vector3, eye_height: float, yaw: float, pitch: float, s: 
 	if _muzzle != null:
 		_flash_light.global_position = _muzzle.global_position
 	var behind_scope := scope_overlay_visible()
-	_viewmodel.visible = s.alive and not behind_scope
+	var mantle_view := s.move_state == PlayerSimState.Move.MANTLE and _arms != null and _arms.has_first_person_mantle()
+	_viewmodel.visible = s.alive and not behind_scope and not mantle_view
 	if _arms != null:
 		_arms.visible = s.alive and _models.has(_current_id) and not behind_scope
 		if _arms.visible:
-			# The shoulders drive the bash too, so the hands keep hold of the
-			# weapon at the far end of the strike (it outreaches the arms).
-			_arms.position = _arms_rest + Vector3(-0.07, 0.04, -0.15) * maxf(_bash, 0.0)
-			var weapon_node: Node3D = _models[_current_id]
-			var to_rig := _arms.global_transform.affine_inverse()
-			var handle := (weapon_node.get_node("Grip") as Node3D).global_position
-			var support := (weapon_node.get_node("Support") as Node3D).global_position
-			_arms.pose_first_person(to_rig * weapon_node.global_transform, to_rig * handle, to_rig * support)
+			_arms.set_first_person_mantle(mantle_view)
+			if mantle_view:
+				_arms.position = _arms_rest
+				_arms.animate(s, delta, _eye_height)
+			else:
+				# The shoulders drive the bash too, so the hands keep hold of the
+				# weapon at the far end of the strike (it outreaches the arms).
+				_arms.position = _arms_rest + Vector3(-0.07, 0.04, -0.15) * maxf(_bash, 0.0)
+				var weapon_node: Node3D = _models[_current_id]
+				var to_rig := _arms.global_transform.affine_inverse()
+				var handle := (weapon_node.get_node("Grip") as Node3D).global_position
+				var support := (weapon_node.get_node("Support") as Node3D).global_position
+				_arms.pose_first_person(to_rig * weapon_node.global_transform, to_rig * handle, to_rig * support)
 
 
 ## Death cam (PLAN §2.6): from where we died, looking at the killer.
