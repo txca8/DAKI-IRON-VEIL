@@ -73,3 +73,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: `test_meshy_finger_skin_validation_requires_mapped_body_binds`.
 - Status: NOT RUN. Godot 4.7.2 parser and GUT execution are deferred until final validation.
 - Evidence: E91QP26, event EVT-20261225-154756-01; FIX-CHAR-027; branch phase-2/finger-frame-preflight.
+
+
+## QA-CHAR-024 — First-person arm mesh extraction input integrity
+- Scope: `ArmoredRig.make_first_person()`, `_arms_only()`, and `_near_shoulder()`.
+- Expected: valid indexed and non-indexed triangle surfaces are retained; 4/8 influence arrays have exact lengths; every bone index is within the Skin bind range; weights are finite and within 0..1; malformed input returns failure before rig mutation; degenerate shoulder segments do not divide by zero.
+- Regression: `test_first_person_arm_cut_accepts_unindexed_float_bone_arrays`, `test_first_person_arm_cut_rejects_invalid_skin_arrays`, and `test_first_person_shoulder_cut_ignores_degenerate_segments`.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/runtime visual checks remain deferred until final validation.
+- Evidence: E4P9N31, event EVT-20261225-155600-01; FIX-CHAR-028; branch phase-2/first-person-arm-mesh-preflight.
