@@ -134,6 +134,20 @@ func test_meshy_rest_frame_correction_preserves_bone_roll() -> void:
 			"full rest-frame correction aligns all three axes including roll")
 
 
+## Every finger joint's curl axis must be expressed in its actual parent
+## frame. A rotated finger parent must rotate the hand-space axis accordingly.
+func test_meshy_finger_curl_axis_uses_parent_rest_frame() -> void:
+	var skeleton := Skeleton3D.new()
+	var hand := skeleton.add_bone("RightHand")
+	var finger := skeleton.add_bone("RightHandIndex1")
+	skeleton.set_bone_parent(finger, hand)
+	skeleton.set_bone_rest(finger, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3.UP))
+	var axis_parent := MeshyRig._axis_in_hand_parent(skeleton, hand, finger, Vector3.RIGHT)
+	assert_true(axis_parent.is_equal_approx(Vector3.DOWN),
+			"hand-local X is converted to the rotated finger-parent frame")
+	skeleton.free()
+
+
 func test_meshy_retarget() -> void:
 	var rig := MeshyRig.new("vanguard")
 	add_child_autofree(rig)
