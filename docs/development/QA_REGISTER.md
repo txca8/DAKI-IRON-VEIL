@@ -131,3 +131,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: test_meshy_rest_frame_correction_preserves_bone_roll uses same-direction bone axes with different roll and verifies the full correction resolves the difference.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/retarget bake/runtime/visual validation remains deferred to Phase 11. The existing v2 baked animation resources have not been regenerated.
 - Evidence: E2R8V6M; FIX-CHAR-034; EVT-20261225-164844-01; branch phase-2/full-rest-frame-retargeting.
+
+## QA-CHAR-031 — Per-joint finger curl coordinate frames
+- Scope: MeshyRig._curl(), _axis_in_hand_parent(), _thumb_axis_in_hand(), and all 30 procedural finger/thumb joints on Sentinel, Vanguard, Operative and Spacer.
+- Expected: each joint receives its bend axis in its actual parent rest frame; thumb segment axes are sampled before any curl mutation; all four characters retain complete finger bones, valid Skin weights, and idempotent third-/first-person support curls.
+- Regression: test_meshy_finger_curl_axis_uses_parent_rest_frame; existing test_meshy_fingers and test_meshy_finger_curl_is_idempotent_across_view_change.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual validation remains deferred to Phase 11.
+- Evidence: E6T3P9Q; FIX-CHAR-035; EVT-20261225-165221-01; branch phase-2/full-rest-frame-retargeting.
