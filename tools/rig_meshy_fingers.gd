@@ -160,6 +160,10 @@ func _bake_anims(character: String) -> Error:
 			push_error("rig_meshy_fingers: '%s' is missing required clip '%s'." % [character, clip])
 			model.free()
 			return ERR_INVALID_DATA
+	if MeshyRig.CORE_CHARACTERS.has(character) and not lib.has_animation(ArmoredRig.MANTLE_CLIP):
+		push_error("rig_meshy_fingers: '%s' is missing the required mantle clip." % character)
+		model.free()
+		return ERR_INVALID_DATA
 	var err := ResourceSaver.save(lib, MeshyRig.anims_path(character))
 	print("rig_meshy_fingers %s: %d clips baked, %s" % [character, lib.get_animation_list().size(), error_string(err)])
 	model.free()
