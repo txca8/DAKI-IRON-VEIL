@@ -365,3 +365,10 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ## E7V4M2G — Finger-only Skin regression did not prove body-bind rejection
 - Evidence: CI run 51823875561 showed the missing-Hips assertion failing.
 - Fix: enumerate mapped body bind requirements explicitly from BONE_MAP and assert the fixture contains only the 30 finger binds before validating it. NOT VERIFIED pending Godot 4.7.2 GUT.
+
+
+## E7V4M2H — Zero-duration source animation regression fixture was not isolated
+- Evidence: CI run 51826612481 reported one remaining failure (401/402 passing), at the zero-duration source-clip assertion.
+- Read-back: the production preflight already rejects non-finite and non-positive Animation.length values before track processing.
+- Correction: make the fixture a new trackless Animation with length 0.0 and explicitly assert the value and resource identity before and after AnimationLibrary registration.
+- Status: FIXED IN TEST SOURCE — NOT VERIFIED pending Godot 4.7.2 GUT execution.
