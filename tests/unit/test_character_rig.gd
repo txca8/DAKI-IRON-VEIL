@@ -5,6 +5,13 @@ const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
 ## animates through all movement states without errors.
 
 
+func _validation_errors_contain(errors: PackedStringArray, fragment: String) -> bool:
+	for error: String in errors:
+		if error.contains(fragment):
+			return true
+	return false
+
+
 func _state(move: PlayerSimState.Move, velocity: Vector3, yaw: float = 0.0) -> PlayerSimState:
 	var s := PlayerSimState.new()
 	s.move_state = move
@@ -212,7 +219,7 @@ func test_weapon_marker_contract_rejects_missing_and_duplicate_markers() -> void
 		weapon.add_child(marker)
 	add_child_autofree(weapon)
 	var errors := WeaponModels.marker_errors(weapon)
-	assert_true(str(errors).contains("Support"), "missing Support marker is reported")
+	assert_true(_validation_errors_contain(errors, "Support"), "missing Support marker is reported")
 	var duplicate_branch := Node3D.new()
 	duplicate_branch.name = "DuplicateMarkerBranch"
 	weapon.add_child(duplicate_branch)
@@ -220,7 +227,7 @@ func test_weapon_marker_contract_rejects_missing_and_duplicate_markers() -> void
 	duplicate.name = "Grip"
 	duplicate_branch.add_child(duplicate)
 	errors = WeaponModels.marker_errors(weapon)
-	assert_true(str(errors).contains("Grip"), "duplicate Grip marker is rejected as ambiguous")
+	assert_true(_validation_errors_contain(errors, "Grip"), "duplicate Grip marker is rejected as ambiguous")
 	assert_true(WeaponModels.find_marker(weapon, "Grip") == null, "ambiguous marker lookup returns null")
 
 
@@ -372,7 +379,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 		if clip != "Pistol_Aim_Up":
 			missing_clip.add_animation(clip, _valid_meshy_animation())
 	var errors := MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("Pistol_Aim_Up"), "missing runtime clip is rejected")
+	assert_true(_validation_errors_contain(errors, "Pistol_Aim_Up"), "missing runtime clip is rejected")
 
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
@@ -393,7 +400,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", empty_clip)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("missing rotation track"),
+	assert_true(_validation_errors_contain(errors, "missing rotation track"),
 			"an empty animation cannot pass by name alone")
 
 	var invalid_rotation := _valid_meshy_animation()
@@ -404,7 +411,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", invalid_rotation)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("invalid rotation key"),
+	assert_true(_validation_errors_contain(errors, "invalid rotation key"),
 			"zero-length quaternion keys are rejected")
 
 	var invalid_position := _valid_meshy_animation()
@@ -415,7 +422,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", invalid_position)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("non-finite key"),
+	assert_true(_validation_errors_contain(errors, "non-finite key"),
 			"non-finite pelvis position keys are rejected")
 
 	var invalid_time := _valid_meshy_animation()
@@ -423,14 +430,14 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", invalid_time)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("invalid key time"),
+	assert_true(_validation_errors_contain(errors, "invalid key time"),
 			"key times beyond the clip duration are rejected")
 
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("singular"), "singular weapon grip is rejected")
+	assert_true(_validation_errors_contain(errors, "singular"), "singular weapon grip is rejected")
 
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
 	assert_true(MeshyRig._animation_library_errors(null).size() > 0, "non-library resources are rejected")
@@ -475,7 +482,8 @@ func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -> void:
 	var player := AnimationPlayer.new()
 	var library := AnimationLibrary.new()
-	player.add_animation_library("", library)
+	assert_eq(player.add_animation_library("", library), OK, "default AnimationLibrary registers")
+	assert_same(player.get_animation_library(""), library, "AnimationPlayer retains the test library")
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_source_animation())
 	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
@@ -483,14 +491,14 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 
 	library.remove_animation("Pistol_Aim_Up")
 	var errors := MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("missing required source animation 'Pistol_Aim_Up'"),
+	assert_true(_validation_errors_contain(errors, "missing required source animation 'Pistol_Aim_Up'"),
 			"missing required source clips are rejected before retarget sampling")
 
 	var invalid_duration := _valid_meshy_source_animation()
 	invalid_duration.length = 0.0
 	library.add_animation("Pistol_Aim_Up", invalid_duration)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("invalid duration"),
+	assert_true(_validation_errors_contain(errors, "invalid duration"),
 			"zero-duration source clips are rejected before frame-count calculation")
 
 	var partial_tracks := _valid_meshy_source_animation()
@@ -511,7 +519,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", no_mapped_rotations)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("has no mapped source rotation tracks"),
+	assert_true(_validation_errors_contain(errors, "has no mapped source rotation tracks"),
 			"a source clip with no mapped rotation data is rejected")
 
 	var wrong_path := _valid_meshy_source_animation()
@@ -523,7 +531,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", wrong_path)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("targets 'Armature/Skeleton3D'"),
+	assert_true(_validation_errors_contain(errors, "targets 'Armature/Skeleton3D'"),
 			"a mapped source track targeting another node path is rejected")
 
 	var duplicate_rotation := _valid_meshy_source_animation()
@@ -533,7 +541,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", duplicate_rotation)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("duplicate rotation track 'Head'"),
+	assert_true(_validation_errors_contain(errors, "duplicate rotation track 'Head'"),
 			"duplicate mapped source rotation tracks are rejected")
 
 	var duplicate_pelvis := _valid_meshy_source_animation()
@@ -543,7 +551,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", duplicate_pelvis)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("duplicate pelvis position tracks"),
+	assert_true(_validation_errors_contain(errors, "duplicate pelvis position tracks"),
 			"duplicate pelvis position tracks are rejected")
 
 	var invalid_rotation := _valid_meshy_source_animation()
@@ -554,7 +562,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", invalid_rotation)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("invalid rotation key"),
+	assert_true(_validation_errors_contain(errors, "invalid rotation key"),
 			"zero-length source rotation keys are rejected")
 
 	var invalid_position := _valid_meshy_source_animation()
@@ -565,7 +573,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", invalid_position)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("pelvis position track has an invalid key"),
+	assert_true(_validation_errors_contain(errors, "pelvis position track has an invalid key"),
 			"non-finite source pelvis positions are rejected")
 
 	var invalid_time := _valid_meshy_source_animation()
@@ -573,7 +581,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", invalid_time)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("invalid key time"),
+	assert_true(_validation_errors_contain(errors, "invalid key time"),
 			"source keys beyond the clip duration are rejected")
 
 	assert_true(str(MeshyRig._source_animation_errors(null)).contains("source AnimationPlayer is null"),
@@ -681,11 +689,11 @@ func test_meshy_target_parent_topology_is_enforced() -> void:
 			var original_rest := sk.get_bone_rest(bone)
 			assert_eq(original_parent, expected_parent,
 					"%s: %s has its expected direct parent" % [character, target_name])
-			sk.unparent_bone_and_rest(bone)
-			assert_eq(sk.get_bone_parent(bone), -1, "%s: test mutation unparents %s" % [character, target_name])
+			sk.set_bone_parent(bone, -1)
+			assert_eq(sk.get_bone_parent(bone), -1, "%s: test mutation removes parent of %s" % [character, target_name])
 			var errors := MeshyRig._target_skeleton_errors(sk)
-			assert_true(str(errors).contains("target bone '%s' has parent" % target_name),
-					"%s: removing the parent of %s is rejected" % [character, target_name])
+			assert_true(_validation_errors_contain(errors, "target bone '%s' has parent" % target_name),
+					"%s: removing the parent of %s is rejected; errors=%s" % [character, target_name, str(errors)])
 			sk.set_bone_parent(bone, original_parent)
 			sk.set_bone_rest(bone, original_rest)
 
@@ -733,11 +741,11 @@ func test_meshy_source_parent_topology_is_enforced() -> void:
 		var original_rest := skeleton.get_bone_rest(bone)
 		assert_eq(original_parent, expected_parent,
 				"source bone %s has its expected direct parent" % source_name)
-		skeleton.unparent_bone_and_rest(bone)
-		assert_eq(skeleton.get_bone_parent(bone), -1, "test mutation unparents source bone %s" % source_name)
+		skeleton.set_bone_parent(bone, -1)
+		assert_eq(skeleton.get_bone_parent(bone), -1, "test mutation removes parent of source bone %s" % source_name)
 		var errors := MeshyRig._source_skeleton_errors(skeleton)
-		assert_true(str(errors).contains("source bone '%s' has parent" % source_name),
-				"removing the parent of %s is rejected" % source_name)
+		assert_true(_validation_errors_contain(errors, "source bone '%s' has parent" % source_name),
+				"removing the parent of %s is rejected; errors=%s" % [source_name, str(errors)])
 		skeleton.set_bone_parent(bone, original_parent)
 		skeleton.set_bone_rest(bone, original_rest)
 	source_model.free()
@@ -1071,5 +1079,10 @@ func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
 		if expected_fingers.has(bind_name):
 			finger_only_skin.add_named_bind(bind_name, source_skin.get_bind_pose(bind_index))
 	var errors := MeshyRig._finger_skin_errors(rig._skeleton, finger_only_skin)
-	assert_true(str(errors).contains("missing mapped body skin bind 'Hips'"),
-			"a Skin with all finger binds but no body binds is rejected")
+	assert_eq(finger_only_skin.get_bind_count(), expected_fingers.size(),
+			"fixture contains only the 30 finger binds")
+	for bind_index in finger_only_skin.get_bind_count():
+		assert_ne(String(finger_only_skin.get_bind_name(bind_index)), "Hips",
+				"finger-only fixture does not contain the Hips body bind")
+	assert_true(_validation_errors_contain(errors, "missing mapped body skin bind 'Hips'"),
+			"a Skin with all finger binds but no body binds is rejected; errors=%s" % str(errors))

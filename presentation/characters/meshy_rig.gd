@@ -585,9 +585,10 @@ static func _finger_skin_errors(sk: Skeleton3D, skin: Skin) -> PackedStringArray
 	# This Skin is assigned to the full character mesh, not only the added fingers.
 	# Missing a mapped body bind can leave body vertices unweighted or deformed
 	# against an incomplete skeleton even when all 30 finger binds are present.
-	for target_name: String in BONE_MAP.values():
+	for source_name: String in BONE_MAP:
+		var target_name: String = BONE_MAP[source_name]
 		if not bind_indices.has(target_name):
-			errors.append("missing mapped body skin bind '%s'" % target_name)
+			errors.append("missing mapped body skin bind '%s' (source '%s')" % [target_name, source_name])
 	for bind_name: String in bind_indices:
 		if sk.find_bone(bind_name) < 0 and not expected_fingers.has(bind_name):
 			errors.append("unexpected non-finger skin bind '%s'" % bind_name)
@@ -944,12 +945,16 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 	if source_player == null:
 		errors.append("source AnimationPlayer is null")
 		return errors
+	var source_library := source_player.get_animation_library("")
+	if source_library == null:
+		errors.append("source AnimationPlayer is missing its default AnimationLibrary")
+		return errors
 	var expected_bones: Array = BONE_MAP.keys()
 	for clip: String in clip_names:
-		if not source_player.has_animation(clip):
+		if not source_library.has_animation(clip):
 			errors.append("missing required source animation '%s'" % clip)
 			continue
-		var animation := source_player.get_animation(clip)
+		var animation := source_library.get_animation(clip)
 		if animation == null:
 			errors.append("source animation '%s' is null" % clip)
 			continue
@@ -1123,14 +1128,12 @@ static func _target_skeleton_errors(target: Skeleton3D) -> PackedStringArray:
 		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
 			errors.append("invalid global rest transform for target bone '%s'" % target_name)
 		var actual_parent := target.get_bone_parent(bone)
+		var actual_parent_name := target.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>"
 		if PARENT.has(source_name):
 			var expected_parent_name: String = BONE_MAP[PARENT[source_name]]
 			var expected_parent := target.find_bone(expected_parent_name)
-			if expected_parent < 0 or actual_parent != expected_parent:
-				errors.append("target bone '%s' has parent '%s'; expected '%s'" % [
-						target_name,
-						target.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
-						expected_parent_name])
+			if expected_parent < 0 or actual_parent_name != expected_parent_name:
+				errors.append("target bone '%s' has parent '%s'; expected '%s'" % [target_name, actual_parent_name, expected_parent_name])
 		elif source_name == "pelvis" and actual_parent >= 0:
 			errors.append("target pelvis '%s' must be a root bone" % target_name)
 		if CHAIN.has(source_name):
@@ -1165,14 +1168,12 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
 			errors.append("invalid global rest transform for source bone '%s'" % source_name)
 		var actual_parent := source.get_bone_parent(bone)
+		var actual_parent_name := source.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>"
 		if PARENT.has(source_name):
 			var expected_parent_name: String = PARENT[source_name]
 			var expected_parent := source.find_bone(expected_parent_name)
-			if expected_parent < 0 or actual_parent != expected_parent:
-				errors.append("source bone '%s' has parent '%s'; expected '%s'" % [
-						source_name,
-						source.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
-						expected_parent_name])
+			if expected_parent < 0 or actual_parent_name != expected_parent_name:
+				errors.append("source bone '%s' has parent '%s'; expected '%s'" % [source_name, actual_parent_name, expected_parent_name])
 		elif source_name == "pelvis" and actual_parent >= 0:
 			# Some valid UAL exports place pelvis directly below one root helper.
 			# Reject deeper helper chains, but do not require pelvis itself to be root.
