@@ -91,7 +91,13 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Change: added `WeaponModels.find_marker()` and `marker_errors()` for unique recursive Muzzle/Grip/Support markers and finite, non-singular root/marker transforms. `ArmoredRig.hold_model()` now validates before replacing, preserves the previous weapon on failure, and returns success/failure. `set_weapon()` commits the weapon ID only through the validated replacement path. First-person viewmodel switching now validates the candidate before changing visibility/current ID and resolves nested markers consistently. Arm IK validates both chain hierarchies and finite positive segment lengths before accessing cached data. Hold preview now retains its previous valid model on rejection.
 - Regression: `test_weapon_markers_support_nested_transforms`, `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`, and `test_armored_rig_rejects_weapon_replacement_transactionally`.
 - Files: `presentation/weapon_models.gd`, `presentation/characters/armored_rig.gd`, `presentation/first_person_view.gd`, `tools/hold_preview/hold_preview.gd`, `tests/unit/test_character_rig.gd`.
-- Commits: `d0f02e0a0a69f94dd29911e26923227125dfa5ac`, `19f703a7ff903e2bdfdfe9dfd64977820125506f`, `242ca9cd58794d32bfc4732ac57ded10b54a3556`, `452473ebe651c3e3243ce39494c822e5d2e40dc2`, `6afb347d7a5ed93db5922399cf77c936628c5123`, `2b523fd22517f868d7a1affe495a3401ec99be79`, `f0f378e611e3a50cee6fc31946378c73b979f9ed`.
+- Commits: `d0f02e0a0a69f94dd29911e26923227125dfa5ac`, `19f703a7ff903e2bdfdfe9dfd64977820125506f`, `242ca9cd58794d32bfc4732ac57ded10b54a3556`, `452473ebe651c3e3243ce39494c822e5d2e40dc2`, `6afb347d7a5ed93db5922399cf77c936628c5123`, `2b523fd22517f868d7a1affe495a3401ec99be79`, `f0f378e611e3a50cee6fc31946378c73b979f9ed`, `16fb4ee43198981474544de92aad5e09179fd7eb`, `b93a88591fc5322626c4a33dc07b5ab2fded388f`, `cc355e700667c16e40d09db28db16df4932f8e04`.
 - Branch: `phase-2/weapon-grip-system-integrity`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No art assets were replaced or modified.
 - Rollback: revert the commits above on the task branch; do not revert unrelated phase-two commits.
+
+
+### EVT-20261225-170754-01 — GDScript continuation correction
+- Source read-back caught doubled trailing continuation characters in the newly added arm-chain and weapon-root transform guards. Corrected them to the single GDScript continuation character and re-fetched both files. No runtime behavior changed.
+- Corrective commits: `b93a88591fc5322626c4a33dc07b5ab2fded388f`, `cc355e700667c16e40d09db28db16df4932f8e04`.
+- This is source read-back only, not a parser or test run. QA-CHAR-033 remains NOT RUN.
