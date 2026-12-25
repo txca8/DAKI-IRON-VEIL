@@ -88,6 +88,10 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
 			"complete clips with all mapped bone tracks and identity grip are accepted")
+	assert_true(MeshyRig._animation_library_errors(missing_clip, "Skeleton3D").is_empty(),
+			"all animation tracks target the expected Skeleton3D path")
+	assert_true(str(MeshyRig._animation_library_errors(missing_clip, "Armature/Skeleton3D")).contains("targets node path"),
+			"animation tracks targeting another skeleton path are rejected")
 
 	var empty_clip := Animation.new()
 	empty_clip.length = 1.0
