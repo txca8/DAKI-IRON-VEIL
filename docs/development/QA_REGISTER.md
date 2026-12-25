@@ -31,6 +31,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-013 | Core-four retarget animation key integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; inject zero-length rotation quaternions, non-finite pelvis positions, and out-of-range key times; confirm rejection in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
 
+| QA-CHAR-014 | In-memory retarget cache invalidation | Run `test_meshy_in_memory_animation_cache_revalidates_skeleton_path`; verify matching path reuses the library and restores grip metadata, mismatched path evicts both caches, and retarget rebuilds correctly in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
