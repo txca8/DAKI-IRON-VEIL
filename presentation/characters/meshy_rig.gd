@@ -46,6 +46,15 @@ const CHAIN := {
 	"thigh_l": "calf_l", "calf_l": "foot_l", "foot_l": "ball_l",
 	"thigh_r": "calf_r", "calf_r": "foot_r", "foot_r": "ball_r",
 }
+## Full mapped hierarchy, including torso-to-arm and pelvis-to-leg branches.
+## Values are the expected nearest mapped parent for each child.
+const MAPPED_PARENTS := {
+	"spine_01": "pelvis", "spine_02": "spine_01", "spine_03": "spine_02", "neck_01": "spine_03", "Head": "neck_01",
+	"clavicle_l": "spine_03", "upperarm_l": "clavicle_l", "lowerarm_l": "upperarm_l", "hand_l": "lowerarm_l",
+	"clavicle_r": "spine_03", "upperarm_r": "clavicle_r", "lowerarm_r": "upperarm_r", "hand_r": "lowerarm_r",
+	"thigh_l": "pelvis", "calf_l": "thigh_l", "foot_l": "calf_l", "ball_l": "foot_l",
+	"thigh_r": "pelvis", "calf_r": "thigh_r", "foot_r": "calf_r", "ball_r": "foot_r",
+}
 const MESHY_UPPER := ["Spine01", "Spine", "neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 		"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 const SAMPLE_FPS := 30.0
@@ -729,8 +738,8 @@ static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary
 	var mapped_source_by_name := {}
 	for source_name: String in mapped_names:
 		mapped_source_by_name[String(mapped_names[source_name])] = source_name
-	for parent_source: String in CHAIN:
-		var child_source: String = CHAIN[parent_source]
+	for child_source: String in MAPPED_PARENTS:
+		var parent_source: String = String(MAPPED_PARENTS[child_source])
 		var parent_name: String = String(mapped_names.get(parent_source, ""))
 		var child_name: String = String(mapped_names.get(child_source, ""))
 		if parent_name.is_empty() or child_name.is_empty():
