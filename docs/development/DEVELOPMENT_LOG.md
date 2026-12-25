@@ -164,3 +164,8 @@ Do not describe planned work as completed work.
 - Corrected doubled GDScript line-continuation characters discovered during source read-back in the new arm-chain and weapon-transform guards. Both files were re-fetched after correction.
 - Corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04; event EVT-20261225-170754-01.
 - Source read-back only. No Godot parser/GUT/import/runtime/visual checks were run.
+
+
+## 2026-12-25T17:08:44+03:00 — Weapon system regression scope expanded
+- Added source regressions across every shipped weapon definition and each of the four core character IK chains. The seven weapon entries are checked for complete unique markers and usable marker spacing; each core rig is checked for two complete IK chains.
+- Test commit 71ffafbe26bef17f3f579525b71a672d25563728; event EVT-20261225-170844-01. Tests remain NOT RUN until Phase 11.
