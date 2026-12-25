@@ -56,6 +56,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Evidence: issue E77DJ13, event EVT-20261225-150837-01.
 
 | QA-CHAR-018 | Core-four baked AnimationLibrary version and path integrity | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; verify each baked `*_anims.res` loads, carries the current retarget version, contains valid required clips/keys/grip metadata, and targets its rig-relative Skeleton3D path | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN || QA-CHAR-020 | Exhaustive mapped parent-edge regression | Run `test_meshy_source_parent_topology_is_enforced` and `test_meshy_target_parent_topology_is_enforced`; confirm each mapped PARENT edge is individually detached, rejected by its validator, and restored across the UAL source and all four core rigs | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+| QA-CHAR-023 | Meshy Skin mapped body-bind completeness | Confirm each core character's assigned Skin contains all mapped body binds as well as the 30 finger binds; prove a finger-only Skin is rejected before mesh assignment | Godot 4.7.2 project checkout with core-four LFS assets imported | NOT RUN |
 | QA-CHAR-021 | Retarget source preflight | Confirm exactly one UAL AnimationPlayer and Skeleton3D are required; required clips are all present with finite positive durations; malformed sources return before sampling; regression test covers missing clip, zero duration, and null player | Godot 4.7.2 checkout with UAL LFS asset imported | NOT RUN |
 
 ## QA-CHAR-022 — UAL source animation track integrity
@@ -64,3 +65,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips.
 - Status: NOT RUN. Godot 4.7.2 parser, GUT test, import, diagnostic and retarget execution are intentionally deferred until the 12-phase plan reaches final validation.
 - Evidence: E91QP26, event EVT-20261225-153425-01; FIX-CHAR-026; branch phase-2/retarget-source-track-integrity.
+
+
+## QA-CHAR-023 — Meshy Skin mapped body-bind completeness
+- Scope: `MeshyRig._finger_skin_errors()` and the preflight in `MeshyRig.setup()`.
+- Expected: all mapped target body names in `MeshyRig.BONE_MAP.values()` and all 30 finger/thumb binds are present; a Skin containing finger binds but missing mapped body binds is rejected.
+- Regression: `test_meshy_finger_skin_validation_requires_mapped_body_binds`.
+- Status: NOT RUN. Godot 4.7.2 parser and GUT execution are deferred until final validation.
+- Evidence: E91QP26, event EVT-20261225-154756-01; FIX-CHAR-027; branch phase-2/finger-frame-preflight.
