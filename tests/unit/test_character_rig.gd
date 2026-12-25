@@ -255,6 +255,11 @@ func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
 	assert_same(rig._weapon_node, held_before, "the previous weapon remains assigned")
 	assert_same(held_before.get_parent(), rig, "the previous weapon remains attached")
 	invalid_weapon.free()
+	rig._weapon_id = &"pulse_rifle"
+	assert_true(rig.hold_model(null), "empty-hand state can be selected")
+	assert_true(rig._weapon_node == null, "empty-hand state releases the weapon")
+	assert_eq(rig._weapon_id, &"", "empty-hand state clears the previous weapon id")
+	assert_true(rig._muzzle_marker == null, "empty-hand state clears cached marker references")
 
 
 ## Every shipped weapon definition must build all three unique markers
