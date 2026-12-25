@@ -129,7 +129,7 @@ Do not describe planned work as completed work.
 
 ## 2026-12-25T16:48:44+03:00 — Full rest-frame retarget correction
 - Replaced direction-only retarget correction in both the main UAL path and external Mantle path with a full orthonormal rest-frame correction for every mapped bone. This resolves the mathematical ambiguity around axial roll and stops hand bones from inheriting a forearm correction.
-- Bumped the retarget cache version and user cache key to v3; v2 baked/user caches are not overwritten and cannot be silently accepted as v3.
+- Bumped the retarget cache version and user cache key to v3, and the separate Mantle cache version to v2; v2 baked/user caches and v1 Mantle data are not overwritten and cannot be silently accepted.
 - Added test_meshy_rest_frame_correction_preserves_bone_roll for the same-axis/different-roll regression.
-- E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source 34f7f57e2700da92753bfe9eab515e9fc8a8c62d; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
+- E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source commits 34f7f57e2700da92753bfe9eab515e9fc8a8c62d and 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/import/retarget bake/runtime/visual/performance/build/CI checks run. No source assets or scenes changed. Rollback: revert the two commits on the task branch.
