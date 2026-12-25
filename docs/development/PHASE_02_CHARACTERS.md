@@ -63,3 +63,8 @@ Phase 2 is not complete until:
 - `MeshyRig._animation_library_errors()` now validates every `ArmoredRig.CLIPS` entry and the `grip` transform. Invalid cached/baked libraries are rejected with a reason; generated libraries are rejected before being returned or saved when incomplete. Cache-save errors now emit a warning.
 - Meshy rig-specific unit loops now target the four core characters only; `CharacterRig.SELECTABLE` and shipped character content remain unchanged.
 - Evidence: `E82KM41`, event `EVT-20261225-135126-01`. Source changes are NOT VERIFIED: no tests, build, import, or runtime visual checks were run.
+
+## Core Four Hand Frame Static Review (2026-12-25)
+- Recomputed `_hand_frame()` inputs from the four core characters' inverse-bind-derived finger positions. Both hands on all four characters have valid normalized finger/thumb axes, orthogonal projected directions, unit palm normals, and non-degenerate curl axes.
+- This is evidence about saved Skin bind-resource geometry only; imported Skeleton3D hierarchy, runtime transforms, and visible grip poses remain NOT VERIFIED.
+- Evidence: `E51PW90` / `E64VX08`, event `EVT-20261225-135218-01`. No code/assets changed; no tests/build/import/visual checks run.
