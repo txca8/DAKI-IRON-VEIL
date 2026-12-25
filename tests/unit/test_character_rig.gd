@@ -678,13 +678,16 @@ func test_meshy_target_parent_topology_is_enforced() -> void:
 			if bone < 0 or expected_parent < 0:
 				continue
 			var original_parent := sk.get_bone_parent(bone)
+			var original_rest := sk.get_bone_rest(bone)
 			assert_eq(original_parent, expected_parent,
 					"%s: %s has its expected direct parent" % [character, target_name])
-			sk.set_bone_parent(bone, -1)
+			sk.unparent_bone_and_rest(bone)
+			assert_eq(sk.get_bone_parent(bone), -1, "%s: test mutation unparents %s" % [character, target_name])
 			var errors := MeshyRig._target_skeleton_errors(sk)
 			assert_true(str(errors).contains("target bone '%s' has parent" % target_name),
 					"%s: removing the parent of %s is rejected" % [character, target_name])
 			sk.set_bone_parent(bone, original_parent)
+			sk.set_bone_rest(bone, original_rest)
 
 
 ## The source animation skeleton must preserve the same direct mapped parent
@@ -727,13 +730,16 @@ func test_meshy_source_parent_topology_is_enforced() -> void:
 		if bone < 0 or expected_parent < 0:
 			continue
 		var original_parent := skeleton.get_bone_parent(bone)
+		var original_rest := skeleton.get_bone_rest(bone)
 		assert_eq(original_parent, expected_parent,
 				"source bone %s has its expected direct parent" % source_name)
-		skeleton.set_bone_parent(bone, -1)
+		skeleton.unparent_bone_and_rest(bone)
+		assert_eq(skeleton.get_bone_parent(bone), -1, "test mutation unparents source bone %s" % source_name)
 		var errors := MeshyRig._source_skeleton_errors(skeleton)
 		assert_true(str(errors).contains("source bone '%s' has parent" % source_name),
 				"removing the parent of %s is rejected" % source_name)
 		skeleton.set_bone_parent(bone, original_parent)
+		skeleton.set_bone_rest(bone, original_rest)
 	source_model.free()
 
 
