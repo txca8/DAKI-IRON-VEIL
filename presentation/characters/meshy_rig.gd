@@ -640,9 +640,42 @@ static func _animation_library_errors(library: AnimationLibrary) -> PackedString
 	if library == null:
 		errors.append("resource is not an AnimationLibrary")
 		return errors
+	var expected_bones: Array = BONE_MAP.values()
 	for clip: String in ArmoredRig.CLIPS:
 		if not library.has_animation(clip):
 			errors.append("missing required animation '%s'" % clip)
+			continue
+		var animation := library.get_animation(clip)
+		if animation == null:
+			errors.append("animation '%s' is null" % clip)
+			continue
+		if not is_finite(animation.length) or animation.length <= 0.0:
+			errors.append("animation '%s' has an invalid duration" % clip)
+		var rotation_tracks := {}
+		var has_hips_position := false
+		for track_index in animation.get_track_count():
+			var track_name := String(animation.track_get_path(track_index).get_concatenated_subnames())
+			var track_type := animation.track_get_type(track_index)
+			if animation.track_get_key_count(track_index) <= 0:
+				errors.append("animation '%s' track '%s' has no keys" % [clip, track_name])
+			if track_type == Animation.TYPE_ROTATION_3D:
+				if not expected_bones.has(track_name):
+					errors.append("animation '%s' has an unexpected rotation track '%s'" % [clip, track_name])
+				elif rotation_tracks.has(track_name):
+					errors.append("animation '%s' has duplicate rotation track '%s'" % [clip, track_name])
+				else:
+					rotation_tracks[track_name] = true
+			elif track_type == Animation.TYPE_POSITION_3D:
+				if track_name != BONE_MAP["pelvis"] or has_hips_position:
+					errors.append("animation '%s' has an unexpected or duplicate position track '%s'" % [clip, track_name])
+				has_hips_position = true
+			else:
+				errors.append("animation '%s' has unsupported track type %d" % [clip, track_type])
+		for bone_name: String in expected_bones:
+			if not rotation_tracks.has(bone_name):
+				errors.append("animation '%s' is missing rotation track '%s'" % [clip, bone_name])
+		if not has_hips_position:
+			errors.append("animation '%s' is missing the pelvis position track" % clip)
 	if not library.has_meta("grip") or typeof(library.get_meta("grip")) != TYPE_TRANSFORM3D:
 		errors.append("missing or invalid grip Transform3D metadata")
 	else:
