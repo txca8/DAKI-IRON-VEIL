@@ -124,3 +124,8 @@ Phase 2 is not complete until:
 - `_animation_library_errors()` now accepts an optional expected rig-relative skeleton path and validates `track_get_path().get_concatenated_names()` against it. `_retarget_to()` supplies the actual `skel_path` for cached, baked, and generated libraries.
 - Added a regression assertion accepting `Skeleton3D` and rejecting `Armature/Skeleton3D` for the same fixture. Commits: `d5db7d160eb4d5287628e5dde9cef801627e2879`, `abda72b1a343a47d55cf1397c32b418e4f0f1862`.
 - API reference: Godot 4.7 `NodePath` and `Animation` class documentation. Status: FIXED IN SOURCE — NOT VERIFIED; no parser, tests, import, runtime, or visual validation performed.
+
+## Retarget Animation Key Data Integrity (2026-12-25)
+- Extended `_animation_library_errors()` to inspect each key, not only track counts. Key times must be finite and lie within the clip duration; rotation keys must be Quaternion values with finite components and non-zero near-unit magnitude; position keys must be finite Vector3 values.
+- Added regression coverage by replacing a valid rotation key with a zero-length quaternion and asserting that the library is rejected. Commits: `5dfed0ce760bda56582188997388dd01eaf77796`, `74d3e404bb65677ba7c272a74f425b86860656fc`, `26369b7a82b2cbeff6bdcce984c1d1b81a686993`.
+- Godot 4.7 `Animation` key accessors and `Quaternion.is_finite()` / `is_normalized()` API behavior were checked against official documentation. Status: FIXED IN SOURCE — NOT VERIFIED; no parser/tests/import/runtime validation performed.
