@@ -121,3 +121,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added a synthetic regression with a rotated finger parent; existing four-character finger and curl-idempotence tests remain.
 - Issue E6T3P9Q; FIX-CHAR-035; QA-CHAR-031; event EVT-20261225-165221-01. Source commits c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f; test commit 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef; branch phase-2/full-rest-frame-retargeting.
 - NOT VERIFIED: no Godot 4.7.2 parser, GUT, import, runtime or visual checks were run.
+
+
+## 2026-12-25T16:58:29+03:00 — Finger-chain rest-frame snapshot correction
+- Follow-up audit of FIX-CHAR-035 found an incomplete coordinate-frame fix: _axis_in_hand_parent() recomputed the parent's global rest frame inside the mutation loop. Curling proximal joints changes descendant global rest frames, so distal curl axes could still depend on finger iteration order.
+- Added _finger_parent_rest_frames() to snapshot all relevant parent frames before any joint mutation, plus _axis_in_rest_frame() to calculate each axis from the immutable snapshot. _curl() now uses the original hand and parent frames for the entire operation.
+- Added test_meshy_finger_curl_parent_frames_are_stable_during_mutation. It captures the proximal frame, simulates its curl, and checks that the distal axis remains derived from the original frame rather than the mutated one.
+- This is a completion of the same E6T3P9Q root issue, not a duplicate issue. FIX-CHAR-036; QA-CHAR-032; EVT-20261225-165829-01. Source and test changes are on branch phase-2/finger-chain-rest-frame-stability.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No GLB, Skin, baked animation, mesh, scene, gameplay, Lobby, or boot assets were modified. Existing v3 retarget and v2 Mantle cache resources remain pending regeneration in Phase 11.
