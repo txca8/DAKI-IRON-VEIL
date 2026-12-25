@@ -25,7 +25,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E4P9N31 | First-person arm mesh extraction input integrity | 2026-12-25T15:56:00+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-155600-01 |
 | E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T16:17:08+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-194157-01 |
 | E8K4M2R | Weapon marker resolution, replacement transaction and arm IK invariants | 2026-12-25T17:06:07+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-193915-01 |
-| E9H2P6T | ArmoredRig Hips cache missing from declaration and setup | 2026-12-25T19:36:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-193650-01 |
+| E9H2P6T | ArmoredRig Hips cache missing from declaration and setup | 2026-12-25T19:36:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-194338-01 |
 | E2R8V6M | Full rest-frame retarget correction for mapped bones | 2026-12-25T16:48:44+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164844-01 |
 | E5A7N2K | Same-pass arm IK reads stale parent transforms | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-01 |
 | E5A7N2M | Animation delta backlog after paused/inactive detail | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-02 |
