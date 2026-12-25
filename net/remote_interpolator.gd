@@ -55,6 +55,7 @@ func sample(render_tick: float) -> Dictionary:
 		var sb := eb.to_render_state()
 		sb.position = sa.position.lerp(sb.position, t)
 		sb.yaw = lerp_angle(sa.yaw, sb.yaw, t)
+		sb.body_yaw = lerp_angle(sa.body_yaw, sb.body_yaw, t)
 		sb.pitch = lerpf(sa.pitch, sb.pitch, t)
 		if t < 0.5:
 			sb.stance = sa.stance
