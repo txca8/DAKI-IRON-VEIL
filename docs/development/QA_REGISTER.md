@@ -20,7 +20,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-005 | Skeleton mapping and rest poses | Validate bone maps, mapped hierarchy, rest poses, and retargeted clips for Sentinel, Vanguard, Operative, and Spacer; inspect A-Pose/T-Pose alignment | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-006 | First-/third-person weapon grip | Run grip tests and inspect hands, wrists, support hand, Grip/Support marker alignment, palm offsets, and clipping in real scenes | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-007 | Meshy finger curl across perspective changes | Run `test_meshy_finger_curl_is_idempotent_across_view_change` for Sentinel, Vanguard, Operative, and Spacer only; inspect repeated first-/third-person transitions for stable finger rest poses | Android, Windows, Linux | NOT VERIFIED |
-| QA-CHAR-008 | Movement animation state transitions | Run `test_animation_transition_maps_all_movement_states`; verify ground, crouch, slide, jump, and mantle transitions in-game for the four core characters. Confirm the temporary airborne mantle pose is acceptable or supply an approved dedicated mantle clip. | Android, Windows, Linux | NOT VERIFIED |
+| QA-CHAR-008 | Movement animation state transitions | Run `test_animation_transition_maps_all_movement_states`; verify ground, crouch, slide, jump, and the dedicated Mantle transition in-game for Sentinel, Vanguard, Operative and Spacer. Verify the clip is selected instead of the interim airborne fallback when the core-four Mantle library is available. | Android, Windows, Linux | NOT VERIFIED |
 
 | QA-CHAR-009 | Core-four imported skeleton topology and finger Skin guards | Run test_meshy_target_parent_topology_is_enforced, test_meshy_fingers, and setup-failure cases in Godot 4.7.2; inspect hand curls and weapon grip in first-/third-person scenes | Android, Windows, Linux | NOT VERIFIED |
 
@@ -41,7 +41,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-021 | Animation pause/resume delta | Run the modifier pause/resume regression; verify zero-detail and inactive AnimationTree states discard accumulated delta and resume without a time jump | Android, Windows, Linux | NOT VERIFIED — GUT/runtime checks deferred to Phase 11 |
 | QA-CHAR-022 | First-person support-hand reach anchor | Run the Grip-anchor regression and inspect support wrist/palm placement at the weapon fore-end for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED — GUT/runtime/visual checks deferred to Phase 11 |
 
-## QA rules
+| QA-CHAR-035 | Arm IK and support-grip source regressions | Run the same-pass Skeleton3D parent-refresh regression, pause/inactive AnimationTree delta-reset regression, and first-person support-wrist Grip-anchor regression; then inspect elbow/wrist/weapon alignment and support-hand contact on the four core characters | Godot 4.7.2 GUT; Android ARM64, Windows, Linux visual review | NOT VERIFIED — Phase 11 |\n\n## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
 - A headless/dummy-renderer result cannot establish visual quality or GPU performance.
@@ -55,7 +55,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## QA-CHAR-017 — Retarget cache version invalidation
 - Scope: `MeshyRig.RETARGET_CACHE_VERSION` and AnimationLibrary metadata validation.
-- Expected: current version 2 is accepted; older and missing versions are rejected; `rebake=true` bypasses in-memory cache reuse without deleting the old entry; the four core `*_anims.res` resources rebuilt by `tools/rig_meshy_fingers.gd` retain version 2 after save/reload.
+- Expected: current RETARGET_CACHE_VERSION=3 is accepted; older and missing versions are rejected; `rebake=true` bypasses in-memory cache reuse without deleting the old entry. The per-user hero_anims_v3 cache applies to the legacy Mixamo roster and is outside the core-four Stage 2 scope. Core-four baked-resource version acceptance is covered separately by QA-CHAR-018.
 - Status: NOT RUN. Godot 4.7.2 parser, unit tests, bake and resource reload checks unavailable in the current work environment.
 - Evidence: issue E77DJ13, event EVT-20261225-150837-01.
 
@@ -89,7 +89,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## QA-CHAR-025 — Core-four mantle animation source, retarget, and view integration
 - Source: `art/animations/sources/ual2_safety_vault_cc0.glb`; imported source must contain exactly one AnimationPlayer and Skeleton3D, valid mapped rest hierarchy, and the `SafetyVault` clip targeting that skeleton.
-- Retarget: Sentinel, Vanguard, Operative, Spacer each require a non-looping `Mantle` clip with valid mapped rotation tracks, pelvis position, target Skeleton3D paths, and `mantle_version=1`. Secondary characters must retain their previous airborne fallback and cache behavior.
+- Retarget: Sentinel, Vanguard, Operative, Spacer each require a non-looping `Mantle` clip with valid mapped rotation tracks, pelvis position, target Skeleton3D paths, and `mantle_version=2`. Secondary characters must retain their previous airborne fallback and cache behavior.
 - Timing: source duration 22/30 s; AnimationNodeTimeScale 2.444444; expected playback approximately 0.3 s to match 18 simulation ticks at 60 Hz. No root motion is applied by the clip.
 - Third person: mantle suppresses aim/weapon IK, keeps the weapon attached to the animated right hand, and allows the left arm to vault. First person: hide the weapon viewmodel, play the arm-only mantle clip, then restore IK immediately after the state exits.
 - Regression tests: `test_animation_transition_maps_all_movement_states`, `test_meshy_retarget`, `test_meshy_animation_library_validation_rejects_incomplete_resources`, `test_first_person_mantle_plays_on_arm_only_rig`.
@@ -172,3 +172,18 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Assertion precision follow-up (EVT-20261225-171321-01): all-weapon support check measures the Support-to-Grip offset in weapon-root space against the configured range; it is not a shoulder-to-wrist reach or visual-contact assertion. NOT RUN.
 
 - Arm-cache follow-up (EVT-20261225-171436-01): QA-CHAR-033 now expects one-time chain validation during `_cache_bones()`, no repeated full validation inside per-frame IK paths, and safe handling of missing chain bones. NOT RUN.
+
+
+## QA-CHAR-034 — First-/third-person presentation handoff
+- Scope: effective view-mode resolution after scope blending, first-person viewmodel/arm/muzzle visibility and processing, spectator fallback, local recoil, muzzle flash/tracer origin, and touch view-mode state.
+- Regression: tests/unit/test_view_mode_integration.gd plus related presentation tests.
+- Expected: third person does not continue hidden first-person arm/viewmodel posing; ADS/death/spectator rules resolve to the intended mode; local third-person firing effects originate from the visible body weapon; touch state matches the selected mode.
+- Status: NOT RUN. No Godot parser/GUT/runtime/device/visual validation has been performed; execution is deferred to Phase 11.
+- Evidence: E2P7M5Q; FIX-CHAR-038; EVT-20261225-172121-01; source/test commit c341c9922d4833f614e8bafabaa67352603433c9.
+
+## QA-CHAR-035 — Arm IK and support-grip source regressions
+- Scope: ArmoredRig same-pass parent transform propagation, pause/inactive AnimationTree delta handling, and first-person support wrist reach from the weapon Grip marker.
+- Regressions: synthetic Skeleton3D parent-rotation propagation; modifier pause/resume delta reset; test_first_person_support_reach_uses_weapon_grip_anchor.
+- Expected: shoulder/arm transforms are read after affected parent subtrees are refreshed; inactive/zero-detail time does not accumulate; the support wrist reach line starts at the actual Grip marker while palm-centre offset remains separate.
+- Status: NOT RUN. No parser/GUT/runtime/visual checks have been executed; practical validation remains deferred to Phase 11.
+- Evidence: E5A7N2K / FIX-CHAR-039 / EVT-20261225-181832-01; E5A7N2M / FIX-CHAR-040 / EVT-20261225-181832-02; E5A7N2P / FIX-CHAR-041 / EVT-20261225-182206-01.
