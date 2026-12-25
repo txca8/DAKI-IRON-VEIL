@@ -27,6 +27,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-011 | Core-four rig setup failure atomicity | In Godot 4.7.2, inject missing tier mesh, material, and retarget-library cases; confirm setup reports the error and leaves no partial model attached for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED |
 
+| QA-CHAR-012 | Core-four retarget track node-path integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; verify cache, baked, and generated animation tracks resolve against each rig's exact relative Skeleton3D path in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
