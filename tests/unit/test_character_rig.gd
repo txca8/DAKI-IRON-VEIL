@@ -635,6 +635,22 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	var rest_up_rig := (Basis(Vector3.UP, PI) * sk.get_bone_global_rest(head).basis.orthonormalized()).y
 	assert_lt(rad_to_deg(head_up_rig.angle_to(rest_up_rig)), 3.0, "far LOD keeps head upright and facing aim")
 
+## The weapon modifier stays active for scheduled far LOD, but pauses when the rig is inactive.
+func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
+	var rig := CharacterRig.create("sentinel") as ArmoredRig
+	add_child_autofree(rig)
+	rig.setup(Color.WHITE)
+	assert_not_null(rig._hold, "character rig creates its weapon modifier")
+	if rig._hold == null:
+		return
+	rig.set_detail(false, 0)
+	assert_false(rig._hold.active, "zero animation detail disables the modifier")
+	rig.set_detail(false, 6)
+	assert_true(rig._hold.active, "off-screen animation detail keeps weapon attachment active")
+	rig.set_detail(true, 1)
+	assert_true(rig._hold.active, "near animation detail keeps weapon attachment active")
+
+
 func test_ik_bend_direction_handles_parallel_poles() -> void:
 	for direction: Vector3 in [Vector3.FORWARD, Vector3.UP, Vector3(1.0, 2.0, 3.0).normalized()]:
 		for pole: Vector3 in [direction, -direction, direction * 4.0]:
