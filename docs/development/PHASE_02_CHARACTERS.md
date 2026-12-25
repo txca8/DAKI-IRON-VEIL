@@ -257,7 +257,7 @@ Phase 2 is not complete until:
 
 ## Full rest-frame retarget correction — 2026-12-25T16:48:44+03:00
 - Static audit traced the core UAL and Mantle retargeters to the same underconstrained correction: a shortest-arc quaternion aligning only the next-bone direction. Axial roll remained unresolved, and the main path propagated the lower-arm correction to the hand because it has no CHAIN child.
-- Both paths now use the shared _rest_frame_correction() to align the complete orthonormal source/target rest frames independently for every mapped bone. The v3 cache contract prevents older direction-only results from being reused.
+- Both paths now use the shared _rest_frame_correction() to align the complete orthonormal source/target rest frames independently for every mapped bone. The v3 retarget cache and v2 Mantle cache contracts prevent older direction-only results from being reused.
 - Added the roll-specific regression test_meshy_rest_frame_correction_preserves_bone_roll.
-- Issue E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source commit 34f7f57e2700da92753bfe9eab515e9fc8a8c62d; test commit 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
+- Issue E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source commits 34f7f57e2700da92753bfe9eab515e9fc8a8c62d and 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298; test commit 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
 - FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/retarget bake/runtime/visual/performance/build/CI validation was run. Existing v2 baked resources were left untouched; regeneration and imported-pose verification remain scheduled for Phase 11. Phase 2 remains IN PROGRESS.
