@@ -568,8 +568,9 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var src: Node = source_scene.instantiate()
 	var source_players := src.find_children("*", "AnimationPlayer", true, false)
 	var source_skeletons := src.find_children("*", "Skeleton3D", true, false)
-	if source_players.is_empty() or source_skeletons.is_empty():
-		push_error("MeshyRig: animation source '%s' has no AnimationPlayer or Skeleton3D." % ANIM_SOURCE)
+	if source_players.size() != 1 or source_skeletons.size() != 1:
+		push_error("MeshyRig: animation source '%s' must contain exactly one AnimationPlayer and one Skeleton3D (found %d and %d)." % [
+				ANIM_SOURCE, source_players.size(), source_skeletons.size()])
 		src.free()
 		return null
 	var src_player := source_players[0] as AnimationPlayer
@@ -577,6 +578,11 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var source_errors := _source_skeleton_errors(src_skel)
 	if not source_errors.is_empty():
 		push_error("MeshyRig: invalid animation source skeleton: %s" % "; ".join(source_errors))
+		src.free()
+		return null
+	var animation_errors := _source_animation_errors(src_player)
+	if not animation_errors.is_empty():
+		push_error("MeshyRig: invalid animation source clips: %s" % "; ".join(animation_errors))
 		src.free()
 		return null
 	var src_rest := _global_rests(src_skel)
@@ -605,8 +611,6 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	library.set_meta("retarget_version", RETARGET_CACHE_VERSION)
 	library.set_meta("grip", _grips[c])
 	for clip: String in CLIPS:
-		if not src_player.has_animation(clip):
-			continue
 		var a: Animation = src_player.get_animation(clip)
 		var tracks := {}  ## source bone index -> [rotation track, position track]
 		for t in a.get_track_count():
@@ -661,6 +665,25 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 			push_warning("MeshyRig: could not save retarget cache '%s': %s" % [cached, error_string(save_error)])
 	_libraries[c] = library
 	return library
+
+
+## Reject ambiguous source scenes and malformed source clips before retarget
+## sampling. Invalid lengths must never reach the frame-count calculation.
+static func _source_animation_errors(source_player: AnimationPlayer) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if source_player == null:
+		errors.append("source AnimationPlayer is null")
+		return errors
+	for clip: String in CLIPS:
+		if not source_player.has_animation(clip):
+			errors.append("missing required source animation '%s'" % clip)
+			continue
+		var animation := source_player.get_animation(clip)
+		if animation == null:
+			errors.append("source animation '%s' is null" % clip)
+		elif not is_finite(animation.length) or animation.length <= 0.0:
+			errors.append("source animation '%s' has an invalid duration" % clip)
+	return errors
 
 
 ## Reject a cache or baked library unless every runtime clip and the weapon grip
