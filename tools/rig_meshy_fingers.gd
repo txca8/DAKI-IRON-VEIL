@@ -43,7 +43,9 @@ func _init() -> void:
 		return
 	var mi := meshes[0] as MeshInstance3D
 	var source_mesh := mi.mesh as ArrayMesh
-	var skin := mi.skin.duplicate() as Skin if mi.skin != null else null
+	var skin: Skin
+	if mi.skin != null:
+		skin = mi.skin.duplicate() as Skin
 	if source_mesh == null or source_mesh.get_surface_count() != 1 or skin == null:
 		push_error("rig_meshy_fingers: '%s' requires one ArrayMesh surface and a Skin." % character)
 		scene.free()
