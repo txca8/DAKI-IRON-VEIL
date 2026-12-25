@@ -234,3 +234,4 @@ Phase 2 is not complete until:
 - Added `test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes`.
 - Issue E5R8N2L; FIX-CHAR-030; QA-CHAR-026; event EVT-20261225-162316-01. Source e8173a2db1da8dacce2d64fb82181b1fa22065ba; test 352aefe2805f162f39fca8838a5728ee76caa5e6; branch `phase-2/dead-character-modifier-idle`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/runtime/performance/build/CI checks were run. Phase 2 remains IN PROGRESS.
+undefined
