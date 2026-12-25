@@ -124,3 +124,6 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 
 
 | EVT-20261225-171321-01 | E8K4M2R | 2026-12-25T17:13:21+03:00 | SUPPORT MARKER ASSERTION SCOPE CLARIFIED | FIXED IN SOURCE — NOT VERIFIED | Corrected the all-weapon regression message to state it checks only the Support-to-Grip weapon-root offset range, not arm reach or visual contact. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run. |
+
+
+| EVT-20261225-171436-01 | E8K4M2R | 2026-12-25T17:14:36+03:00 | ARM IK PREFLIGHT CACHED AT SETUP | FIXED IN SOURCE — NOT VERIFIED | Moved complete arm-chain topology/rest validation from repeated per-frame IK entry points to _cache_bones(). Runtime paths now read a cached boolean; missing chain bones are stored as invalid before rest access. Updated synthetic regression. Source de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a; test 7aace230bae62c88d1fb42430adf5b85c7fca061. No parser/GUT/performance measurements. |
