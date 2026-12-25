@@ -6,7 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
-| E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | OPEN | EVT-20261225-132827-01 |
+| E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-175832-01 |
 | E82KM41 | Invalid cached/baked animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135126-01 |
 | E91QP26 | Skeleton maps and rest-pose validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-134821-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-133700-01 |
@@ -81,3 +81,13 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: focused character-rig tests pass; verify strafe/backpedal and crouch-strife visually on Sentinel, Vanguard, Operative, and Spacer.
 - Rollback: revert commit `fea1907b74b57340dd5d94f25f983e30953a9184`.
 - Status: FIXED IN SOURCE — NOT VERIFIED.
+
+
+## E77DJ13 — Retarget cache versioning
+- Severity: MEDIUM (stale but structurally valid retarget output could preserve obsolete bone corrections or weapon-grip transforms).
+- Evidence: runtime cache path used the fixed `hero_anims_v1` name; cache/baked-library acceptance validated required clips and grip metadata but did not prove the retarget algorithm version, source animation path, or destination skeleton path.
+- Fix: introduced `MeshyRig.RETARGET_VERSION = 2`; generated libraries now carry `retarget_version`, `retarget_source`, and `skeleton_path` metadata. Cache acceptance rejects mismatches. The runtime cache path is now `hero_anims_v2` and is available for all characters so a legacy baked resource can be regenerated once and cached in `user://`.
+- Legacy behavior: `hero_anims_v1` is no longer read. Baked resources without matching metadata are rejected and retargeted from the current source. No baked asset was rewritten in this change.
+- Acceptance: version/source/skeleton mismatch regression tests pass; inspect all four core baked resources and verify one-time regeneration followed by v2 cache reuse in Godot 4.7.2.
+- Rollback: revert commits `177072fef0030bc5bf97ab6a07d3b2dfda25b859` and `a41f9c66cb61e29eef5b57e1b8c28be23411d489`; note this restores the old unversioned cache behavior.
+- Status: FIXED IN SOURCE — NOT VERIFIED; no Godot import, tests, cache generation, build, or runtime execution performed.
