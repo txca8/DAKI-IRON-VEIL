@@ -175,3 +175,9 @@ Do not describe planned work as completed work.
 - Corrected the marker preflight to avoid global transforms on unparented candidates. Godot 4.7 returns identity/zero for Node3D global transforms/positions outside the SceneTree; the shared helper now composes local transforms from marker to root. `grip_shift()`, third-person marker caching and regression fixtures use the same root-local contract.
 - Event EVT-20261225-171015-01; commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f.
 - Source read-back only; tests remain NOT RUN.
+
+
+## 2026-12-25T17:11:22+03:00 — Cache weapon marker references
+- Cached the third-person Muzzle marker on attachment and the first-person Muzzle/Grip/Support markers on viewmodel selection. Removed repeated recursive hierarchy searches from per-frame IK posing and muzzle queries, following Godot 4.7 Node.find_children() performance guidance.
+- Event EVT-20261225-171122-01; commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75.
+- No measured performance claim; no Godot parser/GUT/runtime checks.
