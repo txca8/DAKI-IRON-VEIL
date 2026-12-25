@@ -446,22 +446,24 @@ func make_first_person() -> bool:
 		return false
 	if _model == null or _skeleton == null or _tree == null:
 		return false
-	var meshes := _model.find_children("*", "MeshInstance3D", true, false)
-	if meshes.size() != 1:
-		return false
-	var mesh_instance := meshes[0] as MeshInstance3D
-	var original_mesh := mesh_instance.mesh
 	if not MIXAMO.has(character):
+		var meshes := _model.find_children("*", "MeshInstance3D", true, false)
+		if meshes.size() != 1:
+			return false
+		var mesh_instance := meshes[0] as MeshInstance3D
+		var original_mesh := mesh_instance.mesh
 		var high_mesh_path := tier_mesh_path(character, "high")
 		var high_mesh := load(high_mesh_path) as Mesh
 		if high_mesh == null:
 			push_error("MeshyRig: cannot build first-person arms; missing High mesh '%s'." % high_mesh_path)
 			return false
 		mesh_instance.mesh = high_mesh
-	var ok := super()
-	if not ok:
-		mesh_instance.mesh = original_mesh
-		return false
+		if not super():
+			mesh_instance.mesh = original_mesh
+			return false
+	else:
+		if not super():
+			return false
 	_curl_hands()
 	return true
 
