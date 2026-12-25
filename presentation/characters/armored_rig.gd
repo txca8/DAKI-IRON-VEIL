@@ -142,6 +142,8 @@ var _glow: float = 0.0
 var _flash: float = 0.0
 var _state_name: String = ""
 var _has_mantle := false
+var _first_person := false
+var _fp_mantling := false
 ## Lobby stance: legs apart, the weapon held diagonally across the chest.
 var display_pose := false
 var _look_pitch: float = 0.0
@@ -1034,6 +1036,23 @@ func _arm_roots() -> Array:
 ## posed palm against the handle's right side, fingers forward, thumb up;
 ## the rig curls its fingers around it.
 ## Empty: hold the weapon by the grip transform (_grip_local).
+## Enable the vault clip on the arm-only first-person rig. FirstPersonView
+## hides the weapon viewmodel while the hands clear the obstacle.
+func set_first_person_mantle(active: bool) -> void:
+	if not _first_person or not _has_mantle or _tree == null or _skeleton == null:
+		return
+	if active == _fp_mantling:
+		return
+	_fp_mantling = active
+	if active:
+		_state_name = ""
+		_tree.active = true
+	else:
+		_tree.active = false
+		_state_name = ""
+		_skeleton.reset_bone_poses()
+
+
 func _fp_hand() -> Array:
 	return []
 
@@ -1265,6 +1284,7 @@ func make_first_person() -> bool:
 			mi.mesh = replacements[key]
 		else:
 			mi.visible = false
+	_first_person = true
 	return true
 
 
