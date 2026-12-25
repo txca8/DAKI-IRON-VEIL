@@ -194,7 +194,7 @@ func test_weapon_markers_support_nested_transforms() -> void:
 	add_child_autofree(weapon)
 	assert_true(WeaponModels.marker_errors(weapon).is_empty(), "nested unique weapon markers pass validation")
 	var grip := WeaponModels.find_marker(weapon, "Grip")
-	assert_not_null(grip, "nested Grip marker resolves")
+	assert_true(grip != null, "nested Grip marker resolves")
 	assert_true(weapon.to_local(grip.global_position).is_equal_approx(assembly.position + assembly.basis * grip.position),
 			"nested marker position is converted through the complete hierarchy")
 
@@ -214,7 +214,7 @@ func test_weapon_marker_contract_rejects_missing_and_duplicate_markers() -> void
 	weapon.add_child(duplicate)
 	errors = WeaponModels.marker_errors(weapon)
 	assert_true(str(errors).contains("Grip"), "duplicate Grip marker is rejected as ambiguous")
-	assert_null(WeaponModels.find_marker(weapon, "Grip"), "ambiguous marker lookup returns null")
+	assert_true(WeaponModels.find_marker(weapon, "Grip") == null, "ambiguous marker lookup returns null")
 
 
 ## A malformed replacement must not destroy the weapon already in the rig.
