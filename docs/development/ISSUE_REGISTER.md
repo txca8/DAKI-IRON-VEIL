@@ -18,7 +18,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
-| E9L2Q4A | Low-tier character preload dependency mismatch | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163256-01 |
+| E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
@@ -192,3 +192,11 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Regression: `test_tier_preload_paths_match_runtime_materials`.
 - Rollback: revert source commit and test commit on `phase-2/low-tier-character-preload-fix`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/performance/build/CI checks were run.
+
+
+### E9L2Q4A — First-person High mesh omitted from Low/Medium preload (2026-12-25T16:34:53+03:00)
+- Follow-up evidence: `MeshyRig.make_first_person()` replaces the body mesh with `tier_mesh_path(character, "high")` for all Meshy core characters. When the selected body tier is Low or Medium, `MeshyRig.paths()` previously returned only the selected tier mesh, so the full mesh required for first-person arm extraction was not part of `MatchPreload`.
+- Added `tier_mesh_preload_paths()`: preload the selected body mesh and also the High mesh when the selected tier is Low/Medium. High is included only once for High tier.
+- Regression extended to all four core characters and all three tiers.
+- Follow-up commits: source `77eae9abf98dff405a5e7033a307ea18b034f62a`; test `e278e67779eb72207b3b0468ad9d199bab16bcdc`; event `EVT-20261225-163453-01`; FIX-CHAR-032; QA-CHAR-028.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/performance/build/CI checks were run; no assets were changed.
