@@ -43,6 +43,7 @@ var _shell_mat: ShaderMaterial
 var _shell_t: float = 0.0
 var _near := true
 var _detail := Vector2i(1, 1)  ## [ik, anim_every] last sent to the rig
+var _rig_ready := false
 var _phase := 0
 
 const SHIELD_SHADER := preload("res://presentation/shield.gdshader")
@@ -69,6 +70,10 @@ func setup(display_name: String, is_bot: bool, p_color: Color, variant: int = 0,
 	rig = CharacterRig.create(rig_style, variant)
 	add_child(rig)
 	rig.setup(p_color)
+	_rig_ready = rig.is_setup_ready()
+	if not _rig_ready:
+		rig.visible = false
+		push_error("PlayerVisual: character rig '%s' failed setup; presentation updates are disabled." % rig_style)
 	_phase = get_instance_id() % 12  # spreads reduced-rate frames; not the shared RNG
 	nameplate_text = ("[BOT] " if is_bot else "") + display_name
 	set_bar(Balance.PLAYER.max_shield, Balance.PLAYER.max_health)
@@ -93,6 +98,8 @@ func setup(display_name: String, is_bot: bool, p_color: Color, variant: int = 0,
 ## `prev`/`cur` are the states at the last two ticks; `alpha` is the fraction
 ## between them (render frames run faster than the 60 Hz simulation).
 func update_from(prev: PlayerSimState, cur: PlayerSimState, alpha: float, time: float) -> void:
+	if not _rig_ready or rig == null or not rig.is_setup_ready():
+		return
 	var delta := clampf(time - _last_time, 0.0, 0.1) if _last_time >= 0.0 else 0.0
 	_last_time = time
 	visible = cur.alive
@@ -180,6 +187,8 @@ func set_team(team: int, c: Color) -> void:
 ## Hit feedback: a white flash on the body (brighter when the shield breaks)
 ## and, while the shield held, the shield crackle on the side facing `from`.
 func flash_hit(shield_broken: bool, from: Vector3 = Vector3.INF) -> void:
+	if not _rig_ready or rig == null:
+		return
 	rig.flash(1.0 if shield_broken else 0.6)
 	if shield > 0.0 or shield_broken:
 		var dir := Vector3.BACK if from == Vector3.INF else global_basis.inverse() * (from - global_position)
@@ -191,8 +200,9 @@ func flash_hit(shield_broken: bool, from: Vector3 = Vector3.INF) -> void:
 
 
 func muzzle_position() -> Vector3:
-	return rig.muzzle_position()
+	return rig.muzzle_position() if _rig_ready and rig != null else Vector3.INF
 
 
 func on_fire() -> void:
-	rig.on_fire()
+	if _rig_ready and rig != null:
+		rig.on_fire()
