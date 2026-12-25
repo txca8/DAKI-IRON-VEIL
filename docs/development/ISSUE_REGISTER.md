@@ -21,6 +21,10 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 | E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
 | E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |\n| E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
+| E4P9N31 | First-person arm mesh extraction input integrity | 2026-12-25T15:56:00+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-155600-01 |
+| E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T16:17:08+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-161708-01 |
+| E8K4M2R | Weapon marker resolution, replacement transaction and arm IK invariants | 2026-12-25T17:06:07+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-171436-01 |
+| E2R8V6M | Full rest-frame retarget correction for mapped bones | 2026-12-25T16:48:44+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164844-01 |
 | E5A7N2K | Same-pass arm IK reads stale parent transforms | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-01 |
 | E5A7N2M | Animation delta backlog after paused/inactive detail | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-02 |
 | E5A7N2P | First-person support wrist reach uses wrist offset instead of Grip marker | 2026-12-25T18:22:06+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-182206-01 |
@@ -111,13 +115,13 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Status: FIXED IN SOURCE — NOT VERIFIED.
 
 
-## E3M8KQ1 — Mantle animation state falls through to ground
+## E3M8KQ1 — Mantle animation state falls through to ground (initial defect; source fix superseded by dedicated clip)
 - Severity: MEDIUM (visible mismatch during mantle traversal; movement simulation is unaffected).
-- Evidence: `PlayerSimState.Move` includes `MANTLE`, but `ArmoredRig.animate()` previously selected `air` only for `AIR`; `MANTLE` therefore retained the default `ground` transition. The current required clip list contains no dedicated mantle clip.
+- Evidence: `PlayerSimState.Move` includes `MANTLE`, but `ArmoredRig.animate()` previously selected `air` only for `AIR`; `MANTLE` therefore retained the default `ground` transition. At initial discovery, the required clip list contained no dedicated Mantle clip; the interim source fix mapped MANTLE to the airborne state.
 - Fix: centralize movement-state mapping in `_animation_state_for()`; map `MANTLE` to the existing `air` pose as an interim fallback, `SLIDE` to `crouch`, and grounded stance to the corresponding locomotion blend. Add state-mapping regression coverage.
 - Acceptance: `test_animation_transition_maps_all_movement_states` passes; in-game mantle traversal no longer plays ground gait and the interim pose is visually accepted or replaced by an approved mantle clip.
 - Rollback: revert commits `7faf26d475df465cd0a2e59ab103262778cb5315` and `205a38774b470ad82af91f0a1d49e735f8f1d531`.
-- Status: FIXED IN SOURCE — NOT VERIFIED. The dedicated mantle animation remains a visual acceptance limitation.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The later E7M4Q29 integration supersedes the interim air fallback with a dedicated core-four Mantle clip; Godot import, bake, runtime and visual acceptance remain unverified.
 
 
 ## E6F1N92 — Runtime finger Skin validation and setup failure handling
@@ -173,7 +177,8 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Asset provenance and license details are recorded in `docs/development/ANIMATION_ASSET_SOURCES.md`.
 - No gameplay movement, mantle collision, mantle tick count, Lobby, boot flow, original character meshes, or original source asset bytes were modified.
 - Issue E7M4Q29; FIX-CHAR-029; QA-CHAR-025; event EVT-20261225-161708-01. asset e1c4cedc2088b0a91f8a0a71b6068ae8452dc02b; asset-source-doc 6a973b7924c11cc7e8b19be66d4fef31aad7bb44; source c00d26c48e15fec51e26534d82ccdbbc217b3574, 68f5102fa7fabdd308d4ab63c96247055635acef, a7343d212cfd28716e9330347f332d071a2d3eb1, dd0737cb723f2dbe72078e1a3641568d7bb16113, 33b0bc6738b0b4de0484cfcdcaf7a84f472e7e43, 91fc5a4ed18e24d8a61dfa9e52587778e53552bf, a3c826f7483edddb80f8bf802300c50fada9bfd2, de6ad8fbc2b0aa137d8a9962b09706e6bea66c69; bake/diagnostic 113d053b62f4b126fb8b01b5236f26e55b7d49ca, c4cabb3abdd4bea06fe0ff809740fa1deb7cdd8f; tests f37f35807c3f4286871a8beb2e2caab210801891, c5cf99fab2d2e774015b0dbd16d1b4eef47f1977. Branch `phase-2/mantle-animation-integration`.
-- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot 4.7.2 import, parser, GUT tests, retarget bake, runtime, visual checks, build, or CI were run. Final QA must verify imported source skeletons, clip track paths, four character retargets, weapon alignment, first-person viewmodel transition, and the 18-tick timing. Rollback: revert the code/test/tool commits on this branch; preserve source assets unless separately approved for removal.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot 4.7.2 import, parser, GUT tests, retarget bake, runtime, visual checks, build, or CI were run.
+- Current source contract: MeshyRig.MANTLE_CACHE_VERSION=2; QA-CHAR-025 is the pending verification record. The old mantle_version=1 expectation is obsolete. Final QA must verify imported source skeletons, clip track paths, four character retargets, weapon alignment, first-person viewmodel transition, and the 18-tick timing. Rollback: revert the code/test/tool commits on this branch; preserve source assets unless separately approved for removal.
 
 
 #### EVT-20261225-161833-01 — First-person vault hand pose follow-up
