@@ -166,6 +166,10 @@ func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 			"a valid in-memory cache is reused for its matching skeleton path")
 	assert_true(MeshyRig._grips.has(cache_key),
 			"validated cache restores its grip metadata from the library")
+	assert_null(MeshyRig._take_cached_library(cache_key, "Skeleton3D", true),
+			"an explicit rebake bypasses the in-memory cache")
+	assert_true(MeshyRig._libraries.has(cache_key),
+			"rebake bypass does not destroy the old cache before replacement succeeds")
 	assert_null(MeshyRig._take_cached_library(cache_key, "Armature/Skeleton3D"),
 			"a cache for another skeleton path is rejected")
 	assert_false(MeshyRig._libraries.has(cache_key),
