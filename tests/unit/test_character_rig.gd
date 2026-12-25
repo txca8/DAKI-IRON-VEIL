@@ -118,6 +118,22 @@ func test_meshy_failed_first_person_extraction_restores_body_mesh() -> void:
 			ArmoredRig._arms_cache.erase(cache_key)
 
 
+## Rest correction must align the complete bone frame, not only the child
+## direction. A pure axial roll leaves the direction unchanged but changes
+## the hand's local grip frame.
+func test_meshy_rest_frame_correction_preserves_bone_roll() -> void:
+	var source_rest := Basis.IDENTITY
+	var target_rest := Basis(Vector3.UP, PI * 0.5)
+	assert_true(source_rest.y.is_equal_approx(target_rest.y),
+			"the fixture keeps the bone direction identical")
+	var direction_only := Basis(Quaternion(target_rest.y, source_rest.y))
+	assert_false((direction_only * target_rest).is_equal_approx(source_rest),
+			"direction-only correction cannot resolve axial roll")
+	var full_frame := Basis(MeshyRig._rest_frame_correction(source_rest, target_rest))
+	assert_true((full_frame * target_rest).is_equal_approx(source_rest),
+			"full rest-frame correction aligns all three axes including roll")
+
+
 func test_meshy_retarget() -> void:
 	var rig := MeshyRig.new("vanguard")
 	add_child_autofree(rig)
