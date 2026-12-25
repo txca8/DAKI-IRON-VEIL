@@ -183,3 +183,11 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: run the regression in Godot 4.7.2; inspect dead remote characters and respawn to confirm no modifier work while dead and normal hand-weapon attachment after respawn.
 - Rollback: revert source commit `e8173a2db1da8dacce2d64fb82181b1fa22065ba` and test commit `352aefe2805f162f39fca8838a5728ee76caa5e6` on `phase-2/dead-character-modifier-idle`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No parser, GUT, runtime, performance measurement, build, or CI was run.
+
+## E9L2Q4A — Low-tier character preload mismatch
+- Severity: LOW (the Low tier preloaded a legacy stylized material that runtime never uses, while omitting the actual 1K albedo used to construct its PBR material).
+- Evidence: `MeshyRig.paths()` appended `tier_material_path(c, "low")`; `MatchPreload.paths()` includes `MeshyRig.paths()`, and `MatchPreload.run()` loads each returned path. `MeshyRig.make_tier_material()` explicitly builds Low from `*_albedo_1k.png` and does not load `*_mat_low.tres`. All four core low material resources reference the legacy stylized shader and `*_flat.png`.
+- Fix: preload the 1K albedo for Low; retain material-resource preloading for Medium and High. No source art or legacy resource was deleted or replaced.
+- Regression: `test_tier_preload_paths_match_runtime_materials`.
+- Rollback: revert source commit and test commit on `phase-2/low-tier-character-preload-fix`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/performance/build/CI checks were run.
