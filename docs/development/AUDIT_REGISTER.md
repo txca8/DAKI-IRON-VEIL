@@ -4,7 +4,7 @@ This is the audit view of issues. Permanent lifecycle IDs are authoritative; see
 
 | Issue ID | Legacy audit ID | Area | Finding / evidence | Severity | Current status |
 |---|---|---|---|---|---|
-| E77DJ13 | AUD-CHAR-001 | Animation cache | Runtime cache key uses `user://hero_anims_v1_%s.res`; explicit retarget-algorithm version invalidation was not established. A stale but structurally valid cache may remain a concern. | Medium | OPEN |
+| E77DJ13 | AUD-CHAR-001 | Animation cache | Added `RETARGET_CACHE_VERSION=2` metadata validation to generated/cached/baked AnimationLibraries and bumped the per-user cache key to v2; outdated or unversioned resources are rejected. Four-character baked resource regeneration and save/reload verification remain pending. | Medium | FIXED IN SOURCE — NOT VERIFIED |
 | E82KM41 | AUD-CHAR-002 | Animation resources | Cache and baked-library paths previously accepted resources based on limited metadata checks. Validation for AnimationLibrary type and Transform3D `grip` metadata was added in commit `f581ad6285f02c359531b3d9c0039309b02f7037`. | Medium | FIXED IN SOURCE — NOT VERIFIED |
 | E91QP26 | AUD-CHAR-003 | Skeleton / retargeting | Static validation and a read-only Godot diagnostic now cover mapped bones, parent/rest topology, UAL source track paths, and finger Skin binds; actual Godot 4.7.2 import/runtime execution and visual A-Pose/T-Pose acceptance remain outstanding. | High | IN PROGRESS |
 | E64VX08 | AUD-CHAR-004 | Character presentation | Body yaw, upper-body aim twist, arm IK, and weapon grip changes have not received visual validation in actual gameplay scenes for the four core characters. | High | IN PROGRESS |
