@@ -118,3 +118,9 @@ Phase 2 is not complete until:
 - Static review found `MeshyRig.setup()` attached `_model` before confirming the selected tier mesh, material, and retargeted animation library were available. On a missing resource, it could leave an incomplete model attached to the rig.
 - Setup now loads and validates those dependencies before attaching the model. On failure, it frees the unattached model and clears `_model`, `_skeleton`, and the material reference where applicable. Only after preflight succeeds does it assign the mesh/skin/material, attach the model, remove the rig-check AnimationPlayer, and build the AnimationTree.
 - Commit: `facb3c7ec098680b4cd665731e31d967bf78e5c7`. Status: FIXED IN SOURCE — NOT VERIFIED. Failure injection and Godot runtime validation remain pending; no assets changed.
+
+## Retarget Animation Track Node-Path Integrity (2026-12-25)
+- Static review found the animation validator only inspected the colon-separated bone subname, not the node path portion of each track. A library could therefore have all expected bone names and keys while targeting a different Skeleton3D node path.
+- `_animation_library_errors()` now accepts an optional expected rig-relative skeleton path and validates `track_get_path().get_concatenated_names()` against it. `_retarget_to()` supplies the actual `skel_path` for cached, baked, and generated libraries.
+- Added a regression assertion accepting `Skeleton3D` and rejecting `Armature/Skeleton3D` for the same fixture. Commits: `d5db7d160eb4d5287628e5dde9cef801627e2879`, `abda72b1a343a47d55cf1397c32b418e4f0f1862`.
+- API reference: Godot 4.7 `NodePath` and `Animation` class documentation. Status: FIXED IN SOURCE — NOT VERIFIED; no parser, tests, import, runtime, or visual validation performed.
