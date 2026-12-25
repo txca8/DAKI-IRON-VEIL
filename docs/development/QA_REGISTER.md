@@ -19,6 +19,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-005 | Skeleton mapping and rest poses | Validate every supported character rig, bone map, rest pose, and retargeted clip; inspect A-Pose/T-Pose alignment | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-006 | First-/third-person weapon grip | Run grip tests and inspect hands, wrists, support hand, weapon alignment, and clipping in real scenes | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-007 | Meshy finger curl across perspective changes | Run `test_meshy_finger_curl_is_idempotent_across_view_change` for all eight selectable characters; inspect repeated first-/third-person transitions for stable finger rest poses | Android, Windows, Linux | NOT VERIFIED |
+| QA-CHAR-008 | Core-four retarget cache versioning | Run manifest round-trip regression; execute the bake tool for Sentinel, Vanguard, Operative, and Spacer; verify each baked `.res` has a matching `.retarget.cfg`; load legacy/missing/mismatched resources; confirm fallback, v2 user-cache save/reuse, and unchanged secondary cache behavior | Android, Windows, Linux | NOT VERIFIED — bake/import/runtime validation pending; export blocked until manifests exist |
 
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
@@ -26,4 +27,3 @@ Only record checks that were actually executed. Planned checks belong under “P
 - A headless/dummy-renderer result cannot establish visual quality or GPU performance.
 - Do not infer cross-platform parity from a single platform.
 
-| QA-CHAR-008 | Core-four retarget cache versioning | Run manifest round-trip regression; execute the bake tool for Sentinel, Vanguard, Operative, and Spacer; verify each baked `.res` has a matching `.retarget.cfg`; load legacy/missing/mismatched resources; confirm fallback, v2 user-cache save/reuse, and unchanged secondary cache behavior | Android, Windows, Linux | NOT VERIFIED — bake/import/runtime validation pending; export blocked until manifests exist |
