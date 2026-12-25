@@ -91,7 +91,7 @@ Phase 2 is not complete until:
 
 ## Retarget Cache Versioning (2026-12-25)
 - Added explicit `MeshyRig.RETARGET_VERSION = 2`; the version must be incremented when the source animation, bone mapping, rest correction, sampling, or output semantics change.
-- Generated retarget libraries store version, source animation path, and target skeleton path. For the core four, runtime user caches and checked-in baked libraries are rejected when metadata is absent or mismatched.
-- The core four no longer load `hero_anims_v1`; each can persist a validated `hero_anims_v2` result, allowing old baked resources to be regenerated once and reused without rewriting original assets. Secondary-character cache paths and acceptance behavior remain unchanged.
+- Generated retarget libraries are accompanied by persistent ConfigFile manifests storing version, source animation path, target skeleton path, and grip Transform3D. For the core four, runtime user caches and checked-in baked libraries are rejected when their sidecar manifest is absent or mismatched; values are restored into in-memory metadata before use.
+- The core four no longer load `hero_anims_v1`; each can persist a validated `hero_anims_v2` resource plus `.cfg` manifest. The bake tool also writes `.retarget.cfg` beside each baked `.res`. Existing LFS baked resources/manifests have not yet been regenerated, so exported builds must remain blocked until this step is completed. Secondary-character cache paths and acceptance behavior remain unchanged.
 - Commits: `177072fef0030bc5bf97ab6a07d3b2dfda25b859`, `a41f9c66cb61e29eef5b57e1b8c28be23411d489`. Issue E77DJ13 / event EVT-20261225-175832-01.
 - Source and regression tests are NOT VERIFIED: no Godot tests, import, cache generation, build, CI, or runtime execution. LFS baked resources were not modified.
