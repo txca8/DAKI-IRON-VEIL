@@ -33,8 +33,8 @@ This is the current-state index. Every issue receives one permanent ID that is n
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
 - Evidence: per-user cache used a fixed `hero_anims_v1` filename and AnimationLibrary validation had no algorithm-version contract; baked resources likewise could be reused after retarget math changed.
-- Fix: add `MeshyRig.RETARGET_CACHE_VERSION = 2`; generated libraries store integer `retarget_version` metadata; all cached/baked/generated resources must match it. Bump the per-user cache filename to `hero_anims_v2`. The existing `tools/rig_meshy_fingers.gd` bake path saves the returned version-stamped library. An explicit `rebake=true` now bypasses the in-memory cache as well as disk caches, without deleting the old entry before regeneration succeeds.
-- Acceptance: `test_meshy_animation_library_validation_rejects_incomplete_resources` and the in-memory cache rebake-bypass regression pass; run the four-character bake workflow and confirm saved `*_anims.res` resources retain version 2 and are accepted after reload.
+- Fix: the current source defines `MeshyRig.RETARGET_CACHE_VERSION = 3`; generated libraries store integer `retarget_version` metadata; cached/baked/generated resources must match the current algorithm version. The legacy Mixamo per-user cache filename is `hero_anims_v3`. Core-four Meshy characters consume checked-in baked libraries rather than this per-user Mixamo cache. An explicit `rebake=true` bypasses in-memory reuse and preserves the old disk entry until successful regeneration.
+- Acceptance: `test_meshy_animation_library_validation_rejects_incomplete_resources` and the in-memory cache rebake-bypass regression pass; run the four-character bake workflow and confirm saved core-four `*_anims.res` resources retain version 3 (and Mantle version 2) and are accepted after reload.
 - Rollback: revert commits `eb3a2a76c93fc50be381f1eda28bb559fd5cee1d` and `5d2c30a9087a94100a6eca9f1dcbda597ee9ef88`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot execution or resource save/reload check was run; old baked resources are intentionally rejected until rebaked.
 
@@ -120,9 +120,9 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Severity: MEDIUM (visible mismatch during mantle traversal; movement simulation is unaffected).
 - Evidence: `PlayerSimState.Move` includes `MANTLE`, but `ArmoredRig.animate()` previously selected `air` only for `AIR`; `MANTLE` therefore retained the default `ground` transition. At initial discovery, the required clip list contained no dedicated Mantle clip; the interim source fix mapped MANTLE to the airborne state.
 - Fix: centralize movement-state mapping in `_animation_state_for()`; map `MANTLE` to the existing `air` pose as an interim fallback, `SLIDE` to `crouch`, and grounded stance to the corresponding locomotion blend. Add state-mapping regression coverage.
-- Acceptance: `test_animation_transition_maps_all_movement_states` passes; in-game mantle traversal no longer plays ground gait and the interim pose is visually accepted or replaced by an approved mantle clip.
+- Acceptance: `test_animation_transition_maps_all_movement_states` passes; the four core characters select the dedicated Mantle clip when the current baked library is valid, with the airborne fallback retained only for characters/resources without that clip.
 - Rollback: revert commits `7faf26d475df465cd0a2e59ab103262778cb5315` and `205a38774b470ad82af91f0a1d49e735f8f1d531`.
-- Status: FIXED IN SOURCE — NOT VERIFIED. The later E7M4Q29 integration supersedes the interim air fallback with a dedicated core-four Mantle clip; Godot import, bake, runtime and visual acceptance remain unverified.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The dedicated core-four Mantle clip is integrated in source; Godot import, bake, runtime and visual acceptance remain unverified.
 
 
 ## E6F1N92 — Runtime finger Skin validation and setup failure handling
@@ -136,20 +136,20 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ### E91QP26 follow-up — exhaustive topology regression (2026-12-25T15:26:22+03:00)
 - Expanded `test_meshy_source_parent_topology_is_enforced` to test every source edge in `MeshyRig.PARENT`; expanded `test_meshy_target_parent_topology_is_enforced` across all four core characters and every mapped edge.
 - Each test records the original parent, temporarily unparents the mapped bone, asserts validator rejection, and restores the original parent.
-- QA: QA-CHAR-020. Commit: `b6be973a5566237fe2e5ea25d19968e55325fcb7` on `phase-2/character-topology-regression`.
+- QA: QA-CHAR-036. Commit: `b6be973a5566237fe2e5ea25d19968e55325fcb7` on `phase-2/character-topology-regression`.
 - NOT VERIFIED: test code has not been parsed or executed in Godot 4.7.2. E91QP26 remains IN PROGRESS pending imported-resource and runtime acceptance.
 
 ### E82KM41 / E91QP26 follow-up — UAL source preflight (2026-12-25T15:28:11+03:00)
 - _retarget_to() now requires exactly one source AnimationPlayer and one Skeleton3D rather than selecting the first match from ambiguous scenes.
 - _source_animation_errors() validates every required retarget clip before sampling: presence, non-null resource, finite positive duration. This prevents invalid lengths from reaching the frame-count calculation and removes the silent skip for missing required clips.
 - Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips covers valid library, missing clip, zero duration, and null player.
-- FIX-CHAR-025; QA-CHAR-021; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073 and 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
+- FIX-CHAR-025; QA-CHAR-037; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073 and 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
 - NOT VERIFIED: Godot 4.7.2 parser/test/import/runtime/visual checks remain deferred. E91QP26 and E82KM41 remain IN PROGRESS pending actual imported-resource validation.
 
 ### E91QP26 follow-up — UAL source animation track integrity (phase-2/retarget-source-track-integrity)
 - Static review found runtime retargeting did not validate the node-path portion of mapped source animation tracks, even though the read-only diagnostic checked it.
 - Preflight now validates mapped source track paths against AnimationPlayer.root_node -> Skeleton3D, rejects duplicate mapped rotation/pelvis-position tracks, malformed keys, and clips with no mapped rotation tracks. Static-bone omissions remain valid and resolve from rest pose.
-- FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153425-01.
+- FIX-CHAR-026; QA-CHAR-038; event EVT-20261225-153425-01.
 - NOT VERIFIED: Godot parser/tests/import/retarget/runtime/visual checks deferred; no assets changed.
 
 
@@ -168,7 +168,7 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT tests, import, runtime, build, CI, or visual checks were run. Rollback: revert these three commits on this branch.
 
 
-### E7M4Q29 — Core-four characters have no dedicated mantle animation
+### E7M4Q29 — Core-four dedicated Mantle animation integration (initially missing)
 - Added the actual CC0 Quaternius UAL2 `SafetyVault` animation source as `art/animations/sources/ual2_safety_vault_cc0.glb` (721,064 bytes, one extracted clip, original keyframe data preserved). Kept the separately fetched `Soldier_Climb` source unchanged; it was not selected for the short mantle because its `Climb_Top` is a 3.933-second ladder exit.
 - Static GLB inspection: UAL1 and UAL2 both contain 65 joints; all 22 mapped body bones have identical rest transforms and direct-parent relationships in the two source files. `SafetyVault` is 23 frames at 30 FPS (0.733333 s), has no root motion, and moves the mapped body through rotation tracks plus pelvis translation. This is raw GLB metadata inspection, not Godot-import verification.
 - Added isolated retargeting for the four core characters only: Sentinel, Vanguard, Operative, Spacer. The clip is stored as `Mantle`, validated with a separate `mantle_version` cache contract, and added to the existing animation library. The global retarget cache version was not changed, so secondary character caches are not invalidated.
