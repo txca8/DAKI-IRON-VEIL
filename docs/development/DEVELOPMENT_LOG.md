@@ -322,3 +322,12 @@ Do not describe planned work as completed work.
 - Reworked the regression fixture to use a fresh trackless Animation with length 0.0, assert the value before registration, check AnimationLibrary.add_animation() returns OK, and assert the registered resource and its duration before invoking the validator.
 - Changed file: tests/unit/test_character_rig.gd. No production gameplay, character, animation, asset, scene, Lobby, or boot code changed.
 - No Godot executable is available in this environment. No local parser/GUT/import/runtime check, build, export, or CI was run. Status: FIXED IN TEST SOURCE — NOT VERIFIED.
+
+
+## 2026-12-25T21:25:28+03:00 — Correct CI regression fixtures after run 51828158702
+- Inspected the complete GitHub Actions job log for run 51828158702 (Godot 4.7.2, GUT 9.7.1). Result: 400/402 tests passed; two test cases failed. Layer check and project setup/import passed; desktop/Android/release jobs were skipped because unit tests failed.
+- Failure 1: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips. Godot's 4.7.2 source defines ANIM_MIN_LENGTH=0.001 and Animation::set_length() clamps values below it; setting length=0.0 therefore produces 0.001, not zero. The test also removed Pistol_Aim_Up twice, producing an unexpected engine error and leaving the clip missing for the subsequent static-bone assertion. Corrected the fixture to use INF (the setter retains it; the production validator rejects non-finite duration), remove the missing clip only once, restore a valid clip afterward, and add the AnimationPlayer to GUT autofree cleanup.
+- Failure 2: test_far_detail_keeps_weapon_in_hand. The test compared the head's rig-space up vector against a hard-coded model-only PI rotation, ignoring the imported Skeleton3D node's own transform. Corrected the expected vector to transform the skeleton global-rest basis through the actual skeleton-to-rig basis. No production rig behavior was changed because the failure was in the test's coordinate-space reference.
+- Changed file: tests/unit/test_character_rig.gd only. No assets, scenes, production gameplay, Lobby, or boot files changed.
+- Commit: 2525f856d66a5bbd4e21cc25b9e470dd50e553d1.
+- No new CI, local Godot test, build, or export was started. Status: TEST FIXES COMMITTED — NOT VERIFIED.
