@@ -146,3 +146,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: test_meshy_finger_curl_parent_frames_are_stable_during_mutation, alongside QA-CHAR-031 coverage.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual validation remains deferred to Phase 11.
 - Evidence: E6T3P9Q; FIX-CHAR-036; EVT-20261225-165829-01; branch phase-2/finger-chain-rest-frame-stability.
+
+
+## QA-CHAR-033 — Weapon marker contract, replacement transaction and IK preflight
+- Scope: WeaponModels marker resolution; ArmoredRig weapon attachment and arm-chain validation; FirstPersonView viewmodel replacement; hold-preview integration.
+- Expected: exactly one finite Muzzle, Grip and Support marker resolves at any descendant depth; duplicate/missing markers are rejected; malformed replacement preserves the currently held weapon and current first-person model; two IK chains must have valid parent topology and finite positive upper/forearm lengths before solving.
+- Regression: `test_weapon_markers_support_nested_transforms`; `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`; `test_armored_rig_rejects_weapon_replacement_transactionally`.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual checks remain deferred to Phase 11. This source change does not prove natural-looking grip, clipping-free animation, or runtime stability.
+- Evidence: E8K4M2R; FIX-CHAR-037; EVT-20261225-170607-01; branch `phase-2/weapon-grip-system-integrity`.
