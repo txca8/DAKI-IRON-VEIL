@@ -22,7 +22,7 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 - Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
 - Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Existing source/rest guards do not yet prove mapped parent-child topology. See `E91QP26` / `EVT-20261225-134044-01`.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
-- Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan. Commit-history review found no retarget-algorithm/cache-key changes in the later 2026-12-24 rig commits, so stale output is not currently proven; cache versioning remains OPEN.
+- Verify the new core-four versioned cache in Godot 4.7.2: legacy baked-resource rejection, successful retarget fallback, v2 cache persistence, and subsequent cache reuse. The source fix is committed but NOT VERIFIED; do not delete any existing user cache.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
 - Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
 - Check turning and locomotion animation transitions in all directions.
@@ -91,7 +91,7 @@ Phase 2 is not complete until:
 
 ## Retarget Cache Versioning (2026-12-25)
 - Added explicit `MeshyRig.RETARGET_VERSION = 2`; the version must be incremented when the source animation, bone mapping, rest correction, sampling, or output semantics change.
-- Generated retarget libraries store version, source animation path, and target skeleton path. Both runtime user caches and checked-in baked libraries are rejected when metadata is absent or mismatched.
-- The old `hero_anims_v1` user cache is no longer loaded. All character types can persist the validated `hero_anims_v2` result, allowing old baked resources to be regenerated once and reused without rewriting original assets.
+- Generated retarget libraries store version, source animation path, and target skeleton path. For the core four, runtime user caches and checked-in baked libraries are rejected when metadata is absent or mismatched.
+- The core four no longer load `hero_anims_v1`; each can persist a validated `hero_anims_v2` result, allowing old baked resources to be regenerated once and reused without rewriting original assets. Secondary-character cache paths and acceptance behavior remain unchanged.
 - Commits: `177072fef0030bc5bf97ab6a07d3b2dfda25b859`, `a41f9c66cb61e29eef5b57e1b8c28be23411d489`. Issue E77DJ13 / event EVT-20261225-175832-01.
 - Source and regression tests are NOT VERIFIED: no Godot tests, import, cache generation, build, CI, or runtime execution. LFS baked resources were not modified.
