@@ -82,6 +82,11 @@ static func marker_errors(root: Node3D) -> PackedStringArray:
 	if root == null:
 		errors.append("weapon root is null")
 		return errors
+	var root_transform := root.global_transform
+	if not root_transform.origin.is_finite() or not root_transform.basis.is_finite() \\
+				or absf(root_transform.basis.determinant()) < 1e-8:
+		errors.append("weapon root has a non-finite or singular transform")
+		return errors
 	for marker_name: String in ["Muzzle", "Grip", "Support"]:
 		var marker := find_marker(root, marker_name)
 		if marker == null:
@@ -181,7 +186,8 @@ static func _source_point(p: Vector2) -> Vector3:
 ## pulse rifle's does. Every model is built that way, so this is zero; the
 ## rigs that hold a weapon by its origin still ask.
 static func grip_shift(w: Node3D) -> Vector3:
-	return reference_grip() - (w.get_node("Grip") as Node3D).position
+	var grip := find_marker(w, "Grip")
+	return reference_grip() - w.to_local(grip.global_position) if grip != null else Vector3.ZERO
 
 
 ## The pulse rifle's Grip in its model root's space.
