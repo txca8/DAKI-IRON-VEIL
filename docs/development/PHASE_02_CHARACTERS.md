@@ -107,3 +107,9 @@ Phase 2 is not complete until:
 - Issues: E91QP26 remains IN PROGRESS; E6F1N92 is FIXED IN SOURCE — NOT VERIFIED. QA-CHAR-009 pending.
 
 - GLTF hierarchy nuance: the raw GLB has a non-joint Armature wrapper above Hips. Armature is outside the 24 skin-joint set; Godot 4.7 constructs Skeleton3D bones from the skeleton's joint nodes and only sets bone parents when the parent belongs to that imported skeleton. Hips is therefore expected to be the Skeleton3D root. This importer interpretation is source-reviewed but not yet verified against the project's actual Godot 4.7.2 imported PackedScenes.
+
+## Retarget Animation Track Integrity (2026-12-25)
+- Follow-up static review found `_animation_library_errors()` accepted required clip names even when an `Animation` contained no tracks or keys. This allowed a malformed baked/cached library to pass the resource gate despite being unusable by the retargeted skeleton.
+- The validator now requires a finite positive clip duration, one keyed rotation track for each of the 22 mapped target bones, and one keyed pelvis position track. It rejects empty tracks, missing/duplicate/unexpected mapped tracks, unsupported track types, and missing pelvis position data.
+- Updated `test_meshy_animation_library_validation_rejects_incomplete_resources` to construct a structurally valid 23-track animation and reject a named empty clip. Commits: `e24b344285e9dc0d10b97a56baa926e2cef86dc8`, `c3eba94cf0ba6d69a7b212a56f020d637d909a0f`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, unit tests, import, runtime, build, or visual checks were run; no original or baked assets were changed.
