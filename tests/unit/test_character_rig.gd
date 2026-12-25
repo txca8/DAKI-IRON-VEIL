@@ -78,6 +78,7 @@ func test_meshy_retarget() -> void:
 
 func test_meshy_animation_library_validation_rejects_incomplete_resources() -> void:
 	var missing_clip := AnimationLibrary.new()
+	missing_clip.set_meta("retarget_version", MeshyRig.RETARGET_CACHE_VERSION)
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
 	for clip: String in ArmoredRig.CLIPS:
 		if clip != "Pistol_Aim_Up":
@@ -140,12 +141,20 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
 	assert_true(MeshyRig._animation_library_errors(null).size() > 0, "non-library resources are rejected")
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
-			"restoring valid tracks and grip makes the library valid")
+			"restoring valid tracks, version, and grip makes the library valid")
+	missing_clip.set_meta("retarget_version", MeshyRig.RETARGET_CACHE_VERSION - 1)
+	assert_true(str(MeshyRig._animation_library_errors(missing_clip)).contains("outdated retarget cache version"),
+			"older retarget algorithm versions are rejected")
+	missing_clip.set_meta("retarget_version", MeshyRig.RETARGET_CACHE_VERSION)
+	missing_clip.remove_meta("retarget_version")
+	assert_true(str(MeshyRig._animation_library_errors(missing_clip)).contains("retarget cache version"),
+			"unversioned baked libraries are rejected")
 
 
 func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 	const cache_key := "__cache_path_regression__"
 	var library := AnimationLibrary.new()
+	library.set_meta("retarget_version", MeshyRig.RETARGET_CACHE_VERSION)
 	library.set_meta("grip", Transform3D.IDENTITY)
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_animation())
