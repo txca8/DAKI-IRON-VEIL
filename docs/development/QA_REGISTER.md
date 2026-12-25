@@ -94,3 +94,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Evidence: E7M4Q29, FIX-CHAR-029, event EVT-20261225-161708-01; branch `phase-2/mantle-animation-integration`.
 
 - First-person finger follow-up: while mantle is active, original finger rest transforms are restored (open palm); on exit, grip/support curls are reapplied. Regression assertions are in `test_first_person_mantle_plays_on_arm_only_rig`. Follow-up event EVT-20261225-161833-01; NOT RUN.
+
+## QA-CHAR-026 — Dead/inactive character modifier lifecycle
+- Scope: `ArmoredRig.set_detail()`, `HoldWeapon.active`, and `PlayerVisual.update_from()` dead/respawn detail transitions.
+- Expected: `set_detail(false, 0)` disables the modifier; far/off-screen rates (2, 3, 6) and near rate (1) keep it active; respawn restores the existing weapon attachment modifier.
+- Regression: `test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes`.
+- Runtime acceptance: inspect a dead remote character for correct hidden state and verify the weapon remains hand-anchored after respawn. Measure only in the final performance stage; no performance gain is claimed here.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/runtime checks remain deferred to Phase 11.
+- Evidence: E5R8N2L, EVT-20261225-162316-01, FIX-CHAR-030; branch `phase-2/dead-character-modifier-idle`.
