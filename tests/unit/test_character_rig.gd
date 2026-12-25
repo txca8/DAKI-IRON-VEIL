@@ -279,7 +279,7 @@ func test_all_weapon_models_satisfy_grip_marker_contract() -> void:
 			var muzzle_offset := WeaponModels.marker_transform_in_root(weapon, muzzle).origin - WeaponModels.marker_transform_in_root(weapon, grip).origin
 			var support_offset := WeaponModels.marker_transform_in_root(weapon, support).origin - WeaponModels.marker_transform_in_root(weapon, grip).origin
 			assert_gt(muzzle_offset.length(), 0.05, "%s muzzle is separated from its grip" % id)
-			assert_between(support_offset.length(), 0.015, 0.25, "%s support point stays within the shared arm reach envelope" % id)
+			assert_between(support_offset.length(), 0.015, 0.25, "%s support marker offset stays within the configured weapon range" % id)
 		weapon.free()
 
 
