@@ -2,7 +2,7 @@
 
 **Phase status:** IN PROGRESS  
 **Last updated:** 2026-12-25  
-**Working branch:** `phase-2/character-completion`
+**Working branch:** `phase-2/character-source-hardening`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
@@ -22,7 +22,7 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 ## Open engineering work
 - Verify the new mantle-to-air fallback and decide whether a dedicated mantle clip is required for final character quality.
 - Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
-- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Existing source/rest guards do not yet prove mapped parent-child topology. See `E91QP26` / `EVT-20261225-134044-01`.
+- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Source and target skeleton validators now enforce every mapped direct parent relationship, including intermediate spine and limb bones. The new source-topology regression test is authored but NOT RUN. Imported Godot Skeleton3D topology remains pending final QA. See `E91QP26` / `EVT-20261225-152309-01`.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
 - The open retarget user-cache versioning issue `E77DJ13` applies to the legacy Mixamo roster (`Soldier`, `Medic`, `Police`, `Hacker`) and is outside the current core-four scope; defer it without changing or deleting any cache. For the core four, validate the shipped baked animation-library acceptance path instead.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
@@ -164,3 +164,11 @@ Phase 2 is not complete until:
 - The diagnostic now reports the baked resource path, `retarget_version`, and rig-relative Skeleton3D track path; it fails on missing resources, outdated/unversioned metadata, incomplete clips/keys/grip data, or a mismatched skeleton path.
 - This check is read-only. It does not invoke the bake tool, save resources, or modify any model, Skin, animation, or scene asset.
 - Godot 4.7.2 `ResourceLoader.exists()` and `load()` APIs are documented for this resource lookup. Source change is NOT VERIFIED; QA-CHAR-018 remains NOT RUN.
+
+
+## Source Completion Batch — 2026-12-25
+- Closed the remaining identified source-side gap in E91QP26: _source_skeleton_errors() now validates each mapped source bone's exact direct parent against PARENT, and requires the mapped pelvis to be a root. Existing chain-segment, finite-rest, and pelvis-height checks remain in place.
+- Added test_meshy_source_parent_topology_is_enforced, which deliberately corrupts the UAL left-clavicle parent, verifies rejection, restores the original hierarchy, and frees the temporary source scene.
+- Source commit: e4ff2acc53b3528f6f4e60264d4bb8a7f26692af; regression-test commit: 2d0c2e99ebaca9480822eb00e6c32d7a4110d429; branch: phase-2/character-source-hardening.
+- Scope remains Sentinel, Vanguard, Operative, and Spacer. No original assets, generated resources, scenes, gameplay, Lobby, or boot files were changed.
+- NOT VERIFIED: Godot 4.7.2 parser, test execution, import, diagnostic, retarget bake, and visual checks were not run. The dedicated Mantle clip is still unavailable; the existing air fallback remains the safe source behavior until an approved animation clip exists. Weapon/hand and animation visual acceptance remains deferred to final QA.
