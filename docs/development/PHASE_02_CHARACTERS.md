@@ -349,3 +349,12 @@ Phase 2 is not complete until:
 - Scope remains Sentinel, Vanguard, Operative, and Spacer only; no Soldier/Medic/Police/Hacker assets or data were changed.
 - Issue E5A7N2P; fix FIX-CHAR-041; commits `bead524e715b8e26271c8ed615c7129596713ce6`, `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`, `242ea2189002a186c59d8b3c6de2366e12502a71`.
 - Source and tests are NOT VERIFIED. No parser, GUT, runtime, build, or visual checks were run; practical hand/weapon pose review remains in Phase 11.
+
+  
+## Stage 2 Branch Consolidation Review (2026-12-25)
+- Single working branch retained: `phase-2/first-third-person-integration` (current head before this record: `ad9d8824436e2b9502b03cb2161db79f5312fd70`). It is a descendant of `phase-2/weapon-grip-system-integrity`; all 14 other `phase-2/*` task branches compare as ancestors of the retained branch. Their commits are therefore already included.
+- `fix/movement-body-facing`: body-yaw/network/simulation changes are already present in the retained branch; final `player_visual.gd` and `character_rig.gd` versions are more complete. Its separate E77/E91 experiments were not merged: E77 is outside the core-four scope, while the retained branch already has direct-parent topology validation for the supplied core rigs.
+- `fix/realistic-character-low-tier`: not merged because its legacy `*_mat_low.tres` resources are explicitly outside the live runtime path; the retained `MeshyRig` builds the Low-tier PBR material from the 1K albedo. Its older rig/tool changes would regress the retained implementation.
+- `fix/weapon-grip-ci`: not merged because its older `ArmoredRig` implementation is superseded by the retained weapon marker validation, transactional switching, and IK implementation.
+- Four unrelated branches (`audit/high-detail-realistic-direction`, `didactic-enigma`, `docs/v1-0-01-project-direction`, `integration/sentry-godot`) were preserved because they contain separate audit, UI/CI, documentation, and Sentry work.
+- Repository currently exposes 23 branches. The connected GitHub actions available in this session do not expose branch deletion. No branches were deleted, no PR was merged to `main`, and `main` remains untouched. Practical validation remains deferred to Phase 11.
