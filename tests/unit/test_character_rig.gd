@@ -244,6 +244,38 @@ func test_meshy_target_parent_topology_is_enforced() -> void:
 		sk.set_bone_parent(bone, expected_parent)
 
 
+## The source animation skeleton must preserve the same direct mapped parent
+## topology as the target rigs, including intermediate spine and limb bones.
+func test_meshy_source_parent_topology_is_enforced() -> void:
+	var source_scene := load(ArmoredRig.ANIM_SOURCE) as PackedScene
+	assert_not_null(source_scene, "Universal Animation Library source scene loads")
+	if source_scene == null:
+		return
+	var source_model := source_scene.instantiate()
+	var skeletons := source_model.find_children("*", "Skeleton3D", true, false)
+	assert_eq(skeletons.size(), 1, "animation source has exactly one Skeleton3D")
+	if skeletons.size() != 1:
+		source_model.free()
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	var clavicle := skeleton.find_bone("clavicle_l")
+	var expected_parent := skeleton.find_bone("spine_03")
+	var pelvis := skeleton.find_bone("pelvis")
+	assert_true(clavicle >= 0 and expected_parent >= 0 and pelvis >= 0,
+			"source skeleton contains mapped clavicle, chest, and pelvis bones")
+	if clavicle < 0 or expected_parent < 0 or pelvis < 0:
+		source_model.free()
+		return
+	var original_parent := skeleton.get_bone_parent(clavicle)
+	assert_eq(original_parent, expected_parent, "left clavicle is a direct child of the chest")
+	skeleton.set_bone_parent(clavicle, pelvis)
+	var errors := MeshyRig._source_skeleton_errors(skeleton)
+	assert_true(str(errors).contains("source bone 'clavicle_l' has parent"),
+			"incorrect source parent topology is rejected")
+	skeleton.set_bone_parent(clavicle, original_parent)
+	source_model.free()
+
+
 ## Each character's finger bones (tools/rig_meshy_fingers.gd): three per
 ## finger and thumb on both hands, skinned, and curled towards the palm.
 func test_meshy_fingers() -> void:
