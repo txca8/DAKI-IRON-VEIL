@@ -83,7 +83,7 @@ static func marker_errors(root: Node3D) -> PackedStringArray:
 		errors.append("weapon root is null")
 		return errors
 	var root_transform := root.global_transform
-	if not root_transform.origin.is_finite() or not root_transform.basis.is_finite() \\
+	if not root_transform.origin.is_finite() or not root_transform.basis.is_finite() \
 				or absf(root_transform.basis.determinant()) < 1e-8:
 		errors.append("weapon root has a non-finite or singular transform")
 		return errors
@@ -93,7 +93,7 @@ static func marker_errors(root: Node3D) -> PackedStringArray:
 			errors.append("weapon must contain exactly one Node3D marker named '%s'" % marker_name)
 			continue
 		var local_transform := root.global_transform.affine_inverse() * marker.global_transform
-		if not local_transform.origin.is_finite() or not local_transform.basis.is_finite() \\
+		if not local_transform.origin.is_finite() or not local_transform.basis.is_finite() \
 				or absf(local_transform.basis.determinant()) < 1e-8:
 			errors.append("weapon marker '%s' has a non-finite or singular transform" % marker_name)
 	return errors
