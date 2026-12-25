@@ -502,6 +502,23 @@ func _cache_bones() -> void:
 				sk.get_bone_rest(f).basis.orthonormalized(), f_axis_local])
 
 
+## The weapon solver requires two complete, indexed arm chains and their
+## cached rest data. Refuse malformed rigs before any pose path indexes them.
+func _weapon_arm_setup_valid() -> bool:
+	if _skeleton == null or _arms.size() != 2 or _arm_rests.size() != 2:
+		return false
+	var bone_count := _skeleton.get_bone_count()
+	for arm_index in 2:
+		var bones: PackedInt32Array = _arms[arm_index]
+		var rests: Array = _arm_rests[arm_index]
+		if bones.size() < 4 or rests.size() < 10:
+			return false
+		for bone_index in 4:
+			if bones[bone_index] < 0 or bones[bone_index] >= bone_count:
+				return false
+	return true
+
+
 ## Animation detail, for characters far away or off screen (PlayerVisual):
 ## `ik` off leaves the arms in the clips' pose and uses the modifier's
 ## lightweight hand-anchored weapon placement; the tree advances
@@ -882,7 +899,7 @@ func _place_weapon() -> void:
 ## left on the fore-end. When `_ik` is off (far away), places the weapon at
 ## the right hand so it never floats detached in mid-air.
 func _hold_weapon() -> void:
-	if _weapon_node == null or not _tree.active or not is_inside_tree():
+	if _weapon_node == null or not _weapon_arm_setup_valid() or _tree == null or not _tree.active or not is_inside_tree():
 		return  # first person poses the arms itself (pose_first_person)
 	if display_pose:
 		# Lobby stance: start from the rig's neutral upper body and a relaxed,
@@ -973,37 +990,64 @@ func on_fire() -> void:
 
 
 func muzzle_position() -> Vector3:
-	var m: Node3D = _weapon_node.get_node_or_null("Muzzle") if _weapon_node != null else null
-	return m.global_position if m != null else Vector3.INF
+	var muzzle := WeaponModels.find_marker(_weapon_node, "Muzzle") if _weapon_node != null else null
+	return muzzle.global_position if muzzle != null else Vector3.INF
 
 
 func set_weapon(id: StringName) -> void:
 	if id == _weapon_id or _skeleton == null:
 		return
-	var switching := _weapon_id != &""
+	if not WeaponModels.has(id):
+		push_warning("ArmoredRig: refusing unknown weapon id '%s'." % id)
+		return
+	var candidate := WeaponModels.instantiate(id)
+	if candidate == null:
+		push_error("ArmoredRig: WeaponModels could not instantiate '%s'." % id)
+		return
+	var previous_id := _weapon_id
+	var switching := previous_id != &""
 	_weapon_id = id
+	if not hold_model(candidate):
+		_weapon_id = previous_id
+		candidate.free()
+		return
 	if switching:
 		_switch_t = SWITCH_SECONDS
-	hold_model(WeaponModels.instantiate(id))
 
 
-## Holds weapon model `w` (from WeaponModels; null: empty hands).
-func hold_model(w: Node3D) -> void:
-	if _weapon_node != null:
-		_weapon_node.queue_free()
+## Holds a weapon model with a unique Muzzle, Grip and Support marker.
+## A rejected replacement leaves the currently held weapon and its pose intact.
+func hold_model(w: Node3D) -> bool:
+	if w == _weapon_node:
+		return true
+	if w == null:
+		if _weapon_node != null:
+			_weapon_node.queue_free()
 		_weapon_node = null
-	if w == null or _skeleton == null:
-		return
-	# Placed every pose (_place_weapon): the handle in the right hand, the
-	# barrel where the player looks.
+		_grip_at = Vector3.ZERO
+		_support_at = Vector3.ZERO
+		_weapon_local = Transform3D.IDENTITY
+		return true
+	if not _weapon_arm_setup_valid():
+		push_error("ArmoredRig: cannot attach a weapon; the two arm chains or cached rest data are incomplete.")
+		return false
+	if w.get_parent() != null:
+		push_error("ArmoredRig: refusing a weapon model that already has a parent.")
+		return false
+	var marker_errors := WeaponModels.marker_errors(w)
+	if not marker_errors.is_empty():
+		push_error("ArmoredRig: refusing malformed weapon model: %s" % "; ".join(marker_errors))
+		return false
+	var grip_marker := WeaponModels.find_marker(w, "Grip")
+	var support_marker := WeaponModels.find_marker(w, "Support")
+	var previous_weapon := _weapon_node
+	# Attach only after the candidate has passed its full marker contract.
 	add_child(w)
+	var next_grip := w.to_local(grip_marker.global_position)
+	var next_support := w.to_local(support_marker.global_position)
 	_weapon_node = w
-	# Markers may be nested under transformed weapon nodes. Cache their full
-	# positions in weapon-root space, not just their immediate-parent offsets.
-	var grip_marker := w.get_node("Grip") as Node3D
-	var support_marker := w.get_node("Support") as Node3D
-	_grip_at = w.to_local(grip_marker.global_position)
-	_support_at = w.to_local(support_marker.global_position)
+	_grip_at = next_grip
+	_support_at = next_support
 	# Compute an immediate valid placement so the new weapon never flashes at
 	# the origin or at the previous weapon's hold for a frame.
 	if _tree != null and _tree.active and is_inside_tree():
@@ -1020,6 +1064,9 @@ func hold_model(w: Node3D) -> void:
 		handle -= aim * Vector3.FORWARD * _pull_back(handle, held * (_support_at - _grip_at), aim * Vector3.FORWARD, _max_pull_back())
 		_weapon_local = Transform3D(held, handle - held * _grip_at)
 	_place_weapon()
+	if previous_weapon != null:
+		previous_weapon.queue_free()
+	return true
 
 
 ## The weapon's transform in the hand bone's space: grip in the right hand,
@@ -1093,6 +1140,8 @@ func pose_first_person(weapon: Transform3D, handle: Vector3, support: Vector3) -
 ## The right hand on `handle` of `weapon`, the left on `support` (this rig's
 ## space), by IK.
 func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
+	if not _weapon_arm_setup_valid():
+		return
 	var to_skel := (global_transform.affine_inverse() * _skeleton.global_transform).affine_inverse()
 	var grip := _grip_local()
 	var unit := grip.basis.get_scale().x / _grip_scale()  ## skeleton units per metre (e.g. 100 for cm)
@@ -1163,6 +1212,8 @@ func _max_pull_back() -> float:
 ## back along `forward` for the left arm to reach its fore-end, `support`
 ## ahead of the handle.
 func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float) -> float:
+	if not _weapon_arm_setup_valid() or most <= 0.0:
+		return 0.0
 	var to_rig := global_transform.affine_inverse() * _skeleton.global_transform
 	var rests: Array = _arm_rests[1]
 	var shoulder := to_rig * (_skeleton.get_bone_global_pose(_arms[1][3]) * (rests[3] as Vector3))
@@ -1190,6 +1241,8 @@ func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float
 ## The point nearest `want` along the weapon (from `handle` towards `want`)
 ## that arm `arm` (0 right, 1 left) reaches (SUPPORT_REACH), skeleton space.
 func _within_reach(arm: int, want: Vector3, handle: Vector3) -> Vector3:
+	if not _weapon_arm_setup_valid() or arm < 0 or arm >= _arms.size():
+		return want
 	var rests: Array = _arm_rests[arm]
 	var shoulder := _skeleton.get_bone_global_pose(_arms[arm][3]) * (rests[3] as Vector3)
 	var reach: float = (rests[4] + rests[5]) * SUPPORT_REACH
@@ -1211,6 +1264,8 @@ func _within_reach(arm: int, want: Vector3, handle: Vector3) -> Vector3:
 ## and forearm bend in the plane towards `pole` so the hand lands on
 ## `target`; the hand takes `hand_basis` (identity basis: keep the forearm's).
 func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void:
+	if not _weapon_arm_setup_valid() or arm < 0 or arm >= _arms.size():
+		return
 	var sk := _skeleton
 	var bones := _arms[arm]
 	var rests: Array = _arm_rests[arm]
