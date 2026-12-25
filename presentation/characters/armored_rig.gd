@@ -180,6 +180,7 @@ var _arms: Array[PackedInt32Array] = []
 ## Per arm, skeleton space: [upper arm rest, forearm rest, hand rest] global
 ## rests, the shoulder's offset from its parent, and the two bone lengths.
 var _arm_rests: Array = []
+var _weapon_arm_setup_ready := false  ## validated once when the skeleton bone cache is built
 ## Animation detail (set_detail): the arms' IK, the bladed stance and the
 ## head levelling run only when `_ik`; the tree advances every `_anim_every`
 ## frames (0: never), `_anim_phase` frames apart from other characters.
@@ -468,6 +469,7 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 	_skeleton.skeleton_updated.connect(_place_weapon)
 	_cache_bones()
 func _cache_bones() -> void:
+	_weapon_arm_setup_ready = false
 	var sk := _skeleton
 	_b_chest = sk.find_bone(_chest_bone())
 	_b_chest_parent = sk.get_bone_parent(_b_chest)
@@ -491,21 +493,34 @@ func _cache_bones() -> void:
 		var u := sk.find_bone(chain[0])
 		var f := sk.find_bone(chain[1])
 		var h := sk.find_bone(chain[2])
-		_arms.append(PackedInt32Array([u, f, h, sk.get_bone_parent(u)]))
-		var rests := [sk.get_bone_global_rest(u), sk.get_bone_global_rest(f), sk.get_bone_global_rest(h)]
-		var ru_b: Basis = (rests[0] as Transform3D).basis.orthonormalized()
-		var rf_b: Basis = (rests[1] as Transform3D).basis.orthonormalized()
-		var u_axis_local := ru_b.inverse() * ((rests[1] as Transform3D).origin - (rests[0] as Transform3D).origin).normalized()
-		var f_axis_local := rf_b.inverse() * ((rests[2] as Transform3D).origin - (rests[1] as Transform3D).origin).normalized()
+		var upper_parent := sk.get_bone_parent(u) if u >= 0 else -1
+		_arms.append(PackedInt32Array([u, f, h, upper_parent]))
+		if u < 0 or f < 0 or h < 0 or upper_parent < 0:
+			_arm_rests.append([])
+			continue
+		var rests: Array[Transform3D] = [
+			sk.get_bone_global_rest(u),
+			sk.get_bone_global_rest(f),
+			sk.get_bone_global_rest(h)]
+		var ru_b: Basis = rests[0].basis.orthonormalized()
+		var rf_b: Basis = rests[1].basis.orthonormalized()
+		var u_axis_local := ru_b.inverse() * (rests[1].origin - rests[0].origin).normalized()
+		var f_axis_local := rf_b.inverse() * (rests[2].origin - rests[1].origin).normalized()
 		_arm_rests.append([rests[0], rests[1], rests[2], sk.get_bone_rest(u).origin,
 				rests[0].origin.distance_to(rests[1].origin), rests[1].origin.distance_to(rests[2].origin),
 				sk.get_bone_rest(u).basis.orthonormalized(), u_axis_local,
 				sk.get_bone_rest(f).basis.orthonormalized(), f_axis_local])
+	_weapon_arm_setup_ready = _validate_weapon_arm_setup()
 
 
-## The weapon solver requires two complete, indexed arm chains and their
-## cached rest data. Refuse malformed rigs before any pose path indexes them.
+## Runtime weapon paths use this cached result; do not traverse skeleton
+## topology or revalidate rest geometry from per-frame IK functions.
 func _weapon_arm_setup_valid() -> bool:
+	return _weapon_arm_setup_ready
+
+
+## Validate the cached arm chains once, immediately after _cache_bones().
+func _validate_weapon_arm_setup() -> bool:
 	if _skeleton == null or _arms.size() != 2 or _arm_rests.size() != 2:
 		return false
 	var bone_count := _skeleton.get_bone_count()
