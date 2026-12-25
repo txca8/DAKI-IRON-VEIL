@@ -127,3 +127,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 ### EVT-20261225-171321-01 — Clarify support marker regression assertion
 - Changed the test description from an arm-reach claim to the exact measured property: support-marker offset relative to the grip stays within the configured weapon range. The assertion measures weapon-local marker spacing only; it does not prove shoulder-to-wrist reach or visual contact.
 - Test commit: `d0b227aa4e9ee473d0d72916f15a769b3599e5aa`. Not run.
+
+
+### EVT-20261225-171436-01 — Cache arm-chain validation at skeleton setup
+- Moved the full arm topology/rest-geometry validation to the end of `_cache_bones()`. Per-frame IK entry points now read one cached boolean instead of repeatedly traversing bone parents and checking transforms/lengths. Missing upper/forearm/hand bones are recorded as an invalid chain before any rest lookup, preventing invalid-index reads.
+- Regression setup now explicitly validates its synthetic arm cache. Commits: `de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a`, `7aace230bae62c88d1fb42430adf5b85c7fca061`. Not run.
