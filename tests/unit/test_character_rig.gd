@@ -134,6 +134,24 @@ func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
 			assert_true(library.has_animation(clip), "%s: required clip %s exists" % [c, clip])
 
 
+## The imported core-character skeleton must preserve the exact mapped
+## parent chain found in the supplied GLB hierarchy.
+func test_meshy_target_parent_topology_is_enforced() -> void:
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		var sk := rig._skeleton
+		var bone := sk.find_bone("LeftArm")
+		var expected_parent := sk.get_bone_parent(bone)
+		assert_gt(expected_parent, -1, "%s: LeftArm has its shoulder parent" % character)
+		sk.set_bone_parent(bone, sk.find_bone("Hips"))
+		var errors := MeshyRig._target_skeleton_errors(sk)
+		assert_true(str(errors).contains("target bone 'LeftArm' has parent"),
+				"%s: invalid mapped parent relationship is rejected" % character)
+		sk.set_bone_parent(bone, expected_parent)
+
+
 ## Each character's finger bones (tools/rig_meshy_fingers.gd): three per
 ## finger and thumb on both hands, skinned, and curled towards the palm.
 func test_meshy_fingers() -> void:
@@ -155,6 +173,10 @@ func _check_fingers(c: String) -> void:
 					assert_ne(sk.get_bone_pose_rotation(bone), Quaternion.IDENTITY, "%s %s %d curled" % [side, finger, k + 1])
 	var mesh: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
 	var skin: Skin = load(MeshyRig.finger_skin_path(c))
+	var bind_errors := MeshyRig._finger_skin_errors(sk, skin)
+	assert_true(bind_errors.is_empty(), "%s: finger Skin bind hierarchy is valid: %s" % [c, "; ".join(bind_errors)])
+	var missing_skin_errors := MeshyRig._finger_skin_errors(sk, Skin.new())
+	assert_false(missing_skin_errors.is_empty(), "%s: missing finger binds are rejected" % c)
 	var arrays := mesh.surface_get_arrays(0)
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
