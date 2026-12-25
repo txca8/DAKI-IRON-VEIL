@@ -213,7 +213,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 ## QA-CHAR-039 — CI regression remediation
 - Scope: `ArmoredRig._cache_bones()`, weapon marker uniqueness, and UAL source pelvis/root-helper topology.
 - Regressions: `test_core_characters_have_valid_weapon_ik_chains`, `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`, and `test_meshy_source_parent_topology_is_enforced`.
-- Expected: all four core rigs cache a valid Hips index; duplicate nested marker names are rejected; UAL pelvis is accepted only as a root or direct child of a root helper.
+- Expected: all four core rigs cache a valid Hips index with a null-safe assertion; duplicate `Grip` markers are constructed in separate branches (same-name siblings are invalid in Godot) and rejected as ambiguous; UAL pelvis is accepted only as a root or direct child of a root helper.
 - Status: NOT RUN after the source fixes. The existing CI run predates these commits; no tests were rerun.
 
 ## QA-CHAR-040 — SafetyVault source GLB import integrity
