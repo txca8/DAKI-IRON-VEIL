@@ -101,3 +101,11 @@ Do not describe planned work as completed work.
 - Added `test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes`.
 - Issue E5R8N2L; FIX-CHAR-030; QA-CHAR-026; event EVT-20261225-162316-01. Source e8173a2db1da8dacce2d64fb82181b1fa22065ba; test 352aefe2805f162f39fca8838a5728ee76caa5e6; branch `phase-2/dead-character-modifier-idle`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/runtime/performance/build/CI checks were run; no performance numbers are claimed. No assets, scenes, gameplay, Lobby, or boot files changed.
+
+
+## Low-tier character preload dependency (2026-12-25T16:32:56+03:00)
+- Found a mismatch between preload and runtime: Low preloaded the unused legacy `*_mat_low.tres` (stylized shader/flat texture), while the active Low PBR material is constructed from `*_albedo_1k.png`. `MatchPreload.run()` loads all paths returned by `MeshyRig.paths()`, so the wrong resource was loaded and the actual albedo was left for a later runtime load.
+- Changed `MeshyRig.paths()` to preload the actual 1K albedo on Low and the matching material resource on Medium/High. Added the tier dependency regression test across all four core characters.
+- No art files were deleted or replaced. This is a preload correctness/resource-lifecycle fix, not a measured performance claim.
+- E9L2Q4A; FIX-CHAR-031; QA-CHAR-027; EVT-20261225-163256-01. Source 0021892f5ad2ebb918de57efc87a28c8329d536b; test ddf9feb926d2825dd4009f9b6663dce0c974043c; branch `phase-2/low-tier-character-preload-fix`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/build/CI was run.
