@@ -167,3 +167,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 ## 2026-12-25T17:12:37+03:00 — Empty-hand weapon state audit
 - Static review of the documented `hold_model(null)` contract found that the model and marker refs were cleared but `_weapon_id` and hold-transition state remained stale. This could make a later selection of the same ID return early.
 - Clear now resets the ID, hold-ready state and switch timer; regression checks the empty-hand contract. Event EVT-20261225-171237-01; source 5ab5ecbc952b2db9a5210aea76351c3ed34663e7; test 79d8773af0f64752382a5bb7240a40a640972690. Not run.
+
+
+## 2026-12-25T17:13:21+03:00 — Support marker assertion scope correction
+- Clarified the all-weapon test's assertion message so it describes only the Support-to-Grip weapon-local offset range. It does not claim that the marker is reachable from a character's shoulder or that the hand visually contacts it.
+- Event EVT-20261225-171321-01; test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run.
