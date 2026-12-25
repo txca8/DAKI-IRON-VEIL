@@ -152,3 +152,8 @@ Phase 2 is not complete until:
 - This is diagnostic-only and does not change runtime retargeting or any asset.
 - NOT VERIFIED: the script has not been parsed or run in Godot 4.7.2. QA-CHAR-016 remains NOT RUN; E91QP26 remains IN PROGRESS.
 
+## Retarget Cache Versioning (2026-12-25)
+- Added `MeshyRig.RETARGET_CACHE_VERSION = 2`. Newly generated retarget AnimationLibraries carry integer `retarget_version` metadata; validation rejects unversioned or older resources before reuse.
+- Bumped the legacy per-user cache key from `hero_anims_v1` to `hero_anims_v2`. Existing v1 user cache files are left untouched.
+- The four core baked `*_anims.res` resources have not been regenerated or overwritten. The existing `tools/rig_meshy_fingers.gd` bake workflow saves the version-stamped library returned by `MeshyRig._retarget_to()`; run it for Sentinel, Vanguard, Operative, and Spacer before final packaging.
+- Issue E77DJ13; fix FIX-CHAR-022; QA-CHAR-017. Status: FIXED IN SOURCE — NOT VERIFIED; no parser/tests/bake/save/reload/runtime checks.
