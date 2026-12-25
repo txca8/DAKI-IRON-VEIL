@@ -113,10 +113,10 @@ static func reach(sk: Skeleton3D, chain: Array, target: Vector3, pole: Vector3) 
 	var parent := sk.get_bone_global_pose(sk.get_bone_parent(u))
 	var shoulder := parent * sk.get_bone_rest(u).origin
 	var to_target := target - shoulder
-	if to_target.length_squared() < 1e-8:
-		return
 	var d := clampf(to_target.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
 	var dir := to_target.normalized()
+	if dir.length_squared() < 1e-8:
+		dir = (rest_f.origin - rest_u.origin).normalized()
 	var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
 	var bend := stable_bend_direction(dir, pole)
 	var elbow := shoulder + dir * a + bend * sqrt(maxf(l1 * l1 - a * a, 0.0))
