@@ -278,3 +278,7 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ### EVT-20261225-171237-01 — Empty-hand state correction
 - The documented null-model path now clears the weapon ID and cached marker/transition state as well as the model reference, so selecting the same weapon again is not blocked by a stale ID. Regression source added; not executed.
 - Commits: 5ab5ecbc952b2db9a5210aea76351c3ed34663e7; 79d8773af0f64752382a5bb7240a40a640972690.
+
+
+### EVT-20261225-171321-01 — Regression assertion wording
+- Clarified that the all-weapon support assertion checks configured weapon-local marker spacing only, not the arm's reach envelope. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa; not run.
