@@ -197,6 +197,8 @@ func _chains(pts: PackedVector3Array) -> Dictionary:
 	xs.sort()
 	var lo: float = xs[int(xs.size() * 0.02)]
 	var hi: float = xs[int(xs.size() * 0.98)]
+	if not is_finite(lo) or not is_finite(hi) or hi - lo < 1e-4:
+		return {}
 	var out := {}
 	for k in 4:
 		var band := k if thumb_low else 3 - k
@@ -236,6 +238,14 @@ func _chains(pts: PackedVector3Array) -> Dictionary:
 		if p.distance_to(base) > tip.distance_to(base):
 			tip = p
 	out["Thumb"] = [base, ball, ball.lerp(tip, 0.55), tip]
+	for name: String in out:
+		var chain: Array = out[name]
+		if chain.size() != 4:
+			return {}
+		for joint in 3:
+			var segment: Vector3 = chain[joint + 1] - chain[joint]
+			if not segment.is_finite() or segment.length_squared() < 1e-8:
+				return {}
 	return out
 
 
