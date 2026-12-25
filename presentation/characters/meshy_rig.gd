@@ -17,7 +17,7 @@ const STYLIZED_SHADER := preload("res://presentation/characters/meshy_character_
 ## Quality tiers (Settings preset "detail"), each its own mesh and
 ## material baked from the one source model (tools/bake_character_tiers.gd):
 ## high = full mesh, 2K PBR textures; medium = half the triangles, 1K
-## textures; low = a quarter, one 512 posterized texture, stylized shader.
+## textures; low = a quarter, one 1K albedo with scalar PBR values.
 const TIERS := ["high", "medium", "low"]
 ## High keeps the full mesh's finer levels further out (its LODs dropped to
 ## a quarter of the triangles from 4 m).
@@ -161,6 +161,29 @@ static func anims_path(c: String) -> String:
 	return DIR + c + "/" + c + "_anims.res"
 
 
+## Builds a per-character material without mutating the shared tier resource.
+## Low keeps its lightweight 1K albedo but uses the same PBR shader as High
+## and Medium, avoiding a stylized lighting downgrade on mobile.
+static func make_tier_material(c: String, t: String, team_color: Color) -> ShaderMaterial:
+	var source := load(tier_material_path(c, t)) as ShaderMaterial
+	if source == null:
+		return null
+	var material := source.duplicate() as ShaderMaterial
+	if t == "low":
+		var albedo_path := DIR + c + "/" + c + "_albedo_1k.png"
+		var albedo := load(albedo_path) as Texture2D
+		if albedo == null:
+			push_error("MeshyRig: missing low-tier albedo '%s'." % albedo_path)
+			return null
+		material.shader = SHADER
+		material.set_shader_parameter("albedo_tex", albedo)
+		material.set_shader_parameter("use_pbr_maps", false)
+		material.set_shader_parameter("fallback_roughness", 0.72)
+		material.set_shader_parameter("fallback_metallic", 0.35)
+	material.set_shader_parameter("team_color", team_color)
+	return material
+
+
 func setup(color: Color) -> void:
 	# The aim-up clip retargets badly onto these skeletons (the right hand
 	# drops to the hip): looking up keeps the level aim pose; the weapon
@@ -181,8 +204,10 @@ func setup(color: Color) -> void:
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		mi.mesh = load(tier_mesh_path(character, tier))
 		mi.skin = skin
-		_mat = (load(tier_material_path(character, tier)) as ShaderMaterial).duplicate()
-		_mat.set_shader_parameter("team_color", color)
+		_mat = make_tier_material(character, tier, color)
+		if _mat == null:
+			push_error("MeshyRig: missing material resources for '%s' tier '%s'." % [character, tier])
+			continue
 		mi.material_override = _mat
 		if tier == "high":
 			mi.lod_bias = HIGH_LOD_BIAS
