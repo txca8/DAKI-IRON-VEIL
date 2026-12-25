@@ -167,6 +167,65 @@ static func anims_path(c: String) -> String:
 	return DIR + c + "/" + c + "_anims.res"
 
 
+static func retarget_cache_path(c: String) -> String:
+	return "user://hero_anims_v2_%s.res" % c
+
+
+static func retarget_cache_manifest_path(c: String) -> String:
+	return "user://hero_anims_v2_%s.cfg" % c
+
+
+static func baked_retarget_manifest_path(c: String) -> String:
+	return anims_path(c) + ".retarget.cfg"
+
+
+## Persist retarget identity separately: Object metadata is runtime state, not
+## a reliable serialized manifest for an AnimationLibrary resource.
+static func _save_retarget_manifest(library: AnimationLibrary, skel_path: String, manifest_path: String) -> Error:
+	if library == null or not library.has_meta("grip") or typeof(library.get_meta("grip")) != TYPE_TRANSFORM3D:
+		return ERR_INVALID_DATA
+	var config := ConfigFile.new()
+	config.set_value("retarget", "version", RETARGET_VERSION)
+	config.set_value("retarget", "source", ANIM_SOURCE)
+	config.set_value("retarget", "skeleton_path", skel_path)
+	config.set_value("retarget", "grip", library.get_meta("grip"))
+	return config.save(manifest_path)
+
+
+## Restore the manifest into the loaded library before validating or using it.
+static func _load_retarget_manifest(library: AnimationLibrary, manifest_path: String) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if library == null:
+		errors.append("animation library is null")
+		return errors
+	var config := ConfigFile.new()
+	var load_error := config.load(manifest_path)
+	if load_error != OK:
+		errors.append("retarget manifest '%s' could not be loaded: %s" % [manifest_path, error_string(load_error)])
+		return errors
+	var version: Variant = config.get_value("retarget", "version", null)
+	var source: Variant = config.get_value("retarget", "source", null)
+	var skeleton_path: Variant = config.get_value("retarget", "skeleton_path", null)
+	var grip: Variant = config.get_value("retarget", "grip", null)
+	if typeof(version) != TYPE_INT:
+		errors.append("manifest has no valid retarget version")
+	else:
+		library.set_meta("retarget_version", version)
+	if typeof(source) != TYPE_STRING:
+		errors.append("manifest has no valid retarget source")
+	else:
+		library.set_meta("retarget_source", source)
+	if typeof(skeleton_path) != TYPE_STRING:
+		errors.append("manifest has no valid target skeleton path")
+	else:
+		library.set_meta("skeleton_path", skeleton_path)
+	if typeof(grip) != TYPE_TRANSFORM3D:
+		errors.append("manifest has no valid weapon grip transform")
+	else:
+		library.set_meta("grip", grip)
+	return errors
+
+
 ## Builds a per-character material without mutating the shared tier resource.
 ## Low keeps its lightweight 1K albedo but uses the same PBR shader as High
 ## and Medium, avoiding a stylized lighting downgrade on mobile.
@@ -414,10 +473,13 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	if _libraries.has(c):
 		return _libraries[c]
 	# Reuse a validated per-user cache after the initial retarget or legacy-resource fallback.
-	var cached := "user://hero_anims_v2_%s.res" % c if CORE_CHARACTERS.has(c) else "user://hero_anims_v1_%s.res" % c
+	var cached := retarget_cache_path(c) if CORE_CHARACTERS.has(c) else "user://hero_anims_v1_%s.res" % c
 	if not rebake and (CORE_CHARACTERS.has(c) or MIXAMO.has(c)) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
-		var saved_errors := _animation_library_errors(saved, skel_path, CORE_CHARACTERS.has(c))
+		var saved_errors := PackedStringArray()
+		if CORE_CHARACTERS.has(c):
+			saved_errors.append_array(_load_retarget_manifest(saved, retarget_cache_manifest_path(c)))
+		saved_errors.append_array(_animation_library_errors(saved, skel_path, CORE_CHARACTERS.has(c)))
 		if saved_errors.is_empty():
 			_grips[c] = saved.get_meta("grip")
 			_libraries[c] = saved
@@ -425,7 +487,10 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		push_warning("MeshyRig: ignoring invalid retarget cache '%s': %s" % [cached, "; ".join(saved_errors)])
 	if not rebake and ResourceLoader.exists(anims_path(c)):
 		var baked := load(anims_path(c)) as AnimationLibrary
-		var baked_errors := _animation_library_errors(baked, skel_path, CORE_CHARACTERS.has(c))
+		var baked_errors := PackedStringArray()
+		if CORE_CHARACTERS.has(c):
+			baked_errors.append_array(_load_retarget_manifest(baked, baked_retarget_manifest_path(c)))
+		baked_errors.append_array(_animation_library_errors(baked, skel_path, CORE_CHARACTERS.has(c)))
 		if baked_errors.is_empty():
 			_grips[c] = baked.get_meta("grip")
 			_libraries[c] = baked
@@ -531,6 +596,10 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		var save_error := ResourceSaver.save(library, cached)
 		if save_error != OK:
 			push_warning("MeshyRig: could not save retarget cache '%s': %s" % [cached, error_string(save_error)])
+		elif CORE_CHARACTERS.has(c):
+			var manifest_error := _save_retarget_manifest(library, skel_path, retarget_cache_manifest_path(c))
+			if manifest_error != OK:
+				push_warning("MeshyRig: could not save retarget cache manifest '%s': %s" % [retarget_cache_manifest_path(c), error_string(manifest_error)])
 	_libraries[c] = library
 	return library
 
