@@ -125,49 +125,67 @@ func test_meshy_retarget_manifest_round_trip() -> void:
 ## Build a minimal hierarchy matching the mapped source or target chains.
 ## Each local rest offset is non-zero so the validator can exercise topology
 ## independently of imported character assets.
-func _make_mapped_skeleton(use_target_names: bool) -> Skeleton3D:
+func _make_mapped_skeleton(use_target_names: bool, add_twist_bone: bool = false) -> Skeleton3D:
 	var skeleton := Skeleton3D.new()
 	var order: Array[String] = [
 		"pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head",
 		"clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
-		"clavicle_r", "upperarm_r", "lowerarm_r", "hand_r",
+		"clavicle_r", "upperarm_r",
+		"right_arm_twist", "lowerarm_r", "hand_r",
 		"thigh_l", "calf_l", "foot_l", "ball_l",
 		"thigh_r", "calf_r", "foot_r", "ball_r",
 	]
+	if not add_twist_bone:
+		order.erase("right_arm_twist")
 	for source_name: String in order:
-		var bone_name: String = String(MeshyRig.BONE_MAP[source_name]) if use_target_names else source_name
+		var bone_name := source_name
+		if source_name == "right_arm_twist":
+			bone_name = "RightArmTwist" if use_target_names else source_name
+		elif use_target_names:
+			bone_name = String(MeshyRig.BONE_MAP[source_name])
 		var bone := skeleton.add_bone(bone_name)
 		var parent_source := ""
-		for candidate: String in MeshyRig.CHAIN:
-			if String(MeshyRig.CHAIN[candidate]) == source_name:
-				parent_source = candidate
-				break
+		if source_name == "right_arm_twist":
+			parent_source = "upperarm_r"
+		elif source_name == "lowerarm_r" and add_twist_bone:
+			parent_source = "right_arm_twist"
+		else:
+			for candidate: String in MeshyRig.CHAIN:
+				if String(MeshyRig.CHAIN[candidate]) == source_name:
+					parent_source = candidate
+					break
 		if not parent_source.is_empty():
-			var parent_name: String = String(MeshyRig.BONE_MAP[parent_source]) if use_target_names else parent_source
-			skeleton.set_bone_parent(bone, skeleton.find_bone(parent_name))
-		skeleton.set_bone_rest(bone, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 0.0)))
+			var parent_name := parent_source
+			if use_target_names:
+				parent_name = "RightArmTwist" if parent_source == "right_arm_twist" else String(MeshyRig.BONE_MAP[parent_source])
+			var parent := skeleton.find_bone(parent_name)
+			skeleton.set_bone_parent(bone, parent)
+		var local_y := 0.5 if source_name == "right_arm_twist" else 1.0
+		skeleton.set_bone_rest(bone, Transform3D(Basis.IDENTITY, Vector3(0.0, local_y, 0.0)))
 	return skeleton
 
 
-func test_meshy_target_skeleton_rejects_non_direct_mapped_parent() -> void:
-	var skeleton := _make_mapped_skeleton(true)
-	assert_true(MeshyRig._target_skeleton_errors(skeleton).is_empty(), "valid target hierarchy passes")
+func test_meshy_target_skeleton_allows_unmapped_twist_bone_but_checks_ancestry() -> void:
+	var skeleton := _make_mapped_skeleton(true, true)
+	assert_true(MeshyRig._target_skeleton_errors(skeleton).is_empty(),
+			"unmapped twist bone between mapped joints is accepted")
 	var child := skeleton.find_bone("RightForeArm")
 	var wrong_parent := skeleton.find_bone("RightShoulder")
 	skeleton.set_bone_parent(child, wrong_parent)
 	var errors := MeshyRig._target_skeleton_errors(skeleton)
-	assert_true(str(errors).contains("RightForeArm"), "target hierarchy mismatch is reported")
+	assert_true(str(errors).contains("RightForeArm"), "wrong nearest mapped ancestor is reported")
 	skeleton.free()
 
 
-func test_meshy_source_skeleton_rejects_non_direct_mapped_parent() -> void:
-	var skeleton := _make_mapped_skeleton(false)
-	assert_true(MeshyRig._source_skeleton_errors(skeleton).is_empty(), "valid source hierarchy passes")
+func test_meshy_source_skeleton_allows_unmapped_twist_bone_but_checks_ancestry() -> void:
+	var skeleton := _make_mapped_skeleton(false, true)
+	assert_true(MeshyRig._source_skeleton_errors(skeleton).is_empty(),
+			"unmapped twist bone between mapped joints is accepted")
 	var child := skeleton.find_bone("lowerarm_r")
 	var wrong_parent := skeleton.find_bone("clavicle_r")
 	skeleton.set_bone_parent(child, wrong_parent)
 	var errors := MeshyRig._source_skeleton_errors(skeleton)
-	assert_true(str(errors).contains("lowerarm_r"), "source hierarchy mismatch is reported")
+	assert_true(str(errors).contains("lowerarm_r"), "wrong nearest mapped ancestor is reported")
 	skeleton.free()
 
 
