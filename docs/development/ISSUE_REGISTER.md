@@ -253,3 +253,8 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Scope: four core characters and the existing WeaponModels/FirstPersonView presentation path. No weapon/character assets, scenes, gameplay, Lobby or boot files changed.
 - Tracking: FIX-CHAR-037; QA-CHAR-033; EVT-20261225-170607-01.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Godot parser/GUT/import/runtime/visual checks remain deferred to Phase 11.
+
+
+### EVT-20261225-170754-01 — Weapon marker / arm-IK source read-back
+- Static read-back caught doubled GDScript continuation characters in two new guards. Both were corrected and re-fetched; the source now contains single continuation characters. No Godot parser/GUT/runtime verification was run.
+- Corrective commits: b93a88591fc5322626c4a33dc07b5ab2fded388f; cc355e700667c16e40d09db28db16df4932f8e04. Status remains FIXED IN SOURCE — NOT VERIFIED.
