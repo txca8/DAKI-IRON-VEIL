@@ -7,8 +7,7 @@ extends SceneTree
 ##   first LOD as the base level (ReducedMesh), low = its second; none
 ##   carries a material;
 ## - <c>_mat_<tier>.tres: high = the 2K source textures, medium = 1K copies
-##   (<c>_<map>_1k.png), low = one 512 posterized colour texture
-##   (<c>_flat.png) on the stylized shader.
+##   (<c>_<map>_1k.png), low = one 1K albedo texture with scalar PBR values.
 ## Then import the new textures and bake again (the materials need them):
 ##
 ##   xvfb-run godot --rendering-driver vulkan -s tools/bake_character_tiers.gd
@@ -79,7 +78,11 @@ func _bake(c: String) -> bool:
 	for key: String in sources:
 		medium[key] = dir + "%s_%s_1k.png" % [c, key]
 	_save(shaded.call(MeshyRig.SHADER, medium), MeshyRig.tier_material_path(c, "medium"))
-	_save(shaded.call(MeshyRig.STYLIZED_SHADER, {"albedo": flat}), MeshyRig.tier_material_path(c, "low"))
+	var low: ShaderMaterial = shaded.call(MeshyRig.SHADER, {"albedo": dir + "%s_albedo_1k.png" % c})
+	low.set_shader_parameter("use_pbr_maps", false)
+	low.set_shader_parameter("fallback_roughness", 0.72)
+	low.set_shader_parameter("fallback_metallic", 0.35)
+	_save(low, MeshyRig.tier_material_path(c, "low"))
 	return false
 
 
