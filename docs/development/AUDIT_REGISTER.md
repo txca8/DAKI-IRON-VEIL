@@ -6,8 +6,9 @@ This is the audit view of issues. Permanent lifecycle IDs are authoritative; see
 |---|---|---|---|---|---|
 | E77DJ13 | AUD-CHAR-001 | Animation cache | Runtime cache key uses `user://hero_anims_v1_%s.res`; explicit retarget-algorithm version invalidation was not established. A stale but structurally valid cache may remain a concern. | Medium | OPEN |
 | E82KM41 | AUD-CHAR-002 | Animation resources | Cache and baked-library paths previously accepted resources based on limited metadata checks. Validation for AnimationLibrary type and Transform3D `grip` metadata was added in commit `f581ad6285f02c359531b3d9c0039309b02f7037`. | Medium | FIXED IN SOURCE — NOT VERIFIED |
-| E91QP26 | AUD-CHAR-003 | Skeleton / retargeting | Full validation of bone maps, skeleton rest poses, and A-Pose/T-Pose conversion across all character rigs remains outstanding. | High | OPEN |
-| E64VX08 | AUD-CHAR-004 | Character presentation | Body yaw, upper-body aim twist, arm IK, and weapon grip changes have not received visual validation in actual gameplay scenes. | High | OPEN |
+| E91QP26 | AUD-CHAR-003 | Skeleton / retargeting | Full validation of bone maps, skeleton rest poses, and A-Pose/T-Pose conversion across the four core character rigs remains outstanding. | High | IN PROGRESS |
+| E64VX08 | AUD-CHAR-004 | Character presentation | Body yaw, upper-body aim twist, arm IK, and weapon grip changes have not received visual validation in actual gameplay scenes for the four core characters. | High | IN PROGRESS |
+| E3M8KQ1 | — | Movement animation | `Move.MANTLE` previously fell through to ground locomotion; mapped to the airborne fallback because no dedicated mantle clip exists. | Medium | FIXED IN SOURCE — NOT VERIFIED |
 
 ## Severity guide
 - Critical: data loss, security exposure, or game-blocking failure.
