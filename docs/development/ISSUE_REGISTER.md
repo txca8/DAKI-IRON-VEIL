@@ -36,6 +36,10 @@ This is the current-state index. Every issue receives one permanent ID that is n
 9. Every issue must include evidence, affected files/systems, severity, acceptance criteria, fix commits, verification evidence, and rollback information when applicable.
 10. Record all relevant findings, including rejected hypotheses and negative results, without presenting assumptions as facts.
 
+## Character scope
+
+Phase 2 character investigation and improvement work is limited to the four core characters: `sentinel`, `vanguard`, `operative`, and `spacer`. `soldier`, `medic`, `police`, and `hacker` are secondary characters planned for later removal; do not spend further audit/fix effort on them and do not delete them without explicit user approval. This scope does not itself change `CharacterRig.SELECTABLE` or any shipped content.
+
 ## Timestamp format
 
 `2026-12-25T13:19:25+03:00`
