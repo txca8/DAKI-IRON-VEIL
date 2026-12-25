@@ -239,6 +239,8 @@ func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
 		rig._arms.append(PackedInt32Array([upper, fore, hand, root_bone]))
 		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
 				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+	rig._b_hips = root_bone
+	rig._b_spine = PackedInt32Array([root_bone])
 	rig._weapon_arm_setup_ready = rig._validate_weapon_arm_setup()
 	assert_true(rig._weapon_arm_setup_valid(), "synthetic rig passes the one-time arm-cache validation")
 	var valid_weapon := Node3D.new()
@@ -262,6 +264,41 @@ func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
 	assert_true(rig._weapon_node == null, "empty-hand state releases the weapon")
 	assert_eq(rig._weapon_id, &"", "empty-hand state clears the previous weapon id")
 	assert_true(rig._muzzle_marker == null, "empty-hand state clears cached marker references")
+
+
+## The support wrist must be clamped along the weapon line from the Grip
+## marker, not from the right wrist (which is offset by the palm centre).
+func test_first_person_support_reach_uses_weapon_grip_anchor() -> void:
+	var rig := ArmoredRig.new()
+	add_child_autofree(rig)
+	var skeleton := Skeleton3D.new()
+	rig.add_child(skeleton)
+	rig._skeleton = skeleton
+	var hips := skeleton.add_bone("Hips")
+	var spine := skeleton.add_bone("Spine")
+	skeleton.set_bone_parent(spine, hips)
+	for side: String in ["Right", "Left"]:
+		var upper := skeleton.add_bone(side + "Upper")
+		skeleton.set_bone_parent(upper, hips)
+		var fore := skeleton.add_bone(side + "Fore")
+		skeleton.set_bone_parent(fore, upper)
+		var hand := skeleton.add_bone(side + "Hand")
+		skeleton.set_bone_parent(hand, fore)
+		rig._arms.append(PackedInt32Array([upper, fore, hand, hips]))
+		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
+				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+	rig._b_hips = hips
+	rig._b_spine = PackedInt32Array([spine])
+	rig._weapon_arm_setup_ready = rig._validate_weapon_arm_setup()
+	assert_true(rig._weapon_arm_setup_valid(), "synthetic arm chains pass validation")
+	var handle := Vector3.ZERO
+	var support := Vector3(0.0, 0.0, 2.0)
+	var right_wrist := Vector3(0.5, 0.0, 0.0)
+	var expected := rig._within_reach(1, support, handle)
+	var wrong_anchor := rig._within_reach(1, support, right_wrist)
+	var actual := rig._support_wrist_in_reach(support, handle, Transform3D.IDENTITY)
+	assert_true(actual.is_equal_approx(expected), "support wrist uses the weapon Grip marker as its reach-line origin")
+	assert_false(actual.is_equal_approx(wrong_anchor), "support wrist is not clamped from the offset right wrist")
 
 
 ## Every shipped weapon definition must build all three unique markers
