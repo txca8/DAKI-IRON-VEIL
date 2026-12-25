@@ -23,6 +23,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |\n| E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
 | E5A7N2K | Same-pass arm IK reads stale parent transforms | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-01 |
 | E5A7N2M | Animation delta backlog after paused/inactive detail | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-02 |
+| E5A7N2P | First-person support wrist reach uses wrist offset instead of Grip marker | 2026-12-25T18:22:06+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-182206-01 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
@@ -311,3 +312,12 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Regression: extend the modifier pause/resume test to assert that zero-detail and inactive-tree states discard the backlog.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No GUT, parser, runtime, or visual checks run.
 - Rollback: revert commits `050a1790b204c5a769a2c520d56d439d96cad56e`, `414fd72593e7e90f28691be2f6c28ac7b4d6cd0d`, and `cdb909758bf2ac9d63dbdea83a715b395b58d595`.
+
+
+## E5A7N2P — First-person support-hand reach anchor
+- Root cause: `_pose_arms()` passed the right wrist target (`hand_pos`) as the origin of `_within_reach()`'s weapon-line clamp. The function's contract is to clamp the support wrist along the line beginning at the weapon's actual Grip marker. The right wrist is offset from Grip by the palm centre and grip transform, so using it shifts the left-hand reach line.
+- Fix: introduced `_support_wrist_in_reach()` and pass the actual `handle`/Grip marker through the rig-to-skeleton transform. The right wrist target remains independent.
+- Regression: synthetic two-arm rig verifies the support wrist is clamped from Grip and differs from the incorrect right-wrist anchor.
+- Scope: this is shared arm IK used by the four core characters; no secondary character assets or data were modified.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No GUT/runtime/visual tests run.
+- Rollback: revert commits `bead524e715b8e26271c8ed615c7129596713ce6` and `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`.
