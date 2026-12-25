@@ -139,3 +139,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Files: `presentation/weapon_models.gd`, `presentation/characters/armored_rig.gd`, `presentation/first_person_view.gd`, `tools/hold_preview/hold_preview.gd`, `tests/unit/test_character_rig.gd`.
 - Issue E8K4M2R; fix FIX-CHAR-037; QA QA-CHAR-033; event EVT-20261225-170607-01. Commits: d0f02e0a0a69f94dd29911e26923227125dfa5ac; 19f703a7ff903e2bdfdfe9dfd64977820125506f; 242ca9cd58794d32bfc4732ac57ded10b54a3556; 452473ebe651c3e3243ce39494c822e5d2e40dc2; 6afb347d7a5ed93db5922399cf77c936628c5123; 2b523fd22517f868d7a1affe495a3401ec99be79; f0f378e611e3a50cee6fc31946378c73b979f9ed.
 - NOT VERIFIED: no Godot parser/GUT/import/runtime/visual checks were run; no character/weapon assets, scenes, gameplay, Lobby or boot files were modified.
+
+
+## 2026-12-25T17:07:54+03:00 — Weapon grip source read-back correction
+- Read back the newly edited `ArmoredRig._weapon_arm_setup_valid()` and `WeaponModels.marker_errors()` implementations. Detected two literal trailing backslashes on six arm-validation continuation lines and two weapon-transform continuation lines, which would not be valid GDScript continuation syntax.
+- Corrected each to one trailing continuation character and re-fetched both source files. This was a source-text correction only; no parser or tests were run.
+- Event EVT-20261225-170754-01; corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04.
