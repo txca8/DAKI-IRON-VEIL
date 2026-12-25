@@ -99,7 +99,7 @@ Phase 2 is not complete until:
 
 ## Mapped Skeleton Ancestry Guard (2026-12-25)
 - Added `_mapped_parent_errors()` and wired it into both source and target skeleton preflight. For each of the 21 `MAPPED_PARENTS` edges, including torso-to-clavicle and pelvis-to-thigh branches, the nearest mapped ancestor of the child must be the declared mapped parent. Retarget evaluation propagates the animated parent basis through unmapped helper/twist bones and uses the mapped parent correction for leaf bones. Unmapped helper/twist bones between mapped joints are allowed; an unexpected mapped ancestor is rejected.
-- Existing finite/non-singular global rest transforms, non-degenerate chain directions, and finite/non-zero pelvis height checks remain in place.
+- Existing finite/non-singular global rest transforms, non-degenerate chain directions, finite/non-zero pelvis height checks, and local rest checks for unmapped helper/twist bones remain in place.
 - Added synthetic tests for valid source/target hierarchies, intermediate unmapped twist bones, and incorrect mapped ancestry.
 - Commits: `650a5c2cd153f64cc0568cdb0a628b34c0cfdaa9`, `162e491919a89629cb50bac82ef60a0f67d5b9c1`, `d706c5b7beaa262e8e91423bc3f99067c7718af2`, `44640c1af01874c4235f6557227bfe7a9a2fbf02`, `bc2a859251c0b824f0f4053c2fbc5d3f221028b4`.
 - Source and tests are NOT VERIFIED. Actual imported GLB/rig-scene hierarchy and visible A-Pose/T-Pose conversion remain pending; source assets are LFS pointers in the current repository view.
