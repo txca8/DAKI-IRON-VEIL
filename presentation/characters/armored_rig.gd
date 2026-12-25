@@ -29,6 +29,7 @@ const GRIP_SCALE := 2.6
 const HEAD_PITCH := 0.6
 ## Upper-spine response to look pitch; arms and weapon take the remaining aim.
 const SPINE_PITCH := 0.45
+const MAX_AIM_TWIST := deg_to_rad(75.0)
 ## Third-person weapon switch and procedural recoil tuning from the 12 Dec rig.
 const SWITCH_SECONDS := 0.28
 const RECOIL_KICK := Vector3(0.0, 0.018, 0.065)
@@ -752,7 +753,10 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	_tree.set("parameters/crouch/blend_position", Vector2.ZERO if sliding else _move_blend)
 	_tree.set("parameters/aim/blend_position", clampf(state.pitch / 1.2, _aim_down, _aim_up))
 	_look_pitch = state.pitch
-	_twist = 0.0
+	# Keep the upper body and weapon aimed at the view while the lower body
+	# turns independently towards movement.
+	var aim_delta := wrapf(state.yaw - state.body_yaw + PI, 0.0, TAU) - PI
+	_twist = -clampf(aim_delta, -MAX_AIM_TWIST, MAX_AIM_TWIST)
 	_crouch_blend = lerpf(_crouch_blend, 1.0 if state.stance != PlayerSimState.Stance.STAND else 0.0, minf(dt * 12.0, 1.0))
 	_sprint_blend = lerpf(_sprint_blend, 1.0 if (state.sprinting and state.move_state == PlayerSimState.Move.GROUND) else 0.0,
 			minf(dt * 10.0, 1.0))
