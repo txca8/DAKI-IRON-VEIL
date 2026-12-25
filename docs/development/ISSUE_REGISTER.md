@@ -20,7 +20,8 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 | E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
-| E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |\n| E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
+| E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |
+| E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
 | E4P9N31 | First-person arm mesh extraction input integrity | 2026-12-25T15:56:00+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-155600-01 |
 | E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T16:17:08+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-161708-01 |
 | E8K4M2R | Weapon marker resolution, replacement transaction and arm IK invariants | 2026-12-25T17:06:07+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-171436-01 |
