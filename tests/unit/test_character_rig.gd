@@ -253,6 +253,38 @@ func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
 	invalid_weapon.free()
 
 
+## Every shipped weapon definition must build all three unique markers
+## with useful muzzle-to-grip and support-to-grip geometry.
+func test_all_weapon_models_satisfy_grip_marker_contract() -> void:
+	for id: StringName in WeaponModels.MODELS:
+		var weapon := WeaponModels.instantiate(id)
+		assert_true(weapon != null, "%s instantiates" % id)
+		if weapon == null:
+			continue
+		var errors := WeaponModels.marker_errors(weapon)
+		assert_true(errors.is_empty(), "%s marker contract: %s" % [id, "; ".join(errors)])
+		var muzzle := WeaponModels.find_marker(weapon, "Muzzle")
+		var grip := WeaponModels.find_marker(weapon, "Grip")
+		var support := WeaponModels.find_marker(weapon, "Support")
+		if muzzle != null and grip != null and support != null:
+			var muzzle_offset := weapon.to_local(muzzle.global_position) - weapon.to_local(grip.global_position)
+			var support_offset := weapon.to_local(support.global_position) - weapon.to_local(grip.global_position)
+			assert_gt(muzzle_offset.length(), 0.05, "%s muzzle is separated from its grip" % id)
+			assert_between(support_offset.length(), 0.015, 0.25, "%s support point stays within the shared arm reach envelope" % id)
+		weapon.free()
+
+
+## All four selectable Meshy characters must expose valid two-bone chains
+## and finite positive segment lengths to the shared weapon IK solver.
+func test_core_characters_have_valid_weapon_ik_chains() -> void:
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		assert_true(rig.is_setup_ready(), "%s rig setup succeeds" % character)
+		assert_true(rig._weapon_arm_setup_valid(), "%s has two complete weapon IK chains" % character)
+
+
 func test_meshy_retarget() -> void:
 	var rig := MeshyRig.new("vanguard")
 	add_child_autofree(rig)
