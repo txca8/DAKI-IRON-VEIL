@@ -57,3 +57,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-018 | Core-four baked AnimationLibrary version and path integrity | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; verify each baked `*_anims.res` loads, carries the current retarget version, contains valid required clips/keys/grip metadata, and targets its rig-relative Skeleton3D path | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN || QA-CHAR-020 | Exhaustive mapped parent-edge regression | Run `test_meshy_source_parent_topology_is_enforced` and `test_meshy_target_parent_topology_is_enforced`; confirm each mapped PARENT edge is individually detached, rejected by its validator, and restored across the UAL source and all four core rigs | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
 | QA-CHAR-021 | Retarget source preflight | Confirm exactly one UAL AnimationPlayer and Skeleton3D are required; required clips are all present with finite positive durations; malformed sources return before sampling; regression test covers missing clip, zero duration, and null player | Godot 4.7.2 checkout with UAL LFS asset imported | NOT RUN |
+
+## QA-CHAR-022 — UAL source animation track integrity
+- Scope: _source_animation_errors() in presentation/characters/meshy_rig.gd, its call from _retarget_to(), and tools/inspect_character_retarget.gd.
+- Expected: each required clip has valid duration and at least one keyed mapped rotation track; mapped tracks target the resolved UAL Skeleton3D path; duplicate mapped rotations and duplicate pelvis position tracks are rejected; mapped key times and values are finite/valid; omitted static-bone tracks remain allowed and resolve from rest pose.
+- Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips.
+- Status: NOT RUN. Godot 4.7.2 parser, GUT test, import, diagnostic and retarget execution are intentionally deferred until the 12-phase plan reaches final validation.
+- Evidence: E91QP26, event EVT-20261225-153234-01; FIX-CHAR-026; branch phase-2/retarget-source-track-integrity.
