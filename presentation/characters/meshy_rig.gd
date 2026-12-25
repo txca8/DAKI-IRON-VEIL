@@ -85,6 +85,9 @@ var full_detail := false
 ## The tier this rig was built with (TIERS).
 var tier := "high"
 var _mat: ShaderMaterial
+## Original finger rests, cached before procedural curl so perspective changes
+## can rebuild the intended grip without accumulating rotations.
+var _finger_rest_poses: Dictionary = {}
 
 
 func _init(p_character: String = "sentinel") -> void:
@@ -188,6 +191,7 @@ static func make_tier_material(c: String, t: String, team_color: Color) -> Shade
 
 
 func setup(color: Color) -> void:
+	_finger_rest_poses.clear()
 	# The aim-up clip retargets badly onto these skeletons (the right hand
 	# drops to the hip): looking up keeps the level aim pose; the weapon
 	# still tilts.
@@ -256,8 +260,18 @@ func _setup_mixamo() -> void:
 
 ## The animations don't move the fingers, so the curl goes into the finger
 ## bones' rests: the tree's pose resets then leave them curled, with nothing
-## to redo each frame. Again for first person (its left-hand curl).
+## to redo each frame. Restore the original rests before changing the left-hand
+## support curl for first person; otherwise repeated calls compound rotations.
 func _curl_hands() -> void:
+	if _finger_rest_poses.is_empty():
+		for side: String in ["Right", "Left"]:
+			for finger: String in GRIP_CURL:
+				for joint in 3:
+					var bone := _skeleton.find_bone("%sHand%s%d" % [side, finger, joint + 1])
+					if bone >= 0:
+						_finger_rest_poses[bone] = _skeleton.get_bone_rest(bone)
+	for bone: int in _finger_rest_poses:
+		_skeleton.set_bone_rest(bone, _finger_rest_poses[bone])
 	_curl(_skeleton, "Right", GRIP_CURL)
 	_curl(_skeleton, "Left", SUPPORT_CURL if _tree == null or _tree.active else FP_SUPPORT_CURL)
 
