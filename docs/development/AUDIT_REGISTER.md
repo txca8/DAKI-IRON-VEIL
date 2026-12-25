@@ -162,3 +162,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Godot 4.7 Node.find_children() docs warn descendant searches can be slow. Static review found FirstPersonView would otherwise resolve Grip and Support recursively on every view update, and ArmoredRig muzzle queries also searched repeatedly.
 - Added cached Muzzle/Grip/Support references at weapon attach/switch time. Per-frame first-person posing and muzzle access now reuse references. No performance measurement was made.
 - Event EVT-20261225-171122-01; commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. No parser/GUT/runtime checks.
+
+
+## 2026-12-25T17:12:37+03:00 — Empty-hand weapon state audit
+- Static review of the documented `hold_model(null)` contract found that the model and marker refs were cleared but `_weapon_id` and hold-transition state remained stale. This could make a later selection of the same ID return early.
+- Clear now resets the ID, hold-ready state and switch timer; regression checks the empty-hand contract. Event EVT-20261225-171237-01; source 5ab5ecbc952b2db9a5210aea76351c3ed34663e7; test 79d8773af0f64752382a5bb7240a40a640972690. Not run.
