@@ -267,3 +267,13 @@ Only record checks that were actually executed. Planned checks belong under “P
 - CI run 51826612481: 401/402 tests passed; only the zero-duration source clip assertion remained failing.
 - Replaced the populated animation fixture with a trackless Animation at length 0.0. The regression now verifies the zero value before registration, the add_animation() return code, retained resource identity, and the registered resource's duration before checking the validator.
 - Status: NOT VERIFIED. No Godot 4.7.2/GUT run, build, export, or CI was started for this correction.
+
+
+## QA-CHAR-043 — Non-finite source animation duration preflight
+- Run 51828158702 exposed that Godot 4.7.2 clamps Animation.length=0.0 to 0.001. The test now assigns INF to exercise the production validator's non-finite-duration rejection, restores the required valid clip after the negative case, and cleans up AnimationPlayer.
+- Status: FIXED IN TEST SOURCE — NOT VERIFIED. No post-fix GUT/CI run.
+
+## QA-CHAR-044 — Far-LOD head orientation reference space
+- Run 51828158702 reported 9.583 degrees against the 3-degree threshold.
+- Corrected the test's expected rig-space up vector to include the actual Skeleton3D-to-rig transform rather than assuming a model-only PI rotation.
+- Status: FIXED IN TEST SOURCE — NOT VERIFIED. No post-fix GUT/CI run.
