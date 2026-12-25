@@ -692,8 +692,23 @@ func test_meshy_source_parent_topology_is_enforced() -> void:
 		source_model.free()
 		return
 	var skeleton := skeletons[0] as Skeleton3D
-	assert_eq(skeleton.get_bone_parent(skeleton.find_bone("pelvis")), -1,
-			"source pelvis is a root bone")
+	var pelvis := skeleton.find_bone("pelvis")
+	assert_gte(pelvis, 0, "source pelvis exists")
+	if pelvis < 0:
+		source_model.free()
+		return
+	var original_pelvis_parent := skeleton.get_bone_parent(pelvis)
+	assert_true(original_pelvis_parent < 0 or skeleton.get_bone_parent(original_pelvis_parent) == -1,
+			"source pelvis is a root bone or direct child of a root helper")
+	var nested_root := skeleton.add_bone("ValidationNestedRoot")
+	var invalid_parent := skeleton.add_bone("ValidationPelvisParent")
+	skeleton.set_bone_parent(invalid_parent, nested_root)
+	skeleton.set_bone_parent(pelvis, invalid_parent)
+	var pelvis_errors := MeshyRig._source_skeleton_errors(skeleton)
+	assert_true(str(pelvis_errors).contains("source pelvis"),
+			"a nested helper chain above pelvis is rejected")
+	skeleton.set_bone_parent(pelvis, original_pelvis_parent)
+	skeleton.set_bone_parent(invalid_parent, -1)
 	for source_name: String in MeshyRig.PARENT:
 		var parent_name: String = MeshyRig.PARENT[source_name]
 		var bone := skeleton.find_bone(source_name)
