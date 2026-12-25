@@ -223,3 +223,14 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Rollback: revert retarget source commits 34f7f57e2700da92753bfe9eab515e9fc8a8c62d and 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298, plus regression commit 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99 on phase-2/full-rest-frame-retargeting; retain existing v2 cache/resource files unchanged.
 - Tracking: FIX-CHAR-034; QA-CHAR-030; event EVT-20261225-164844-01.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/retarget bake/runtime/visual checks were run. Existing baked *_anims.res resources remain unchanged and must be regenerated during the planned bake/validation stage.
+
+## E6T3P9Q — Finger curl axes applied in the wrong parent frames
+- Severity: HIGH (later finger joints use different local parent frames, so a shared hand-space curl axis was applied as if every joint shared the hand's coordinate system; thumb segment directions were also read from child-local offsets).
+- Evidence: MeshyRig._curl() wrote the same hand-space axis into each joint's local rest/pose rotation. For joints 2 and 3, the parent is a preceding finger bone with its own rest orientation. The thumb branch read get_bone_rest(next).origin, which is in the current bone's parent-local frame, then crossed it with the hand-space palm normal. During the same loop, parent thumb rests were already modified before later thumb segment directions were read.
+- Root cause: hand-space axes and per-joint parent-local axes were mixed; thumb geometry was sampled from mutable local rest data.
+- Fix: added _axis_in_hand_parent() to transform the desired hand-space curl axis into each joint's current parent rest frame. Thumb segment directions are now derived from global rest positions, converted to hand space, and snapshotted before any joint rest is changed. Existing curl angles and finger Skin weights are unchanged.
+- Regression: test_meshy_finger_curl_axis_uses_parent_rest_frame checks that a rotated finger parent receives the correctly converted axis. Existing four-character finger presence, Skin-weight and curl-idempotence coverage remains in place.
+- Scope: Sentinel, Vanguard, Operative, Spacer only. No finger meshes, Skin resources, GLBs, source art, secondary characters, gameplay, Lobby or boot files changed.
+- Rollback: revert source commits c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f, plus test commit 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef on phase-2/full-rest-frame-retargeting.
+- Tracking: FIX-CHAR-035; QA-CHAR-031; event EVT-20261225-165221-01.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run.
