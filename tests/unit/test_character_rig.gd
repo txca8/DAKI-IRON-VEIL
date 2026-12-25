@@ -101,6 +101,17 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	assert_true(str(errors).contains("missing rotation track"),
 			"an empty animation cannot pass by name alone")
 
+	var invalid_rotation := _valid_meshy_animation()
+	for track_index in invalid_rotation.get_track_count():
+		if invalid_rotation.track_get_type(track_index) == Animation.TYPE_ROTATION_3D:
+			invalid_rotation.track_set_key_value(track_index, 0, Quaternion(0.0, 0.0, 0.0, 0.0))
+			break
+	missing_clip.remove_animation("Pistol_Aim_Up")
+	missing_clip.add_animation("Pistol_Aim_Up", invalid_rotation)
+	errors = MeshyRig._animation_library_errors(missing_clip)
+	assert_true(str(errors).contains("invalid rotation key"),
+			"zero-length quaternion keys are rejected")
+
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
