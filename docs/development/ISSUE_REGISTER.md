@@ -372,3 +372,14 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Read-back: the production preflight already rejects non-finite and non-positive Animation.length values before track processing.
 - Correction: make the fixture a new trackless Animation with length 0.0 and explicitly assert the value and resource identity before and after AnimationLibrary registration.
 - Status: FIXED IN TEST SOURCE — NOT VERIFIED pending Godot 4.7.2 GUT execution.
+
+
+## E7V4M2I — Zero-duration test used an impossible Animation.length value and removed a clip twice
+- Evidence: run 51828158702 reported Animation.length as 0.001 after assigning 0.0; it also logged Animation not found during a second remove_animation() call and later failed the static-bone assertion because the required clip remained absent.
+- Root cause: Godot 4.7.2 clamps Animation.length to ANIM_MIN_LENGTH=0.001; the fixture's second removal was invalid.
+- Fix: use INF to cover the non-finite guard, remove once, restore a valid clip, and autofree AnimationPlayer. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED.
+
+## E7V4M2J — Far-LOD head test used an incomplete rig-space reference transform
+- Evidence: run 51828158702 failed with 9.583 degrees against 3 degrees.
+- Root cause: expected direction omitted the imported Skeleton3D node transform and assumed the model PI rotation was the entire skeleton-to-rig transform.
+- Fix: derive expected direction using the actual skeleton-to-rig basis. Production code unchanged. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED.
