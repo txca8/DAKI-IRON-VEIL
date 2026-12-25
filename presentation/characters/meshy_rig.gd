@@ -677,6 +677,7 @@ static func _target_skeleton_errors(target: Skeleton3D) -> PackedStringArray:
 			var direction := target.get_bone_global_rest(child).origin - rest.origin
 			if not direction.is_finite() or direction.length_squared() < 1e-8:
 				errors.append("degenerate rest segment '%s' -> '%s'" % [target_name, child_name])
+	errors.append_array(_mapped_parent_errors(target, BONE_MAP, "target"))
 	var pelvis := target.find_bone(BONE_MAP["pelvis"])
 	if pelvis >= 0:
 		var pelvis_y := target.get_bone_global_rest(pelvis).origin.y
@@ -709,17 +710,39 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 			var direction := source.get_bone_global_rest(child).origin - rest.origin
 			if not direction.is_finite() or direction.length_squared() < 1e-8:
 				errors.append("degenerate source rest segment '%s' -> '%s'" % [source_name, child_name])
-		else:
-			var parent := source.get_bone_parent(bone)
-			if parent < 0:
-				errors.append("source leaf bone '%s' has no mapped parent" % source_name)
-			elif not BONE_MAP.has(source.get_bone_name(parent)):
-				errors.append("source parent '%s' of '%s' is not mapped" % [source.get_bone_name(parent), source_name])
+	var source_map := {}
+	for source_name: String in BONE_MAP:
+		source_map[source_name] = source_name
+	errors.append_array(_mapped_parent_errors(source, source_map, "source"))
 	var pelvis := source.find_bone("pelvis")
 	if pelvis >= 0:
 		var pelvis_y := source.get_bone_global_rest(pelvis).origin.y
 		if not is_finite(pelvis_y) or absf(pelvis_y) < 1e-6:
 			errors.append("source pelvis rest height is zero or non-finite")
+	return errors
+
+
+## Require each mapped chain edge to be a real direct parent-child relation.
+## Position-only checks are insufficient: retargeting resolves mapped bones
+## through their actual hierarchy and otherwise applies incorrect parent bases.
+static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary, rig_label: String) -> PackedStringArray:
+	var errors := PackedStringArray()
+	for parent_source: String in CHAIN:
+		var child_source: String = CHAIN[parent_source]
+		var parent_name: String = String(mapped_names.get(parent_source, ""))
+		var child_name: String = String(mapped_names.get(child_source, ""))
+		if parent_name.is_empty() or child_name.is_empty():
+			errors.append("%s chain map is incomplete for '%s' -> '%s'" % [rig_label, parent_source, child_source])
+			continue
+		var parent := skeleton.find_bone(parent_name)
+		var child := skeleton.find_bone(child_name)
+		if parent < 0 or child < 0:
+			continue
+		var actual_parent := skeleton.get_bone_parent(child)
+		if actual_parent != parent:
+			var actual_name := "<root>" if actual_parent < 0 else skeleton.get_bone_name(actual_parent)
+			errors.append("%s topology mismatch: '%s' must be a direct child of '%s', actual parent is '%s'" % [
+					rig_label, child_name, parent_name, actual_name])
 	return errors
 
 
