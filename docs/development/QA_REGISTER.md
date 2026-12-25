@@ -63,4 +63,4 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Expected: each required clip has valid duration and at least one keyed mapped rotation track; mapped tracks target the resolved UAL Skeleton3D path; duplicate mapped rotations and duplicate pelvis position tracks are rejected; mapped key times and values are finite/valid; omitted static-bone tracks remain allowed and resolve from rest pose.
 - Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips.
 - Status: NOT RUN. Godot 4.7.2 parser, GUT test, import, diagnostic and retarget execution are intentionally deferred until the 12-phase plan reaches final validation.
-- Evidence: E91QP26, event EVT-20261225-153349-01; FIX-CHAR-026; branch phase-2/retarget-source-track-integrity.
+- Evidence: E91QP26, event EVT-20261225-153425-01; FIX-CHAR-026; branch phase-2/retarget-source-track-integrity.
