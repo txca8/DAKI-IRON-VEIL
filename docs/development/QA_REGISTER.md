@@ -124,3 +124,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Coverage: Sentinel, Vanguard, Operative and Spacer.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual checks remain deferred until Phase 11.
 - Evidence: E4R7C9P; FIX-CHAR-033; EVT-20261225-164103-01; branch `phase-2/character-initialization-recovery`.
+
+## QA-CHAR-030 — Full bone rest-frame retarget correction
+- Scope: MeshyRig._rest_frame_correction(), _retarget_to(), _retarget_external_clip(), retarget cache versioning, and weapon grip metadata for Sentinel, Vanguard, Operative and Spacer.
+- Expected: each mapped target rest frame is aligned to its corresponding source rest frame on all three axes; axial roll is preserved; leaf hand bones receive their own correction rather than inheriting a forearm correction; both the main UAL and Mantle paths use the same algorithm; v2 caches are rejected under v3.
+- Regression: test_meshy_rest_frame_correction_preserves_bone_roll uses same-direction bone axes with different roll and verifies the full correction resolves the difference.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/retarget bake/runtime/visual validation remains deferred to Phase 11. The existing v2 baked animation resources have not been regenerated.
+- Evidence: E2R8V6M; FIX-CHAR-034; EVT-20261225-164844-01; branch phase-2/full-rest-frame-retargeting.
