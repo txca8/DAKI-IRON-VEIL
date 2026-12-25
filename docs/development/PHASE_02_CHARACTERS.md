@@ -129,3 +129,7 @@ Phase 2 is not complete until:
 - Extended `_animation_library_errors()` to inspect each key, not only track counts. Key times must be finite and lie within the clip duration; rotation keys must be Quaternion values with finite components and non-zero near-unit magnitude; position keys must be finite Vector3 values.
 - Added regression coverage by replacing a valid rotation key with a zero-length quaternion and asserting that the library is rejected. Commits: `5dfed0ce760bda56582188997388dd01eaf77796`, `74d3e404bb65677ba7c272a74f425b86860656fc`, `26369b7a82b2cbeff6bdcce984c1d1b81a686993`.
 - Godot 4.7 `Animation` key accessors and `Quaternion.is_finite()` / `is_normalized()` API behavior were checked against official documentation. Status: FIXED IN SOURCE — NOT VERIFIED; no parser/tests/import/runtime validation performed.
+
+## Animation Key Failure Regression Coverage (2026-12-25)
+- Extended `test_meshy_animation_library_validation_rejects_incomplete_resources` to cover three corrupt-data cases: zero-length rotation quaternion, non-finite pelvis position, and a key time beyond the clip duration.
+- Commit: `1bdc0406dc94b9696a8a7dc55c0cec47534de87c`. Status: FIXED IN SOURCE — NOT VERIFIED; test was authored but not run in Godot.
