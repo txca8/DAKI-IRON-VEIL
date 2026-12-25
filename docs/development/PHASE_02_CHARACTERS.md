@@ -113,3 +113,8 @@ Phase 2 is not complete until:
 - The validator now requires a finite positive clip duration, one keyed rotation track for each of the 22 mapped target bones, and one keyed pelvis position track. It rejects empty tracks, missing/duplicate/unexpected mapped tracks, unsupported track types, and missing pelvis position data.
 - Updated `test_meshy_animation_library_validation_rejects_incomplete_resources` to construct a structurally valid 23-track animation and reject a named empty clip. Commits: `e24b344285e9dc0d10b97a56baa926e2cef86dc8`, `c3eba94cf0ba6d69a7b212a56f020d637d909a0f`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, unit tests, import, runtime, build, or visual checks were run; no original or baked assets were changed.
+
+## Meshy Setup Failure Atomicity (2026-12-25)
+- Static review found `MeshyRig.setup()` attached `_model` before confirming the selected tier mesh, material, and retargeted animation library were available. On a missing resource, it could leave an incomplete model attached to the rig.
+- Setup now loads and validates those dependencies before attaching the model. On failure, it frees the unattached model and clears `_model`, `_skeleton`, and the material reference where applicable. Only after preflight succeeds does it assign the mesh/skin/material, attach the model, remove the rig-check AnimationPlayer, and build the AnimationTree.
+- Commit: `facb3c7ec098680b4cd665731e31d967bf78e5c7`. Status: FIXED IN SOURCE — NOT VERIFIED. Failure injection and Godot runtime validation remain pending; no assets changed.
