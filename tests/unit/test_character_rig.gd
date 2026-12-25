@@ -52,6 +52,8 @@ func test_meshy_retarget() -> void:
 	var lib: AnimationLibrary = MeshyRig._libraries["vanguard"]
 	for clip: String in ArmoredRig.CLIPS:
 		assert_true(lib.has_animation(clip), clip)
+	for clip: String in ArmoredRig.DIRECTIONAL_CLIPS:
+		assert_true(lib.has_animation(clip), "directional clip: " + clip)
 	var idle := lib.get_animation("Idle")
 	assert_eq(idle.get_track_count(), MeshyRig.BONE_MAP.size() + 1, "a rotation per mapped bone plus hips position")
 	var hips: Vector3 = idle.track_get_key_value(idle.get_track_count() - 1, 0)
@@ -327,3 +329,18 @@ func test_ik_bend_direction_preserves_valid_pole() -> void:
 	var actual := CharacterRig.stable_bend_direction(direction, pole)
 	assert_almost_eq(actual, expected, Vector3.ONE * 0.0001, "valid pole projection remains unchanged")
 
+
+
+func test_directional_clip_validation_detects_partial_libraries() -> void:
+	var library := AnimationLibrary.new()
+	library.add_animation("Strafe_Left", Animation.new())
+	var missing := ArmoredRig._missing_directional_clips(library)
+	assert_eq(missing.size(), ArmoredRig.DIRECTIONAL_CLIPS.size() - 1,
+			"a partial directional set reports every missing clip")
+	assert_false(missing.has("Strafe_Left"), "existing clips are not reported missing")
+	for clip: String in missing:
+		library.add_animation(clip, Animation.new())
+	assert_true(ArmoredRig._missing_directional_clips(library).is_empty(),
+			"a complete directional set is accepted")
+	assert_eq(ArmoredRig._missing_directional_clips(null).size(), ArmoredRig.DIRECTIONAL_CLIPS.size(),
+			"a null library reports the entire set missing")

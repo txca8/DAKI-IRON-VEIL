@@ -81,3 +81,9 @@ Phase 2 is not complete until:
 - Updated `PlayerMovement.step()` to face horizontal slide velocity unless the player is aiming; existing turn-rate cap and slide physics remain unchanged.
 - Added `test_slide_body_facing_uses_momentum_not_reversed_input` in `tests/unit/test_movement.gd`.
 - Issue E43JM72; event EVT-20261225-135812-01; fix FIX-CHAR-011. Source change is NOT VERIFIED; test and runtime visual check have not been run.
+
+
+## Directional Gait Library Completeness (2026-12-25)
+- Found a partial-library guard bug: `Strafe_Left` alone previously caused the directional gait generator to skip all remaining clips.
+- The generator now checks all six clips, adds only missing entries, and checks resource-add errors. Regression coverage checks partial and complete libraries; the core-four rig setup test asserts all six clips exist.
+- Issue E74QK20; event EVT-20261225-140025-01; fix FIX-CHAR-012. NOT VERIFIED; tests and runtime visuals not run.

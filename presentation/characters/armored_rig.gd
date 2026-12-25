@@ -15,6 +15,7 @@ const SCENE := "res://art/characters/ubc/Superhero_Male_FullBody.gltf"
 const ANIM_SOURCE := "res://art/characters/ual/UAL1_Standard.glb"
 const CLIPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd", "Jump", "Pistol_Aim_Down",
 		"Pistol_Aim_Neutral", "Pistol_Aim_Up", "Pistol_Shoot"]
+const DIRECTIONAL_CLIPS := ["Strafe_Left", "Strafe_Right", "Jog_Back", "Crouch_Left", "Crouch_Right", "Crouch_Back"]
 const UPPER_BONES := ["spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
 		"clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 const LOOPING := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd", "Jump", "Pistol_Idle",
@@ -558,7 +559,7 @@ func _leg_bones() -> Dictionary:
 ## two-bone leg IK, phase-locked with Jog_Fwd (left foot plants at phase 0,
 ## right foot at phase PI) so BlendSpace2D blends diagonals smoothly.
 func _ensure_directional_clips(library: AnimationLibrary) -> void:
-	if library.has_animation("Strafe_Left"):
+	if _missing_directional_clips(library).is_empty():
 		return
 	var sk := _skeleton
 	var skel_path := String(_model.get_path_to(sk))
@@ -566,15 +567,33 @@ func _ensure_directional_clips(library: AnimationLibrary) -> void:
 	var hips_name: String = spec["hips"]
 	var hips_b := sk.find_bone(hips_name)
 	if hips_b < 0:
+		push_error("ArmoredRig: cannot generate directional gait clips; missing hips bone '%s'." % hips_name)
 		return
 	var idle_ref: Animation = library.get_animation("Idle") if library.has_animation("Idle") else null
 	var crouch_ref: Animation = library.get_animation("Crouch_Idle") if library.has_animation("Crouch_Idle") else idle_ref
-	library.add_animation("Strafe_Left", _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 1.0, false, false))
-	library.add_animation("Strafe_Right", _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, -1.0, false, false))
-	library.add_animation("Jog_Back", _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 0.0, true, false))
-	library.add_animation("Crouch_Left", _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 1.0, false, true))
-	library.add_animation("Crouch_Right", _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, -1.0, false, true))
-	library.add_animation("Crouch_Back", _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 0.0, true, true))
+	var generated := {
+		"Strafe_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 1.0, false, false),
+		"Strafe_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, -1.0, false, false),
+		"Jog_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 0.0, true, false),
+		"Crouch_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 1.0, false, true),
+		"Crouch_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, -1.0, false, true),
+		"Crouch_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 0.0, true, true),
+	}
+	for clip_name: String in DIRECTIONAL_CLIPS:
+		if not library.has_animation(clip_name):
+			var err := library.add_animation(clip_name, generated[clip_name] as Animation)
+			if err != OK:
+				push_error("ArmoredRig: failed to add directional gait clip '%s' (error %d)." % [clip_name, err])
+
+
+static func _missing_directional_clips(library: AnimationLibrary) -> PackedStringArray:
+	var missing := PackedStringArray()
+	if library == null:
+		return DIRECTIONAL_CLIPS.duplicate()
+	for clip_name: String in DIRECTIONAL_CLIPS:
+		if not library.has_animation(clip_name):
+			missing.append(clip_name)
+	return missing
 
 
 ## Synthesizes one looping gait clip in skeleton space (model faces +Z, model

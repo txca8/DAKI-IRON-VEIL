@@ -71,3 +71,13 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: focused movement test passes and runtime slide reversal confirms body remains aligned with momentum. NOT VERIFIED.
 - Rollback: revert commit `f8ecb7df03c5a3a8540e71d41c9fc96a6440a9e1`.
 - Status: FIXED IN SOURCE — NOT VERIFIED.
+
+| E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; registered 2026-12-25T14:00:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140025-01 |
+
+## E74QK20 — Partial directional gait library
+- Severity: MEDIUM (missing locomotion clips can cause incomplete BlendSpace playback or animation errors).
+- Evidence: `_ensure_directional_clips()` previously used only `Strafe_Left` as its completion sentinel although it creates six directional clips.
+- Fix: validate the full directional clip set and add each missing clip independently; check `add_animation` errors.
+- Acceptance: focused character-rig tests pass; verify strafe/backpedal and crouch-strife visually on Sentinel, Vanguard, Operative, and Spacer.
+- Rollback: revert the fix commit recorded for FIX-CHAR-012.
+- Status: FIXED IN SOURCE — NOT VERIFIED.
