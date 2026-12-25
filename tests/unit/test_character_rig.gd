@@ -494,9 +494,17 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	assert_true(_validation_errors_contain(errors, "missing required source animation 'Pistol_Aim_Up'"),
 			"missing required source clips are rejected before retarget sampling")
 
-	var invalid_duration := _valid_meshy_source_animation()
+	# Keep this fixture focused on duration: no tracks or key times can
+	# obscure whether the zero-length Animation survives library registration.
+	var invalid_duration := Animation.new()
 	invalid_duration.length = 0.0
-	library.add_animation("Pistol_Aim_Up", invalid_duration)
+	assert_eq(invalid_duration.length, 0.0, "fixture creates an exactly zero-duration Animation")
+	library.remove_animation("Pistol_Aim_Up")
+	assert_eq(library.add_animation("Pistol_Aim_Up", invalid_duration), OK,
+			"zero-duration source clip registers in the default library")
+	var registered_invalid_duration := library.get_animation("Pistol_Aim_Up")
+	assert_eq(registered_invalid_duration, invalid_duration, "default library retains the zero-duration fixture")
+	assert_eq(registered_invalid_duration.length, 0.0, "registered source clip remains zero-duration")
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
 	assert_true(_validation_errors_contain(errors, "invalid duration"),
 			"zero-duration source clips are rejected before frame-count calculation")
