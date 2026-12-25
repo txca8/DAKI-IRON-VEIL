@@ -219,5 +219,6 @@ Only record checks that were actually executed. Planned checks belong under “P
 ## QA-CHAR-040 — SafetyVault source GLB import integrity
 - Scope: `res://art/animations/sources/ual2_safety_vault_cc0.glb` and core-four Mantle retargeting.
 - Evidence: run 51813375695 reports an out-of-range `bufferView` index. Static GLB inspection found accessor 14 declares `bufferView=595224`, while the file has 211 bufferViews; bufferView 14 has byteOffset 595224 and byteLength 4160, matching the accessor 65 MAT4 values.
-- Status: BLOCKED. The original GLB has not been modified or replaced. A separate corrected derivative/import path is required before Godot import and Mantle playback can be accepted.
-- Acceptance: import the corrected derivative in Godot 4.7.2, verify the SafetyVault AnimationPlayer/Skeleton3D and clip, then verify core-four retarget/bake/save/reload. No build or test is implied by this record.
+- Repair committed: `tools/prepare_ual2_safety_vault.py` validates the expected accessor/view metadata and writes an ignored generated derivative with accessor 14 corrected to bufferView 14. The original GLB is marked `importer="skip"` so Godot does not attempt to parse it; `MeshyRig.MANTLE_SOURCE` now points to the generated copy, and the shared Godot project action runs the preparation script before import.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The preparation script has not been executed and Godot 4.7.2 has not imported the generated copy.
+- Acceptance: run `python3 tools/prepare_ual2_safety_vault.py`, import in Godot 4.7.2, verify the SafetyVault AnimationPlayer/Skeleton3D and clip, then verify core-four retarget/bake/save/reload. No build or test is implied by this record.
