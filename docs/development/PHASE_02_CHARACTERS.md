@@ -310,3 +310,7 @@ Phase 2 is not complete until:
 ### Empty-hand state reset — 2026-12-25T17:12:37+03:00
 - The null-model path now clears the held weapon ID and transition state, allowing the same weapon ID to be selected again after empty hands. Added source regression; not run.
 - Event EVT-20261225-171237-01; commits 5ab5ecbc952b2db9a5210aea76351c3ed34663e7 and 79d8773af0f64752382a5bb7240a40a640972690.
+
+
+### Regression assertion wording — 2026-12-25T17:13:21+03:00
+- The all-weapon test now explicitly labels its Support-to-Grip offset range as weapon-local geometry, not a proof of arm reach or visual contact. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run.
