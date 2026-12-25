@@ -104,6 +104,8 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 func test_meshy_retarget_manifest_round_trip() -> void:
 	var library := AnimationLibrary.new()
 	library.set_meta("grip", Transform3D.IDENTITY)
+	for clip: String in ArmoredRig.CLIPS:
+		library.add_animation(clip, Animation.new())
 	var manifest_path := "user://test_meshy_retarget_manifest.cfg"
 	var save_error := MeshyRig._save_retarget_manifest(library, "Skeleton3D", manifest_path)
 	assert_eq(save_error, OK, "retarget manifest saves to user storage")
