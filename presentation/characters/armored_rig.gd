@@ -1230,7 +1230,7 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		# sits on the fore-end rather than the wrist bone pushing the hand past it.
 		var l_centre: Vector3 = fp[4] if fp.size() > 4 else Vector3.ZERO
 		support = support_target - support_basis * (l_centre * _hand_scale / unit)
-	var support_wrist := to_skel.affine_inverse() * _within_reach(1, to_skel * support, to_skel * hand_pos)
+	var support_wrist := _support_wrist_in_reach(support, handle, to_skel)
 	# Elbows down, out and slightly back in first person; third person keeps
 	# them aligned with the aim direction even while the legs twist to strafe.
 	var aim_turn := Basis(Vector3.UP, -_twist) if _tree.active else Basis.IDENTITY
@@ -1278,6 +1278,13 @@ func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float
 	if disc < 0.0:
 		return most
 	return clampf((-b - sqrt(disc)) / 2.0, 0.0, most)
+
+
+## Clamp the support wrist to the weapon line that starts at the actual
+## Grip marker. The right wrist is offset from that marker by the palm/grip
+## transform and must not become the line origin for the support arm.
+func _support_wrist_in_reach(support: Vector3, handle: Vector3, to_skel: Transform3D) -> Vector3:
+	return to_skel.affine_inverse() * _within_reach(1, to_skel * support, to_skel * handle)
 
 
 ## The point nearest `want` along the weapon (from `handle` towards `want`)
