@@ -44,3 +44,9 @@ Phase 2 is not complete until:
 - Static parsing of the eight saved character `Skin` text resources found all 22 mapped body-bone bind names after the documented Mixamo renames. Every saved bind-pose transform parsed as finite and non-singular; mapped rest-segment lengths derived from inverse bind transforms were non-zero. Derived pelvis heights were within 0.8013–1.0965 resource units.
 - This does not validate direct `Skeleton3D` parent-child topology, imported scene rest transforms, or the animation source skeleton. The source GLBs and Universal Animation Library GLB are Git LFS pointers in the repository view available here; imported `.godot` scenes and a Godot executable are unavailable in this environment.
 - Evidence: `E91QP26`, event `EVT-20261225-134442-01`. No runtime tests or asset modifications were performed.
+
+## Character Scope Confirmation
+- Continue Phase 2 only on `Sentinel`, `Vanguard`, `Operative`, and `Spacer`.
+- `Soldier`, `Medic`, `Police`, and `Hacker` are secondary and planned for later removal. Do not spend additional character audit/fix effort on them, and do not delete their assets or code now.
+- This is a work-scope decision only; the current `CharacterRig.SELECTABLE` list remains unchanged until a separately approved cleanup task.
+- Decision event: `EVT-20261225-134641-01`.
