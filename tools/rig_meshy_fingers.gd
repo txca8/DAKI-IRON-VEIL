@@ -161,6 +161,13 @@ func _bake_anims(character: String) -> Error:
 			model.free()
 			return ERR_INVALID_DATA
 	var err := ResourceSaver.save(lib, MeshyRig.anims_path(character))
+	if err == OK and MeshyRig.CORE_CHARACTERS.has(character):
+		var manifest_error := MeshyRig._save_retarget_manifest(
+				lib, String(model.get_path_to(sk)), MeshyRig.baked_retarget_manifest_path(character))
+		if manifest_error != OK:
+			push_error("rig_meshy_fingers: could not save retarget manifest for '%s': %s" % [
+					character, error_string(manifest_error)])
+			err = manifest_error
 	print("rig_meshy_fingers %s: %d clips baked, %s" % [character, lib.get_animation_list().size(), error_string(err)])
 	model.free()
 	return err
