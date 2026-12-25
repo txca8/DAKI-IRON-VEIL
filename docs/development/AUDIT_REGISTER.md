@@ -30,3 +30,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Static finding: _retarget_to() previously accepted multiple source AnimationPlayers/Skeleton3Ds by selecting element zero and could skip missing required clips; invalid clip durations were not rejected until after generation, despite being used in the sampling frame-count calculation.
 - Added exact-one node validation and pre-sampling clip presence/resource/duration validation. Added source-preflight regression coverage (QA-CHAR-021; FIX-CHAR-025; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c).
 - NOT VERIFIED: no Godot parser/tests/import/retarget/runtime/visual checks. E82KM41/E91QP26 remain open pending imported source data and runtime acceptance.
+
+## 2026-12-25T15:32:34+03:00 — UAL source animation track-path integrity
+- Static call-path review found _retarget_to() extracted mapped bone names from NodePath subnames but did not ensure the node-path portion resolved to the actual UAL Skeleton3D. This could accept a mapped track aimed at another node with the same bone name.
+- Added pre-sampling validation for mapped node paths, duplicate mapped tracks, key counts/times/values, and non-empty mapped rotation data. Static source bones remain optional by design; no requirement was added for all 22 bones to animate in every clip.
+- Regression source and read-only diagnostic updated. FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153234-01.
+- NOT VERIFIED: no Godot parser/tests/import/retarget/runtime/visual execution. No original or generated assets changed.
