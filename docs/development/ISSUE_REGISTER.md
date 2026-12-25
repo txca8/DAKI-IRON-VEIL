@@ -8,7 +8,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 |---|---|---|---|---|
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
-| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-153425-01 |
+| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-154756-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-135218-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
 | E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
@@ -139,3 +139,10 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Preflight now validates mapped source track paths against AnimationPlayer.root_node -> Skeleton3D, rejects duplicate mapped rotation/pelvis-position tracks, malformed keys, and clips with no mapped rotation tracks. Static-bone omissions remain valid and resolve from rest pose.
 - FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153425-01.
 - NOT VERIFIED: Godot parser/tests/import/retarget/runtime/visual checks deferred; no assets changed.
+
+
+### E91QP26 follow-up — mapped body Skin bind completeness (EVT-20261225-154756-01)
+- Static review found the finger Skin preflight required all 30 finger/thumb binds but did not require mapped body binds for the full skinned character mesh.
+- Added validation for every `MeshyRig.BONE_MAP` target bind and a finger-only Skin regression fixture that must be rejected.
+- FIX-CHAR-027; QA-CHAR-023; source 3e333e95714870dbf67c661b8df135469237b88c; test d008c6932297bb465b57bb5f43b715d4289e7ec7; branch phase-2/finger-frame-preflight.
+- FIXED IN SOURCE — NOT VERIFIED. Godot parser/tests/import/runtime/visual checks remain deferred; no assets changed.
