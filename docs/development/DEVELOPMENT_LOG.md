@@ -158,3 +158,9 @@ Do not describe planned work as completed work.
 - Added three regression tests. Test source is committed but intentionally not executed; all parser/GUT/import/runtime/visual verification remains deferred to Phase 11.
 - E8K4M2R; FIX-CHAR-037; QA-CHAR-033; EVT-20261225-170607-01. Branch `phase-2/weapon-grip-system-integrity`. Commits recorded in FIX_REGISTER.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No art assets, scenes, gameplay, Lobby or boot files changed.
+
+
+## 2026-12-25T17:07:54+03:00 — Weapon grip source syntax read-back
+- Corrected doubled GDScript line-continuation characters discovered during source read-back in the new arm-chain and weapon-transform guards. Both files were re-fetched after correction.
+- Corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04; event EVT-20261225-170754-01.
+- Source read-back only. No Godot parser/GUT/import/runtime/visual checks were run.
