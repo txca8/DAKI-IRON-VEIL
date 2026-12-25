@@ -145,3 +145,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Read back the newly edited `ArmoredRig._weapon_arm_setup_valid()` and `WeaponModels.marker_errors()` implementations. Detected two literal trailing backslashes on six arm-validation continuation lines and two weapon-transform continuation lines, which would not be valid GDScript continuation syntax.
 - Corrected each to one trailing continuation character and re-fetched both source files. This was a source-text correction only; no parser or tests were run.
 - Event EVT-20261225-170754-01; corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04.
+
+
+## 2026-12-25T17:08:44+03:00 — Cross-weapon and core-character coverage
+- Added regression source iterating all seven entries in `WeaponModels.MODELS`, checking marker contract and non-degenerate muzzle/support offsets. Added a four-character setup regression checking both cached IK chains for Sentinel, Vanguard, Operative and Spacer.
+- Test commit 71ffafbe26bef17f3f579525b71a672d25563728; event EVT-20261225-170844-01. No tests were run.
