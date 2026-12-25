@@ -141,6 +141,7 @@ var _color := Color.WHITE
 var _glow: float = 0.0
 var _flash: float = 0.0
 var _state_name: String = ""
+var _has_mantle := false
 ## Lobby stance: legs apart, the weapon held diagonally across the chest.
 var display_pose := false
 var _look_pitch: float = 0.0
@@ -403,23 +404,27 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 		crouch.add_blend_point(_clip(pt[0]), pt[1], -1, pt[0])
 	bt.add_node("crouch", crouch)
 	bt.add_node("air", _clip("Jump"))
-	var mantle_scale := AnimationNodeTimeScale.new()
-	bt.add_node("mantle_ts", mantle_scale)
-	bt.add_node("mantle_clip", _clip(MANTLE_CLIP))
-	bt.connect_node("mantle_ts", 0, "mantle_clip")
+	_has_mantle = library.has_animation(MANTLE_CLIP)
+	if _has_mantle:
+		var mantle_scale := AnimationNodeTimeScale.new()
+		bt.add_node("mantle_ts", mantle_scale)
+		bt.add_node("mantle_clip", _clip(MANTLE_CLIP))
+		bt.connect_node("mantle_ts", 0, "mantle_clip")
 	var state := AnimationNodeTransition.new()
-	state.input_count = 4
+	state.input_count = 4 if _has_mantle else 3
 	state.set_input_name(0, "ground")
 	state.set_input_name(1, "crouch")
 	state.set_input_name(2, "air")
-	state.set_input_name(3, "mantle")
-	state.set_input_reset(3, true)
+	if _has_mantle:
+		state.set_input_name(3, "mantle")
+		state.set_input_reset(3, true)
 	state.xfade_time = 0.15
 	bt.add_node("state", state)
 	bt.connect_node("state", 0, "loco_ts")
 	bt.connect_node("state", 1, "crouch")
 	bt.connect_node("state", 2, "air")
-	bt.connect_node("state", 3, "mantle_ts")
+	if _has_mantle:
+		bt.connect_node("state", 3, "mantle_ts")
 	var aim := AnimationNodeBlendSpace1D.new()
 	aim.add_blend_point(_clip("Pistol_Aim_Down"), -1.0, -1, "down")
 	aim.add_blend_point(_clip("Pistol_Aim_Neutral"), 0.0, -1, "neutral")
@@ -451,7 +456,8 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 	_tree.root_node = NodePath("..")
 	_tree.anim_player = _tree.get_path_to(player)
 	_tree.set("parameters/upper/blend_amount", 1.0)
-	_tree.set("parameters/mantle_ts/scale", MANTLE_PLAYBACK_SCALE)
+	if _has_mantle:
+		_tree.set("parameters/mantle_ts/scale", MANTLE_PLAYBACK_SCALE)
 	_tree.active = true
 	_hold = HoldWeapon.new()
 	_hold.rig = self
@@ -785,6 +791,8 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	var local := flat.rotated(Vector3.UP, -state.body_yaw)
 	var sliding := state.move_state == PlayerSimState.Move.SLIDE
 	var target := _animation_state_for(state.move_state, state.stance)
+	if target == "mantle" and not _has_mantle:
+		target = "air"
 	if target != _state_name:
 		_state_name = target
 		_tree.set("parameters/state/transition_request", target)
