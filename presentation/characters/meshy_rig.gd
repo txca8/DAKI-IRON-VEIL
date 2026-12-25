@@ -389,7 +389,7 @@ func _apply_emission() -> void:
 ## model root by `skel_path`), baked at SAMPLE_FPS unless already baked to
 ## anims_path (`rebake` ignores that file).
 static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebake := false) -> AnimationLibrary:
-	var target_errors := _target_skeleton_errors(c, target)
+	var target_errors := _target_skeleton_errors(target)
 	if not target_errors.is_empty():
 		push_error("MeshyRig: invalid target skeleton for '%s': %s" % [c, "; ".join(target_errors)])
 		return null
@@ -508,7 +508,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 
 ## Validate every destination bone and rest segment before reading mapped
 ## indices or returning a cached library for this character.
-static func _target_skeleton_errors(c: String, target: Skeleton3D) -> PackedStringArray:
+static func _target_skeleton_errors(target: Skeleton3D) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if target == null:
 		errors.append("target Skeleton3D is null")
