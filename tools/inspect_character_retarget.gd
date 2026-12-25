@@ -100,8 +100,6 @@ func _inspect_source_clip(player: AnimationPlayer, skeleton: Skeleton3D, expecte
 			_fail("Clip '%s' mapped track '%s' has no keys." % [clip, bone_name])
 			continue
 		if track_type == Animation.TYPE_ROTATION_3D:
-			if not MeshyRig.BONE_MAP.has(bone_name):
-				continue
 			if rotations.has(bone_name):
 				_fail("Clip '%s' has duplicate rotation tracks for '%s'." % [clip, bone_name])
 			rotations[bone_name] = true
