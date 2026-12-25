@@ -116,3 +116,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: extended `test_tier_preload_paths_match_runtime_materials` across Sentinel, Vanguard, Operative and Spacer and Low/Medium/High tiers.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime checks remain deferred until Phase 11.
 - Evidence: E9L2Q4A; FIX-CHAR-032; EVT-20261225-163453-01; branch `phase-2/low-tier-character-preload-fix`.
+
+## QA-CHAR-029 — Core rig initialization and first-person failure recovery
+- Scope: core Meshy rig setup, readiness contract, AnimationTree/HoldWeapon commit, PlayerVisual consumers, FirstPersonView candidate selection and first-person mesh extraction.
+- Expected: a core rig is not ready before setup; failed setup cannot be used by animation/detail/hit/fire/muzzle/first-person callbacks; setup becomes ready only after all required runtime components exist; failed arm extraction restores the original body mesh; FirstPersonView rejects failed rigs and only tries a distinct fallback.
+- Regression: `test_meshy_uninitialized_rig_rejects_first_person_safely`, `test_meshy_failed_first_person_extraction_restores_body_mesh`, `test_player_visual_guards_failed_character_rig_callbacks`, and readiness assertions in `test_meshy_retarget_skeleton_maps_all_selectable`.
+- Coverage: Sentinel, Vanguard, Operative and Spacer.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual checks remain deferred until Phase 11.
+- Evidence: E4R7C9P; FIX-CHAR-033; EVT-20261225-164103-01; branch `phase-2/character-initialization-recovery`.
