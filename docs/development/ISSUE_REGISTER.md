@@ -8,7 +8,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 |---|---|---|---|---|
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
-| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-151333-01 |
+| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-152309-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-135218-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
 | E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
@@ -26,6 +26,13 @@ This is the current-state index. Every issue receives one permanent ID that is n
 - Rollback: revert commits `eb3a2a76c93fc50be381f1eda28bb559fd5cee1d` and `5d2c30a9087a94100a6eca9f1dcbda597ee9ef88`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot execution or resource save/reload check was run; old baked resources are intentionally rejected until rebaked.
 
+
+
+## E91QP26 — Source and target skeleton topology / retargeting
+- Source and target validators now enforce every mapped direct parent relationship defined by PARENT; the source validator also requires the mapped pelvis to be a root. Existing finite rest-transform, non-degenerate chain, and pelvis-height checks remain active.
+- Regression test: test_meshy_source_parent_topology_is_enforced deliberately changes the UAL left clavicle parent and confirms the validator rejects it, then restores the source skeleton.
+- Fix: FIX-CHAR-024. Source commit e4ff2acc53b3528f6f4e60264d4bb8a7f26692af; test commit 2d0c2e99ebaca9480822eb00e6c32d7a4110d429 on phase-2/character-source-hardening.
+- Acceptance still pending: Godot 4.7.2 parser/tests, imported UAL and core rig scenes, read-only retarget diagnostic, baked-resource acceptance, and A-Pose/T-Pose visual review. Status remains IN PROGRESS; this source change is NOT VERIFIED.
 
 ## Status definitions
 
