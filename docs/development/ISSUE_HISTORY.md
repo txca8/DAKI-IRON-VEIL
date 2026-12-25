@@ -115,3 +115,6 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 
 
 | EVT-20261225-171015-01 | E8K4M2R | 2026-12-25T17:10:15+03:00 | PRE-TREE WEAPON MARKER TRANSFORM CORRECTION | FIXED IN SOURCE — NOT VERIFIED | Godot 4.7 Node3D docs confirm global_transform/global_position are identity/zero outside the SceneTree. Replaced pre-tree global marker calculations with marker_transform_in_root(), composing local transforms from marker to root; updated marker validation, grip_shift(), ArmoredRig caching and tests. Commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. No Godot parser/GUT/runtime checks run. |
+
+
+| EVT-20261225-171122-01 | E8K4M2R | 2026-12-25T17:11:22+03:00 | CACHE WEAPON MARKER REFERENCES | FIXED IN SOURCE — NOT VERIFIED | Removed repeated recursive find_children() calls from per-frame first-person weapon posing and third-person muzzle queries. Muzzle/Grip/Support references are resolved at attach/switch time and cached. Godot 4.7 Node docs warn descendant searches can be slow. Commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. No parser/GUT/runtime/performance measurements. |
