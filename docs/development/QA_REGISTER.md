@@ -261,3 +261,9 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Run 51823875561: finger-only Skin did not satisfy the expected missing-Hips assertion.
 - Validator now enumerates each BONE_MAP source/target pair; regression asserts exactly the 30 finger binds are present and Hips is absent.
 - Status: NOT VERIFIED. No CI or local GUT run started for this correction.
+
+
+## QA-CHAR-042 — Zero-duration source animation preflight regression
+- CI run 51826612481: 401/402 tests passed; only the zero-duration source clip assertion remained failing.
+- Replaced the populated animation fixture with a trackless Animation at length 0.0. The regression now verifies the zero value before registration, the add_animation() return code, retained resource identity, and the registered resource's duration before checking the validator.
+- Status: NOT VERIFIED. No Godot 4.7.2/GUT run, build, export, or CI was started for this correction.
