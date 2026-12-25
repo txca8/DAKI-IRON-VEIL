@@ -77,7 +77,12 @@ func _rebuild_weapon() -> void:
 	var p: Array = _points.get(weapon, [])
 	if p.size() != 3:
 		return
-	_rig.hold_model(WeaponModels.instantiate_with(StringName(weapon), p[0], p[1], p[2]))
+	var candidate := WeaponModels.instantiate_with(StringName(weapon), p[0], p[1], p[2])
+	if not _rig.hold_model(candidate):
+		if candidate != null:
+			candidate.free()
+		push_warning("hold_preview: weapon '%s' failed the Grip/Support/Muzzle marker contract." % weapon)
+		return
 	_held = p.duplicate()
 	_show_source()
 
