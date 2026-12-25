@@ -18,6 +18,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
+| E9L2Q4A | Low-tier character preload dependency mismatch | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163256-01 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
