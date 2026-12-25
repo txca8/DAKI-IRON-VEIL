@@ -198,7 +198,7 @@ class HoldWeapon extends SkeletonModifier3D:
 
 	func _process_modification_with_delta(_delta: float) -> void:
 		if rig._state_name == "mantle":
-			rig._place_weapon()
+			rig._place_mantle_weapon()
 			return
 		rig._hold_weapon()
 		rig._level_head()
@@ -531,7 +531,9 @@ func _advance(delta: float) -> void:
 		if _state_name != "mantle":
 			_hold_weapon()  # keep far-LOD weapon placement current between modifier passes
 			_level_head()
-		_place_weapon()
+			_place_weapon()
+		else:
+			_place_mantle_weapon()
 
 
 ## The animation-library clips for this body: rotations only, except the
@@ -850,6 +852,16 @@ func _level_head() -> void:
 	var upright := Basis(Vector3.UP, -_twist) * Basis(Vector3.LEFT, _look_pitch * HEAD_PITCH) * _head_rest
 	var local := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized().inverse() * upright
 	_skeleton.set_bone_pose_rotation(_b_head, local.get_rotation_quaternion())
+
+
+## During a mantle, keep the weapon attached to the animated right hand
+## while the left arm is free to brace against the obstacle.
+func _place_mantle_weapon() -> void:
+	if _weapon_node == null or _arms.is_empty() or not is_inside_tree():
+		return
+	var to_rig := global_transform.affine_inverse() * _skeleton.global_transform
+	_weapon_local = to_rig * _skeleton.get_bone_global_pose(_arms[0][2]) * _grip_local()
+	_place_weapon()
 
 
 ## Third person: the weapon where _hold_weapon put it, along the look
