@@ -397,3 +397,10 @@ Phase 2 is not complete until:
 - The same run exposed a first-person arm extraction test fixture that Godot rejected before the target method ran. Rebuilt it with valid `PackedInt32Array` bone indices and complete weight arrays, while testing invalid values through structurally valid surfaces (commit `422b9770cfab23886c1c67952f5a6657f6c9ab2e`).
 - No secondary character assets or data were changed. No gameplay, Lobby, boot flow, or original character assets were modified.
 - NOT VERIFIED: no GUT/CI rerun after these fixes; do not mark Stage 2 complete.
+
+
+## CI follow-up — 2026-12-25T20:40:16+03:00
+- Reviewed run 51820940775 (391/402 passed, 11 failed) and committed targeted source/test corrections on the existing branch.
+- Corrected the base ArmoredRig pelvis lookup, non-indexed first-person arm mesh handling, raw weight validation, AnimationPlayer/Skin fixtures, topology test mutation/restore, malformed weapon rejection severity, and head-parent transform refresh.
+- No assets or scenes were modified. No gameplay, Lobby, boot flow, or secondary character assets were touched.
+- The changes are source/test-only and remain NOT VERIFIED pending Godot 4.7.2 GUT and runtime checks. Stage 2 remains open.

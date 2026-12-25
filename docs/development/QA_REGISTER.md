@@ -237,3 +237,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Source animation preflight: run 51819440861 exposed a source/target naming mismatch for the UAL pelvis position track. Fixed in `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`; existing test fixture covers a source-key `pelvis` position track.
 - First-person arm extraction: run 51819440861 showed the fixture itself was invalid for Godot 4.7.2 `ArrayMesh` construction (float bone-index array rejected; truncated weight array rejected before extraction). Corrected fixture to use `PackedInt32Array` and valid array lengths, testing invalid values instead, in `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
 - Status: NOT VERIFIED after fixes. No GUT or CI rerun has been performed.
+
+
+## CI 51820940775 follow-up — 2026-12-25T20:40:16+03:00
+- Exact run result: 391/402 tests passed; 11 tests failed. Import and Layer Check passed.
+- Fixed in source: base ArmoredRig hip-name fallback (Hips/pelvis); refresh chest descendants before head leveling; accept valid non-indexed ArrayMesh triangle surfaces; validate raw skin weights before mesh normalization; report recoverable malformed weapon candidates as warnings.
+- Corrected test fixtures: default AnimationLibrary registration, the two existing Skin helper bones, reversible topology mutation, and direct raw-weight validator coverage.
+- Commits: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6, 4a91951a1d62f612b4d920805a9b561a1211b1f6, 4c287d727d28c23b77d597fe645d5eb6a40abf00, 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
+- NOT VERIFIED: no Godot parser/GUT/import/runtime/visual run after these changes. The far-LOD head orientation and parent-topology checks remain especially important to re-evaluate.

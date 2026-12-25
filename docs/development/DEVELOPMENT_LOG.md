@@ -296,3 +296,12 @@ Do not describe planned work as completed work.
 - Corrected `_source_animation_errors()` to compare source position tracks with the source bone key `pelvis`, not target bone name `Hips`. Commit: `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`.
 - Corrected `test_reduced_mesh.gd` fixtures after CI showed Godot rejected the float bone-index array and truncated weight array before `_arms_only()` ran. Fixtures now use `PackedInt32Array` and complete weight arrays, while testing out-of-range values. Commit: `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
 - No tests, builds, or CI were run after these changes. Both fixes remain NOT VERIFIED.
+
+
+## 2026-12-25T20:40:16+03:00 — CI failure follow-up and regression fixes
+- Reviewed the full job log for run 51820940775: 391/402 tests passed, 11 failed. Import and Layer Check passed.
+- Fixed the base ArmoredRig Hips/pelvis lookup mismatch, refreshed the chest subtree before head-level calculation, made _arms_only() handle missing ARRAY_INDEX on valid non-indexed surfaces, and validated raw skin weights before ArrayMesh normalization.
+- Corrected tests: explicitly register AnimationLibrary; include Skin helper bones head_end/headfront; use unparent_bone_and_rest() and restore original local rests for topology checks; directly test invalid raw weights. Recoverable malformed weapon candidates now produce a warning while remaining rejected transactionally.
+- Source commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6. Test commits: 4a91951a1d62f612b4d920805a9b561a1211b1f6, 4c287d727d28c23b77d597fe645d5eb6a40abf00, 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
+- Source read-back only. No Godot executable is installed in this environment, and the connected GitHub actions do not provide workflow_dispatch; therefore no new test run has been launched. The previous run tested dc6a92c, not the new commits.
+- Remaining: rerun Godot 4.7.2 GUT on this branch, then address any new failures; confirm far-LOD head orientation and parent topology. No source assets, scenes, gameplay, Lobby, or boot files were changed.

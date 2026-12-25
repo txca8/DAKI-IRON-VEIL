@@ -199,3 +199,35 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Commit: `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
 - Status: TEST FIX COMMITTED — NOT VERIFIED. No GUT/CI rerun after the fixture correction.
 - Rollback: revert `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
+
+
+## FIX-CHAR-049 — Base ArmoredRig pelvis-name compatibility
+- CI run 51820940775 showed the shared arm-chain cache rejected the legacy ArmoredRig skeleton, preventing weapon attachment and causing downstream null access in weapon/head tests.
+- Root cause: _cache_bones() looked up only the Meshy target name Hips, while the base ArmoredRig skeleton uses the source-style name pelvis.
+- Fix: cache Hips first and fall back to pelvis; the head-level pass now refreshes the chest subtree before reading the head-parent basis.
+- File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.
+
+## FIX-CHAR-050 — First-person ArrayMesh surface index and weight validation
+- CI run 51820940775 showed an unindexed surface provides no usable ARRAY_INDEX value; assigning Nil directly to PackedInt32Array aborted extraction.
+- Fix: accept an absent index array and generate sequential indices for valid non-indexed triangle surfaces. Added raw weight validation before ArrayMesh normalizes or rejects malformed values, preserving finite [0,1] values and exact per-vertex influence counts.
+- File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.
+
+## FIX-CHAR-051 — Character regression fixture corrections
+- CI run 51820940775 exposed an AnimationPlayer fixture that called get_animation_library before registering the default library, and a synthetic Skin skeleton that omitted its existing helper binds head_end and headfront.
+- Fix: explicitly register an AnimationLibrary and include both helper bones in the synthetic pre-build Skin fixture. Parent-topology tests now use unparent_bone_and_rest(), assert that the mutation occurred, and restore both original parent and local rest.
+- File: tests/unit/test_character_rig.gd. Commits: 4a91951a1d62f612b4d920805a9b561a1211b1f6, 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
+- Status: TEST FIX COMMITTED — NOT VERIFIED. Rollback: revert both test commits.
+
+## FIX-CHAR-052 — Raw influence-weight regression coverage
+- The previous invalid-weight test relied on ArrayMesh preserving an out-of-range value, but ArrayMesh construction can normalize or reject malformed surface input before _arms_only() sees it.
+- Fix: assert the production raw-weight validator directly using a PackedFloat32Array containing an out-of-range influence; keep the ArrayMesh fixture valid so the bind-index test reaches _arms_only().
+- Files: presentation/characters/armored_rig.gd, tests/unit/test_reduced_mesh.gd. Commits: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6, 4c287d727d28c23b77d597fe645d5eb6a40abf00.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert both commits.
+
+## FIX-CHAR-053 — Expected malformed weapon rejection severity
+- CI run 51820940775 recorded the deliberate malformed-weapon replacement test as an unexpected GUT error because the rejection path emitted push_error.
+- Fix: report a rejected malformed candidate with push_warning; the previous valid weapon remains attached and the replacement still returns false.
+- File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.

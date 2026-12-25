@@ -328,3 +328,26 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Scope: this is shared arm IK used by the four core characters; no secondary character assets or data were modified.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No GUT/runtime/visual tests run.
 - Rollback: revert commits `bead524e715b8e26271c8ed615c7129596713ce6` and `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`.
+
+
+## E7V4M2A — Base ArmoredRig weapon attachment rejected
+- Evidence: CI run 51820940775 reported incomplete cached arm chains/rest data, followed by null weapon-node access in the base armored rig tests.
+- Root cause: cached hip lookup assumed Hips; the base skeleton uses pelvis.
+- Fix: add a name fallback and refresh the chest subtree before head-parent basis sampling.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Recheck the four core rigs and the base fallback rig after Godot tests.
+
+## E7V4M2B — First-person arm extraction rejected valid unindexed mesh
+- Evidence: CI run 51820940775 reported Nil-to-PackedInt32Array assignment and a null surface access.
+- Root cause: _arms_only() assumed ARRAY_INDEX was always populated.
+- Fix: handle an absent index array as a non-indexed triangle surface and synthesize sequential indices; validate raw influence weights before mesh construction normalizes them.
+- Status: FIXED IN SOURCE — NOT VERIFIED.
+
+## E7V4M2C — Character test fixtures did not exercise intended validation
+- Evidence: CI run 51820940775 reported a null AnimationLibrary, missing helper bones in a synthetic Skin fixture, and topology mutations that were not asserted as applied.
+- Fix: register the animation library, include head_end and headfront in the test skeleton, and use explicit unparent/restore operations in topology tests.
+- Status: TEST FIX COMMITTED — NOT VERIFIED.
+
+## E7V4M2D — Malformed weapon test reported an expected rejection as an error
+- Evidence: CI run 51820940775 counted the deliberate malformed Support-marker rejection as an unexpected push_error.
+- Fix: change this recoverable invalid-candidate report to push_warning without changing the transactional rejection behavior.
+- Status: FIXED IN SOURCE — NOT VERIFIED.

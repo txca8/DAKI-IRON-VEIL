@@ -206,3 +206,12 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Updated `tools/prepare_ual2_safety_vault.py` to map all accessor references from byte offsets to actual bufferView indices and validate the complete mapping before writing the derivative. Original GLB remains unchanged.
 - Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`; literal GLB chunk-marker correction `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
 - Static structure verified only. The Python script, Godot import, retarget bake, runtime, tests and CI have not been run.
+
+
+## 2026-12-25T20:40:16+03:00 — CI 51820940775 follow-up source and fixture fixes
+- Reviewed the complete Unit Test job log: 391/402 passed, 11 failed. Import and Layer Check passed.
+- Source changes: base rig hip cache falls back from Hips to pelvis; head leveling refreshes the chest subtree before reading the head parent; _arms_only() accepts absent index arrays for valid non-indexed triangle surfaces; raw weight ranges are validated before ArrayMesh normalization; malformed candidate weapon rejection is a warning rather than an engine error.
+- Test changes: register the default AnimationLibrary before adding clips; include existing head_end/headfront helper binds in the synthetic Sentinel Skin skeleton; use unparent_bone_and_rest() with an explicit mutation assertion and restore original local rest; test raw out-of-range weights directly.
+- Source commit e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6. Test commits 4a91951a1d62f612b4d920805a9b561a1211b1f6, 4c287d727d28c23b77d597fe645d5eb6a40abf00, and 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
+- Verification boundary: source read-back only. Godot is not installed in the current execution environment; no local GUT/parser/import/build/export was run. The available GitHub Actions connector does not expose workflow_dispatch; no new run against the new SHA could be launched. Previous CI run tested dc6a92c, not these fixes.
+- Remaining: verify far-LOD head angle, all parent-topology regressions, the four core character setup paths, and weapon grip tests in Godot 4.7.2. No original assets/scenes/gameplay/Lobby/boot files changed.
