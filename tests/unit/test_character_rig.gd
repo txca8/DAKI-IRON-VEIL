@@ -171,6 +171,10 @@ func test_meshy_target_skeleton_allows_unmapped_twist_bone_but_checks_ancestry()
 	var expected_parent_basis := animated_ancestor * skeleton.get_bone_rest(twist_index).basis
 	assert_true(MeshyRig._animated_bone_global_basis(skeleton, twist_index, mapped_global).is_equal_approx(expected_parent_basis),
 			"unmapped helper bone inherits the animated mapped ancestor basis")
+	skeleton.set_bone_rest(twist_index, Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
+	var helper_errors := MeshyRig._target_skeleton_errors(skeleton)
+	assert_true(str(helper_errors).contains("helper bone"), "invalid helper rest transform is rejected")
+	skeleton.set_bone_rest(twist_index, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(20.0)), Vector3(0.0, 0.5, 0.0)))
 	var child := skeleton.find_bone("RightForeArm")
 	var wrong_parent := skeleton.find_bone("RightShoulder")
 	skeleton.set_bone_parent(child, wrong_parent)
