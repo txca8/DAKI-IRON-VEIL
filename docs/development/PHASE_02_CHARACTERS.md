@@ -20,6 +20,7 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 
 ## Open engineering work
 - Validate bone maps and skeleton hierarchy for every character rig.
+- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Existing source/rest guards do not yet prove mapped parent-child topology. See `E91QP26` / `EVT-20261225-134044-01`.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and all-selectable regression coverage are now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
 - Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan. Commit-history review found no retarget-algorithm/cache-key changes in the later 2026-12-24 rig commits, so stale output is not currently proven; cache versioning remains OPEN.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
