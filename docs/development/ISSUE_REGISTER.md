@@ -16,7 +16,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E26TR90 | Remote player body yaw snaps between snapshots | UNKNOWN; registered 2026-12-25T13:55:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135521-01 |
 | E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140137-01 |
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
-| E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-144819-02 |
+| E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
 
 ## Status definitions
 
