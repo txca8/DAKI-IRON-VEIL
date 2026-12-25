@@ -49,6 +49,6 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## QA-CHAR-017 — Retarget cache version invalidation
 - Scope: `MeshyRig.RETARGET_CACHE_VERSION` and AnimationLibrary metadata validation.
-- Expected: current version 2 is accepted; older and missing versions are rejected; the four core `*_anims.res` resources rebuilt by `tools/rig_meshy_fingers.gd` retain version 2 after save/reload.
+- Expected: current version 2 is accepted; older and missing versions are rejected; `rebake=true` bypasses in-memory cache reuse without deleting the old entry; the four core `*_anims.res` resources rebuilt by `tools/rig_meshy_fingers.gd` retain version 2 after save/reload.
 - Status: NOT RUN. Godot 4.7.2 parser, unit tests, bake and resource reload checks unavailable in the current work environment.
 - Evidence: issue E77DJ13, event EVT-20261225-150837-01.
