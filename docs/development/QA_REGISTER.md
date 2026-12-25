@@ -25,3 +25,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
 - A headless/dummy-renderer result cannot establish visual quality or GPU performance.
 - Do not infer cross-platform parity from a single platform.
+
+| QA-CHAR-008 | Retarget cache versioning | Run the new cache metadata regression test; load old/missing/mismatched baked resources; confirm retarget fallback, v2 user-cache save, and subsequent v2 cache reuse | Android, Windows, Linux | NOT VERIFIED — deferred to Phase 11 |
