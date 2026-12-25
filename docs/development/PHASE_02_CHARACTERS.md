@@ -285,3 +285,8 @@ Phase 2 is not complete until:
 - Updated the hold-preview tool and added marker/transaction regression coverage.
 - Issue E8K4M2R; fix FIX-CHAR-037; QA QA-CHAR-033; event EVT-20261225-170607-01; branch `phase-2/weapon-grip-system-integrity`.
 - FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. Natural pose, clipping and animation behavior still require visual validation in Phase 11. Phase 2 remains IN PROGRESS.
+
+
+### Source read-back correction — 2026-12-25T17:07:54+03:00
+- Corrected doubled trailing continuation characters in the weapon marker and arm-chain guards after source read-back; both files were re-fetched. This is not a parser run or visual verification.
+- Event EVT-20261225-170754-01; corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04. Phase 2 remains IN PROGRESS.
