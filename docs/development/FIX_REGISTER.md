@@ -231,3 +231,19 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: report a rejected malformed candidate with push_warning; the previous valid weapon remains attached and the replacement still returns false.
 - File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.
+
+
+## FIX-CHAR-054 — Default animation-library preflight reads live source clips
+- CI run 51823875561 showed the preflight regression did not reliably observe a removed clip, a changed duration, a redirected track path, or a duplicate rotation track through AnimationPlayer's name lookup.
+- Fix: resolve the default AnimationLibrary once and inspect its own has_animation() / get_animation() data, returning a clear error when the default library is absent. This matches the actual UAL source contract and reads the live resource being validated.
+- File: presentation/characters/meshy_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.
+
+## FIX-CHAR-055 — Skeleton topology validation uses named parent edges
+- CI run 51823875561 showed the parent-removal regression checks were not detecting the intended edge mutations.
+- Fix: compare the actual parent bone name against the required mapped parent name in both target and UAL source validators. Regression fixtures now mutate the parent index directly to root, assert the mutation, inspect individual validation messages, and restore the original parent/rest.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.
+
+## FIX-CHAR-056 — Mapped body Skin binds are enumerated from BONE_MAP
+- CI run 51823875561 showed the finger-only Skin regression did not observe the expected missing Hips body bind.
+- Fix: enumerate every source-to-target mapping entry explicitly when validating required body binds; strengthen the regression fixture to prove it contains exactly the finger binds and no Hips bind, then inspect the validator's individual error messages.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.

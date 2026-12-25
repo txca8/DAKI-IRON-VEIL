@@ -351,3 +351,17 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Evidence: CI run 51820940775 counted the deliberate malformed Support-marker rejection as an unexpected push_error.
 - Fix: change this recoverable invalid-candidate report to push_warning without changing the transactional rejection behavior.
 - Status: FIXED IN SOURCE — NOT VERIFIED.
+
+
+## E7V4M2E — Source animation preflight did not inspect the live default library
+- Evidence: CI run 51823875561 showed missing-clip, zero-duration, wrong-node-path and duplicate-rotation regressions were not detected.
+- Root cause: preflight used AnimationPlayer name lookup instead of directly inspecting the default AnimationLibrary resource that owns the clips.
+- Fix: validate the default library's own keys and Animation resources. NOT VERIFIED pending Godot 4.7.2 GUT.
+
+## E7V4M2F — Parent-topology regression mutations were not reliably rejected
+- Evidence: CI run 51823875561 showed target and source parent-edge assertions failing after the test fixture attempted to unparent mapped bones.
+- Fix: compare actual parent names against required mapped parent names; use direct parent-index mutation in regression fixtures and restore the original hierarchy. NOT VERIFIED pending Godot 4.7.2 GUT.
+
+## E7V4M2G — Finger-only Skin regression did not prove body-bind rejection
+- Evidence: CI run 51823875561 showed the missing-Hips assertion failing.
+- Fix: enumerate mapped body bind requirements explicitly from BONE_MAP and assert the fixture contains only the 30 finger binds before validating it. NOT VERIFIED pending Godot 4.7.2 GUT.
