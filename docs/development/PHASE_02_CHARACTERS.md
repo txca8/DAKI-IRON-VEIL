@@ -390,3 +390,10 @@ Phase 2 is not complete until:
 - Unit tests then failed (363/401 passed; 38 failed). The shared core-four setup blocker was an incorrect validator assumption: the first finger phalanx is parented directly to the existing hand bone, not to a nonexistent unnumbered finger bone.
 - Corrected `MeshyRig._finger_skin_errors()` and added a focused pre-build Sentinel Skin/hierarchy regression. Commit: `fa4ac8e0941de685b23d59161f9578726e859a37`.
 - NOT VERIFIED: no test or CI rerun after this source correction; runtime/visual character acceptance remains pending.
+
+
+## CI failure follow-up — 2026-12-25T20:18:01+03:00
+- In addition to the core-four finger-parent validator defect, run 51819440861 exposed a source animation validation defect: source track `pelvis` was compared with target name `Hips`. Corrected source-name comparisons in `MeshyRig._source_animation_errors()` (commit `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`).
+- The same run exposed a first-person arm extraction test fixture that Godot rejected before the target method ran. Rebuilt it with valid `PackedInt32Array` bone indices and complete weight arrays, while testing invalid values through structurally valid surfaces (commit `422b9770cfab23886c1c67952f5a6657f6c9ab2e`).
+- No secondary character assets or data were changed. No gameplay, Lobby, boot flow, or original character assets were modified.
+- NOT VERIFIED: no GUT/CI rerun after these fixes; do not mark Stage 2 complete.

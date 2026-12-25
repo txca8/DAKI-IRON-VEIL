@@ -8,7 +8,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 |---|---|---|---|---|---|
 | 2026-12-25 | Stage 2 integration at `522c05aa912b1ae5893e27b3417fefc2dcfb7a4a` | GitHub Actions run 51813375695: 401 GUT tests, 344 passed and 57 failed. The log records an `ArmoredRig` parse error (`_b_hips` undeclared), duplicate Grip-marker assertions, the UAL pelvis-root assertion, and a malformed SafetyVault GLB import. Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51813375695](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51813375695) |
 | 2026-12-25 | Phase 2 character changes | No tests, builds, exports, CI jobs, or device runs were executed as part of the current work sequence. | Not run | NOT RUN | Explicitly recorded to avoid implying validation |
-| 2026-12-25 | Stage 2 core-four character setup | GitHub Actions run 51819440861: SafetyVault preparation remapped all 211 references; Godot project import action and Layer check succeeded; GUT completed with 363/401 tests passing and 38 failing. Core-four Meshy setup was blocked by the finger Skin validator expecting unnumbered finger-parent bones. Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51819440861](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51819440861) |
+| 2026-12-25 | Stage 2 core-four retargeting and arm extraction regressions | GitHub Actions run 51819440861: SafetyVault preparation, Godot project import action and Layer check passed; GUT completed with 363/401 tests passing and 38 failing. Logs show the core-four finger-parent validator defect, UAL source pelvis naming mismatch, and a first-person arm test fixture rejected by ArrayMesh before the extraction function ran. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51819440861](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51819440861) |
 
 ## Pending validation
 
@@ -231,3 +231,9 @@ Only record checks that were actually executed. Planned checks belong under “P
 - GUT: 401 tests, 363 passed, 38 failed. The core-four setup failures share the first-finger-parent validator defect recorded under E6F1N92.
 - Source fix committed: `fa4ac8e0941de685b23d59161f9578726e859a37`; regression added to `test_character_rig.gd`.
 - Status: NOT VERIFIED after the fix. Do not rerun CI until the user requests it.
+
+
+## QA-CHAR-010 / QA-CHAR-011 follow-up — 2026-12-25T20:18:01+03:00
+- Source animation preflight: run 51819440861 exposed a source/target naming mismatch for the UAL pelvis position track. Fixed in `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`; existing test fixture covers a source-key `pelvis` position track.
+- First-person arm extraction: run 51819440861 showed the fixture itself was invalid for Godot 4.7.2 `ArrayMesh` construction (float bone-index array rejected; truncated weight array rejected before extraction). Corrected fixture to use `PackedInt32Array` and valid array lengths, testing invalid values instead, in `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
+- Status: NOT VERIFIED after fixes. No GUT or CI rerun has been performed.

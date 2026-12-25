@@ -4,6 +4,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 
 | Fix ID | Issue ID | Date | Change | Files | Branch / commit | Verification |
 |---|---|---|---|---|---|---|
+| FIX-CHAR-047 | E91QP26 | 2026-12-25T20:18:01+03:00 | Compare source animation position tracks against the source bone key `pelvis`, not the target bone name `Hips`; preserve source-key validation regression | `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/phase-2-test-failures` — `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58` | FIXED IN SOURCE — NOT VERIFIED; CI run 51819440861 exposed valid source pelvis tracks rejected; no rerun |
+| FIX-CHAR-048 | E4P9N31 | 2026-12-25T20:18:01+03:00 | Correct first-person arm extraction test fixtures: use PackedInt32Array bone indices and complete weight arrays; test invalid weight values without constructing an invalid surface | `tests/unit/test_reduced_mesh.gd` | `fix/phase-2-test-failures` — `422b9770cfab23886c1c67952f5a6657f6c9ab2e` | TEST FIX COMMITTED — NOT VERIFIED; CI run 51819440861 exposed invalid test fixtures; no rerun |
 | FIX-CHAR-046 | E6F1N92 | 2026-12-25T20:14:35+03:00 | Correct the first finger phalanx parent contract: joint 1 attaches to the existing hand bone, not a nonexistent unnumbered finger bone; add a pre-build Skin validation and hierarchy regression for Sentinel | `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/phase-2-test-failures` — `fa4ac8e0941de685b23d59161f9578726e859a37` | FIXED IN SOURCE — NOT VERIFIED; run 51819440861 exposed the validator defect; no rerun after fix |
 | FIX-CHAR-041 | E5A7N2P | 2026-12-25T18:22:06+03:00 | Clamp the first-person support wrist from the weapon Grip marker, not the offset right-wrist target; add a synthetic reach-anchor regression test | `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `phase-2/first-third-person-integration` — `bead524e715b8e26271c8ed615c7129596713ce6`, `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`, `242ea2189002a186c59d8b3c6de2366e12502a71` | FIXED IN SOURCE — NOT VERIFIED; no GUT/runtime/visual checks |
 | FIX-CHAR-039 | E5A7N2K | 2026-12-25T18:18:32+03:00 | Refresh affected Skeleton3D child transforms after spine/collarbone pose changes; remove deprecated full-skeleton refresh and duplicate far-LOD pose work; guard Hips/Spine indices required by modifier IK | `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `phase-2/first-third-person-integration` — `9c19519c5cdd0fc4b39877d9726fd8b77be2db72`, `7b4736586fa278e981123d2369e76b2a7c0b8442`, `fe58b9c1d26d2a5cfb793fad60953e35a0947c83`, `449fc7cbb008a876014c3dce1dffa43b4303625d` | FIXED IN SOURCE — NOT VERIFIED; no GUT/runtime/visual checks |
@@ -179,3 +181,21 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Commit: `fa4ac8e0941de685b23d59161f9578726e859a37`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. The preceding CI run is evidence of the defect, not verification of this fix. No test/build/CI rerun has been performed.
 - Rollback: revert `fa4ac8e0941de685b23d59161f9578726e859a37`; this restores the prior validator and test source without touching character assets.
+
+
+## FIX-CHAR-047 — Source pelvis position track uses source bone naming
+- CI run 51819440861 logged valid UAL clips as having an unexpected position track `pelvis`.
+- Root cause: `_source_animation_errors()` iterates source animation track names (`BONE_MAP.keys()`) but compared the position track to `BONE_MAP["pelvis"]` (`Hips`), which is the target skeleton's bone name.
+- Fix: compare against the source key `"pelvis"` in both key-value validation and pelvis-position counting. The existing preflight regression fixture already contains `Skeleton3D:pelvis`; its assertion message now makes this contract explicit.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commit: `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No test/CI rerun after this correction.
+- Rollback: revert `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`.
+
+## FIX-CHAR-048 — Valid Godot ArrayMesh skin test fixture
+- CI run 51819440861 showed the test fixture failed inside `ArrayMesh.add_surface_from_arrays()` before `ArmoredRig._arms_only()` was reached: Godot reported `Bones array must be a PackedInt32Array`; the short-weight fixture likewise supplied an invalid array shape.
+- Fix: construct valid surfaces with `PackedInt32Array` bone indices and a complete `PackedFloat32Array` weight array. Exercise rejection using an out-of-range bone bind index and an out-of-range weight value while preserving valid array lengths. Remove the unsupported float-bone fixture claim.
+- File: `tests/unit/test_reduced_mesh.gd`.
+- Commit: `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
+- Status: TEST FIX COMMITTED — NOT VERIFIED. No GUT/CI rerun after the fixture correction.
+- Rollback: revert `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
