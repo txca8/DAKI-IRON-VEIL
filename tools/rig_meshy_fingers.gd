@@ -19,35 +19,74 @@ const MIN_HAND := 0.5  ## vertices mostly on the hand place the bones
 
 
 func _init() -> void:
-	var character: String = OS.get_cmdline_user_args()[0]
-	if MeshyRig.MIXAMO.has(character):
-		push_error("rig_meshy_fingers: %s already has native finger bones; use bake_native_character_meshes.gd" % character)
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty():
+		push_error("rig_meshy_fingers: expected one selectable Meshy character argument.")
 		quit(1)
 		return
-	var scene: Node = (load(MeshyRig.scene_path(character)) as PackedScene).instantiate()
-	var mi: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
-	var arrays := mi.mesh.surface_get_arrays(0)
-	var skin: Skin = mi.skin.duplicate()
+	var character: String = args[0]
+	if not CharacterRig.SELECTABLE.has(character) or MeshyRig.MIXAMO.has(character):
+		push_error("rig_meshy_fingers: '%s' is not a Meshy character; use a selectable Meshy character only." % character)
+		quit(1)
+		return
+	var packed := load(MeshyRig.scene_path(character)) as PackedScene
+	if packed == null:
+		push_error("rig_meshy_fingers: could not load source scene for '%s'." % character)
+		quit(1)
+		return
+	var scene: Node = packed.instantiate()
+	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
+	if meshes.size() != 1:
+		push_error("rig_meshy_fingers: expected one MeshInstance3D for '%s', found %d." % [character, meshes.size()])
+		scene.free()
+		quit(1)
+		return
+	var mi := meshes[0] as MeshInstance3D
+	var source_mesh := mi.mesh as ArrayMesh
+	var skin := mi.skin.duplicate() as Skin if mi.skin != null else null
+	if source_mesh == null or source_mesh.get_surface_count() != 1 or skin == null:
+		push_error("rig_meshy_fingers: '%s' requires one ArrayMesh surface and a Skin." % character)
+		scene.free()
+		quit(1)
+		return
+	var arrays := source_mesh.surface_get_arrays(0)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	if verts.is_empty() or bones.size() != verts.size() * 4 or weights.size() != verts.size() * 4:
+		push_error("rig_meshy_fingers: '%s' has empty vertices or unsupported skin influence arrays." % character)
+		scene.free()
+		quit(1)
+		return
+	var hand_binds := {"Right": _bind(skin, "RightHand"), "Left": _bind(skin, "LeftHand")}
+	for side: String in ["Right", "Left"]:
+		if int(hand_binds[side]) < 0:
+			push_error("rig_meshy_fingers: '%s' is missing the %sHand skin bind." % [character, side])
+			scene.free()
+			quit(1)
+			return
 	var added := 0
 	for side: String in ["Right", "Left"]:
-		var hand := _bind(skin, side + "Hand")
+		var hand: int = hand_binds[side]
 		var hand_pose := skin.get_bind_pose(hand)
 		var pts := PackedVector3Array()
 		for i in verts.size():
 			if _weight(bones, weights, i, hand) >= MIN_HAND:
 				pts.append(hand_pose * verts[i])
 		var chains := _chains(pts)  ## name -> [joint0, joint1, joint2, tip], hand space
+		if chains.size() != FINGERS.size() + 1:
+			push_error("rig_meshy_fingers: could not derive all finger chains for '%s' %s hand." % [character, side])
+			scene.free()
+			quit(1)
+			return
 		# Bones: each joint, parented to the previous one (the first to the hand).
 		var segments := []  ## [bind, from, to, fades]
 		for name: String in chains:
-			var c: Array = chains[name]
+			var chain: Array = chains[name]
 			for k in 3:
 				var bind := skin.get_bind_count()
-				skin.add_named_bind("%sHand%s%d" % [side, name, k + 1], Transform3D(Basis(), -(c[k] as Vector3)) * hand_pose)
-				segments.append([bind, c[k], c[k + 1], name != "Thumb" and k == 0])
+				skin.add_named_bind("%sHand%s%d" % [side, name, k + 1], Transform3D(Basis(), -(chain[k] as Vector3)) * hand_pose)
+				segments.append([bind, chain[k], chain[k + 1], name != "Thumb" and k == 0])
 				added += 1
 		var knuckle := 0.0
 		for name: String in FINGERS:
@@ -65,12 +104,12 @@ func _init() -> void:
 			var fade := smoothstep(knuckle - PALM_FADE, knuckle, p.y)
 			var share := {}
 			var total := 0.0
-			for s: Array in segments:
-				var d := maxf(_seg_dist(p, s[1], s[2]), 0.3)
+			for segment: Array in segments:
+				var d := maxf(_seg_dist(p, segment[1], segment[2]), 0.3)
 				var w := 1.0 / pow(d, 4.0)
-				if s[3]:
+				if segment[3]:
 					w *= fade
-				share[s[0]] = share.get(s[0], 0.0) + w
+				share[segment[0]] = share.get(segment[0], 0.0) + w
 				total += w
 			var influences := {}
 			for k in 4:
@@ -83,21 +122,42 @@ func _init() -> void:
 	arrays[Mesh.ARRAY_BONES] = bones
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mi.mesh.surface_get_material(0))
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, source_mesh.surface_get_material(0))
 	im.generate_lods(60.0, 0.0, [])
 	var mesh := im.get_mesh()
 	var err := ResourceSaver.save(mesh, MeshyRig.finger_mesh_path(character))
 	var err2 := ResourceSaver.save(skin, MeshyRig.finger_skin_path(character))
 	print("rig_meshy_fingers %s: %d bones added, mesh %s, skin %s" % [character, added, error_string(err), error_string(err2)])
 	scene.free()
+	if err != OK or err2 != OK:
+		quit(1)
+		return
 	var err3 := _bake_anims(character)
-	quit(0 if err == OK and err2 == OK and err3 == OK else 1)
+	quit(0 if err3 == OK else 1)
 
 
 func _bake_anims(character: String) -> Error:
-	var model: Node3D = (load(MeshyRig.scene_path(character)) as PackedScene).instantiate()
-	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
-	var lib := MeshyRig._retarget_to(character, sk, String(model.get_path_to(sk)), true)
+	var packed := load(MeshyRig.scene_path(character)) as PackedScene
+	if packed == null:
+		push_error("rig_meshy_fingers: could not reload model '%s' for animation baking." % character)
+		return ERR_FILE_NOT_FOUND
+	var model := packed.instantiate()
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		push_error("rig_meshy_fingers: model '%s' has no Skeleton3D." % character)
+		model.free()
+		return ERR_INVALID_DATA
+	var sk := skeletons[0] as Skeleton3D
+	var lib: AnimationLibrary = MeshyRig._retarget_to(character, sk, String(model.get_path_to(sk)), true)
+	if lib == null:
+		push_error("rig_meshy_fingers: retargeting failed for '%s'; animation resource was not saved." % character)
+		model.free()
+		return ERR_INVALID_DATA
+	for clip: String in ArmoredRig.CLIPS:
+		if not lib.has_animation(clip):
+			push_error("rig_meshy_fingers: '%s' is missing required clip '%s'." % [character, clip])
+			model.free()
+			return ERR_INVALID_DATA
 	var err := ResourceSaver.save(lib, MeshyRig.anims_path(character))
 	print("rig_meshy_fingers %s: %d clips baked, %s" % [character, lib.get_animation_list().size(), error_string(err)])
 	model.free()
@@ -106,11 +166,15 @@ func _bake_anims(character: String) -> Error:
 
 ## Finger and thumb chains from the hand's vertices (hand space).
 func _chains(pts: PackedVector3Array) -> Dictionary:
+	if pts.size() < 8:
+		return {}
 	# Past the knuckles: the thumb's tip and the fingers, split at the widest gap in x.
 	var up := []
 	for p in pts:
 		if p.y > KNUCKLE_Y:
 			up.append(p)
+	if up.size() < 8:
+		return {}
 	up.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
 	var gap := 0
 	for i in up.size() - 1:
@@ -126,6 +190,8 @@ func _chains(pts: PackedVector3Array) -> Dictionary:
 	for p: Vector3 in fingers:
 		if p.y > KNUCKLE_Y + 2.0:
 			xs.append(p.x)
+	if xs.size() < 8 or thumb.is_empty():
+		return {}
 	xs.sort()
 	var lo: float = xs[int(xs.size() * 0.02)]
 	var hi: float = xs[int(xs.size() * 0.98)]
@@ -138,6 +204,8 @@ func _chains(pts: PackedVector3Array) -> Dictionary:
 		for p: Vector3 in fingers:
 			if (p.x >= a or band == 0) and (p.x < b or band == 3):
 				member.append(p)
+		if member.is_empty():
+			return {}
 		var top := 0.0
 		for p: Vector3 in member:
 			top = maxf(top, p.y)
@@ -182,7 +250,10 @@ func _slice(pts: Array, y: float) -> Vector3:
 
 func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
 	var ab := b - a
-	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	var length_squared := ab.length_squared()
+	if length_squared < 1e-8:
+		return p.distance_to(a)
+	var t := clampf((p - a).dot(ab) / length_squared, 0.0, 1.0)
 	return p.distance_to(a + ab * t)
 
 
@@ -204,10 +275,14 @@ func _weight(bones: PackedInt32Array, weights: PackedFloat32Array, i: int, bind:
 ## The four largest influences, normalised.
 func _write(bones: PackedInt32Array, weights: PackedFloat32Array, i: int, influences: Dictionary) -> void:
 	var keys := influences.keys()
+	if keys.is_empty():
+		return
 	keys.sort_custom(func(a: int, b: int) -> bool: return influences[a] > influences[b])
 	var total := 0.0
 	for k in mini(4, keys.size()):
 		total += influences[keys[k]]
+	if not is_finite(total) or total <= 1e-8:
+		return
 	for k in 4:
 		bones[i * 4 + k] = keys[k] if k < keys.size() else 0
 		weights[i * 4 + k] = influences[keys[k]] / total if k < keys.size() else 0.0
