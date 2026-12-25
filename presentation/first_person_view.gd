@@ -54,6 +54,8 @@ var _arms_rest := Vector3.ZERO  ## the arms rig's position under the camera at r
 var _bash := 0.0  ## this frame's melee bash amount (_melee_curve)
 var _current_id: StringName = &""
 var _muzzle: Node3D
+var _grip_marker: Node3D
+var _support_marker: Node3D
 var _flash := MeshInstance3D.new()
 var _flash_light := OmniLight3D.new()
 var _eye_height: float = 1.6
@@ -210,7 +212,8 @@ func kick(strength: float = 1.0) -> void:
 
 
 func _show_weapon(id: StringName) -> void:
-	if id == _current_id and _models.has(id) and is_instance_valid(_models[id]):
+	if id == _current_id and _models.has(id) and is_instance_valid(_models[id]) \
+			and is_instance_valid(_muzzle) and is_instance_valid(_grip_marker) and is_instance_valid(_support_marker):
 		return
 	var model: Node3D
 	if _models.has(id) and is_instance_valid(_models[id]):
@@ -230,14 +233,18 @@ func _show_weapon(id: StringName) -> void:
 		_viewmodel.add_child(model)
 		_models[id] = model
 	var muzzle := WeaponModels.find_marker(model, "Muzzle")
-	if muzzle == null:
-		push_error("FirstPersonView: weapon '%s' lost its unique Muzzle marker." % id)
+	var grip := WeaponModels.find_marker(model, "Grip")
+	var support := WeaponModels.find_marker(model, "Support")
+	if muzzle == null or grip == null or support == null:
+		push_error("FirstPersonView: weapon '%s' lost a unique Muzzle/Grip/Support marker." % id)
 		return
-	# Commit the visible/current weapon only after the replacement is complete.
+	# Commit the visible/current weapon only after all marker references are cached.
 	for existing: Node3D in _models.values():
 		existing.visible = existing == model
 	_current_id = id
 	_muzzle = muzzle
+	_grip_marker = grip
+	_support_marker = support
 	if _flash.get_parent() != null:
 		_flash.get_parent().remove_child(_flash)
 	_muzzle.add_child(_flash)
@@ -381,13 +388,10 @@ func update_view(feet: Vector3, eye_height: float, yaw: float, pitch: float, s: 
 				# weapon at the far end of the strike (it outreaches the arms).
 				_arms.position = _arms_rest + Vector3(-0.07, 0.04, -0.15) * maxf(_bash, 0.0)
 				var weapon_node: Node3D = _models[_current_id]
-				if is_instance_valid(weapon_node):
-					var grip_marker := WeaponModels.find_marker(weapon_node, "Grip")
-					var support_marker := WeaponModels.find_marker(weapon_node, "Support")
-					if grip_marker != null and support_marker != null:
-						var to_rig := _arms.global_transform.affine_inverse()
-						_arms.pose_first_person(to_rig * weapon_node.global_transform,
-								to_rig * grip_marker.global_position, to_rig * support_marker.global_position)
+				if is_instance_valid(weapon_node) and is_instance_valid(_grip_marker) and is_instance_valid(_support_marker):
+					var to_rig := _arms.global_transform.affine_inverse()
+					_arms.pose_first_person(to_rig * weapon_node.global_transform,
+							to_rig * _grip_marker.global_position, to_rig * _support_marker.global_position)
 
 
 ## Death cam (PLAN §2.6): from where we died, looking at the killer.
