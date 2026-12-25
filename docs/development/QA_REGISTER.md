@@ -138,3 +138,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: test_meshy_finger_curl_axis_uses_parent_rest_frame; existing test_meshy_fingers and test_meshy_finger_curl_is_idempotent_across_view_change.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual validation remains deferred to Phase 11.
 - Evidence: E6T3P9Q; FIX-CHAR-035; EVT-20261225-165221-01; branch phase-2/full-rest-frame-retargeting.
+
+
+## QA-CHAR-032 — Finger-chain parent-frame snapshot stability
+- Scope: MeshyRig._curl(), _finger_parent_rest_frames(), _axis_in_rest_frame(), and all 30 procedural finger/thumb joints on Sentinel, Vanguard, Operative and Spacer.
+- Expected: all parent rest bases are captured before any curl mutation; proximal joint changes cannot alter distal joint curl axes during the same pass; results are independent of finger iteration order; existing hand-curl idempotence and first-/third-person support behavior remain intact.
+- Regression: test_meshy_finger_curl_parent_frames_are_stable_during_mutation, alongside QA-CHAR-031 coverage.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual validation remains deferred to Phase 11.
+- Evidence: E6T3P9Q; FIX-CHAR-036; EVT-20261225-165829-01; branch phase-2/finger-chain-rest-frame-stability.
