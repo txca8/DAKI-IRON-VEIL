@@ -473,6 +473,8 @@ func _cache_bones() -> void:
 	_weapon_arm_setup_ready = false
 	var sk := _skeleton
 	_b_hips = sk.find_bone("Hips")
+	if _b_hips < 0:
+		_b_hips = sk.find_bone("pelvis")
 	_b_chest = sk.find_bone(_chest_bone())
 	_b_chest_parent = sk.get_bone_parent(_b_chest)
 	_b_spine = PackedInt32Array([_b_chest])
@@ -907,6 +909,8 @@ func _level_head() -> void:
 	# The skeleton faces +Z (the model is turned to face -Z by PI + _twist), so
 	# right in the aim frame is LEFT turned by -_twist.
 	var upright := Basis(Vector3.UP, -_twist) * Basis(Vector3.LEFT, _look_pitch * HEAD_PITCH) * _head_rest
+	if _b_chest >= 0:
+		_skeleton.force_update_bone_child_transform(_b_chest)
 	var local := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized().inverse() * upright
 	_skeleton.set_bone_pose_rotation(_b_head, local.get_rotation_quaternion())
 
@@ -1077,7 +1081,7 @@ func hold_model(w: Node3D) -> bool:
 		return false
 	var marker_errors := WeaponModels.marker_errors(w)
 	if not marker_errors.is_empty():
-		push_error("ArmoredRig: refusing malformed weapon model: %s" % "; ".join(marker_errors))
+		push_warning("ArmoredRig: refusing malformed weapon model: %s" % "; ".join(marker_errors))
 		return false
 	var muzzle_marker := WeaponModels.find_marker(w, "Muzzle")
 	var grip_marker := WeaponModels.find_marker(w, "Grip")
@@ -1482,6 +1486,8 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 				bones.append(int(value))
 		else:
 			return ArrayMesh.new()
+		if not _valid_arm_weights(raw_weights, verts.size(), 8 if (mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0 else 4):
+			return ArrayMesh.new()
 		var weights := PackedFloat32Array()
 		if raw_weights is PackedFloat32Array:
 			weights = raw_weights
@@ -1498,7 +1504,12 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 		for i in bones.size():
 			if bones[i] < 0 or bones[i] >= kept_bind.size() or not is_finite(weights[i]) or weights[i] < 0.0 or weights[i] > 1.0:
 				return ArrayMesh.new()
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var raw_indices: Variant = arrays[Mesh.ARRAY_INDEX]
+		var indices := PackedInt32Array()
+		if raw_indices is PackedInt32Array:
+			indices = raw_indices
+		elif raw_indices != null:
+			return ArrayMesh.new()
 		if indices.is_empty():
 			if verts.size() % 3 != 0:
 				return ArrayMesh.new()
@@ -1549,6 +1560,28 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 				mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
 	return out
+
+
+## Validate raw skin weights before ArrayMesh normalizes or rejects malformed input.
+static func _valid_arm_weights(raw_weights: Variant, vertex_count: int, influences_per_vertex: int) -> bool:
+	if vertex_count <= 0 or influences_per_vertex not in [4, 8]:
+		return false
+	var expected_size := vertex_count * influences_per_vertex
+	if raw_weights is PackedFloat32Array:
+		if raw_weights.size() != expected_size:
+			return false
+		for weight: float in raw_weights:
+			if not is_finite(weight) or weight < 0.0 or weight > 1.0:
+				return false
+		return true
+	if raw_weights is PackedFloat64Array:
+		if raw_weights.size() != expected_size:
+			return false
+		for weight: float in raw_weights:
+			if not is_finite(weight) or weight < 0.0 or weight > 1.0:
+				return false
+		return true
+	return false
 
 
 ## Whether bind-space point `v` is in the top FP_SHOULDER_CUT of one of the
