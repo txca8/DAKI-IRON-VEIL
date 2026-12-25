@@ -53,3 +53,12 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - [Fix Register](FIX_REGISTER.md)
 - [QA Register](QA_REGISTER.md)
 - [Issue template](templates/ISSUE_TEMPLATE.md)
+| E26TR90 | Remote player body yaw snaps between snapshots | UNKNOWN; registered 2026-12-25T13:55:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135521-01 |
+
+## E26TR90 — Remote body-facing interpolation
+- Severity: MEDIUM (visible multiplayer presentation discontinuity; simulation and snapshot serialization already carry `body_yaw`).
+- Evidence: `net/remote_interpolator.gd` interpolated `position`, `yaw`, and `pitch` but not `body_yaw`; `NetEntity.to_render_state()` and `PlayerVisual.update_from()` use `body_yaw` for the rendered body orientation.
+- Fix: shortest-angle interpolation of `body_yaw` alongside view `yaw`; regression tests cover midpoint and +/- PI wrap.
+- Acceptance: `tests/unit/test_remote_interpolator.gd` passes; verify remote players turn smoothly in a real multiplayer session.
+- Rollback: revert commits `29efe1320cad6c339a204ba32452ae46e17caf82` and `4de4dbcba1180782bdd3530740dae840b32192a2`.
+- Status: FIXED IN SOURCE — NOT VERIFIED; no tests/build/CI/runtime visual checks run.
