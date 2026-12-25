@@ -18,6 +18,7 @@ func _initialize() -> void:
 	print("Mode: READ ONLY — no resources are saved or modified.")
 	print("Engine target: Godot 4.7.2")
 	_inspect_animation_source()
+	_inspect_mantle_source()
 	for character: String in CORE_CHARACTERS:
 		_inspect_character(character)
 	print("\n=== RESULT: %s ===\n" % ("FAIL" if _failed else "PASS"))
@@ -67,6 +68,45 @@ func _inspect_animation_source() -> void:
 		print("Source mapped bones/rest segments: PASS")
 	for clip: String in ArmoredRig.CLIPS:
 		_inspect_source_clip(player, skeleton, expected_path, clip)
+	model.free()
+
+
+func _inspect_mantle_source() -> void:
+	print("\n[MANTLE SOURCE] %s" % MeshyRig.MANTLE_SOURCE)
+	var packed := load(MeshyRig.MANTLE_SOURCE) as PackedScene
+	if packed == null:
+		_fail("Could not load the CC0 SafetyVault source PackedScene.")
+		return
+	var model := packed.instantiate()
+	if model == null:
+		_fail("Could not instantiate the CC0 SafetyVault source.")
+		return
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if players.size() != 1 or skeletons.size() != 1:
+		_fail("Mantle source expected exactly one AnimationPlayer and Skeleton3D; found %d and %d." % [
+				players.size(), skeletons.size()])
+		model.free()
+		return
+	var player := players[0] as AnimationPlayer
+	var skeleton := skeletons[0] as Skeleton3D
+	var root := player.get_node_or_null(player.root_node)
+	if root == null:
+		_fail("Mantle source root_node '%s' does not resolve." % player.root_node)
+		model.free()
+		return
+	var expected_path := String(root.get_path_to(skeleton))
+	var skeleton_errors := MeshyRig._source_skeleton_errors(skeleton)
+	if not skeleton_errors.is_empty():
+		_fail("Mantle source skeleton: %s" % "; ".join(skeleton_errors))
+	else:
+		print("Mantle source mapped skeleton/rest segments: PASS")
+	var clip_errors := MeshyRig._source_animation_errors(player, expected_path, [MeshyRig.MANTLE_SOURCE_CLIP])
+	if not clip_errors.is_empty():
+		_fail("Mantle source clip: %s" % "; ".join(clip_errors))
+	else:
+		print("Mantle source clip track paths and key integrity: PASS")
+		_inspect_source_clip(player, skeleton, expected_path, MeshyRig.MANTLE_SOURCE_CLIP)
 	model.free()
 
 
@@ -164,7 +204,7 @@ func _inspect_character(character: String) -> void:
 	else:
 		var baked := load(baked_path) as AnimationLibrary
 		var skeleton_path := String(model.get_path_to(skeleton))
-		var baked_errors := MeshyRig._animation_library_errors(baked, skeleton_path)
+		var baked_errors := MeshyRig._animation_library_errors(baked, skeleton_path, true)
 		if baked_errors.is_empty():
 			print("Baked AnimationLibrary: %s | version=%d | skeleton_path=%s | PASS" % [
 					baked_path, int(baked.get_meta("retarget_version")), skeleton_path])
