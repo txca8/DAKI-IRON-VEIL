@@ -186,3 +186,7 @@ Do not describe planned work as completed work.
 ## 2026-12-25T17:12:37+03:00 — Empty-hand state reset
 - Clearing the weapon now resets its ID and switch/hold-ready state in addition to the node and cached Muzzle marker. Added a regression assertion to the transactional replacement test.
 - Event EVT-20261225-171237-01; commits 5ab5ecbc952b2db9a5210aea76351c3ed34663e7 and 79d8773af0f64752382a5bb7240a40a640972690. Tests not run.
+
+
+## 2026-12-25T17:13:21+03:00 — Regression wording precision
+- Corrected the all-weapon support-marker test message to describe its actual measured property (weapon-root Support-to-Grip offset), not arm reach. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run.
