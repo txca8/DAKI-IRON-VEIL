@@ -521,8 +521,8 @@ func _apply_emission() -> void:
 ## anims_path (`rebake` ignores that file).
 ## Return an in-memory retarget cache only when it still matches this rig's
 ## skeleton path and passes the same structural checks as disk caches.
-static func _take_cached_library(c: String, skel_path: String) -> AnimationLibrary:
-	if not _libraries.has(c):
+static func _take_cached_library(c: String, skel_path: String, rebake := false) -> AnimationLibrary:
+	if rebake or not _libraries.has(c):
 		return null
 	var cached := _libraries[c] as AnimationLibrary
 	var errors := _animation_library_errors(cached, skel_path)
@@ -540,7 +540,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	if not target_errors.is_empty():
 		push_error("MeshyRig: invalid target skeleton for '%s': %s" % [c, "; ".join(target_errors)])
 		return null
-	var memory_cached := _take_cached_library(c, skel_path)
+	var memory_cached := _take_cached_library(c, skel_path, rebake)
 	if memory_cached != null:
 		return memory_cached
 	# Baked on this device once: the new characters ship without clips.
