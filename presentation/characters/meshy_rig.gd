@@ -203,26 +203,38 @@ static func _load_retarget_manifest(library: AnimationLibrary, manifest_path: St
 	if load_error != OK:
 		errors.append("retarget manifest '%s' could not be loaded: %s" % [manifest_path, error_string(load_error)])
 		return errors
-	var version: Variant = config.get_value("retarget", "version", null)
-	var source: Variant = config.get_value("retarget", "source", null)
-	var skeleton_path: Variant = config.get_value("retarget", "skeleton_path", null)
-	var grip: Variant = config.get_value("retarget", "grip", null)
-	if typeof(version) != TYPE_INT:
-		errors.append("manifest has no valid retarget version")
+	if not config.has_section_key("retarget", "version"):
+		errors.append("manifest has no retarget version")
 	else:
-		library.set_meta("retarget_version", version)
-	if typeof(source) != TYPE_STRING:
-		errors.append("manifest has no valid retarget source")
+		var version: Variant = config.get_value("retarget", "version", -1)
+		if typeof(version) != TYPE_INT:
+			errors.append("manifest has an invalid retarget version")
+		else:
+			library.set_meta("retarget_version", version)
+	if not config.has_section_key("retarget", "source"):
+		errors.append("manifest has no retarget source")
 	else:
-		library.set_meta("retarget_source", source)
-	if typeof(skeleton_path) != TYPE_STRING:
-		errors.append("manifest has no valid target skeleton path")
+		var source: Variant = config.get_value("retarget", "source", "")
+		if typeof(source) != TYPE_STRING or String(source).is_empty():
+			errors.append("manifest has an invalid retarget source")
+		else:
+			library.set_meta("retarget_source", source)
+	if not config.has_section_key("retarget", "skeleton_path"):
+		errors.append("manifest has no target skeleton path")
 	else:
-		library.set_meta("skeleton_path", skeleton_path)
-	if typeof(grip) != TYPE_TRANSFORM3D:
-		errors.append("manifest has no valid weapon grip transform")
+		var skeleton_path: Variant = config.get_value("retarget", "skeleton_path", "")
+		if typeof(skeleton_path) != TYPE_STRING or String(skeleton_path).is_empty():
+			errors.append("manifest has an invalid target skeleton path")
+		else:
+			library.set_meta("skeleton_path", skeleton_path)
+	if not config.has_section_key("retarget", "grip"):
+		errors.append("manifest has no weapon grip transform")
 	else:
-		library.set_meta("grip", grip)
+		var grip: Variant = config.get_value("retarget", "grip", Transform3D.IDENTITY)
+		if typeof(grip) != TYPE_TRANSFORM3D:
+			errors.append("manifest has an invalid weapon grip transform")
+		else:
+			library.set_meta("grip", grip)
 	return errors
 
 
