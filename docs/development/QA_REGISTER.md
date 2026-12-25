@@ -8,6 +8,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 |---|---|---|---|---|---|
 | 2026-12-25 | Stage 2 integration at `522c05aa912b1ae5893e27b3417fefc2dcfb7a4a` | GitHub Actions run 51813375695: 401 GUT tests, 344 passed and 57 failed. The log records an `ArmoredRig` parse error (`_b_hips` undeclared), duplicate Grip-marker assertions, the UAL pelvis-root assertion, and a malformed SafetyVault GLB import. Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51813375695](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51813375695) |
 | 2026-12-25 | Phase 2 character changes | No tests, builds, exports, CI jobs, or device runs were executed as part of the current work sequence. | Not run | NOT RUN | Explicitly recorded to avoid implying validation |
+| 2026-12-25 | Stage 2 core-four character setup | GitHub Actions run 51819440861: SafetyVault preparation remapped all 211 references; Godot project import action and Layer check succeeded; GUT completed with 363/401 tests passing and 38 failing. Core-four Meshy setup was blocked by the finger Skin validator expecting unnumbered finger-parent bones. Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51819440861](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51819440861) |
 
 ## Pending validation
 
@@ -223,3 +224,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`, `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Static source structure is verified; the Python generator has not been executed and Godot 4.7.2 has not imported the derivative.
 - Acceptance: execute `python3 tools/prepare_ual2_safety_vault.py`; verify generated output and source hash preservation; import in Godot 4.7.2; inspect SafetyVault AnimationPlayer/Skeleton3D and clip; then verify core-four retarget/bake/save/reload and Mantle playback. Do not infer test/build success from generator success.
+
+
+## QA-CHAR-009 follow-up — 2026-12-25T20:14:35+03:00
+- Run 51819440861 confirmed the SafetyVault derivative preparation, Godot project import action, and Layer check all completed successfully.
+- GUT: 401 tests, 363 passed, 38 failed. The core-four setup failures share the first-finger-parent validator defect recorded under E6F1N92.
+- Source fix committed: `fa4ac8e0941de685b23d59161f9578726e859a37`; regression added to `test_character_rig.gd`.
+- Status: NOT VERIFIED after the fix. Do not rerun CI until the user requests it.

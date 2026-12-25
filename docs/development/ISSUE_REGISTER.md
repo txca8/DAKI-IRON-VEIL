@@ -17,7 +17,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E26TR90 | Remote player body yaw snaps between snapshots | UNKNOWN; registered 2026-12-25T13:55:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135521-01 |
 | E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140137-01 |
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
-| E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
+| E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | IN PROGRESS — REOPENED BY CI | EVT-20261225-201435-01 |
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 | E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
 | E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |

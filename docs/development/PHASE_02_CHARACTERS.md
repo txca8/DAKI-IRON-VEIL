@@ -383,3 +383,10 @@ Phase 2 is not complete until:
 - Updated the preparation script to remap all references and reject missing/ambiguous mappings or invalid view ranges before producing the derivative. The original GLB remains unchanged.
 - Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`, `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
 - NOT VERIFIED: the script has not been executed; Godot import, retarget bake/save/reload, Mantle runtime/visual acceptance, GUT, build and CI remain pending.
+
+
+## CI failure follow-up — 2026-12-25T20:14:35+03:00
+- Run 51819440861 successfully prepared the SafetyVault derivative (211 references remapped), completed the Godot project import action, and passed the simulation/presentation Layer check.
+- Unit tests then failed (363/401 passed; 38 failed). The shared core-four setup blocker was an incorrect validator assumption: the first finger phalanx is parented directly to the existing hand bone, not to a nonexistent unnumbered finger bone.
+- Corrected `MeshyRig._finger_skin_errors()` and added a focused pre-build Sentinel Skin/hierarchy regression. Commit: `fa4ac8e0941de685b23d59161f9578726e859a37`.
+- NOT VERIFIED: no test or CI rerun after this source correction; runtime/visual character acceptance remains pending.
