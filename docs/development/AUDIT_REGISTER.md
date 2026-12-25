@@ -70,3 +70,12 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 ### EVT-20261225-161833-01 — First-person mantle finger pose
 - Follow-up: first-person mantle now restores the original finger rest poses while the vault clip is active, then reapplies the right-hand grip and left-hand support curls when IK resumes. Added assertions for open fingers during the mantle and restored curls after exit.
 - Follow-up commits: source `4c815c0d79e135373cb03eb816e5f33382f47fda`; test `3994a7ca0d1b74f020f3f91d18ae290b72658f1d`. Event EVT-20261225-161833-01. Status remains FIXED IN SOURCE — NOT VERIFIED; no Godot execution was performed.
+
+
+## 2026-12-25T16:23:16+03:00 — Dead remote character modifier lifecycle
+- Static call-path review traced `PlayerVisual.update_from()` dead-state handling to `_set_detail(false, 0)`, and `PlayerVisual._set_detail()` forwards changed detail to `rig.set_detail()`.
+- `ArmoredRig.set_detail()` previously kept `HoldWeapon.active` true for every detail value. The official Godot 4.7 `SkeletonModifier3D` reference states that an active modifier processes, so the dead/hidden rig still retained the modifier's processing eligibility.
+- Changed activation to `anim_every > 0`. This preserves the modifier for near, far and off-screen animation rates; only the zero-rate paused/dead state disables it. Existing detail restoration on respawn re-enables it.
+- Added regression source for zero-rate disable and far/near re-enable. This is a source-level lifecycle fix, not a measured performance result.
+- Issue E5R8N2L; FIX-CHAR-030; QA-CHAR-026; event EVT-20261225-162316-01. Source e8173a2db1da8dacce2d64fb82181b1fa22065ba; test 352aefe2805f162f39fca8838a5728ee76caa5e6; branch `phase-2/dead-character-modifier-idle`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT, runtime, frame-time, memory, build, or CI validation was run.
