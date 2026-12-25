@@ -305,3 +305,8 @@ Phase 2 is not complete until:
 ### Cached weapon marker references — 2026-12-25T17:11:22+03:00
 - Cached Muzzle/Grip/Support references at weapon attach/switch time, removing recursive marker lookup from per-frame IK and muzzle query paths. This follows Godot 4.7 Node.find_children() guidance; no performance measurements or runtime checks were performed.
 - Event EVT-20261225-171122-01; commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. Phase 2 remains IN PROGRESS.
+
+
+### Empty-hand state reset — 2026-12-25T17:12:37+03:00
+- The null-model path now clears the held weapon ID and transition state, allowing the same weapon ID to be selected again after empty hands. Added source regression; not run.
+- Event EVT-20261225-171237-01; commits 5ab5ecbc952b2db9a5210aea76351c3ed34663e7 and 79d8773af0f64752382a5bb7240a40a640972690.
