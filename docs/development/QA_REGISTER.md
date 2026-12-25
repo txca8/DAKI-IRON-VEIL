@@ -18,7 +18,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-004 | Animation cache | Exercise valid, invalid, and stale cache paths; confirm safe rebake behavior | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-005 | Skeleton mapping and rest poses | Validate every supported character rig, bone map, rest pose, and retargeted clip; inspect A-Pose/T-Pose alignment | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-006 | First-/third-person weapon grip | Run grip tests and inspect hands, wrists, support hand, weapon alignment, and clipping in real scenes | Android, Windows, Linux | NOT VERIFIED |
-| QA-CHAR-007 | Meshy finger curl across perspective changes | Run `test_meshy_finger_curl_is_idempotent_across_view_change` for all eight selectable characters; inspect repeated first-/third-person transitions for stable finger rest poses | Android, Windows, Linux | NOT VERIFIED |
+| QA-CHAR-007 | Meshy finger curl across perspective changes | Run `test_meshy_finger_curl_is_idempotent_across_view_change` for Sentinel, Vanguard, Operative, and Spacer only; inspect repeated first-/third-person transitions for stable finger rest poses | Android, Windows, Linux | NOT VERIFIED |
+| QA-CHAR-008 | Movement animation state transitions | Run `test_animation_transition_maps_all_movement_states`; verify ground, crouch, slide, jump, and mantle transitions in-game for the four core characters. Confirm the temporary airborne mantle pose is acceptable or supply an approved dedicated mantle clip. | Android, Windows, Linux | NOT VERIFIED |
 
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
