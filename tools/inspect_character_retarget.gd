@@ -55,6 +55,11 @@ func _inspect_animation_source() -> void:
 	print("AnimationPlayer.root_node: %s" % player.root_node)
 	print("Expected skeleton track node path: %s" % expected_path)
 	print("Source skeleton bones: %d" % skeleton.get_bone_count())
+	var source_animation_errors := MeshyRig._source_animation_errors(player, expected_path)
+	if source_animation_errors.is_empty():
+		print("Required source clip tracks, keys, and target paths: PASS")
+	else:
+		_fail("UAL source animation validation: %s" % "; ".join(source_animation_errors))
 	var skeleton_errors := MeshyRig._source_skeleton_errors(skeleton)
 	if not skeleton_errors.is_empty():
 		_fail("UAL source skeleton validation: %s" % "; ".join(skeleton_errors))
