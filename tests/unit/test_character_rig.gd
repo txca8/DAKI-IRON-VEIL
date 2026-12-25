@@ -289,6 +289,7 @@ func test_first_person_support_reach_uses_weapon_grip_anchor() -> void:
 				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
 	rig._b_hips = hips
 	rig._b_spine = PackedInt32Array([spine])
+	skeleton.force_update_bone_child_transform(hips)
 	rig._weapon_arm_setup_ready = rig._validate_weapon_arm_setup()
 	assert_true(rig._weapon_arm_setup_valid(), "synthetic arm chains pass validation")
 	var handle := Vector3.ZERO
