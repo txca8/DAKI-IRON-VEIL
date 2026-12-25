@@ -212,3 +212,14 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Rollback: revert the source/test commits on `phase-2/character-initialization-recovery`; no assets were changed.
 - Tracking: FIX-CHAR-033; QA-CHAR-029; event EVT-20261225-164103-01.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Godot parser/GUT/import/runtime/visual validation has not been run and remains deferred to Phase 11.
+
+## E2R8V6M — Core-character retarget loses full rest-frame roll
+- Severity: HIGH (the same direction-only correction is used by the main UAL retargeter and the separate Mantle retargeter; it leaves axial roll unresolved and propagates the lower-arm correction to the hand).
+- Evidence: _retarget_to() and _retarget_external_clip() built fix with Quaternion(target_child_direction, source_child_direction). This aligns one vector only and cannot align the full three-axis bone rest frame. For bones without a CHAIN child, including hand_r, the primary path copied the parent's correction. _grip_local() consumes the resulting hand correction, so a hand-frame roll mismatch can propagate directly into weapon placement.
+- Root cause: rest-frame correction was underconstrained to a single child direction and was duplicated in two retargeting paths.
+- Fix: both paths now use one shared full-frame correction, source_rest_basis * target_rest_basis.inverse(), after orthonormalization. Each mapped bone, including both hands and leaf bones, receives its own correction. The retarget cache version and user cache filename were advanced from v2 to v3 so old baked/user caches cannot silently reuse the direction-only result.
+- Regression: test_meshy_rest_frame_correction_preserves_bone_roll demonstrates that equal child directions with different axial roll defeat direction-only correction and are resolved by full-frame correction.
+- Scope: Sentinel, Vanguard, Operative, Spacer; shared UAL clips and the separate SafetyVault/Mantle retarget path. No secondary character internals or source assets changed.
+- Rollback: revert retarget source commit 34f7f57e2700da92753bfe9eab515e9fc8a8c62d and regression commit 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99 on phase-2/full-rest-frame-retargeting; retain existing v2 cache/resource files unchanged.
+- Tracking: FIX-CHAR-034; QA-CHAR-030; event EVT-20261225-164844-01.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/retarget bake/runtime/visual checks were run. Existing baked *_anims.res resources remain unchanged and must be regenerated during the planned bake/validation stage.
