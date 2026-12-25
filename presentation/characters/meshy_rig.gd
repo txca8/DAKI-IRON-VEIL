@@ -44,6 +44,15 @@ const CHAIN := {
 	"thigh_l": "calf_l", "calf_l": "foot_l", "foot_l": "ball_l",
 	"thigh_r": "calf_r", "calf_r": "foot_r", "foot_r": "ball_r",
 }
+## Direct parent relationships observed in the four supplied core-character GLBs.
+## Kept separate from CHAIN because the clavicles branch directly from the chest.
+const PARENT := {
+	"spine_01": "pelvis", "spine_02": "spine_01", "spine_03": "spine_02", "neck_01": "spine_03", "Head": "neck_01",
+	"clavicle_l": "spine_03", "upperarm_l": "clavicle_l", "lowerarm_l": "upperarm_l", "hand_l": "lowerarm_l",
+	"clavicle_r": "spine_03", "upperarm_r": "clavicle_r", "lowerarm_r": "upperarm_r", "hand_r": "lowerarm_r",
+	"thigh_l": "pelvis", "calf_l": "thigh_l", "foot_l": "calf_l", "ball_l": "foot_l",
+	"thigh_r": "pelvis", "calf_r": "thigh_r", "foot_r": "calf_r", "ball_r": "foot_r",
+}
 const MESHY_UPPER := ["Spine01", "Spine", "neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 		"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 const SAMPLE_FPS := 30.0
@@ -201,15 +210,51 @@ func setup(color: Color) -> void:
 	if MIXAMO.has(character):
 		_setup_mixamo()
 		return
-	_model = (load(rig_scene_path(character)) as PackedScene).instantiate()
+	var rig_scene := load(rig_scene_path(character)) as PackedScene
+	if rig_scene == null:
+		push_error("MeshyRig: missing or invalid rig scene '%s'." % rig_scene_path(character))
+		return
+	_model = rig_scene.instantiate()
+	if _model == null:
+		push_error("MeshyRig: could not instantiate rig scene for '%s'." % character)
+		return
+	var skeletons := _model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.size() != 1:
+		push_error("MeshyRig: expected one Skeleton3D for '%s', found %d." % [character, skeletons.size()])
+		_model.free()
+		_model = null
+		return
+	_skeleton = skeletons[0] as Skeleton3D
+	var skin := load(finger_skin_path(character)) as Skin
+	var finger_errors := _finger_skin_errors(_skeleton, skin)
+	if not finger_errors.is_empty():
+		push_error("MeshyRig: invalid finger skin for '%s': %s" % [character, "; ".join(finger_errors)])
+		_model.free()
+		_model = null
+		_skeleton = null
+		return
+	if not _add_finger_bones(_skeleton, skin):
+		push_error("MeshyRig: failed to add finger bones for '%s' after skin validation." % character)
+		_model.free()
+		_model = null
+		_skeleton = null
+		return
+	var meshes := _model.find_children("*", "MeshInstance3D", true, false)
+	if meshes.size() != 1:
+		push_error("MeshyRig: expected one skinned MeshInstance3D for '%s', found %d." % [character, meshes.size()])
+		_model.free()
+		_model = null
+		_skeleton = null
+		return
 	_model.rotation.y = PI  # faces +Z; Godot forward is -Z
 	add_child(_model)
-	_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
-	var skin: Skin = load(finger_skin_path(character))
-	_add_finger_bones(_skeleton, skin)
 	_curl_hands()
-	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		mi.mesh = load(tier_mesh_path(character, tier))
+	for mi: MeshInstance3D in meshes:
+		var tier_mesh := load(tier_mesh_path(character, tier)) as Mesh
+		if tier_mesh == null:
+			push_error("MeshyRig: missing tier mesh '%s'." % tier_mesh_path(character, tier))
+			continue
+		mi.mesh = tier_mesh
 		mi.skin = skin
 		_mat = make_tier_material(character, tier, color)
 		if _mat == null:
@@ -329,7 +374,59 @@ func make_first_person() -> bool:
 ## Adds the skin's binds that `sk` lacks as bones: "<Side>Hand<Finger><n>",
 ## parented to joint n-1 (the first to the hand). Rests come from the bind
 ## poses: parent bind × child bind⁻¹.
-static func _add_finger_bones(sk: Skeleton3D, skin: Skin) -> void:
+static func _finger_skin_errors(sk: Skeleton3D, skin: Skin) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if sk == null:
+		errors.append("target Skeleton3D is null")
+		return errors
+	if skin == null:
+		errors.append("finger Skin resource is null or could not be loaded")
+		return errors
+	var bind_indices := {}
+	for bind_index in skin.get_bind_count():
+		var bind_name := String(skin.get_bind_name(bind_index))
+		if bind_name.is_empty():
+			errors.append("skin bind %d has an empty name" % bind_index)
+			continue
+		if bind_indices.has(bind_name):
+			errors.append("duplicate skin bind '%s'" % bind_name)
+			continue
+		bind_indices[bind_name] = bind_index
+		var bind_pose := skin.get_bind_pose(bind_index)
+		if not bind_pose.origin.is_finite() or not bind_pose.basis.is_finite() \
+				or absf(bind_pose.basis.determinant()) < 1e-8:
+			errors.append("skin bind '%s' has a non-finite or singular pose" % bind_name)
+	var expected_fingers := {}
+	for side: String in ["Right", "Left"]:
+		var hand_name := "%sHand" % side
+		if sk.find_bone(hand_name) < 0:
+			errors.append("target skeleton is missing hand bone '%s'" % hand_name)
+		for finger: String in GRIP_CURL:
+			for joint in 3:
+				var name := "%sHand%s%d" % [side, finger, joint + 1]
+				expected_fingers[name] = true
+				if not bind_indices.has(name):
+					errors.append("missing finger skin bind '%s'" % name)
+					continue
+				var parent := "%sHand%s" % [side, finger] if joint == 0 else "%sHand%s%d" % [side, finger, joint]
+				if joint == 0:
+					if sk.find_bone(parent) < 0:
+						errors.append("finger bind '%s' has no target parent '%s'" % [name, parent])
+				elif not bind_indices.has(parent):
+					errors.append("finger bind '%s' is missing parent bind '%s'" % [name, parent])
+				elif int(bind_indices[parent]) >= int(bind_indices[name]):
+					errors.append("finger parent bind '%s' must precede '%s'" % [parent, name])
+	for bind_name: String in bind_indices:
+		if sk.find_bone(bind_name) < 0 and not expected_fingers.has(bind_name):
+			errors.append("unexpected non-finger skin bind '%s'" % bind_name)
+	return errors
+
+
+static func _add_finger_bones(sk: Skeleton3D, skin: Skin) -> bool:
+	var errors := _finger_skin_errors(sk, skin)
+	if not errors.is_empty():
+		push_error("MeshyRig: refusing to add invalid finger bones: %s" % "; ".join(errors))
+		return false
 	var poses := {}
 	for b in skin.get_bind_count():
 		poses[String(skin.get_bind_name(b))] = skin.get_bind_pose(b)
@@ -339,10 +436,18 @@ static func _add_finger_bones(sk: Skeleton3D, skin: Skin) -> void:
 			continue
 		var n := name.right(1).to_int()
 		var parent := name.left(-1) + str(n - 1) if n > 1 else name.left(name.find("Hand") + 4)
+		var parent_bone := sk.find_bone(parent)
+		if parent_bone < 0 or not poses.has(parent) or not poses.has(name):
+			push_error("MeshyRig: cannot resolve finger bind hierarchy '%s' -> '%s'." % [parent, name])
+			return false
 		var bone := sk.add_bone(name)
-		sk.set_bone_parent(bone, sk.find_bone(parent))
+		if bone < 0:
+			push_error("MeshyRig: Skeleton3D rejected finger bone '%s'." % name)
+			return false
+		sk.set_bone_parent(bone, parent_bone)
 		sk.set_bone_rest(bone, poses[parent] * (poses[name] as Transform3D).affine_inverse())
 	sk.reset_bone_poses()
+	return true
 
 
 func head_position() -> Vector3:
@@ -567,6 +672,17 @@ static func _target_skeleton_errors(target: Skeleton3D) -> PackedStringArray:
 		var rest := target.get_bone_global_rest(bone)
 		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
 			errors.append("invalid global rest transform for target bone '%s'" % target_name)
+		var actual_parent := target.get_bone_parent(bone)
+		if PARENT.has(source_name):
+			var expected_parent_name: String = BONE_MAP[PARENT[source_name]]
+			var expected_parent := target.find_bone(expected_parent_name)
+			if expected_parent < 0 or actual_parent != expected_parent:
+				errors.append("target bone '%s' has parent '%s'; expected '%s'" % [
+						target_name,
+						target.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
+						expected_parent_name])
+		elif source_name == "pelvis" and actual_parent >= 0:
+			errors.append("target pelvis '%s' must be a root bone" % target_name)
 		if CHAIN.has(source_name):
 			var child_name: String = BONE_MAP.get(CHAIN[source_name], "")
 			var child := target.find_bone(child_name)
