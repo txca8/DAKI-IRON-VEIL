@@ -295,3 +295,8 @@ Phase 2 is not complete until:
 ### Cross-weapon and four-character source coverage — 2026-12-25T17:08:44+03:00
 - Added regression source for all seven weapon definitions and all four core characters' cached arm IK chains. No Godot tests or runtime checks were run; Phase 2 remains IN PROGRESS pending later validation and visual acceptance.
 - Event EVT-20261225-170844-01; test commit 71ffafbe26bef17f3f579525b71a672d25563728.
+
+
+### Root-local weapon marker transform correction — 2026-12-25T17:10:15+03:00
+- Weapon marker validation and grip-shift now compose local transforms up to the weapon root, so they work before candidate attachment to the SceneTree. This follows the Godot 4.7 Node3D global-transform contract. Updated nested-marker and all-weapon regression source accordingly.
+- Event EVT-20261225-171015-01; commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. No tests run; Phase 2 remains IN PROGRESS.
