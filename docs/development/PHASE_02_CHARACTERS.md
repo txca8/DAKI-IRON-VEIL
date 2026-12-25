@@ -1,0 +1,39 @@
+# Phase 2 — Realistic Characters
+
+**Phase status:** IN PROGRESS  
+**Last updated:** 2026-12-25  
+**Working branch:** `fix/movement-body-facing`
+
+## Objective
+Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
+
+## Completed source changes (not runtime-verified)
+1. Added a body-facing yaw separate from view/aim yaw and connected it to character presentation and network snapshot state.
+2. Added upper-body aim alignment while the body turns.
+3. Added replication assertions for body yaw.
+4. Replaced the runtime Low-tier Meshy stylized material path with the shared PBR shader and fallback material parameters.
+5. Added focused IK robustness handling for parallel pole vectors and near-zero target vectors.
+6. Added validation for cached/baked animation library type and `grip` metadata type.
+
+See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
+
+## Open engineering work
+- Validate bone maps and skeleton hierarchy for every character rig.
+- Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion.
+- Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan.
+- Review source animation import/bake scripts and failure paths.
+- Verify first-person and third-person grip/hand poses in real scenes.
+- Check turning and locomotion animation transitions in all directions.
+- Preserve original meshes, textures, animation sources, and user assets.
+
+## Validation boundary
+No tests, builds, exports, CI jobs, or target-device visual checks were run for the work recorded here. All listed changes remain **NOT VERIFIED** at runtime. Static review and commit existence do not establish visual correctness.
+
+## Exit criteria
+Phase 2 is not complete until:
+- Skeleton maps and rest poses are checked for all character types.
+- Retarget/cache behavior is reliable and stale-cache handling is explicitly addressed.
+- Focused tests pass when authorized to run.
+- In-game visual review confirms turning, locomotion, weapon aim, hand grips, and first-/third-person poses.
+- Remaining defects and platform limitations are recorded.
+- User explicitly approves transition to Phase 3.
