@@ -16,6 +16,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E26TR90 | Remote player body yaw snaps between snapshots | UNKNOWN; registered 2026-12-25T13:55:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135521-01 |
 | E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140137-01 |
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
+| E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-144819-02 |
 
 ## Status definitions
 
@@ -94,3 +95,12 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: `test_animation_transition_maps_all_movement_states` passes; in-game mantle traversal no longer plays ground gait and the interim pose is visually accepted or replaced by an approved mantle clip.
 - Rollback: revert commits `7faf26d475df465cd0a2e59ab103262778cb5315` and `205a38774b470ad82af91f0a1d49e735f8f1d531`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. The dedicated mantle animation remains a visual acceptance limitation.
+
+
+## E6F1N92 — Runtime finger Skin validation and setup failure handling
+- Severity: MEDIUM (a missing/corrupt baked Skin or rig scene could interrupt character setup or leave an incomplete finger hierarchy).
+- Evidence: MeshyRig.setup() previously indexed the first Skeleton3D directly and called _add_finger_bones() without validating the loaded Skin's bind names, parent chain, or bind-pose transforms.
+- Fix: validate rig scene, Skeleton3D and mesh counts; validate all 30 expected finger/thumb binds for both hands, duplicate/unexpected binds, finite non-singular poses, and parent-before-child ordering; guard bone creation and stop setup cleanly on failure.
+- Acceptance: test_meshy_fingers and the new invalid-Skin checks pass for Sentinel, Vanguard, Operative, and Spacer; verify first-/third-person hand pose visually.
+- Rollback: revert df5e110e097c04ce432f256ff1e5abd75bfbed52 and cb37ec651b4c1e827a1dbd4f30bdff5fb647cef3.
+- Status: FIXED IN SOURCE — NOT VERIFIED; no Godot execution or visual validation.
