@@ -251,6 +251,36 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	assert_true(str(errors).contains("duplicate pelvis position tracks"),
 			"duplicate pelvis position tracks are rejected")
 
+	var invalid_rotation := _valid_meshy_source_animation()
+	for track_index in invalid_rotation.get_track_count():
+		if invalid_rotation.track_get_type(track_index) == Animation.TYPE_ROTATION_3D:
+			invalid_rotation.track_set_key_value(track_index, 0, Quaternion(0.0, 0.0, 0.0, 0.0))
+			break
+	library.remove_animation("Idle")
+	library.add_animation("Idle", invalid_rotation)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("invalid rotation key"),
+			"zero-length source rotation keys are rejected")
+
+	var invalid_position := _valid_meshy_source_animation()
+	for track_index in invalid_position.get_track_count():
+		if invalid_position.track_get_type(track_index) == Animation.TYPE_POSITION_3D:
+			invalid_position.track_set_key_value(track_index, 0, Vector3(INF, 0.0, 0.0))
+			break
+	library.remove_animation("Idle")
+	library.add_animation("Idle", invalid_position)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("pelvis position track has an invalid key"),
+			"non-finite source pelvis positions are rejected")
+
+	var invalid_time := _valid_meshy_source_animation()
+	invalid_time.track_set_key_time(0, 0, 2.0)
+	library.remove_animation("Idle")
+	library.add_animation("Idle", invalid_time)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("invalid key time"),
+			"source keys beyond the clip duration are rejected")
+
 	assert_true(str(MeshyRig._source_animation_errors(null)).contains("source AnimationPlayer is null"),
 			"null source AnimationPlayer is rejected")
 
