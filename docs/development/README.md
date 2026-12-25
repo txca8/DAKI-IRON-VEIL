@@ -1,6 +1,12 @@
 # IONFALL Development Engineering Records
 
-This directory is the canonical engineering record for audits, issues, fixes, decisions, and validation performed during IONFALL development.
+This directory is the canonical engineering record for audits, issues, fixes, decisions, phase execution, and validation performed during IONFALL development.
+
+## Roadmap and phase records
+- [12-Phase Development Roadmap](12_PHASE_DEVELOPMENT_ROADMAP.md) — canonical ordered plan, phase scope, exit criteria, and owner approval gates.
+- [Phase 2: Realistic Characters](PHASE_02_CHARACTERS.md) — current phase execution record.
+
+The 12-phase roadmap governs the current High-Detail / Realistic development cycle. Work must proceed in order. Do not start the next phase until the current phase exit criteria are met and the project owner explicitly approves the transition. The root [Project Plan](../../PLAN.md) remains the broader product and technical plan.
 
 ## Registers
 - [Issue Register](ISSUE_REGISTER.md) — permanent issue IDs and current status.
@@ -9,7 +15,6 @@ This directory is the canonical engineering record for audits, issues, fixes, de
 - [Audit Register](AUDIT_REGISTER.md) — findings, evidence, severity, and disposition.
 - [Fix Register](FIX_REGISTER.md) — code changes, affected paths, commits, and rollback references.
 - [QA Register](QA_REGISTER.md) — checks actually executed and their exact outcomes.
-- [Phase 2: Realistic Characters](PHASE_02_CHARACTERS.md) — current phase record.
 
 ## Mandatory issue tracking
 Every distinct problem receives a permanent ID such as `E77DJ13`. The ID is never changed or reused. Every discovery, investigation update, fix attempt, verification result, reopening, and resolution receives a new timestamped event in `ISSUE_HISTORY.md`. Historical events are append-only.
