@@ -877,7 +877,8 @@ func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
 	add_child_autofree(rig)
 	rig.setup(Color.WHITE)
 	assert_not_null(rig._hold, "character rig creates its weapon modifier")
-	if rig._hold == null:
+	assert_not_null(rig._tree, "character rig creates its AnimationTree")
+	if rig._hold == null or rig._tree == null:
 		return
 	rig._anim_dt = 8.0
 	rig.set_detail(false, 0)
