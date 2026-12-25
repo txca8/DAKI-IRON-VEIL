@@ -36,3 +36,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added pre-sampling validation for mapped node paths, duplicate mapped tracks, key counts/times/values, and non-empty mapped rotation data. Static source bones remain optional by design; no requirement was added for all 22 bones to animate in every clip.
 - Regression source and read-only diagnostic updated. FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153425-01.
 - NOT VERIFIED: no Godot parser/tests/import/retarget/runtime/visual execution. No original or generated assets changed.
+
+
+## 2026-12-25T15:47:56+03:00 — Core Meshy Skin body-bind completeness
+- Static finding: `_finger_skin_errors()` required all 30 finger/thumb binds but did not require the mapped body-bone binds used by the full character mesh. A Skin could pass while missing mapped body binds.
+- Added a required bind check for every `MeshyRig.BONE_MAP` target, plus regression coverage using a Skin that retains every finger bind while omitting body binds.
+- Scope: Sentinel, Vanguard, Operative, Spacer. No original or generated assets changed.
+- E91QP26; FIX-CHAR-027; QA-CHAR-023; event EVT-20261225-154756-01; commits 3e333e95714870dbf67c661b8df135469237b88c, d008c6932297bb465b57bb5f43b715d4289e7ec7.
+- NOT VERIFIED: no Godot parser, GUT test, import, retarget, runtime, build, CI, or visual validation.
