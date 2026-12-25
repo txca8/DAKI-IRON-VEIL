@@ -109,3 +109,10 @@ Do not describe planned work as completed work.
 - No art files were deleted or replaced. This is a preload correctness/resource-lifecycle fix, not a measured performance claim.
 - E9L2Q4A; FIX-CHAR-031; QA-CHAR-027; EVT-20261225-163256-01. Source 0021892f5ad2ebb918de57efc87a28c8329d536b; test ddf9feb926d2825dd4009f9b6663dce0c974043c; branch `phase-2/low-tier-character-preload-fix`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/build/CI was run.
+
+
+## 2026-12-25T16:34:53+03:00 — First-person High mesh preload correction
+- Follow-up static audit found first-person arm extraction explicitly loads the High Meshy mesh, even when the selected body tier is Low or Medium. That mesh was missing from the match preload list.
+- Updated the preload path builder to include both selected body mesh and High mesh for Low/Medium; High tier includes one High mesh path. Extended the existing preload regression across four core characters and three tiers.
+- E9L2Q4A; FIX-CHAR-032; QA-CHAR-028; EVT-20261225-163453-01. Source 77eae9abf98dff405a5e7033a307ea18b034f62a; test e278e67779eb72207b3b0468ad9d199bab16bcdc.
+- FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/performance/build/CI checks run.
