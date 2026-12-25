@@ -245,3 +245,12 @@ Phase 2 is not complete until:
 - Low/Medium match preloads now include the selected body mesh and the High mesh required by `MeshyRig.make_first_person()`; High tier includes the High mesh only once.
 - Regression coverage extended across Sentinel, Vanguard, Operative, Spacer and Low/Medium/High.
 - E9L2Q4A; FIX-CHAR-032; QA-CHAR-028; EVT-20261225-163453-01. Source `77eae9abf98dff405a5e7033a307ea18b034f62a`; test `e278e67779eb72207b3b0468ad9d199bab16bcdc`. FIXED IN SOURCE — NOT VERIFIED; practical validation remains deferred to Phase 11.
+
+
+## Core Meshy rig lifecycle repair — 2026-12-25T16:41:03+03:00
+- Root cause: rig setup could fail without communicating readiness; first-person conversion and PlayerVisual consumers still proceeded, allowing null runtime references. First-person extraction also replaced the selected body mesh before confirming the cut could be completed.
+- Added an explicit readiness contract and atomic setup rollback for Sentinel, Vanguard, Operative and Spacer. Readiness is committed only after model, Skin, tier resources, retarget library, AnimationTree and HoldWeapon are valid.
+- First-person conversion now preflights the High mesh and restores the original body mesh on extraction failure. FirstPersonView checks readiness and uses only a distinct fallback. PlayerVisual and ArmoredRig runtime paths guard failed setup state.
+- Added regression tests for uninitialized rig rejection, failed extraction restoration, PlayerVisual callback suppression and all-four readiness.
+- E4R7C9P; FIX-CHAR-033; QA-CHAR-029; EVT-20261225-164103-01. Source commits: 553a498a5cc7d366af567a718e4a56aec48c508d, 146c9dfdee223ba6a11b5665e623fe8ff660895f, 236c843b3ac73613b769a1777fb4858793925449, 4759f110d33c6e93a031aa8afd92ca2365e1e83f, ed1611d8c7c5a336106c511dc5aa9ae9c09b8e88, b67be6cb73d254daea6c4c1ceabf5f2aabd1f687, 4dd0f795bff7414734669ffc91c2abb4fa5b05dd. Test commits: 56196a763ddd8af48af5cbce703247da19fcf88f, 6cf0bcc361ed7c42942edcec8de4d715cc6567d8. Branch `phase-2/character-initialization-recovery`.
+- FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/retarget/runtime/visual/performance/build/CI checks were run. Phase 2 remains IN PROGRESS.
