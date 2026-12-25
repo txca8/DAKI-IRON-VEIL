@@ -142,7 +142,7 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Change: declared `_b_hips`, resolve the exact `Hips` bone once in `_cache_bones()`, and retain the existing cached-index validation before any Skeleton3D refresh.
 - Regression: `test_core_characters_have_valid_weapon_ik_chains` now checks the cached Hips index for each core character; the synthetic transactional weapon test also supplies a valid cached Hips index.
 - Files: `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd`.
-- Commits: source `b8ea98a0e852968a877b49f4c783dfcfd942f36a`; test `c4895a6c914841e16815790905fffccb323c386c`.
+- Commits: source `b8ea98a0e852968a877b49f4c783dfcfd942f36a`; core-four cache assertion `c4895a6c914841e16815790905fffccb323c386c`; null-safe failure guard `641e21afd15e2d229c09d5544c230f26ee0ad201`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/runtime check has been run after the change.
 
 ## FIX-CHAR-043 — Correct the duplicate weapon-marker regression fixture
