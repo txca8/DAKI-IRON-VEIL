@@ -450,6 +450,14 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 	if hand_bone < 0:
 		return
 	var frame := _hand_frame(sk, side)
+	# Snapshot thumb axes before changing any joint rest; otherwise each later
+	# segment would be measured from a parent already curled in this same pass.
+	var thumb_axes: Array[Vector3] = []
+	for k in 3:
+		var thumb_bone := sk.find_bone("%sHandThumb%d" % [side, k + 1])
+		var adjacent_name := "%sHandThumb%d" % [side, k + 2] if k < 2 else "%sHandThumb%d" % [side, k]
+		var adjacent := sk.find_bone(adjacent_name)
+		thumb_axes.append(_thumb_axis_in_hand(sk, hand_bone, thumb_bone, adjacent, k < 2, frame.z))
 	for finger: String in curl:
 		for k in 3:
 			var bone := sk.find_bone("%sHand%s%d" % [side, finger, k + 1])
@@ -458,9 +466,7 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 			var parent := sk.get_bone_parent(bone)
 			var axis_hand := frame.y.cross(frame.z).normalized()
 			if finger == "Thumb":
-				var adjacent_name := "%sHandThumb%d" % [side, k + 2] if k < 2 else "%sHandThumb%d" % [side, k]
-				var adjacent := sk.find_bone(adjacent_name)
-				axis_hand = _thumb_axis_in_hand(sk, hand_bone, bone, adjacent, k < 2, frame.z)
+				axis_hand = thumb_axes[k]
 			var axis_parent := _axis_in_hand_parent(sk, hand_bone, parent, axis_hand)
 			if axis_parent.length_squared() < 1e-8:
 				continue
