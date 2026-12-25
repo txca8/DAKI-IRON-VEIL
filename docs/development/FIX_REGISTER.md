@@ -145,12 +145,14 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Commits: source `b8ea98a0e852968a877b49f4c783dfcfd942f36a`; test `c4895a6c914841e16815790905fffccb323c386c`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/runtime check has been run after the change.
 
-## FIX-CHAR-043 — Make weapon marker uniqueness traversal explicit
-- Problem: the CI regression `test_weapon_marker_contract_rejects_missing_and_duplicate_markers` reported that duplicate Grip descendants were not detected by the existing `find_children()` lookup.
-- Change: replace wildcard/class-filter lookup with an explicit descendant traversal. It returns a marker only when exactly one matching Node3D exists below the weapon root; duplicate matches return null.
-- Files: `presentation/weapon_models.gd`.
-- Commit: `4f989872e2ff35ab6cdaad5f220bcc169dccce94`.
-- Status: FIXED IN SOURCE — NOT VERIFIED. The regression has not been rerun.
+## FIX-CHAR-043 — Correct the duplicate weapon-marker regression fixture
+- Problem: the failing test added a second `Grip` as a sibling of the first. Godot 4.7 requires unique names among siblings, so the fixture did not create a valid pair of same-name descendants.
+- Change: place the duplicate `Grip` under a separate `DuplicateMarkerBranch` child. Keep the existing production `WeaponModels.find_marker()` implementation, which recursively searches descendants and rejects a second exact-name match. Reverted the unnecessary production-code traversal rewrite.
+- Regression: `test_weapon_marker_contract_rejects_missing_and_duplicate_markers` now constructs two `Grip` descendants in different branches.
+- Files: `tests/unit/test_character_rig.gd`; `presentation/weapon_models.gd` restored to the existing integration-branch version.
+- Commits: reverted source rewrite `af0cfb6beec484eeb58960457abf8e7440fc4d40`; corrected test `4e255c656cf10890527e32ffe7b9f874f325279d`.
+- API basis: Godot 4.7 Node documentation requires unique sibling names and documents `find_children()` as returning all matching descendants: https://docs.godotengine.org/en/4.7/classes/class_node.html.
+- Status: TEST FIX COMMITTED — NOT VERIFIED. The corrected regression has not been rerun.
 
 ## FIX-CHAR-044 — Accept one UAL root helper above the pelvis
 - Problem: `test_meshy_source_parent_topology_is_enforced` failed its hard-coded assertion that the UAL pelvis must have parent index -1. This assumption was stricter than the supported skeleton contract and was not backed by an import/runtime inspection.
