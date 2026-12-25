@@ -34,5 +34,5 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 ## 2026-12-25T15:32:34+03:00 — UAL source animation track-path integrity
 - Static call-path review found _retarget_to() extracted mapped bone names from NodePath subnames but did not ensure the node-path portion resolved to the actual UAL Skeleton3D. This could accept a mapped track aimed at another node with the same bone name.
 - Added pre-sampling validation for mapped node paths, duplicate mapped tracks, key counts/times/values, and non-empty mapped rotation data. Static source bones remain optional by design; no requirement was added for all 22 bones to animate in every clip.
-- Regression source and read-only diagnostic updated. FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153349-01.
+- Regression source and read-only diagnostic updated. FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153425-01.
 - NOT VERIFIED: no Godot parser/tests/import/retarget/runtime/visual execution. No original or generated assets changed.
