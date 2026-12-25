@@ -116,3 +116,13 @@ Do not describe planned work as completed work.
 - Updated the preload path builder to include both selected body mesh and High mesh for Low/Medium; High tier includes one High mesh path. Extended the existing preload regression across four core characters and three tiers.
 - E9L2Q4A; FIX-CHAR-032; QA-CHAR-028; EVT-20261225-163453-01. Source 77eae9abf98dff405a5e7033a307ea18b034f62a; test e278e67779eb72207b3b0468ad9d199bab16bcdc.
 - FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/performance/build/CI checks run.
+
+
+## 2026-12-25T16:41:03+03:00 — Core Meshy rig lifecycle and first-person recovery
+- Replaced implicit setup assumptions with a readiness contract. `CharacterRig.is_setup_ready()` defaults to the existing behavior for legacy rigs; Sentinel/Vanguard/Operative/Spacer report ready only after rig scene, Skeleton3D, body/finger Skin, selected tier mesh/material, retargeted AnimationLibrary, AnimationTree and HoldWeapon modifier are all present.
+- Centralized core setup rollback in `MeshyRig._fail_setup()`, so partial/unattached models are freed and all dependent references cleared with one contextual error.
+- First-person conversion now rejects uninitialized rigs, preflights the High mesh, and restores the original body mesh if arm extraction fails. The native secondary Meshy first-person path retains its previous multi-mesh behavior.
+- FirstPersonView now checks readiness before extraction, avoids duplicate fallback attempts, and reports when no candidate can provide arms. PlayerVisual guards animation/detail/hit/fire/muzzle callbacks after failed core setup. ArmoredRig guards AnimationTree/Skeleton-dependent update paths.
+- Added regression coverage for uninitialized rigs, failed extraction rollback on all four core characters, PlayerVisual callback suppression and successful readiness across the core four.
+- E4R7C9P; FIX-CHAR-033; QA-CHAR-029; EVT-20261225-164103-01. Branch `phase-2/character-initialization-recovery`. Source commits: 553a498a5cc7d366af567a718e4a56aec48c508d, 146c9dfdee223ba6a11b5665e623fe8ff660895f, 236c843b3ac73613b769a1777fb4858793925449, 4759f110d33c6e93a031aa8afd92ca2365e1e83f, ed1611d8c7c5a336106c511dc5aa9ae9c09b8e88, b67be6cb73d254daea6c4c1ceabf5f2aabd1f687, 4dd0f795bff7414734669ffc91c2abb4fa5b05dd. Test commits: 56196a763ddd8af48af5cbce703247da19fcf88f, 6cf0bcc361ed7c42942edcec8de4d715cc6567d8.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Tests are authored but not run. No Godot parser, GUT, import, retarget bake, runtime, visual, performance, build or CI checks run. No original assets, gameplay simulation, Lobby, or boot files changed.
