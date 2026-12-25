@@ -101,6 +101,25 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 			"restoring a valid grip makes the library valid")
 
 
+func test_meshy_retarget_manifest_round_trip() -> void:
+	var library := AnimationLibrary.new()
+	library.set_meta("grip", Transform3D.IDENTITY)
+	var manifest_path := "user://test_meshy_retarget_manifest.cfg"
+	var save_error := MeshyRig._save_retarget_manifest(library, "Skeleton3D", manifest_path)
+	assert_eq(save_error, OK, "retarget manifest saves to user storage")
+	if save_error != OK:
+		return
+	var restored := AnimationLibrary.new()
+	var manifest_errors := MeshyRig._load_retarget_manifest(restored, manifest_path)
+	assert_true(manifest_errors.is_empty(), "retarget manifest reloads: %s" % "; ".join(manifest_errors))
+	assert_true(MeshyRig._animation_library_errors(restored, "Skeleton3D").is_empty(),
+			"manifest restores version, source, skeleton identity, and grip")
+	assert_eq(restored.get_meta("retarget_version"), MeshyRig.RETARGET_VERSION)
+	assert_eq(restored.get_meta("skeleton_path"), "Skeleton3D")
+	assert_eq(restored.get_meta("grip"), Transform3D.IDENTITY)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(manifest_path))
+
+
 ## Every selectable character must expose the complete retarget map, valid
 ## rest segments and the same required animation set.
 func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
