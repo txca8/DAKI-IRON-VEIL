@@ -638,3 +638,30 @@ func test_directional_clip_validation_detects_partial_libraries() -> void:
 			"a complete directional set is accepted")
 	assert_eq(ArmoredRig._missing_directional_clips(null).size(), ArmoredRig.DIRECTIONAL_CLIPS.size(),
 			"a null library reports the entire set missing")
+
+
+## The full Meshy body mesh must retain every mapped body bind, not only finger binds.
+func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
+	var rig := MeshyRig.new("sentinel")
+	add_child_autofree(rig)
+	rig.setup(Color.ORANGE)
+	assert_not_null(rig._skeleton, "Sentinel target skeleton is available")
+	if rig._skeleton == null:
+		return
+	var source_skin := load(MeshyRig.finger_skin_path("sentinel")) as Skin
+	assert_not_null(source_skin, "Sentinel finger Skin loads")
+	if source_skin == null:
+		return
+	var expected_fingers := {}
+	for side: String in ["Right", "Left"]:
+		for finger: String in MeshyRig.GRIP_CURL:
+			for joint in 3:
+				expected_fingers["%sHand%s%d" % [side, finger, joint + 1]] = true
+	var finger_only_skin := Skin.new()
+	for bind_index in source_skin.get_bind_count():
+		var bind_name := String(source_skin.get_bind_name(bind_index))
+		if expected_fingers.has(bind_name):
+			finger_only_skin.add_named_bind(bind_name, source_skin.get_bind_pose(bind_index))
+	var errors := MeshyRig._finger_skin_errors(rig._skeleton, finger_only_skin)
+	assert_true(str(errors).contains("missing mapped body skin bind 'Hips'"),
+			"a Skin with all finger binds but no body binds is rejected")
