@@ -247,3 +247,10 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - CI run 51823875561 showed the finger-only Skin regression did not observe the expected missing Hips body bind.
 - Fix: enumerate every source-to-target mapping entry explicitly when validating required body binds; strengthen the regression fixture to prove it contains exactly the finger binds and no Hips bind, then inspect the validator's individual error messages.
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.
+
+
+## FIX-CHAR-057 — Make zero-duration source animation regression deterministic
+- Evidence: user-started CI run 51826612481 had 401/402 passing; the remaining assertion was the zero-duration source clip case.
+- Read-back showed the production validator already rejects Animation.length <= 0.0 before processing tracks. The test previously created a fully populated animation, changed its length, and registered it without asserting that the library retained the exact zero-length resource.
+- Fix: use a fresh trackless Animation with length 0.0; assert its length, successful AnimationLibrary.add_animation(), retained resource identity, and registered length before checking the validator error.
+- File: tests/unit/test_character_rig.gd. Status: FIXED IN TEST SOURCE — NOT VERIFIED. Rollback: revert commit 556c7bada16729e6d2eff53edfdfcb6ea5675c8b.
