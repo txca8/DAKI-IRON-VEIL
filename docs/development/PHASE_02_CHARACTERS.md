@@ -87,3 +87,11 @@ Phase 2 is not complete until:
 - Found a partial-library guard bug: `Strafe_Left` alone previously caused the directional gait generator to skip all remaining clips.
 - The generator now checks all six clips, adds only missing entries, and checks resource-add errors. Regression coverage checks partial and complete libraries; the core-four rig setup test asserts all six clips exist.
 - Issue E74QK20; event EVT-20261225-140025-01; fix FIX-CHAR-012. NOT VERIFIED; tests and runtime visuals not run.
+
+
+## Retarget Cache Versioning (2026-12-25)
+- Added explicit `MeshyRig.RETARGET_VERSION = 2`; the version must be incremented when the source animation, bone mapping, rest correction, sampling, or output semantics change.
+- Generated retarget libraries store version, source animation path, and target skeleton path. Both runtime user caches and checked-in baked libraries are rejected when metadata is absent or mismatched.
+- The old `hero_anims_v1` user cache is no longer loaded. All character types can persist the validated `hero_anims_v2` result, allowing old baked resources to be regenerated once and reused without rewriting original assets.
+- Commits: `177072fef0030bc5bf97ab6a07d3b2dfda25b859`, `a41f9c66cb61e29eef5b57e1b8c28be23411d489`. Issue E77DJ13 / event EVT-20261225-175832-01.
+- Source and regression tests are NOT VERIFIED: no Godot tests, import, cache generation, build, CI, or runtime execution. LFS baked resources were not modified.
