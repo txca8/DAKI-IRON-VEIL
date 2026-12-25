@@ -184,7 +184,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_source_animation())
 	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
-			"complete source rotation and pelvis tracks are accepted")
+			"mapped source tracks with valid keys and target paths are accepted")
 
 	library.remove_animation("Pistol_Aim_Up")
 	var errors := MeshyRig._source_animation_errors(player, "Skeleton3D")
@@ -198,17 +198,26 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	assert_true(str(errors).contains("invalid duration"),
 			"zero-duration source clips are rejected before frame-count calculation")
 
-	var missing_rotation := _valid_meshy_source_animation()
-	for track_index in range(missing_rotation.get_track_count() - 1, -1, -1):
-		if missing_rotation.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \\
-				and String(missing_rotation.track_get_path(track_index).get_concatenated_subnames()) == "Head":
-			missing_rotation.remove_track(track_index)
+	var partial_tracks := _valid_meshy_source_animation()
+	for track_index in range(partial_tracks.get_track_count() - 1, -1, -1):
+		if partial_tracks.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \\
+				and String(partial_tracks.track_get_path(track_index).get_concatenated_subnames()) == "Head":
+			partial_tracks.remove_track(track_index)
 			break
 	library.remove_animation("Idle")
-	library.add_animation("Idle", missing_rotation)
+	library.add_animation("Idle", partial_tracks)
+	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
+			"intentionally static source bones may retain their rest transforms")
+
+	var no_mapped_rotations := _valid_meshy_source_animation()
+	for track_index in range(no_mapped_rotations.get_track_count() - 1, -1, -1):
+		if no_mapped_rotations.track_get_type(track_index) == Animation.TYPE_ROTATION_3D:
+			no_mapped_rotations.remove_track(track_index)
+	library.remove_animation("Idle")
+	library.add_animation("Idle", no_mapped_rotations)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("missing rotation track 'Head'"),
-			"a missing mapped source bone track is rejected rather than filled from rest pose")
+	assert_true(str(errors).contains("has no mapped source rotation tracks"),
+			"a source clip with no mapped rotation data is rejected")
 
 	var wrong_path := _valid_meshy_source_animation()
 	for track_index in wrong_path.get_track_count():
@@ -222,16 +231,25 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	assert_true(str(errors).contains("targets 'Armature/Skeleton3D'"),
 			"a mapped source track targeting another node path is rejected")
 
-	var missing_pelvis := _valid_meshy_source_animation()
-	for track_index in range(missing_pelvis.get_track_count() - 1, -1, -1):
-		if missing_pelvis.track_get_type(track_index) == Animation.TYPE_POSITION_3D:
-			missing_pelvis.remove_track(track_index)
-			break
+	var duplicate_rotation := _valid_meshy_source_animation()
+	var duplicate_index := duplicate_rotation.add_track(Animation.TYPE_ROTATION_3D)
+	duplicate_rotation.track_set_path(duplicate_index, NodePath("Skeleton3D:Head"))
+	duplicate_rotation.rotation_track_insert_key(duplicate_index, 0.0, Quaternion.IDENTITY)
 	library.remove_animation("Idle")
-	library.add_animation("Idle", missing_pelvis)
+	library.add_animation("Idle", duplicate_rotation)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("exactly one pelvis position track"),
-			"missing root-motion position data is rejected")
+	assert_true(str(errors).contains("duplicate rotation track 'Head'"),
+			"duplicate mapped source rotation tracks are rejected")
+
+	var duplicate_pelvis := _valid_meshy_source_animation()
+	var duplicate_position := duplicate_pelvis.add_track(Animation.TYPE_POSITION_3D)
+	duplicate_pelvis.track_set_path(duplicate_position, NodePath("Skeleton3D:pelvis"))
+	duplicate_pelvis.position_track_insert_key(duplicate_position, 0.0, Vector3.ZERO)
+	library.remove_animation("Idle")
+	library.add_animation("Idle", duplicate_pelvis)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("duplicate pelvis position tracks"),
+			"duplicate pelvis position tracks are rejected")
 
 	assert_true(str(MeshyRig._source_animation_errors(null)).contains("source AnimationPlayer is null"),
 			"null source AnimationPlayer is rejected")
