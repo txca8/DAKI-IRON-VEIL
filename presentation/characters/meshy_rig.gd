@@ -413,7 +413,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		return null
 	if _libraries.has(c):
 		return _libraries[c]
-	# Baked on this device once: the new characters ship without clips.
+	# Reuse a validated per-user cache after the initial retarget or legacy-resource fallback.
 	var cached := "user://hero_anims_v2_%s.res" % c if CORE_CHARACTERS.has(c) else "user://hero_anims_v1_%s.res" % c
 	if not rebake and (CORE_CHARACTERS.has(c) or MIXAMO.has(c)) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
@@ -530,7 +530,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	if CORE_CHARACTERS.has(c) or MIXAMO.has(c):
 		var save_error := ResourceSaver.save(library, cached)
 		if save_error != OK:
-		push_warning("MeshyRig: could not save retarget cache '%s': %s" % [cached, error_string(save_error)])
+			push_warning("MeshyRig: could not save retarget cache '%s': %s" % [cached, error_string(save_error)])
 	_libraries[c] = library
 	return library
 
