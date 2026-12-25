@@ -404,3 +404,10 @@ Phase 2 is not complete until:
 - Corrected the base ArmoredRig pelvis lookup, non-indexed first-person arm mesh handling, raw weight validation, AnimationPlayer/Skin fixtures, topology test mutation/restore, malformed weapon rejection severity, and head-parent transform refresh.
 - No assets or scenes were modified. No gameplay, Lobby, boot flow, or secondary character assets were touched.
 - The changes are source/test-only and remain NOT VERIFIED pending Godot 4.7.2 GUT and runtime checks. Stage 2 remains open.
+
+
+## Four remaining validator regressions — 2026-12-25T21:01:13+03:00
+- Reviewed run 51823875561: 398/402 passed; the four failing test cases were source animation preflight, target parent topology, UAL source parent topology, and finger Skin body binds.
+- Corrected the source validator and regression fixtures without changing the four core character assets or any secondary character data.
+- Changed files: presentation/characters/meshy_rig.gd and tests/unit/test_character_rig.gd, plus the development/QA registers.
+- NOT VERIFIED: no local Godot/GUT/parser/import/runtime/visual checks and no CI/build/export were run. Stage 2 remains open.

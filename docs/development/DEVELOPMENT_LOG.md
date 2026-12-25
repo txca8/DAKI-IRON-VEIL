@@ -305,3 +305,12 @@ Do not describe planned work as completed work.
 - Source commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6. Test commits: 4a91951a1d62f612b4d920805a9b561a1211b1f6, 4c287d727d28c23b77d597fe645d5eb6a40abf00, 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
 - Source read-back only. No Godot executable is installed in this environment, and the connected GitHub actions do not provide workflow_dispatch; therefore no new test run has been launched. The previous run tested dc6a92c, not the new commits.
 - Remaining: rerun Godot 4.7.2 GUT on this branch, then address any new failures; confirm far-LOD head orientation and parent topology. No source assets, scenes, gameplay, Lobby, or boot files were changed.
+
+
+## 2026-12-25T21:01:13+03:00 — Four remaining Meshy validator regressions
+- Reviewed the exact Unit Test job for run 51823875561: 398/402 tests passed. Four test cases failed: source animation preflight (four assertions), target parent topology, source parent topology, and finger Skin body-bind validation.
+- MeshyRig._source_animation_errors() now inspects the default AnimationLibrary directly, so removed/changed clips are read from the resource being validated.
+- Target and source skeleton validators now compare named direct-parent edges. Regression fixtures set parent indices to root directly, assert the mutation, inspect each error message, and restore the original topology.
+- Finger Skin validation enumerates all BONE_MAP entries explicitly; the regression proves the test Skin contains only the 30 finger binds and no Hips bind.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd, and all seven development/QA registers.
+- No original assets, scenes, gameplay, Lobby, or boot files changed. No Godot executable is available locally. No parser/GUT/import/runtime/visual check, build, export, or CI was run. Status: FIXED IN SOURCE — NOT VERIFIED.
