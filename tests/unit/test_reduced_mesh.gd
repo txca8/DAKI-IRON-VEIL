@@ -132,9 +132,11 @@ func test_tier_materials() -> void:
 		assert_eq(high.shader, MeshyRig.SHADER)
 		assert_eq((high.get_shader_parameter("albedo_tex") as Texture2D).get_width(), 2048, c + ": high 2K")
 		assert_eq((medium.get_shader_parameter("normal_tex") as Texture2D).get_width(), 1024, c + ": medium 1K")
-		assert_eq(low.shader, MeshyRig.STYLIZED_SHADER)
-		assert_eq((low.get_shader_parameter("albedo_tex") as Texture2D).get_width(), 512, c + ": low 512")
-		assert_null(low.get_shader_parameter("normal_tex"), c + ": low has no normal map")
+		assert_eq(low.shader, MeshyRig.SHADER, c + ": low keeps the shared PBR shader")
+		assert_eq((low.get_shader_parameter("albedo_tex") as Texture2D).get_width(), 1024, c + ": low uses one 1K albedo")
+		assert_false(low.get_shader_parameter("use_pbr_maps"), c + ": low omits extra PBR maps")
+		assert_eq(low.get_shader_parameter("fallback_roughness"), 0.72, c + ": low roughness fallback")
+		assert_eq(low.get_shader_parameter("fallback_metallic"), 0.35, c + ": low metallic fallback")
 
 
 func test_rigs_pick_the_tier_for_their_view() -> void:
