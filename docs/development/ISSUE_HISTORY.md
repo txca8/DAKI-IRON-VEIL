@@ -112,3 +112,6 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 
 
 | EVT-20261225-170844-01 | E8K4M2R | 2026-12-25T17:08:44+03:00 | CROSS-WEAPON / CORE-CHARACTER REGRESSION SOURCE ADDED | FIXED IN SOURCE — NOT VERIFIED | Added tests over all seven WeaponModels definitions for complete unique Muzzle/Grip/Support markers and non-degenerate marker spacing, plus all four core Meshy characters for valid two-arm IK caches. Test commit 71ffafbe26bef17f3f579525b71a672d25563728. No tests executed; Phase 11 remains the validation gate. |
+
+
+| EVT-20261225-171015-01 | E8K4M2R | 2026-12-25T17:10:15+03:00 | PRE-TREE WEAPON MARKER TRANSFORM CORRECTION | FIXED IN SOURCE — NOT VERIFIED | Godot 4.7 Node3D docs confirm global_transform/global_position are identity/zero outside the SceneTree. Replaced pre-tree global marker calculations with marker_transform_in_root(), composing local transforms from marker to root; updated marker validation, grip_shift(), ArmoredRig caching and tests. Commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. No Godot parser/GUT/runtime checks run. |
