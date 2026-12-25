@@ -223,3 +223,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Changed presentation/characters/meshy_rig.gd to inspect the live default AnimationLibrary, compare named parent edges, and enumerate all mapped body binds from BONE_MAP. Changed tests/unit/test_character_rig.gd to use direct reversible parent mutations and explicit fixture/error assertions.
 - No character GLBs, Skin resources, meshes, scenes, gameplay, Lobby, or boot files were changed.
 - No Godot executable is installed in this environment. No parser, GUT, import, runtime, visual check, build, export, or CI was run after the changes. Status: FIXED IN SOURCE — NOT VERIFIED.
+
+
+## 2026-12-25T21:15:38+03:00 — Final remaining zero-duration animation test isolation
+- Source evidence: CI run 51826612481 tested a265ab99d70c64dcaa568d90fbe753a4c034ea21 and reported 401/402 passing, with only test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips failing at the zero-duration assertion.
+- Read-back confirmed MeshyRig._source_animation_errors() already checks !is_finite(animation.length) or animation.length <= 0.0 before examining tracks.
+- Replaced the ambiguous populated-animation fixture with a new trackless Animation whose length is explicitly 0.0; the test now asserts the pre-registration value, add_animation() result, resource identity, and post-registration length.
+- Scope: tests/unit/test_character_rig.gd only; no runtime/production code or original assets changed.
+- Verification: GitHub source write succeeded and commit was created. Godot 4.7.2/GUT not available here; no test, build, export, or CI was run. Status: FIXED IN TEST SOURCE — NOT VERIFIED.
