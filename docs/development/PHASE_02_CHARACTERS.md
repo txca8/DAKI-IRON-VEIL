@@ -145,3 +145,10 @@ Phase 2 is not complete until:
 - The tool is read-only: it does not save resources, rewrite GLBs, alter import settings, or modify runtime scenes.
 - Run from the project root with Godot 4.7.2 after project import: `godot --headless --path . --script res://tools/inspect_character_retarget.gd`. Exit code 0 means structural checks passed; 1 means at least one required resource or structural check failed. Preserve the complete output for diagnosis.
 - Commit: `e33031de473712210db1bdc2e22691bad64ff949`. Status: NOT VERIFIED; no Godot executable or full project checkout is available in the current working environment, and the UAL GLB is still represented by a Git LFS pointer in the connector.
+
+
+### Diagnostic false-positive guard (2026-12-25)
+- Refined `tools/inspect_character_retarget.gd` so its UAL path check applies only to mapped source-bone tracks. Unrelated 3D transform tracks on non-skeleton nodes are ignored; mapped bones still must target the resolved Skeleton3D path.
+- This is diagnostic-only and does not change runtime retargeting or any asset.
+- NOT VERIFIED: the script has not been parsed or run in Godot 4.7.2. QA-CHAR-016 remains NOT RUN; E91QP26 remains IN PROGRESS.
+
