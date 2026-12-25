@@ -13,7 +13,7 @@ extends ArmoredRig
 
 const DIR := "res://art/characters/meshy/"
 const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
-const MANTLE_SOURCE := "res://art/animations/sources/ual2_safety_vault_cc0.glb"
+const MANTLE_SOURCE := "res://art/animations/generated/ual2_safety_vault_cc0_importfix.glb"
 const MANTLE_SOURCE_CLIP := "SafetyVault"
 const MANTLE_CACHE_VERSION := 2
 const SHADER := preload("res://presentation/characters/meshy_character.gdshader")
