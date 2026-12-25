@@ -887,6 +887,24 @@ func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
 	assert_true(rig._hold.active, "near animation detail keeps weapon attachment active")
 
 
+func test_skeleton_child_transform_refresh_propagates_parent_rotation() -> void:
+	var skeleton := Skeleton3D.new()
+	var root := skeleton.add_bone("root")
+	var child := skeleton.add_bone("child")
+	skeleton.set_bone_parent(child, root)
+	skeleton.set_bone_rest(root, Transform3D.IDENTITY)
+	skeleton.set_bone_rest(child, Transform3D(Basis.IDENTITY, Vector3.UP))
+	skeleton.reset_bone_poses()
+	skeleton.force_update_bone_child_transform(root)
+	var before := skeleton.get_bone_global_pose(child)
+	skeleton.set_bone_pose_rotation(root, Quaternion(Vector3.BACK, PI * 0.5))
+	skeleton.force_update_bone_child_transform(root)
+	var after := skeleton.get_bone_global_pose(child)
+	assert_true(before.origin.is_finite() and after.origin.is_finite(), "child global pose remains finite")
+	assert_false(before.origin.is_equal_approx(after.origin), "child global position follows the updated parent rotation")
+	skeleton.free()
+
+
 func test_ik_bend_direction_handles_parallel_poles() -> void:
 	for direction: Vector3 in [Vector3.FORWARD, Vector3.UP, Vector3(1.0, 2.0, 3.0).normalized()]:
 		for pole: Vector3 in [direction, -direction, direction * 4.0]:
