@@ -748,17 +748,26 @@ static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String
 				out.rotation_track_insert_key(trs[3], time, ld["toe_rest_rot"])
 	return out
 
+## Maps simulation movement states to the available AnimationTree states.
+## Mantling has no dedicated source clip yet, so reuse the airborne pose rather
+## than playing a ground locomotion cycle while the player climbs.
+static func _animation_state_for(move_state: PlayerSimState.Move, stance: PlayerSimState.Stance) -> String:
+	match move_state:
+		PlayerSimState.Move.AIR, PlayerSimState.Move.MANTLE:
+			return "air"
+		PlayerSimState.Move.SLIDE:
+			return "crouch"
+		_:
+			return "crouch" if stance != PlayerSimState.Stance.STAND else "ground"
+
+
 func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	var dt := minf(delta, 0.05)
 	var flat := Vector3(state.velocity.x, 0.0, state.velocity.z)
 	var speed := flat.length()
 	var local := flat.rotated(Vector3.UP, -state.body_yaw)
 	var sliding := state.move_state == PlayerSimState.Move.SLIDE
-	var target := "ground"
-	if state.move_state == PlayerSimState.Move.AIR:
-		target = "air"
-	elif state.stance != PlayerSimState.Stance.STAND or sliding:
-		target = "crouch"
+	var target := _animation_state_for(state.move_state, state.stance)
 	if target != _state_name:
 		_state_name = target
 		_tree.set("parameters/state/transition_request", target)
