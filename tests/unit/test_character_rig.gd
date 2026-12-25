@@ -122,6 +122,55 @@ func test_meshy_retarget_manifest_round_trip() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(manifest_path))
 
 
+## Build a minimal hierarchy matching the mapped source or target chains.
+## Each local rest offset is non-zero so the validator can exercise topology
+## independently of imported character assets.
+func _make_mapped_skeleton(use_target_names: bool) -> Skeleton3D:
+	var skeleton := Skeleton3D.new()
+	var order: Array[String] = [
+		"pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head",
+		"clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
+		"clavicle_r", "upperarm_r", "lowerarm_r", "hand_r",
+		"thigh_l", "calf_l", "foot_l", "ball_l",
+		"thigh_r", "calf_r", "foot_r", "ball_r",
+	]
+	for source_name: String in order:
+		var bone_name: String = String(MeshyRig.BONE_MAP[source_name]) if use_target_names else source_name
+		var bone := skeleton.add_bone(bone_name)
+		var parent_source := ""
+		for candidate: String in MeshyRig.CHAIN:
+			if String(MeshyRig.CHAIN[candidate]) == source_name:
+				parent_source = candidate
+				break
+		if not parent_source.is_empty():
+			var parent_name: String = String(MeshyRig.BONE_MAP[parent_source]) if use_target_names else parent_source
+			skeleton.set_bone_parent(bone, skeleton.find_bone(parent_name))
+		skeleton.set_bone_rest(bone, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 0.0)))
+	return skeleton
+
+
+func test_meshy_target_skeleton_rejects_non_direct_mapped_parent() -> void:
+	var skeleton := _make_mapped_skeleton(true)
+	assert_true(MeshyRig._target_skeleton_errors(skeleton).is_empty(), "valid target hierarchy passes")
+	var child := skeleton.find_bone("RightForeArm")
+	var wrong_parent := skeleton.find_bone("RightShoulder")
+	skeleton.set_bone_parent(child, wrong_parent)
+	var errors := MeshyRig._target_skeleton_errors(skeleton)
+	assert_true(str(errors).contains("RightForeArm"), "target hierarchy mismatch is reported")
+	skeleton.free()
+
+
+func test_meshy_source_skeleton_rejects_non_direct_mapped_parent() -> void:
+	var skeleton := _make_mapped_skeleton(false)
+	assert_true(MeshyRig._source_skeleton_errors(skeleton).is_empty(), "valid source hierarchy passes")
+	var child := skeleton.find_bone("lowerarm_r")
+	var wrong_parent := skeleton.find_bone("clavicle_r")
+	skeleton.set_bone_parent(child, wrong_parent)
+	var errors := MeshyRig._source_skeleton_errors(skeleton)
+	assert_true(str(errors).contains("lowerarm_r"), "source hierarchy mismatch is reported")
+	skeleton.free()
+
+
 ## Every selectable character must expose the complete retarget map, valid
 ## rest segments and the same required animation set.
 func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
