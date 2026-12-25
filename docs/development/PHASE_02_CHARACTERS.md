@@ -226,3 +226,11 @@ Phase 2 is not complete until:
 ### EVT-20261225-161833-01 — First-person mantle finger pose
 - Follow-up: first-person mantle now restores the original finger rest poses while the vault clip is active, then reapplies the right-hand grip and left-hand support curls when IK resumes. Added assertions for open fingers during the mantle and restored curls after exit.
 - Follow-up commits: source `4c815c0d79e135373cb03eb816e5f33382f47fda`; test `3994a7ca0d1b74f020f3f91d18ae290b72658f1d`. Event EVT-20261225-161833-01. Status remains FIXED IN SOURCE — NOT VERIFIED; no Godot execution was performed.
+
+
+## Dead remote character modifier lifecycle (2026-12-25T16:23:16+03:00)
+- `PlayerVisual.update_from()` hides dead remote visuals and calls `set_detail(false, 0)`; the rig's weapon modifier was nevertheless kept active unconditionally.
+- `ArmoredRig.set_detail()` now sets `HoldWeapon.active = anim_every > 0`. Near, far and off-screen animation rates keep the modifier active so the weapon remains attached; zero-rate dead/inactive state disables it, and the existing respawn detail update re-enables it.
+- Added `test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes`.
+- Issue E5R8N2L; FIX-CHAR-030; QA-CHAR-026; event EVT-20261225-162316-01. Source e8173a2db1da8dacce2d64fb82181b1fa22065ba; test 352aefe2805f162f39fca8838a5728ee76caa5e6; branch `phase-2/dead-character-modifier-idle`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/runtime/performance/build/CI checks were run. Phase 2 remains IN PROGRESS.
