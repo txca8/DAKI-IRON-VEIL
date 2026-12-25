@@ -722,11 +722,13 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 	return errors
 
 
-## Require each mapped chain edge to be a real direct parent-child relation.
-## Position-only checks are insufficient: retargeting resolves mapped bones
-## through their actual hierarchy and otherwise applies incorrect parent bases.
+## Validate mapped ancestry while allowing unmapped helper/twist bones between
+## mapped joints. The nearest mapped ancestor must match the declared chain.
 static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary, rig_label: String) -> PackedStringArray:
 	var errors := PackedStringArray()
+	var mapped_source_by_name := {}
+	for source_name: String in mapped_names:
+		mapped_source_by_name[String(mapped_names[source_name])] = source_name
 	for parent_source: String in CHAIN:
 		var child_source: String = CHAIN[parent_source]
 		var parent_name: String = String(mapped_names.get(parent_source, ""))
@@ -738,11 +740,17 @@ static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary
 		var child := skeleton.find_bone(child_name)
 		if parent < 0 or child < 0:
 			continue
-		var actual_parent := skeleton.get_bone_parent(child)
-		if actual_parent != parent:
-			var actual_name := "<root>" if actual_parent < 0 else skeleton.get_bone_name(actual_parent)
-			errors.append("%s topology mismatch: '%s' must be a direct child of '%s', actual parent is '%s'" % [
-					rig_label, child_name, parent_name, actual_name])
+		var ancestor := skeleton.get_bone_parent(child)
+		var nearest_mapped_ancestor := ""
+		while ancestor >= 0:
+			var ancestor_name: String = skeleton.get_bone_name(ancestor)
+			if mapped_source_by_name.has(ancestor_name):
+				nearest_mapped_ancestor = String(mapped_source_by_name[ancestor_name])
+				break
+			ancestor = skeleton.get_bone_parent(ancestor)
+		if nearest_mapped_ancestor != parent_source:
+			errors.append("%s topology mismatch: '%s' must descend from mapped bone '%s'; nearest mapped ancestor is '%s'" % [
+					rig_label, child_name, parent_name, nearest_mapped_ancestor if not nearest_mapped_ancestor.is_empty() else "<none>"])
 	return errors
 
 
