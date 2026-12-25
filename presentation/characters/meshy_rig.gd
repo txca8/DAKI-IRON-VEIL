@@ -15,7 +15,7 @@ const DIR := "res://art/characters/meshy/"
 const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
 const MANTLE_SOURCE := "res://art/animations/sources/ual2_safety_vault_cc0.glb"
 const MANTLE_SOURCE_CLIP := "SafetyVault"
-const MANTLE_CACHE_VERSION := 1
+const MANTLE_CACHE_VERSION := 2
 const SHADER := preload("res://presentation/characters/meshy_character.gdshader")
 ## Quality tiers (Settings preset "detail"), each its own mesh and
 ## material baked from the one source model (tools/bake_character_tiers.gd):
@@ -687,8 +687,8 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var dst_rest := _global_rests(target)
 	var sb := func(n: String) -> int: return src_skel.find_bone(n)
 	var tb := func(n: String) -> int: return target.find_bone(BONE_MAP[n])
-	# Per-bone rest correction: turns this skeleton's bone direction into the
-	# source's (A-pose arms to T-pose), so source-rest maps to target T-pose.
+	# Per-bone full-frame correction: aligns the target rest orientation to the
+	# source rest orientation, including roll, so A-pose arms map to the UAL T-pose.
 	var fix := {}
 	for s: String in BONE_MAP:
 		var source_basis: Basis = src_rest[sb.call(s)].basis.orthonormalized()
@@ -770,6 +770,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 
 
 ## Retarget one additional CC0 clip onto the same four selectable Meshy skeletons.
+## It uses the same full rest-frame correction as the main UAL animation library.
 ## The source is a trimmed GLB containing the unchanged SafetyVault motion only.
 static func _retarget_external_clip(target: Skeleton3D, skel_path: String, source_path: String,
 		source_clip: String, output_clip: String) -> Animation:
