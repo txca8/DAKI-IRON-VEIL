@@ -156,3 +156,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Checked Godot 4.7 Node3D docs: `global_transform` fails to identity and `global_position` to zero outside the SceneTree. Weapon candidate validation occurs before attachment, so the earlier use of those properties would have made marker transform validation ineffective and would have broken unparented `grip_shift()` calculations.
 - Added `marker_transform_in_root()` that composes Node3D local transforms from the marker up to the weapon root. Updated marker preflight, grip shift, ArmoredRig marker caching, and regressions to use this root-local transform independent of tree membership.
 - Event EVT-20261225-171015-01; commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. NOT VERIFIED: no Godot parser/GUT/runtime/visual execution.
+
+
+## 2026-12-25T17:11:22+03:00 — Cache resolved weapon markers
+- Godot 4.7 Node.find_children() docs warn descendant searches can be slow. Static review found FirstPersonView would otherwise resolve Grip and Support recursively on every view update, and ArmoredRig muzzle queries also searched repeatedly.
+- Added cached Muzzle/Grip/Support references at weapon attach/switch time. Per-frame first-person posing and muzzle access now reuse references. No performance measurement was made.
+- Event EVT-20261225-171122-01; commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. No parser/GUT/runtime checks.
