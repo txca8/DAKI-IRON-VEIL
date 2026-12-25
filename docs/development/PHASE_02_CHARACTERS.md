@@ -193,3 +193,10 @@ Phase 2 is not complete until:
 - Added test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips for complete source library, missing required clip, zero-duration clip, and null player.
 - Issue E82KM41 / E91QP26; FIX-CHAR-025; QA-CHAR-021. Commits: 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
 - Status: SOURCE UPDATED — NOT VERIFIED. No Godot parser/test/import/retarget/runtime/visual checks run. No assets or scenes changed.
+
+
+## Core Meshy Skin body-bind completeness (EVT-20261225-154756-01)
+- Added a setup preflight requirement for all mapped body-bone Skin binds, in addition to the 30 finger/thumb binds. This prevents a finger-only Skin from passing validation before it is assigned to the full skinned character mesh.
+- Added `test_meshy_finger_skin_validation_requires_mapped_body_binds`.
+- Source/test commits: 3e333e95714870dbf67c661b8df135469237b88c; d008c6932297bb465b57bb5f43b715d4289e7ec7; branch `phase-2/finger-frame-preflight`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/retarget/runtime/visual checks were run. No assets or scenes changed.
