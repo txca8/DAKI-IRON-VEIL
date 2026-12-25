@@ -144,16 +144,11 @@ func _make_mapped_skeleton(use_target_names: bool, add_twist_bone: bool = false)
 		elif use_target_names:
 			bone_name = String(MeshyRig.BONE_MAP[source_name])
 		var bone := skeleton.add_bone(bone_name)
-		var parent_source := ""
+		var parent_source := String(MeshyRig.MAPPED_PARENTS.get(source_name, ""))
 		if source_name == "right_arm_twist":
 			parent_source = "upperarm_r"
 		elif source_name == "lowerarm_r" and add_twist_bone:
 			parent_source = "right_arm_twist"
-		else:
-			for candidate: String in MeshyRig.CHAIN:
-				if String(MeshyRig.CHAIN[candidate]) == source_name:
-					parent_source = candidate
-					break
 		if not parent_source.is_empty():
 			var parent_name := parent_source
 			if use_target_names:
