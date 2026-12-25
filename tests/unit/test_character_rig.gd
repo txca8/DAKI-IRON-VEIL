@@ -478,7 +478,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_source_animation())
 	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
-			"mapped source tracks with valid keys and target paths are accepted")
+			"mapped rotations and the source-key pelvis position track are accepted")
 
 	library.remove_animation("Pistol_Aim_Up")
 	var errors := MeshyRig._source_animation_errors(player, "Skeleton3D")

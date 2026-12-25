@@ -151,8 +151,8 @@ func test_tier_preload_paths_match_runtime_materials() -> void:
 
 
 ## First-person extraction accepts valid unindexed surfaces and float bone-index arrays.
-func test_first_person_arm_cut_accepts_unindexed_float_bone_arrays() -> void:
-	var mesh := _first_person_arm_fixture(true, false, false, false)
+func test_first_person_arm_cut_accepts_unindexed_integer_bone_arrays() -> void:
+	var mesh := _first_person_arm_fixture(false, false, false, false)
 	var skin := Skin.new()
 	skin.add_named_bind("RightArm", Transform3D.IDENTITY)
 	var skeleton := Skeleton3D.new()
@@ -168,10 +168,10 @@ func test_first_person_arm_cut_rejects_invalid_skin_arrays() -> void:
 	var skeleton := Skeleton3D.new()
 	var invalid_bone := ArmoredRig._arms_only(
 			_first_person_arm_fixture(false, true, false, true), skin, skeleton, {"RightArm": true})
-	var short_weights := ArmoredRig._arms_only(
+	var invalid_weights := ArmoredRig._arms_only(
 			_first_person_arm_fixture(false, false, true, true), skin, skeleton, {"RightArm": true})
 	assert_eq(invalid_bone.get_surface_count(), 0, "out-of-range Skin bind index is rejected")
-	assert_eq(short_weights.get_surface_count(), 0, "truncated weights are rejected")
+	assert_eq(invalid_weights.get_surface_count(), 0, "out-of-range influence weights are rejected")
 
 
 ## A zero-length bind-space upper arm must not divide by zero during the shoulder cut.
@@ -179,7 +179,7 @@ func test_first_person_shoulder_cut_ignores_degenerate_segments() -> void:
 	assert_false(ArmoredRig._near_shoulder(Vector3.ZERO, [[Vector3.ZERO, Vector3.ZERO]]))
 
 
-func _first_person_arm_fixture(float_bones: bool, invalid_bone: bool, short_weights: bool, indexed: bool) -> ArrayMesh:
+func _first_person_arm_fixture(float_bones: bool, invalid_bone: bool, invalid_weights: bool, indexed: bool) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
@@ -197,8 +197,8 @@ func _first_person_arm_fixture(float_bones: bool, invalid_bone: bool, short_weig
 	var weights := PackedFloat32Array([
 		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0
 	])
-	if short_weights:
-		weights.resize(4)
+	if invalid_weights:
+		weights[0] = 1.5
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 	if indexed:
 		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])

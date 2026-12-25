@@ -990,7 +990,7 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 						var rotation: Quaternion = key_value
 						if not rotation.is_finite() or rotation.length_squared() < 1e-8 or absf(rotation.length_squared() - 1.0) > 0.01:
 							errors.append("source animation '%s' rotation track '%s' has an invalid rotation key" % [clip, bone_name])
-				elif bone_name == BONE_MAP["pelvis"]:
+				elif bone_name == "pelvis":
 					if typeof(key_value) != TYPE_VECTOR3:
 						errors.append("source animation '%s' pelvis position track has an invalid key" % clip)
 					else:
@@ -1003,7 +1003,7 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 				else:
 					rotations[bone_name] = true
 				mapped_rotation_count += 1
-			elif bone_name == BONE_MAP["pelvis"]:
+			elif bone_name == "pelvis":
 				pelvis_positions += 1
 			else:
 				errors.append("source animation '%s' has an unexpected position track '%s'" % [clip, bone_name])
