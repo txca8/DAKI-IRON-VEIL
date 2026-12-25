@@ -329,9 +329,10 @@ func _fail_setup(reason: String) -> void:
 ## and weapon modifier have been committed. Secondary Meshy characters retain
 ## their previous setup contract and remain outside this phase's audit scope.
 func is_setup_ready() -> bool:
-	return not CORE_CHARACTERS.has(character) or (
-			_setup_ready and is_instance_valid(_model) and is_instance_valid(_skeleton)
-			and is_instance_valid(_tree) and is_instance_valid(_hold))
+	if CORE_CHARACTERS.has(character):
+		return _setup_ready and is_instance_valid(_model) and is_instance_valid(_skeleton) \
+				and is_instance_valid(_tree) and is_instance_valid(_hold)
+	return MIXAMO.has(character)
 
 
 func _setup_mixamo() -> void:
