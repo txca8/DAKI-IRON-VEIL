@@ -68,3 +68,9 @@ Phase 2 is not complete until:
 - Recomputed `_hand_frame()` inputs from the four core characters' inverse-bind-derived finger positions. Both hands on all four characters have valid normalized finger/thumb axes, orthogonal projected directions, unit palm normals, and non-degenerate curl axes.
 - This is evidence about saved Skin bind-resource geometry only; imported Skeleton3D hierarchy, runtime transforms, and visible grip poses remain NOT VERIFIED.
 - Evidence: `E51PW90` / `E64VX08`, event `EVT-20261225-135218-01`. No code/assets changed; no tests/build/import/visual checks run.
+
+## Remote Player Body-Facing Interpolation (2026-12-25)
+- Static review found `NetEntity` carried `body_yaw` end-to-end, but `RemoteInterpolator.sample()` omitted it from interpolation. Remote `PlayerVisual` therefore received the newer body yaw directly while view yaw and position were interpolated.
+- Added shortest-angle interpolation for `body_yaw` and regression coverage for midpoint and +/- PI wrap.
+- Issue `E26TR90`, event `EVT-20261225-135521-01`, fix `FIX-CHAR-010`.
+- Source changes are NOT VERIFIED: the tests and live multiplayer visuals have not been run. No simulation rules, wire format, character assets, weapons, Lobby scenes, or boot flow changed.
