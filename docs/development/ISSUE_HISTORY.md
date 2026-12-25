@@ -88,3 +88,5 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 | E4P9N31 | 2026-12-25T15:56:00+03:00 | First-person arm mesh extraction could divide by zero, index invalid skin/vertex arrays, reject documented float bone indices, or silently produce partial/empty arms. Added complete preflight, safe non-indexed triangle handling, degenerate shoulder guard, and regression coverage. FIX-CHAR-028 / QA-CHAR-024. FIXED IN SOURCE — NOT VERIFIED. |
 
 | E7M4Q29 | 2026-12-25T16:17:08+03:00 | Added Quaternius UAL2 CC0 SafetyVault source, retargeted it for the four core characters, added optional AnimationTree mantle state and first/third-person presentation, and added source/bake diagnostics and regression coverage. FIX-CHAR-029 / QA-CHAR-025. FIXED IN SOURCE — NOT VERIFIED. |
+
+| EVT-20261225-161833-01 | 2026-12-25T16:18:33+03:00 | During first-person mantle the fingers retained the weapon grip curl. Restore original finger rest poses for the vault and reapply weapon curls when first-person IK resumes; add regression assertions. Follow-up to E7M4Q29 / FIX-CHAR-029 / QA-CHAR-025. FIXED IN SOURCE — NOT VERIFIED. |
