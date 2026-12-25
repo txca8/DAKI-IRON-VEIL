@@ -331,6 +331,7 @@ func test_core_characters_have_valid_weapon_ik_chains() -> void:
 		add_child_autofree(rig)
 		rig.setup(Color.ORANGE)
 		assert_true(rig.is_setup_ready(), "%s rig setup succeeds" % character)
+		assert_eq(rig._b_hips, rig._skeleton.find_bone("Hips"), "%s caches the hips bone used by IK refresh" % character)
 		assert_true(rig._weapon_arm_setup_valid(), "%s has two complete weapon IK chains" % character)
 
 
