@@ -240,3 +240,10 @@ Do not describe planned work as completed work.
 - Added the missing current-state issue/audit and QA index entries without changing the historical event ledger.
 - Documentation-only change on phase-2/documentation-reconciliation, based on phase-2/first-third-person-integration.
 - No source/assets/scenes/gameplay/Lobby/boot files changed. No tests, imports, builds, exports, CI, runtime or visual checks were run.
+
+
+## 2026-12-25T18:40:53+03:00 — QA identifier collision correction
+- A consistency pass found reused QA identifiers: QA-CHAR-020, QA-CHAR-021 and QA-CHAR-022 had each been assigned to two different validation scopes.
+- Preserved the existing identifiers for same-pass IK, animation pause/resume and support-hand Grip-anchor validation. Renumbered the separate exhaustive parent-edge, UAL source preflight and UAL source track-integrity checks to QA-CHAR-036, QA-CHAR-037 and QA-CHAR-038 respectively.
+- Updated all linked phase, issue, audit and QA references. Corrected malformed literal newline separators in the Audit Register table and aligned E77DJ13's current cache contract with RETARGET_CACHE_VERSION=3 / hero_anims_v3.
+- Documentation-only correction. No source/assets/scenes/gameplay/Lobby/boot files changed; no tests or runtime checks were run.
