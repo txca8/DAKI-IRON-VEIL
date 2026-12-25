@@ -126,3 +126,10 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Each test records the original parent, temporarily unparents the mapped bone, asserts validator rejection, and restores the original parent.
 - QA: QA-CHAR-020. Commit: `b6be973a5566237fe2e5ea25d19968e55325fcb7` on `phase-2/character-topology-regression`.
 - NOT VERIFIED: test code has not been parsed or executed in Godot 4.7.2. E91QP26 remains IN PROGRESS pending imported-resource and runtime acceptance.
+
+### E82KM41 / E91QP26 follow-up — UAL source preflight (2026-12-25T15:28:11+03:00)
+- _retarget_to() now requires exactly one source AnimationPlayer and one Skeleton3D rather than selecting the first match from ambiguous scenes.
+- _source_animation_errors() validates every required retarget clip before sampling: presence, non-null resource, finite positive duration. This prevents invalid lengths from reaching the frame-count calculation and removes the silent skip for missing required clips.
+- Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips covers valid library, missing clip, zero duration, and null player.
+- FIX-CHAR-025; QA-CHAR-021; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073 and 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
+- NOT VERIFIED: Godot 4.7.2 parser/test/import/runtime/visual checks remain deferred. E91QP26 and E82KM41 remain IN PROGRESS pending actual imported-resource validation.
