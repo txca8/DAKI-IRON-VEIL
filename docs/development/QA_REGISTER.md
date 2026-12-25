@@ -40,3 +40,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
 - A headless/dummy-renderer result cannot establish visual quality or GPU performance.
 - Do not infer cross-platform parity from a single platform.
+
+## QA-CHAR-016 — UAL mapped-track path diagnostic
+- Scope: `tools/inspect_character_retarget.gd` only.
+- Expected: mapped source-bone rotation/position tracks target the resolved UAL Skeleton3D path; unrelated non-skeleton transform tracks are ignored by this specific check.
+- Status: NOT RUN. Godot 4.7.2 CLI and a complete checkout are unavailable in the current work environment.
+- Evidence: issue E91QP26, event EVT-20261225-150552-01.
+
