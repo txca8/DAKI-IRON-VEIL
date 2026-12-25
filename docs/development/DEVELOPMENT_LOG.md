@@ -52,3 +52,5 @@ Do not describe planned work as completed work.
 - Corrected forced-rebake semantics: `rebake=true` now bypasses the in-memory cache and leaves the old entry intact until replacement succeeds. Added regression coverage. Commits `91758da4` and `9bf7a728`.
 - Issue E77DJ13; FIX-CHAR-022; QA-CHAR-017; event EVT-20261225-150837-01.
 - NOT VERIFIED: Godot parser/tests, four-character rebake, resource save/reload, and runtime acceptance were not executed.
+
+| 2026-12-25T15:13:33+03:00 | 2 — Realistic Characters | Extend the read-only character retarget diagnostic to validate all four baked AnimationLibraries, version metadata, required clip integrity, grip data, and rig-relative Skeleton3D track paths | `phase-2/character-completion` | E77DJ13 / E91QP26 / QA-CHAR-018 — `6ff50abf3645d4be9d713bca1982eb706e36dede` | SOURCE UPDATED; NOT VERIFIED; diagnostic not run and no baked resource regenerated |
