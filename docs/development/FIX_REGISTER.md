@@ -254,3 +254,16 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Read-back showed the production validator already rejects Animation.length <= 0.0 before processing tracks. The test previously created a fully populated animation, changed its length, and registered it without asserting that the library retained the exact zero-length resource.
 - Fix: use a fresh trackless Animation with length 0.0; assert its length, successful AnimationLibrary.add_animation(), retained resource identity, and registered length before checking the validator error.
 - File: tests/unit/test_character_rig.gd. Status: FIXED IN TEST SOURCE — NOT VERIFIED. Rollback: revert commit 556c7bada16729e6d2eff53edfdfcb6ea5675c8b.
+
+
+## FIX-CHAR-058 — Correct invalid-duration source animation fixture
+- Evidence: run 51828158702 failed because setting Animation.length=0.0 yielded 0.001; the test removed Pistol_Aim_Up twice and left it absent for subsequent checks.
+- Root cause: Godot 4.7.2 ANIM_MIN_LENGTH is 0.001 and Animation::set_length() clamps lower values. The test's zero-duration premise was impossible through the public setter.
+- Fix: use INF to exercise the validator's non-finite duration guard; remove the clip only once; restore the valid source clip after the negative case; add AnimationPlayer to autofree.
+- File: tests/unit/test_character_rig.gd. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED. Rollback: revert this commit.
+
+## FIX-CHAR-059 — Correct far-LOD head orientation test coordinate space
+- Evidence: run 51828158702 failed test_far_detail_keeps_weapon_in_hand with 9.583 degrees against a 3-degree limit.
+- Root cause: expected rig-space up used only the model's 180-degree rotation and ignored the imported Skeleton3D node transform.
+- Fix: derive expected rest-up in rig space from the actual skeleton-to-rig basis multiplied by the Skeleton3D global-rest basis. No production animation/IK behavior changed.
+- File: tests/unit/test_character_rig.gd. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED. Rollback: revert this commit.
