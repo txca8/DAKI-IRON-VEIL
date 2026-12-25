@@ -474,7 +474,8 @@ func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 
 func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -> void:
 	var player := AnimationPlayer.new()
-	var library := player.get_animation_library("")
+	var library := AnimationLibrary.new()
+	player.add_animation_library("", library)
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_source_animation())
 	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
@@ -1018,6 +1019,8 @@ func test_meshy_finger_skin_first_joint_uses_hand_parent() -> void:
 	for body_bone: String in MeshyRig.BONE_MAP.values():
 		if skeleton.find_bone(body_bone) < 0:
 			skeleton.add_bone(body_bone)
+	for helper_bone: String in ["head_end", "headfront"]:
+		skeleton.add_bone(helper_bone)
 	var skin := load(MeshyRig.finger_skin_path("sentinel")) as Skin
 	assert_not_null(skin, "Sentinel finger Skin loads")
 	if skin == null:
