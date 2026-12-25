@@ -15,7 +15,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-034 | First-/third-person integration | Run the new mode-policy and touch-indicator GUT tests; inspect FP↔TP transitions, scope override, death/spectator fallback, local body recoil, muzzle flash and tracer origin with all four core characters | Android ARM64, Windows, Linux; touch mode on Android | NOT VERIFIED — Phase 11 |
 | QA-CHAR-001 | Body facing and replicated yaw | Run focused simulation/network snapshot tests; verify forward, backward, left, right, and diagonal movement plus aiming transitions in-game | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-002 | Low-tier PBR character materials | Run reduced-mesh/material unit test and compare Low/Medium/High renders under equivalent lighting | Android, Windows, Linux | NOT VERIFIED |
-| QA-CHAR-003 | Arm IK | Run focused IK tests including parallel poles and zero-length targets; inspect elbow/wrist stability in animation for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED |
+| QA-CHAR-003 | Arm IK | Run focused IK tests including parallel poles and zero-length targets; verify same-pass parent-spine transform propagation; inspect elbow/wrist stability in animation for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-004 | Core-four baked animation resources | Exercise valid and invalid baked `AnimationLibrary` paths; confirm required clips and finite, non-singular `grip` metadata are enforced for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-005 | Skeleton mapping and rest poses | Validate bone maps, mapped hierarchy, rest poses, and retargeted clips for Sentinel, Vanguard, Operative, and Spacer; inspect A-Pose/T-Pose alignment | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-006 | First-/third-person weapon grip | Run grip tests and inspect hands, wrists, support hand, weapon alignment, and clipping in real scenes | Android, Windows, Linux | NOT VERIFIED |
@@ -37,6 +37,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-015 | Imported core-character and UAL retarget inspection | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; retain full stdout/stderr and exit code for all four core rigs and UAL source | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
 
 | QA-CHAR-019 | UAL source skeleton direct-parent topology | Run test_meshy_source_parent_topology_is_enforced; verify every mapped source bone follows PARENT, pelvis is root, and an intentionally incorrect clavicle parent is rejected | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+| QA-CHAR-020 | Same-pass arm IK transform propagation | Run the Skeleton3D parent-rotation refresh regression; verify HoldWeapon updates shoulder, elbow, wrist, and weapon alignment after spine/collarbone aim changes in all four core characters | Android, Windows, Linux | NOT VERIFIED — GUT/runtime/visual checks deferred to Phase 11 |
+| QA-CHAR-021 | Animation pause/resume delta | Run the modifier pause/resume regression; verify zero-detail and inactive AnimationTree states discard accumulated delta and resume without a time jump | Android, Windows, Linux | NOT VERIFIED — GUT/runtime checks deferred to Phase 11 |
 
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
