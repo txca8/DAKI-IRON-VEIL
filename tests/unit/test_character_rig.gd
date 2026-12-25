@@ -200,7 +200,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 
 	var partial_tracks := _valid_meshy_source_animation()
 	for track_index in range(partial_tracks.get_track_count() - 1, -1, -1):
-		if partial_tracks.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \\
+		if partial_tracks.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \
 				and String(partial_tracks.track_get_path(track_index).get_concatenated_subnames()) == "Head":
 			partial_tracks.remove_track(track_index)
 			break
@@ -221,7 +221,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 
 	var wrong_path := _valid_meshy_source_animation()
 	for track_index in wrong_path.get_track_count():
-		if wrong_path.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \\
+		if wrong_path.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \
 				and String(wrong_path.track_get_path(track_index).get_concatenated_subnames()) == "Head":
 			wrong_path.track_set_path(track_index, NodePath("Armature/Skeleton3D:Head"))
 			break
