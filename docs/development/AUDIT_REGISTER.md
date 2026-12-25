@@ -129,3 +129,13 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added test_meshy_finger_curl_parent_frames_are_stable_during_mutation. It captures the proximal frame, simulates its curl, and checks that the distal axis remains derived from the original frame rather than the mutated one.
 - This is a completion of the same E6T3P9Q root issue, not a duplicate issue. FIX-CHAR-036; QA-CHAR-032; EVT-20261225-165829-01. Source and test changes are on branch phase-2/finger-chain-rest-frame-stability.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No GLB, Skin, baked animation, mesh, scene, gameplay, Lobby, or boot assets were modified. Existing v3 retarget and v2 Mantle cache resources remain pending regeneration in Phase 11.
+
+
+## 2026-12-25T17:06:07+03:00 — Weapon marker and arm-IK contract audit
+- Inspected `ArmoredRig._cache_bones()`, `_hold_weapon()`, `hold_model()`, `_pose_arms()`, `_pull_back()`, `_within_reach()`, `_reach()`; `MeshyRig._grip_local()` / `_fp_hand()`; `FirstPersonView._show_weapon()` / `update_view()`; `WeaponModels.instantiate_with()`; and the hold-preview editor tool.
+- Root cause: `hold_model()` used direct child lookups for Grip/Support despite its documented nested-marker contract, and queued the old weapon for deletion before validating the new model. FirstPersonView similarly changed the current ID and hid all existing weapons before validating a replacement. Both paths trusted marker presence. Arm IK assumed both cached chains and rest lengths were valid before indexing/solving.
+- Implemented one shared recursive unique-marker contract for Muzzle/Grip/Support, finite/non-singular transform checks, transactional replacement in third- and first-person presentation, recursive marker use in muzzle/grip paths, and arm-chain topology/rest-geometry preflight.
+- Added regressions for nested marker transforms, missing/duplicate markers, and preservation of the previous held weapon when a candidate is invalid.
+- Files: `presentation/weapon_models.gd`, `presentation/characters/armored_rig.gd`, `presentation/first_person_view.gd`, `tools/hold_preview/hold_preview.gd`, `tests/unit/test_character_rig.gd`.
+- Issue E8K4M2R; fix FIX-CHAR-037; QA QA-CHAR-033; event EVT-20261225-170607-01. Commits: d0f02e0a0a69f94dd29911e26923227125dfa5ac; 19f703a7ff903e2bdfdfe9dfd64977820125506f; 242ca9cd58794d32bfc4732ac57ded10b54a3556; 452473ebe651c3e3243ce39494c822e5d2e40dc2; 6afb347d7a5ed93db5922399cf77c936628c5123; 2b523fd22517f868d7a1affe495a3401ec99be79; f0f378e611e3a50cee6fc31946378c73b979f9ed.
+- NOT VERIFIED: no Godot parser/GUT/import/runtime/visual checks were run; no character/weapon assets, scenes, gameplay, Lobby or boot files were modified.
