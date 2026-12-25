@@ -9,7 +9,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E2P7M5Q | First-/third-person camera, body and muzzle handoff | 2026-12-25T17:21:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-172121-01 |
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
-| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-154756-01 |
+| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-193650-03 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-135218-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
 | E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
@@ -23,8 +23,9 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |
 | E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
 | E4P9N31 | First-person arm mesh extraction input integrity | 2026-12-25T15:56:00+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-155600-01 |
-| E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T16:17:08+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-161708-01 |
-| E8K4M2R | Weapon marker resolution, replacement transaction and arm IK invariants | 2026-12-25T17:06:07+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-171436-01 |
+| E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T16:17:08+03:00 | BLOCKED | EVT-20261225-193650-04 |
+| E8K4M2R | Weapon marker resolution, replacement transaction and arm IK invariants | 2026-12-25T17:06:07+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-193650-02 |
+| E9H2P6T | ArmoredRig Hips cache missing from declaration and setup | 2026-12-25T19:36:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-193650-01 |
 | E2R8V6M | Full rest-frame retarget correction for mapped bones | 2026-12-25T16:48:44+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164844-01 |
 | E5A7N2K | Same-pass arm IK reads stale parent transforms | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-01 |
 | E5A7N2M | Animation delta backlog after paused/inactive detail | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-02 |
