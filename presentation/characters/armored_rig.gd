@@ -172,6 +172,7 @@ var _support_at := Vector3.ZERO
 ## forearm, hand, upper arm's parent].
 var _b_chest := -1
 var _b_chest_parent := -1
+var _b_hips := -1
 var _b_spine := PackedInt32Array()  ## the chest and the two spine bones below it, lowest first
 var _b_head := -1
 var _b_head_parent := -1
@@ -471,6 +472,7 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 func _cache_bones() -> void:
 	_weapon_arm_setup_ready = false
 	var sk := _skeleton
+	_b_hips = sk.find_bone("Hips")
 	_b_chest = sk.find_bone(_chest_bone())
 	_b_chest_parent = sk.get_bone_parent(_b_chest)
 	_b_spine = PackedInt32Array([_b_chest])
