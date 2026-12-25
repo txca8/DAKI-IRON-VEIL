@@ -231,3 +231,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Replaced the ambiguous populated-animation fixture with a new trackless Animation whose length is explicitly 0.0; the test now asserts the pre-registration value, add_animation() result, resource identity, and post-registration length.
 - Scope: tests/unit/test_character_rig.gd only; no runtime/production code or original assets changed.
 - Verification: GitHub source write succeeded and commit was created. Godot 4.7.2/GUT not available here; no test, build, export, or CI was run. Status: FIXED IN TEST SOURCE — NOT VERIFIED.
+
+
+## 2026-12-25T21:25:28+03:00 — CI 51828158702: correction of two character test failures
+- Evidence: GitHub Actions run 51828158702, job 160230514084, 400/402 passing; test_character_rig.gd reported two failing cases.
+- Animation duration: Godot 4.7.2 source scene/resources/animation.h defines ANIM_MIN_LENGTH 0.001; Animation::set_length() clamps lower values to this minimum. The prior zero-duration test assumption was invalid. The test also called remove_animation() on an already removed clip, generating an unexpected error and leaving the clip absent for later assertions. Fixture now uses INF to test the validator's non-finite guard, restores a valid clip, and frees AnimationPlayer through GUT.
+- Far LOD head: test used a hard-coded PI-only model transform for expected rig-space up, ignoring Skeleton3D's imported local transform. Expected vector now uses the actual skeleton-to-rig basis.
+- Scope is tests/unit/test_character_rig.gd only; production code and assets unchanged. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1.
+- No rerun or local verification. Status: FIXED IN TEST SOURCE — NOT VERIFIED.
