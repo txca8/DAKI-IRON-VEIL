@@ -483,7 +483,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	var player := AnimationPlayer.new()
 	var library := AnimationLibrary.new()
 	assert_eq(player.add_animation_library("", library), OK, "default AnimationLibrary registers")
-	assert_same(player.get_animation_library(""), library, "AnimationPlayer retains the test library")
+	assert_eq(player.get_animation_library(""), library, "AnimationPlayer retains the test library")
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_source_animation())
 	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
