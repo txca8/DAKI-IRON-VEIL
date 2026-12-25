@@ -120,6 +120,25 @@ func test_saved_tier_meshes_match_the_full_ones() -> void:
 			assert_null(m.surface_get_material(0), c + ": no material (the tier's comes with the rig)")
 
 
+## Match preloading must load the appearance resource used by the selected tier.
+## Low builds a shared PBR material from its 1K albedo; the legacy stylized
+## low-tier .tres is not used and must not be preloaded.
+func test_tier_preload_paths_match_runtime_materials() -> void:
+	for character: String in MeshyRig.CORE_CHARACTERS:
+		var low_path := MeshyRig.tier_appearance_preload_path(character, "low")
+		assert_eq(low_path, MeshyRig.DIR + character + "/" + character + "_albedo_1k.png",
+				character + ": Low preloads its runtime albedo")
+		assert_true(ResourceLoader.exists(low_path), character + ": Low albedo resource exists")
+		assert_ne(low_path, MeshyRig.tier_material_path(character, "low"),
+				character + ": legacy stylized material is not the Low runtime dependency")
+		for tier: String in ["medium", "high"]:
+			var material_path := MeshyRig.tier_appearance_preload_path(character, tier)
+			assert_eq(material_path, MeshyRig.tier_material_path(character, tier),
+					character + ": %s preloads its material" % tier)
+			assert_true(ResourceLoader.exists(material_path),
+					character + ": %s material resource exists" % tier)
+
+
 ## First-person extraction accepts valid unindexed surfaces and float bone-index arrays.
 func test_first_person_arm_cut_accepts_unindexed_float_bone_arrays() -> void:
 	var mesh := _first_person_arm_fixture(true, false, false, false)
