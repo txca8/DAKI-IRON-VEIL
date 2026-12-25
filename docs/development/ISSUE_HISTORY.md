@@ -32,3 +32,5 @@ Event types include:
 - CORRECTION
 
 Each event must identify the actor/work item, evidence, affected files, commit/test references, and next action as applicable. Do not change previous rows.
+
+| EVT-20261225-132827-01 | E77DJ13 | 2026-12-25T13:28:27+03:00 | INVESTIGATION UPDATE | OPEN | Reviewed `presentation/characters/meshy_rig.gd`, `tools/rig_meshy_fingers.gd`, and the checked-in `sentinel_anims.res` history. The baked animation resource was committed on 2026-12-19; later `meshy_rig.gd` commits on 2026-12-24 changed weapon reach, support-palm alignment and leg mapping, and their diffs contain no `_retarget_to`, `BONE_MAP`, `CHAIN`, or cache-key changes. No evidence currently proves that the existing retarget output is stale. Decision: do not bump `hero_anims_v1`, invalidate or delete any user cache, or force a runtime rebake. Keep E77DJ13 OPEN until the retarget algorithm's exact version and cache/bake provenance are established. No files changed for this investigation. |
