@@ -33,12 +33,16 @@ func test_first_person_mantle_plays_on_arm_only_rig() -> void:
 	rig.setup(Color.ORANGE)
 	assert_true(rig.make_first_person(), "core-four rig builds its first-person arm mesh")
 	assert_true(rig.has_first_person_mantle(), "first-person rig exposes its dedicated mantle clip")
+	var finger := rig._skeleton.find_bone("RightHandIndex1")
+	var open_finger_rest: Transform3D = rig._finger_rest_poses[finger]
 	rig.set_first_person_mantle(true)
 	rig.animate(_state(PlayerSimState.Move.MANTLE, Vector3.ZERO), 1.0 / 60.0, 1.8)
 	assert_true(rig._tree.active, "mantle temporarily enables the animation tree")
 	assert_eq(rig._state_name, "mantle", "first-person arms enter the mantle state")
+	assert_eq(rig._skeleton.get_bone_rest(finger), open_finger_rest, "fingers open for the vault")
 	rig.set_first_person_mantle(false)
 	assert_false(rig._tree.active, "first-person IK mode resumes after mantle")
+	assert_ne(rig._skeleton.get_bone_rest(finger), open_finger_rest, "weapon grip curls are restored after the vault")
 
 
 func test_every_style_animates() -> void:
