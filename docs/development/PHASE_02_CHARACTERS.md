@@ -1,7 +1,7 @@
 # Phase 2 — Realistic Characters
 
 **Phase status:** IN PROGRESS  
-**Last updated:** 2026-12-25T18:38:31+03:00  
+**Last updated:** 2026-12-25T18:40:53+03:00  
 **Working branch:** `phase-2/documentation-reconciliation` (documentation-only correction based on `phase-2/first-third-person-integration`)
 
 ## Objective
@@ -38,7 +38,7 @@ See FIX_REGISTER.md for exact fix IDs, files and source commits; ISSUE_HISTORY.m
 - Added a shared preflight validator for mapped node paths, duplicate mapped rotations, duplicate pelvis position tracks, key counts, finite/in-range key times, valid rotation keys, finite pelvis position keys, and at least one mapped rotation track per required clip. Omitted static-bone tracks remain valid and fall back to rest pose.
 - _retarget_to() now resolves AnimationPlayer.root_node and passes the expected relative Skeleton3D path. The read-only diagnostic invokes the same validator.
 - Regression source covers valid partial tracks, no mapped rotations, wrong target path, duplicate rotations/position, missing clip, zero duration, null player, zero quaternion, non-finite pelvis position, and out-of-range key time.
-- Evidence: E91QP26, EVT-20261225-153425-01, FIX-CHAR-026, QA-CHAR-022.
+- Evidence: E91QP26, EVT-20261225-153425-01, FIX-CHAR-026, QA-CHAR-038.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/tests/import/retarget/runtime/visual checks were run; no assets changed.
 
 ## Validation boundary
@@ -186,14 +186,14 @@ Phase 2 is not complete until:
 ## Topology regression coverage update (2026-12-25T15:26:22+03:00)
 - Expanded source skeleton topology regression to exercise every mapped direct-parent edge in `MeshyRig.PARENT`, not only the left clavicle.
 - Expanded target skeleton topology regression across Sentinel, Vanguard, Operative, and Spacer for every mapped edge; each temporary unparent is restored before continuing.
-- QA reference: QA-CHAR-020; issue E91QP26; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
+- QA reference: QA-CHAR-036; issue E91QP26; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
 - Status: SOURCE UPDATED — NOT VERIFIED. No Godot parser/tests/import/retarget/runtime/visual checks were run. No assets or scenes changed.
 
 ## Retarget source preflight hardening (2026-12-25T15:28:11+03:00)
 - _retarget_to() now rejects UAL scenes unless they contain exactly one AnimationPlayer and one Skeleton3D; ambiguous index-zero selection is no longer allowed.
 - Added _source_animation_errors() to require every MeshyRig.CLIPS source animation and validate a non-null resource with finite positive duration before frame-count calculation or sampling. Missing clips are no longer silently skipped.
 - Added test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips for complete source library, missing required clip, zero-duration clip, and null player.
-- Issue E82KM41 / E91QP26; FIX-CHAR-025; QA-CHAR-021. Commits: 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
+- Issue E82KM41 / E91QP26; FIX-CHAR-025; QA-CHAR-037. Commits: 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
 - Status: SOURCE UPDATED — NOT VERIFIED. No Godot parser/test/import/retarget/runtime/visual checks run. No assets or scenes changed.
 
 
