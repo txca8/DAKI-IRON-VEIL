@@ -151,8 +151,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 ## QA-CHAR-033 — Weapon marker contract, replacement transaction and IK preflight
 - Scope: WeaponModels marker resolution; ArmoredRig weapon attachment and arm-chain validation; FirstPersonView viewmodel replacement; hold-preview integration.
 - Expected: exactly one finite Muzzle, Grip and Support marker resolves at any descendant depth; duplicate/missing markers are rejected; malformed replacement preserves the currently held weapon and current first-person model; two IK chains must have valid parent topology and finite positive upper/forearm lengths before solving.
-- Regression: `test_weapon_markers_support_nested_transforms`; `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`; `test_armored_rig_rejects_weapon_replacement_transactionally`.
+- Regression: `test_weapon_markers_support_nested_transforms`; `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`; `test_armored_rig_rejects_weapon_replacement_transactionally`; `test_all_weapon_models_satisfy_grip_marker_contract` (all seven weapon definitions); `test_core_characters_have_valid_weapon_ik_chains` (Sentinel, Vanguard, Operative, Spacer).
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual checks remain deferred to Phase 11. This source change does not prove natural-looking grip, clipping-free animation, or runtime stability.
 - Evidence: E8K4M2R; FIX-CHAR-037; EVT-20261225-170607-01; branch `phase-2/weapon-grip-system-integrity`.
 
 - Source read-back follow-up (EVT-20261225-170754-01): corrected doubled GDScript continuation characters in the two new guards and re-fetched both files. This does not change QA-CHAR-033 status; parser/GUT remain NOT RUN.
+
+- Coverage expansion (EVT-20261225-170844-01): added source-level regressions for all seven WeaponModels definitions and all four core character arm-chain caches. NOT RUN; Phase 11 remains the execution gate.
