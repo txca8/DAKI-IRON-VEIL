@@ -2,7 +2,7 @@
 
 **Phase status:** IN PROGRESS  
 **Last updated:** 2026-12-25  
-**Working branch:** `phase-2/retarget-source-track-integrity`
+**Working branch:** `phase-2/finger-frame-preflight`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
