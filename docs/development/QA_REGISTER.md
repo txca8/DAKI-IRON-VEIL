@@ -6,6 +6,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | Date | Scope | Check | Environment | Result | Evidence |
 |---|---|---|---|---|---|
+| 2026-12-25 | Stage 2 integration at `522c05aa912b1ae5893e27b3417fefc2dcfb7a4a` | GitHub Actions run 51813375695: 401 GUT tests, 344 passed and 57 failed. The log records an `ArmoredRig` parse error (`_b_hips` undeclared), duplicate Grip-marker assertions, the UAL pelvis-root assertion, and a malformed SafetyVault GLB import. Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51813375695](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51813375695) |
 | 2026-12-25 | Phase 2 character changes | No tests, builds, exports, CI jobs, or device runs were executed as part of the current work sequence. | Not run | NOT RUN | Explicitly recorded to avoid implying validation |
 
 ## Pending validation
@@ -208,3 +209,15 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import checks remain deferred to Phase 11.
 - Evidence: E82KM41 / E91QP26; FIX-CHAR-025; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073 and 9e934b372cedba24f8828327d50e016fbc52763c.
 
+
+## QA-CHAR-039 — CI regression remediation
+- Scope: `ArmoredRig._cache_bones()`, weapon marker uniqueness, and UAL source pelvis/root-helper topology.
+- Regressions: `test_core_characters_have_valid_weapon_ik_chains`, `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`, and `test_meshy_source_parent_topology_is_enforced`.
+- Expected: all four core rigs cache a valid Hips index; duplicate nested marker names are rejected; UAL pelvis is accepted only as a root or direct child of a root helper.
+- Status: NOT RUN after the source fixes. The existing CI run predates these commits; no tests were rerun.
+
+## QA-CHAR-040 — SafetyVault source GLB import integrity
+- Scope: `res://art/animations/sources/ual2_safety_vault_cc0.glb` and core-four Mantle retargeting.
+- Evidence: run 51813375695 reports an out-of-range `bufferView` index. Static GLB inspection found accessor 14 declares `bufferView=595224`, while the file has 211 bufferViews; bufferView 14 has byteOffset 595224 and byteLength 4160, matching the accessor 65 MAT4 values.
+- Status: BLOCKED. The original GLB has not been modified or replaced. A separate corrected derivative/import path is required before Godot import and Mantle playback can be accepted.
+- Acceptance: import the corrected derivative in Godot 4.7.2, verify the SafetyVault AnimationPlayer/Skeleton3D and clip, then verify core-four retarget/bake/save/reload. No build or test is implied by this record.
