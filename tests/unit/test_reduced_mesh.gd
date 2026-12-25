@@ -120,6 +120,63 @@ func test_saved_tier_meshes_match_the_full_ones() -> void:
 			assert_null(m.surface_get_material(0), c + ": no material (the tier's comes with the rig)")
 
 
+## First-person extraction accepts valid unindexed surfaces and float bone-index arrays.
+func test_first_person_arm_cut_accepts_unindexed_float_bone_arrays() -> void:
+	var mesh := _first_person_arm_fixture(true, false, false, false)
+	var skin := Skin.new()
+	skin.add_named_bind("RightArm", Transform3D.IDENTITY)
+	var skeleton := Skeleton3D.new()
+	var cut := ArmoredRig._arms_only(mesh, skin, skeleton, {"RightArm": true})
+	assert_eq(cut.get_surface_count(), 1, "valid unindexed triangle survives extraction")
+	assert_eq(cut.get_faces().size(), 3, "all three arm vertices remain")
+
+
+## Invalid skin influence indices and mismatched weight arrays reject the whole cut.
+func test_first_person_arm_cut_rejects_invalid_skin_arrays() -> void:
+	var skin := Skin.new()
+	skin.add_named_bind("RightArm", Transform3D.IDENTITY)
+	var skeleton := Skeleton3D.new()
+	var invalid_bone := ArmoredRig._arms_only(
+			_first_person_arm_fixture(false, true, false, true), skin, skeleton, {"RightArm": true})
+	var short_weights := ArmoredRig._arms_only(
+			_first_person_arm_fixture(false, false, true, true), skin, skeleton, {"RightArm": true})
+	assert_eq(invalid_bone.get_surface_count(), 0, "out-of-range Skin bind index is rejected")
+	assert_eq(short_weights.get_surface_count(), 0, "truncated weights are rejected")
+
+
+## A zero-length bind-space upper arm must not divide by zero during the shoulder cut.
+func test_first_person_shoulder_cut_ignores_degenerate_segments() -> void:
+	assert_false(ArmoredRig._near_shoulder(Vector3.ZERO, [[Vector3.ZERO, Vector3.ZERO]]))
+
+
+func _first_person_arm_fixture(float_bones: bool, invalid_bone: bool, short_weights: bool, indexed: bool) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+		Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(0, 1, 0)
+	])
+	var bone_index := 1.0 if invalid_bone else 0.0
+	if float_bones:
+		arrays[Mesh.ARRAY_BONES] = PackedFloat32Array([
+			bone_index, 0, 0, 0, bone_index, 0, 0, 0, bone_index, 0, 0, 0
+		])
+	else:
+		arrays[Mesh.ARRAY_BONES] = PackedInt32Array([
+			int(bone_index), 0, 0, 0, int(bone_index), 0, 0, 0, int(bone_index), 0, 0, 0
+		])
+	var weights := PackedFloat32Array([
+		1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0
+	])
+	if short_weights:
+		weights.resize(4)
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	if indexed:
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
 ## Each tier's material keeps PBR lighting; low uses only a 1K albedo map.
 func test_tier_materials() -> void:
 	for c: String in CharacterRig.SELECTABLE:
