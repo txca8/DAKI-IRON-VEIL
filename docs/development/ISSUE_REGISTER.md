@@ -268,3 +268,8 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ### EVT-20261225-171015-01 — Out-of-tree marker transform correction
 - Follow-up review against Godot 4.7 Node3D docs found that global transform/position are not usable for pre-tree weapon candidates. Replaced those preflight calculations with explicit composition of local transforms from marker to weapon root; updated grip-shift and arm marker caching to use the same coordinate contract.
 - Regressions now check nested transforms before SceneTree attachment and all weapon marker offsets using root-local transforms. Commits: 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. No Godot parser/GUT/runtime checks were run.
+
+
+### EVT-20261225-171122-01 — Cache marker references outside frame loops
+- Removed repeated recursive `find_children()` traversals from first-person per-frame weapon posing and third-person muzzle queries. Markers are resolved once at weapon attachment/switch and cached as Node3D references.
+- Commits: 9312807402fe0465ce6bec1b7023b7ad618adc0d; 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. No Godot parser/GUT/runtime/performance checks were run.
