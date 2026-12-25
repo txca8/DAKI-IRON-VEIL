@@ -101,3 +101,9 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Source read-back caught doubled trailing continuation characters in the newly added arm-chain and weapon-root transform guards. Corrected them to the single GDScript continuation character and re-fetched both files. No runtime behavior changed.
 - Corrective commits: `b93a88591fc5322626c4a33dc07b5ab2fded388f`, `cc355e700667c16e40d09db28db16df4932f8e04`.
 - This is source read-back only, not a parser or test run. QA-CHAR-033 remains NOT RUN.
+
+
+### EVT-20261225-170844-01 — Cross-weapon and core-character regression coverage
+- Added `test_all_weapon_models_satisfy_grip_marker_contract` to inspect all seven weapon definitions for unique markers and non-degenerate muzzle/support offsets.
+- Added `test_core_characters_have_valid_weapon_ik_chains` for Sentinel, Vanguard, Operative and Spacer.
+- Test commit: `71ffafbe26bef17f3f579525b71a672d25563728`. Tests remain NOT RUN by the Phase 11 validation policy.
