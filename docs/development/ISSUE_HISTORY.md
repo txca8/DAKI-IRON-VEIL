@@ -118,3 +118,6 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 
 
 | EVT-20261225-171122-01 | E8K4M2R | 2026-12-25T17:11:22+03:00 | CACHE WEAPON MARKER REFERENCES | FIXED IN SOURCE — NOT VERIFIED | Removed repeated recursive find_children() calls from per-frame first-person weapon posing and third-person muzzle queries. Muzzle/Grip/Support references are resolved at attach/switch time and cached. Godot 4.7 Node docs warn descendant searches can be slow. Commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. No parser/GUT/runtime/performance measurements. |
+
+
+| EVT-20261225-171237-01 | E8K4M2R | 2026-12-25T17:12:37+03:00 | EMPTY-HAND WEAPON STATE RESET | FIXED IN SOURCE — NOT VERIFIED | hold_model(null) now clears _weapon_id, cached Muzzle reference, hold-ready state and switch timer along with the weapon node. Extended transactional regression to cover empty hands. Source 5ab5ecbc952b2db9a5210aea76351c3ed34663e7; test 79d8773af0f64752382a5bb7240a40a640972690. No tests run. |
