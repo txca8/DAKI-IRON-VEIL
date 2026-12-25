@@ -62,8 +62,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 
 ## FIX-CHAR-034 — Full rest-frame correction for core character retargeting
 - Problem: the primary and Mantle retarget paths aligned only the child direction, leaving bone roll/twist unresolved. Hand bones without chain children inherited the forearm correction.
-- Change: introduced shared _rest_frame_correction() using the complete orthonormal source and target rest bases. Both _retarget_to() and _retarget_external_clip() now compute an independent correction for every mapped bone. Retarget cache contract advanced to v3.
+- Change: introduced shared _rest_frame_correction() using the complete orthonormal source and target rest bases. Both _retarget_to() and _retarget_external_clip() now compute an independent correction for every mapped bone. Retarget cache contract advanced to v3; Mantle cache contract advanced to v2.
 - Regression: test_meshy_rest_frame_correction_preserves_bone_roll.
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd.
-- Commits: source 34f7f57e2700da92753bfe9eab515e9fc8a8c62d; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99.
+- Commits: source 34f7f57e2700da92753bfe9eab515e9fc8a8c62d, 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot execution or visual acceptance. v2 baked assets were not overwritten; rebake is deferred to the planned validation stage.
