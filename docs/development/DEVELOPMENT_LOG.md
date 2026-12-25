@@ -4,6 +4,7 @@ Chronological record of engineering work in this repository.
 
 | Timestamp (Iraq, +03:00) | Phase | Work item | Branch | Commit | Status |
 |---|---|---|---|---|---|
+| 2026-12-25T13:27:17+03:00 | 2 — Realistic Characters | Added fail-fast source/target skeleton map and rest-pose validation plus regression coverage for all eight selectable characters; runtime validation remains pending | `fix/movement-body-facing` | `859190e20baa9a93b9a4c2d647eb719158987f29`; `f54876034b88d372c5202b08c5742353ce16a96b`; `079c80f6b257069972d10dcc33c5675faeab3c73`; `4435db9875afa4bfe259e0d947356f868508c0ac` | SOURCE UPDATED; NOT VERIFIED — no tests/build/CI run |
 | 2026-12-25T13:21:51+03:00 | Roadmap / all phases | Added the canonical 12-phase High-Detail / Realistic development roadmap, phase scopes, exit criteria, and explicit owner approval gates; linked it from the engineering records index | `fix/movement-body-facing` | `795dfad271454f32b6a1725fe22f79f6b031fd6b` (roadmap); `d33d80dd87f1e2d6d15ffb3f35ce6e097c447137` (index) | DOCUMENTED; roadmap and index re-read from GitHub; content presence verified |
 | 2026-12-25 | 2 — Realistic Characters | Separate movement-facing body yaw from view yaw; align upper-body aim; add replication coverage; retain PBR shading on Low tier; stabilize arm IK edge cases; validate animation cache resources | `fix/movement-body-facing` | See [Fix Register](FIX_REGISTER.md) | IN PROGRESS; runtime behavior NOT VERIFIED |
 
