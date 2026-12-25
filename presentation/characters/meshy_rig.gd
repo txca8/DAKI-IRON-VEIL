@@ -420,12 +420,36 @@ static func _hand_frame(sk: Skeleton3D, side: String) -> Basis:
 ## parent bone. Finger joints have independent rest orientations; applying a
 ## hand-space axis directly to every joint bends later joints around the wrong
 ## axes whenever a parent finger bone is rotated.
+static func _axis_in_rest_frame(hand_frame: Basis, parent_frame: Basis, axis_hand: Vector3) -> Vector3:
+	if absf(hand_frame.determinant()) < 1e-8 or absf(parent_frame.determinant()) < 1e-8:
+		return Vector3.ZERO
+	return (parent_frame.orthonormalized().inverse() * hand_frame.orthonormalized() * axis_hand).normalized()
+
+
 static func _axis_in_hand_parent(sk: Skeleton3D, hand_bone: int, parent_bone: int, axis_hand: Vector3) -> Vector3:
 	if sk == null or hand_bone < 0 or parent_bone < 0:
 		return Vector3.ZERO
 	var hand_frame := sk.get_bone_global_rest(hand_bone).basis.orthonormalized()
 	var parent_frame := sk.get_bone_global_rest(parent_bone).basis.orthonormalized()
-	return (parent_frame.inverse() * hand_frame * axis_hand).normalized()
+	return _axis_in_rest_frame(hand_frame, parent_frame, axis_hand)
+
+
+## Capture every finger parent frame before any joint rest is changed. Updating
+## an earlier phalanx changes the computed global rest of its descendants;
+## using those mutated frames would make later curl axes depend on loop order.
+static func _finger_parent_rest_frames(sk: Skeleton3D, side: String, curl: Dictionary) -> Dictionary:
+	var frames := {}
+	if sk == null:
+		return frames
+	for finger: String in curl:
+		for joint in 3:
+			var bone := sk.find_bone("%sHand%s%d" % [side, finger, joint + 1])
+			if bone < 0:
+				continue
+			var parent := sk.get_bone_parent(bone)
+			if parent >= 0 and not frames.has(parent):
+				frames[parent] = sk.get_bone_global_rest(parent).basis.orthonormalized()
+	return frames
 
 
 ## Thumb joints follow a separate angled chain. Derive each segment direction
@@ -450,6 +474,11 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 	if hand_bone < 0:
 		return
 	var frame := _hand_frame(sk, side)
+	var hand_bone_frame := sk.get_bone_global_rest(hand_bone).basis.orthonormalized()
+	# All parent frames must be captured before the first phalanx is curled.
+	# Skeleton3D global rests are hierarchical, so editing joint 1 changes the
+	# computed rest frame of joints 2/3 even though their local rests are intact.
+	var parent_rest_frames := _finger_parent_rest_frames(sk, side, curl)
 	# Snapshot thumb axes before changing any joint rest; otherwise each later
 	# segment would be measured from a parent already curled in this same pass.
 	var thumb_axes: Array[Vector3] = []
@@ -467,7 +496,9 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 			var axis_hand := frame.y.cross(frame.z).normalized()
 			if finger == "Thumb":
 				axis_hand = thumb_axes[k]
-			var axis_parent := _axis_in_hand_parent(sk, hand_bone, parent, axis_hand)
+			if not parent_rest_frames.has(parent):
+				continue
+			var axis_parent := _axis_in_rest_frame(hand_bone_frame, parent_rest_frames[parent], axis_hand)
 			if axis_parent.length_squared() < 1e-8:
 				continue
 			var q := Quaternion(axis_parent, deg_to_rad(curl[finger][k]))
