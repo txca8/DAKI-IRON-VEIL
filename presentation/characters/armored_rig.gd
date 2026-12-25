@@ -1043,6 +1043,9 @@ func hold_model(w: Node3D) -> bool:
 		_grip_at = Vector3.ZERO
 		_support_at = Vector3.ZERO
 		_weapon_local = Transform3D.IDENTITY
+		_weapon_id = &""
+		_hold_ready = false
+		_switch_t = 0.0
 		return true
 	if not _weapon_arm_setup_valid():
 		push_error("ArmoredRig: cannot attach a weapon; the two arm chains or cached rest data are incomplete.")
