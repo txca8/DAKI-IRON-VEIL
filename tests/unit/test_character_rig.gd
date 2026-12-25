@@ -84,7 +84,7 @@ func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
 		assert_not_null(rig._skeleton, "%s: target Skeleton3D loads" % c)
 		if rig._skeleton == null:
 			continue
-		var target_errors := MeshyRig._target_skeleton_errors(c, rig._skeleton)
+		var target_errors := MeshyRig._target_skeleton_errors(rig._skeleton)
 		assert_true(target_errors.is_empty(), "%s target map and rest pose: %s" % [c, "; ".join(target_errors)])
 		var library := MeshyRig._libraries.get(c) as AnimationLibrary
 		assert_not_null(library, "%s: retargeted AnimationLibrary is available" % c)
