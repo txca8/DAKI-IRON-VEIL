@@ -314,3 +314,11 @@ Do not describe planned work as completed work.
 - Finger Skin validation enumerates all BONE_MAP entries explicitly; the regression proves the test Skin contains only the 30 finger binds and no Hips bind.
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd, and all seven development/QA registers.
 - No original assets, scenes, gameplay, Lobby, or boot files changed. No Godot executable is available locally. No parser/GUT/import/runtime/visual check, build, export, or CI was run. Status: FIXED IN SOURCE — NOT VERIFIED.
+
+
+## 2026-12-25T21:15:38+03:00 — Isolate zero-duration UAL animation preflight regression
+- Reviewed user-started CI run 51826612481 on commit a265ab99d70c64dcaa568d90fbe753a4c034ea21: 401/402 tests passed; the sole failure was the zero-duration source-clip preflight assertion.
+- Read back the current test fixture and production validator. The validator already rejects non-finite or non-positive Animation.length values before track/frame processing; the test previously mutated a populated clip and did not prove that the library retained the exact zero-duration resource.
+- Reworked the regression fixture to use a fresh trackless Animation with length 0.0, assert the value before registration, check AnimationLibrary.add_animation() returns OK, and assert the registered resource and its duration before invoking the validator.
+- Changed file: tests/unit/test_character_rig.gd. No production gameplay, character, animation, asset, scene, Lobby, or boot code changed.
+- No Godot executable is available in this environment. No local parser/GUT/import/runtime check, build, export, or CI was run. Status: FIXED IN TEST SOURCE — NOT VERIFIED.
