@@ -160,3 +160,11 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
 - Commits: source `bc4e2c7dd285467494c8b7de76a903f5b837e6dd`; test `babdc04a57a51dc09e172b563a71f7a8cf4d535d`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. The UAL import topology and regression remain unverified in Godot 4.7.2.
+## FIX-CHAR-045 — Prepare a corrected SafetyVault import copy without changing the source asset
+- Problem: `ual2_safety_vault_cc0.glb` contains a malformed accessor reference: accessor 14 uses `bufferView=595224`, while bufferView 14 is the 4160-byte block at byteOffset 595224 required by 65 MAT4 float values. Godot cannot import the original GLB.
+- Change: add `tools/prepare_ual2_safety_vault.py` using only Python standard-library modules. It validates the reviewed GLB structure and metadata, changes only accessor 14 in a generated copy, validates every accessor index, and writes `art/animations/generated/ual2_safety_vault_cc0_importfix.glb`. The original source remains unchanged.
+- Import flow: add a `.import` sidecar with `importer="skip"` for the malformed source so Godot does not parse/export it; point `MeshyRig.MANTLE_SOURCE` to the generated copy; invoke the preparation script in the shared Godot project action before `godot --headless --import`; ignore the generated directory.
+- Files: `tools/prepare_ual2_safety_vault.py`, `art/animations/sources/ual2_safety_vault_cc0.glb.import`, `.gitignore`, `presentation/characters/meshy_rig.gd`, `.github/actions/godot-project/action.yml`.
+- Commits: script `ed8ccaa4e9f483067c3d2784f0431673f63ac846`; skip sidecar `80b1b0c335688193cc24f5b3f03f1dd2e33e7a4b`; ignore `02c27ec8e2826d2accedd4fa50222beac2fd903e`; source path `ef0549b5244ccb7a65102d174816d75fb2f94258`; CI import preparation `38fceb7d22ad7f5b39c6c14ea1f210831475a06e`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The generator, Godot skip-import behavior, generated scene import, retarget bake and Mantle playback have not been executed. Local workflow: run `python3 tools/prepare_ual2_safety_vault.py` before opening/importing the project.
+- Rollback: revert the commits above, remove the `.import` skip sidecar and restore the original `MANTLE_SOURCE` path. The original GLB is never modified.
