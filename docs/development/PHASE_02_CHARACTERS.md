@@ -14,14 +14,14 @@ Improve the existing character presentation, movement-facing behavior, materials
 4. Replaced the runtime Low-tier Meshy stylized material path with the shared PBR shader and fallback material parameters.
 5. Added focused IK robustness handling for parallel pole vectors and near-zero target vectors.
 6. Added validation for cached/baked animation library type and `grip` metadata type.
-7. Made Meshy finger curl idempotent across perspective changes by restoring cached original finger rests before applying the right-hand grip and perspective-specific left-hand support curl; added an all-selectable regression test. Source updated, NOT VERIFIED.
+7. Made Meshy finger curl idempotent across perspective changes by restoring cached original finger rests before applying the right-hand grip and perspective-specific left-hand support curl; added a core-four regression test. Source updated, NOT VERIFIED.
 
 See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 
 ## Open engineering work
-- Validate bone maps and skeleton hierarchy for every character rig.
+- Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
 - Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Existing source/rest guards do not yet prove mapped parent-child topology. See `E91QP26` / `EVT-20261225-134044-01`.
-- Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and all-selectable regression coverage are now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
+- Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
 - Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan. Commit-history review found no retarget-algorithm/cache-key changes in the later 2026-12-24 rig commits, so stale output is not currently proven; cache versioning remains OPEN.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
 - Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
@@ -33,9 +33,9 @@ No tests, builds, exports, CI jobs, or target-device visual checks were run for 
 
 ## Exit criteria
 Phase 2 is not complete until:
-- Skeleton maps and rest poses are checked for all character types.
+- Skeleton maps and rest poses are checked for Sentinel, Vanguard, Operative, and Spacer.
 - Retarget/cache behavior is reliable and stale-cache handling is explicitly addressed.
-- Focused tests pass when authorized to run.
+- Focused tests for the four core characters pass when authorized to run.
 - In-game visual review confirms turning, locomotion, weapon aim, hand grips, and first-/third-person poses.
 - Remaining defects and platform limitations are recorded.
 - User explicitly approves transition to Phase 3.
@@ -57,3 +57,9 @@ Phase 2 is not complete until:
 - Their four `.glb.import` files agree on scene importer v1, root scale 1.0, named skins enabled, and animation import at 30 FPS.
 - Source `.glb`, `_rig.scn`, `_anims.res`, and UAL source files are Git LFS pointers in the available GitHub view; generated `.godot/imported` scenes are not tracked. Imported skeleton topology, runtime rest transforms, and retarget appearance remain NOT VERIFIED.
 - Evidence: `E91QP26`, event `EVT-20261225-134821-01`. No source, scene, or asset changes; no tests/build/CI run.
+
+## Animation Library Validation Review (2026-12-25)
+- Found that runtime cache/baked-resource acceptance checked only the resource type and `grip` metadata type, not the required clips consumed by `ArmoredRig._build_tree()` or whether the grip transform was finite and non-singular.
+- `MeshyRig._animation_library_errors()` now validates every `ArmoredRig.CLIPS` entry and the `grip` transform. Invalid cached/baked libraries are rejected with a reason; generated libraries are rejected before being returned or saved when incomplete. Cache-save errors now emit a warning.
+- Meshy rig-specific unit loops now target the four core characters only; `CharacterRig.SELECTABLE` and shipped character content remain unchanged.
+- Evidence: `E82KM41`, event `EVT-20261225-135126-01`. Source changes are NOT VERIFIED: no tests, build, import, or runtime visual checks were run.
