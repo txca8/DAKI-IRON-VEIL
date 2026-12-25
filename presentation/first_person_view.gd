@@ -134,18 +134,29 @@ func set_character(style: String, color: Color, fallback: String = CharacterRig.
 	if _arms != null:
 		_arms.queue_free()
 		_arms = null
-	for s: String in [style, fallback]:
-		var rig := CharacterRig.create(s)
+	_arms_rest = Vector3.ZERO
+	var candidates := PackedStringArray([style])
+	if not fallback.is_empty() and fallback != style:
+		candidates.append(fallback)
+	for candidate: String in candidates:
+		var rig := CharacterRig.create(candidate)
 		camera.add_child(rig)
 		rig.setup(color)
-		if rig.make_first_person():
-			RenderLayers.mark_dynamic(rig)
-			_arms = rig
-			_arms.rotation.y = STANCE_YAW
-			_arms.position = -EYE_FROM_HEAD - _arms.basis * rig.head_position() + ARMS_FORWARD
-			_arms_rest = _arms.position
-			return
-		rig.free()
+		if not rig.is_setup_ready():
+			push_warning("FirstPersonView: skipping '%s'; character setup did not complete." % candidate)
+			rig.free()
+			continue
+		if not rig.make_first_person():
+			push_warning("FirstPersonView: skipping '%s'; first-person arm extraction failed." % candidate)
+			rig.free()
+			continue
+		RenderLayers.mark_dynamic(rig)
+		_arms = rig
+		_arms.rotation.y = STANCE_YAW
+		_arms.position = -EYE_FROM_HEAD - _arms.basis * rig.head_position() + ARMS_FORWARD
+		_arms_rest = _arms.position
+		return
+	push_error("FirstPersonView: no valid first-person rig could be created (requested '%s', fallback '%s')." % [style, fallback])
 
 
 ## Our melee: the weapon jabs forward and across.
