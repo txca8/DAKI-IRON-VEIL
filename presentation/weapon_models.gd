@@ -74,6 +74,22 @@ static func find_marker(root: Node3D, marker_name: String) -> Node3D:
 	return found
 
 
+## The marker transform relative to the weapon root, composed from local
+## transforms. This also works before the candidate is added to a SceneTree.
+static func marker_transform_in_root(root: Node3D, marker: Node3D) -> Transform3D:
+	if root == null or marker == null:
+		return Transform3D.IDENTITY
+	var relative := Transform3D.IDENTITY
+	var current: Node = marker
+	while current != root:
+		if current == null:
+			return Transform3D.IDENTITY
+		if current is Node3D:
+			relative = (current as Node3D).transform * relative
+		current = current.get_parent()
+	return relative
+
+
 ## The presentation contract shared by third-person rigs and the first-person
 ## viewmodel. Every weapon must expose exactly one finite Muzzle, Grip and
 ## Support marker; malformed models are rejected before replacing a held gun.
@@ -82,7 +98,7 @@ static func marker_errors(root: Node3D) -> PackedStringArray:
 	if root == null:
 		errors.append("weapon root is null")
 		return errors
-	var root_transform := root.global_transform
+	var root_transform := root.transform
 	if not root_transform.origin.is_finite() or not root_transform.basis.is_finite() \
 				or absf(root_transform.basis.determinant()) < 1e-8:
 		errors.append("weapon root has a non-finite or singular transform")
@@ -92,12 +108,11 @@ static func marker_errors(root: Node3D) -> PackedStringArray:
 		if marker == null:
 			errors.append("weapon must contain exactly one Node3D marker named '%s'" % marker_name)
 			continue
-		var local_transform := root.global_transform.affine_inverse() * marker.global_transform
+		var local_transform := marker_transform_in_root(root, marker)
 		if not local_transform.origin.is_finite() or not local_transform.basis.is_finite() \
-				or absf(local_transform.basis.determinant()) < 1e-8:
+					or absf(local_transform.basis.determinant()) < 1e-8:
 			errors.append("weapon marker '%s' has a non-finite or singular transform" % marker_name)
 	return errors
-
 
 ## A ready-to-add model for `id` (markers as children "Muzzle", "Grip", the
 ## middle of the handle, and "Support", for the other hand), or null.
