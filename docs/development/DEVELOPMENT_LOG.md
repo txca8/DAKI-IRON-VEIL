@@ -181,3 +181,8 @@ Do not describe planned work as completed work.
 - Cached the third-person Muzzle marker on attachment and the first-person Muzzle/Grip/Support markers on viewmodel selection. Removed repeated recursive hierarchy searches from per-frame IK posing and muzzle queries, following Godot 4.7 Node.find_children() performance guidance.
 - Event EVT-20261225-171122-01; commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75.
 - No measured performance claim; no Godot parser/GUT/runtime checks.
+
+
+## 2026-12-25T17:12:37+03:00 — Empty-hand state reset
+- Clearing the weapon now resets its ID and switch/hold-ready state in addition to the node and cached Muzzle marker. Added a regression assertion to the transactional replacement test.
+- Event EVT-20261225-171237-01; commits 5ab5ecbc952b2db9a5210aea76351c3ed34663e7 and 79d8773af0f64752382a5bb7240a40a640972690. Tests not run.
