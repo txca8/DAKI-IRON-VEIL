@@ -525,6 +525,7 @@ static func _take_cached_library(c: String, skel_path: String) -> AnimationLibra
 	var cached := _libraries[c] as AnimationLibrary
 	var errors := _animation_library_errors(cached, skel_path)
 	if errors.is_empty():
+		_grips[c] = cached.get_meta("grip")
 		return cached
 	push_warning("MeshyRig: discarding invalid in-memory retarget cache for '%s': %s" % [c, "; ".join(errors)])
 	_libraries.erase(c)
