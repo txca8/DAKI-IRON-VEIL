@@ -182,24 +182,72 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	var player := AnimationPlayer.new()
 	var library := player.get_animation_library("")
 	for clip: String in ArmoredRig.CLIPS:
-		library.add_animation(clip, _valid_meshy_animation())
-	assert_true(MeshyRig._source_animation_errors(player).is_empty(),
-			"all required source clips with finite positive durations are accepted")
+		library.add_animation(clip, _valid_meshy_source_animation())
+	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
+			"complete source rotation and pelvis tracks are accepted")
 
 	library.remove_animation("Pistol_Aim_Up")
-	var errors := MeshyRig._source_animation_errors(player)
+	var errors := MeshyRig._source_animation_errors(player, "Skeleton3D")
 	assert_true(str(errors).contains("missing required source animation 'Pistol_Aim_Up'"),
 			"missing required source clips are rejected before retarget sampling")
 
-	var invalid_duration := _valid_meshy_animation()
+	var invalid_duration := _valid_meshy_source_animation()
 	invalid_duration.length = 0.0
 	library.add_animation("Pistol_Aim_Up", invalid_duration)
-	errors = MeshyRig._source_animation_errors(player)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
 	assert_true(str(errors).contains("invalid duration"),
 			"zero-duration source clips are rejected before frame-count calculation")
 
+	var missing_rotation := _valid_meshy_source_animation()
+	for track_index in range(missing_rotation.get_track_count() - 1, -1, -1):
+		if missing_rotation.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \\
+				and String(missing_rotation.track_get_path(track_index).get_concatenated_subnames()) == "Head":
+			missing_rotation.remove_track(track_index)
+			break
+	library.remove_animation("Idle")
+	library.add_animation("Idle", missing_rotation)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("missing rotation track 'Head'"),
+			"a missing mapped source bone track is rejected rather than filled from rest pose")
+
+	var wrong_path := _valid_meshy_source_animation()
+	for track_index in wrong_path.get_track_count():
+		if wrong_path.track_get_type(track_index) == Animation.TYPE_ROTATION_3D \\
+				and String(wrong_path.track_get_path(track_index).get_concatenated_subnames()) == "Head":
+			wrong_path.track_set_path(track_index, NodePath("Armature/Skeleton3D:Head"))
+			break
+	library.remove_animation("Idle")
+	library.add_animation("Idle", wrong_path)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("targets 'Armature/Skeleton3D'"),
+			"a mapped source track targeting another node path is rejected")
+
+	var missing_pelvis := _valid_meshy_source_animation()
+	for track_index in range(missing_pelvis.get_track_count() - 1, -1, -1):
+		if missing_pelvis.track_get_type(track_index) == Animation.TYPE_POSITION_3D:
+			missing_pelvis.remove_track(track_index)
+			break
+	library.remove_animation("Idle")
+	library.add_animation("Idle", missing_pelvis)
+	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
+	assert_true(str(errors).contains("exactly one pelvis position track"),
+			"missing root-motion position data is rejected")
+
 	assert_true(str(MeshyRig._source_animation_errors(null)).contains("source AnimationPlayer is null"),
 			"null source AnimationPlayer is rejected")
+
+
+func _valid_meshy_source_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 1.0
+	for source_name: String in MeshyRig.BONE_MAP:
+		var rotation_track := animation.add_track(Animation.TYPE_ROTATION_3D)
+		animation.track_set_path(rotation_track, NodePath("Skeleton3D:" + source_name))
+		animation.rotation_track_insert_key(rotation_track, 0.0, Quaternion.IDENTITY)
+	var pelvis_track := animation.add_track(Animation.TYPE_POSITION_3D)
+	animation.track_set_path(pelvis_track, NodePath("Skeleton3D:pelvis"))
+	animation.position_track_insert_key(pelvis_track, 0.0, Vector3.ZERO)
+	return animation
 
 
 func _valid_meshy_animation() -> Animation:
