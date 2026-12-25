@@ -1010,6 +1010,36 @@ func test_directional_clip_validation_detects_partial_libraries() -> void:
 
 
 ## The full Meshy body mesh must retain every mapped body bind, not only finger binds.
+## The first phalanx of each finger is parented directly to the hand bone.
+## Validate the source Skin before adding the finger bones, then confirm the
+## generated hierarchy matches that contract for the core-four source data.
+func test_meshy_finger_skin_first_joint_uses_hand_parent() -> void:
+	var skeleton := Skeleton3D.new()
+	for body_bone: String in MeshyRig.BONE_MAP.values():
+		if skeleton.find_bone(body_bone) < 0:
+			skeleton.add_bone(body_bone)
+	var skin := load(MeshyRig.finger_skin_path("sentinel")) as Skin
+	assert_not_null(skin, "Sentinel finger Skin loads")
+	if skin == null:
+		skeleton.free()
+		return
+	var errors := MeshyRig._finger_skin_errors(skeleton, skin)
+	assert_true(errors.is_empty(), "source Skin validates before finger bones are added: %s" % "; ".join(errors))
+	if not errors.is_empty():
+		skeleton.free()
+		return
+	assert_true(MeshyRig._add_finger_bones(skeleton, skin), "all 30 finger bones are added from the validated Skin")
+	for side: String in ["Right", "Left"]:
+		var hand := skeleton.find_bone(side + "Hand")
+		for finger: String in MeshyRig.GRIP_CURL:
+			var first_joint := skeleton.find_bone("%sHand%s1" % [side, finger])
+			assert_gt(first_joint, -1, "%s %s first joint exists" % [side, finger])
+			if first_joint >= 0:
+				assert_eq(skeleton.get_bone_parent(first_joint), hand,
+						"%s %s first joint is parented directly to the hand" % [side, finger])
+	skeleton.free()
+
+
 func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
 	var rig := MeshyRig.new("sentinel")
 	add_child_autofree(rig)

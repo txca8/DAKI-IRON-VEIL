@@ -574,7 +574,7 @@ static func _finger_skin_errors(sk: Skeleton3D, skin: Skin) -> PackedStringArray
 				if not bind_indices.has(name):
 					errors.append("missing finger skin bind '%s'" % name)
 					continue
-				var parent := "%sHand%s" % [side, finger] if joint == 0 else "%sHand%s%d" % [side, finger, joint]
+				var parent := hand_name if joint == 0 else "%sHand%s%d" % [side, finger, joint]
 				if joint == 0:
 					if sk.find_bone(parent) < 0:
 						errors.append("finger bind '%s' has no target parent '%s'" % [name, parent])
