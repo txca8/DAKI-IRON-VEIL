@@ -1057,9 +1057,9 @@ func hold_model(w: Node3D) -> bool:
 	var support_marker := WeaponModels.find_marker(w, "Support")
 	var previous_weapon := _weapon_node
 	# Attach only after the candidate has passed its full marker contract.
+	var next_grip := WeaponModels.marker_transform_in_root(w, grip_marker).origin
+	var next_support := WeaponModels.marker_transform_in_root(w, support_marker).origin
 	add_child(w)
-	var next_grip := w.to_local(grip_marker.global_position)
-	var next_support := w.to_local(support_marker.global_position)
 	_weapon_node = w
 	_grip_at = next_grip
 	_support_at = next_support
