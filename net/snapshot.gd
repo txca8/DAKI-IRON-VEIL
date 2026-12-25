@@ -129,7 +129,7 @@ static func decode(data: PackedByteArray, baselines: Dictionary) -> Snapshot:
 ## Owner state with exact float precision, so the client can restore it and
 ## replay its commands bit for bit (PLAN §3.2 reconciliation).
 static func write_owner(w: Wire.Writer, s: PlayerSimState) -> void:
-	w.vec_f32(s.position).vec_f32(s.velocity).vec_f32(s.floor_normal)
+	w.vec_f32(s.position).vec_f32(s.velocity).vec_f32(s.floor_normal).f32(s.body_yaw)
 	w.u8(s.move_state).u8(s.stance).u8((1 if s.sprinting else 0) | (2 if s.alive else 0))
 	w.u16(mini(s.ticks_since_floor, 65535)).u8(s.jump_buffer_ticks).u8(s.air_jumps_left).u8(s.slide_ticks)
 	w.u8(s.mantle_tick)
@@ -150,6 +150,7 @@ static func read_owner(r: Wire.Reader) -> PlayerSimState:
 	s.position = r.vec_f32()
 	s.velocity = r.vec_f32()
 	s.floor_normal = r.vec_f32()
+	s.body_yaw = r.f32()
 	s.move_state = r.u8()
 	s.stance = r.u8()
 	var f := r.u8()

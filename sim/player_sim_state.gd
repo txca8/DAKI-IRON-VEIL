@@ -10,7 +10,8 @@ enum Stance { STAND, CROUCH, SLIDE }
 # Movement
 var position := Vector3.ZERO  ## Feet position.
 var velocity := Vector3.ZERO
-var yaw: float = 0.0
+var yaw: float = 0.0  ## View/aim yaw.
+var body_yaw: float = 0.0  ## Lower-body facing, independent of view yaw.
 var pitch: float = 0.0
 var move_state: Move = Move.AIR
 var stance: Stance = Stance.STAND
@@ -127,6 +128,7 @@ func copy() -> PlayerSimState:
 	s.position = position
 	s.velocity = velocity
 	s.yaw = yaw
+	s.body_yaw = body_yaw
 	s.pitch = pitch
 	s.move_state = move_state
 	s.stance = stance

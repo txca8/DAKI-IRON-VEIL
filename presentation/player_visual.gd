@@ -107,7 +107,7 @@ func update_from(prev: PlayerSimState, cur: PlayerSimState, alpha: float, time: 
 	# Never interpolate across a respawn or teleport (PLAN §3.3.4).
 	var from := prev if prev != null and prev.discontinuity_gen == cur.discontinuity_gen else cur
 	position = from.position.lerp(cur.position, alpha)
-	rotation.y = lerp_angle(from.yaw, cur.yaw, alpha)
+	rotation.y = lerp_angle(from.body_yaw, cur.body_yaw, alpha)
 	_update_detail()
 	var target_h := 1.8 if cur.stance == PlayerSimState.Stance.STAND else 1.2
 	_height = lerpf(_height, target_h, 0.3)

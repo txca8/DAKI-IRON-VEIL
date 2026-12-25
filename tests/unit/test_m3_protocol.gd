@@ -10,6 +10,7 @@ func test_snapshot_items_and_owner_slots_round_trip() -> void:
 	snap.spot_ticks = PackedInt32Array([0, 1234])
 	var s := PlayerSimState.new()
 	s.init_weapons(Loadouts.make(2))
+	s.body_yaw = 1.234
 	s.set_slot(0, Weapons.ARC, 1, 3)
 	s.grenades = 1
 	s.melee_cooldown = 12
@@ -26,6 +27,7 @@ func test_snapshot_items_and_owner_slots_round_trip() -> void:
 	assert_eq(back.owner_state.weapons, PackedInt32Array([Weapons.ARC, Weapons.PISTOL]))
 	assert_eq(back.owner_state.grenades, 1)
 	assert_eq(back.owner_state.melee_cooldown, 12)
+	assert_almost_eq(back.owner_state.body_yaw, 1.234, 0.0001)
 	assert_eq(back.projectiles[0].weapon, &"frag_grenade")
 
 

@@ -150,7 +150,7 @@ func animate(state: PlayerSimState, delta: float, height: float) -> void:
 		clip = "run"
 		# Face the legs along the movement; run the clip backwards when
 		# moving backwards (the pack has no strafe or backpedal clips).
-		var local := flat.rotated(Vector3.UP, -state.yaw)
+		var local := flat.rotated(Vector3.UP, -state.body_yaw)
 		var forward := -local.z
 		rate = speed / RUN_ANIM_SPEED * (1.0 if forward >= -0.1 else -1.0)
 		twist = clampf(atan2(-local.x, absf(local.z) + 0.001) * signf(rate), -MAX_LEG_TWIST, MAX_LEG_TWIST)

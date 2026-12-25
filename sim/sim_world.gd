@@ -887,6 +887,7 @@ func _spawn(p: SimPlayer) -> void:
 	s.position = t.origin
 	s.velocity = Vector3.ZERO
 	s.yaw = t.basis.get_euler().y
+	s.body_yaw = s.yaw
 	s.pitch = 0.0
 	s.move_state = PlayerSimState.Move.AIR
 	s.stance = PlayerSimState.Stance.STAND

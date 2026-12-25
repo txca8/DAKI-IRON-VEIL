@@ -19,7 +19,8 @@ var pz: int = 0
 var vx: int = 0
 var vy: int = 0
 var vz: int = 0
-var yaw: int = 0
+var yaw: int = 0  ## View/aim yaw.
+var body_yaw: int = 0  ## Character body facing yaw.
 var pitch: int = 0
 var flags: int = 0
 var move_stance: int = 0  ## move_state | stance << 4
@@ -41,6 +42,7 @@ static func from_player(p: SimPlayer) -> NetEntity:
 	e.vy = clampi(roundi(s.velocity.y * Wire.VEL_SCALE), -32768, 32767)
 	e.vz = clampi(roundi(s.velocity.z * Wire.VEL_SCALE), -32768, 32767)
 	e.yaw = PlayerCommand.quantize_yaw(s.yaw)
+	e.body_yaw = PlayerCommand.quantize_yaw(s.body_yaw)
 	e.pitch = PlayerCommand.quantize_pitch(s.pitch)
 	e.flags = (FLAG_ALIVE if s.alive else 0) | (FLAG_PROTECTED if s.spawn_protection_ticks > 0 else 0) \
 			| (FLAG_SPRINTING if s.sprinting else 0)
@@ -59,7 +61,7 @@ func changed_groups(base: NetEntity) -> int:
 		m |= Group.POS
 	if vx != base.vx or vy != base.vy or vz != base.vz:
 		m |= Group.VEL
-	if yaw != base.yaw or pitch != base.pitch:
+	if yaw != base.yaw or body_yaw != base.body_yaw or pitch != base.pitch:
 		m |= Group.LOOK
 	if flags != base.flags or move_stance != base.move_stance:
 		m |= Group.STATE
@@ -83,7 +85,7 @@ func write(w: Wire.Writer, base: NetEntity) -> void:
 	if mask & Group.VEL:
 		w.i16(vx).i16(vy).i16(vz)
 	if mask & Group.LOOK:
-		w.u16(yaw).i16(pitch)
+		w.u16(yaw).u16(body_yaw).i16(pitch)
 	if mask & Group.STATE:
 		w.u8(flags).u8(move_stance)
 	if mask & Group.VITALS:
@@ -117,6 +119,7 @@ static func read(r: Wire.Reader, baselines: Dictionary) -> NetEntity:
 		e.vz = r.i16()
 	if mask & Group.LOOK:
 		e.yaw = r.u16()
+		e.body_yaw = r.u16()
 		e.pitch = r.i16()
 	if mask & Group.STATE:
 		e.flags = r.u8()
@@ -132,7 +135,7 @@ static func read(r: Wire.Reader, baselines: Dictionary) -> NetEntity:
 
 
 func copy_from(o: NetEntity) -> void:
-	for k in ["px", "py", "pz", "vx", "vy", "vz", "yaw", "pitch", "flags", "move_stance", "shield", "health", "weapon", "disc"]:
+	for k in ["px", "py", "pz", "vx", "vy", "vz", "yaw", "body_yaw", "pitch", "flags", "move_stance", "shield", "health", "weapon", "disc"]:
 		set(k, o.get(k))
 
 
@@ -150,6 +153,7 @@ func to_render_state() -> PlayerSimState:
 	s.position = position()
 	s.velocity = velocity()
 	s.yaw = yaw * TAU / 65536.0
+	s.body_yaw = body_yaw * TAU / 65536.0
 	s.pitch = pitch * PlayerCommand.PITCH_LIMIT / 32767.0
 	s.alive = (flags & FLAG_ALIVE) != 0
 	s.spawn_protection_ticks = 1 if flags & FLAG_PROTECTED else 0

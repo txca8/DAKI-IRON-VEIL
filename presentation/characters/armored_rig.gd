@@ -732,7 +732,7 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	var dt := minf(delta, 0.05)
 	var flat := Vector3(state.velocity.x, 0.0, state.velocity.z)
 	var speed := flat.length()
-	var local := flat.rotated(Vector3.UP, -state.yaw)
+	var local := flat.rotated(Vector3.UP, -state.body_yaw)
 	var sliding := state.move_state == PlayerSimState.Move.SLIDE
 	var target := "ground"
 	if state.move_state == PlayerSimState.Move.AIR:

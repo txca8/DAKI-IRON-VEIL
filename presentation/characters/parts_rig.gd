@@ -76,7 +76,7 @@ func animate(state: PlayerSimState, delta: float, height: float) -> void:
 	var airborne := state.move_state == PlayerSimState.Move.AIR
 	var target := 0.0 if airborne else clampf(speed / 6.0, 0.0, 1.0)
 	_swing = lerpf(_swing, target, minf(delta * 8.0, 1.0))
-	var backwards := flat.rotated(Vector3.UP, -state.yaw).z > 0.1
+	var backwards := flat.rotated(Vector3.UP, -state.body_yaw).z > 0.1
 	_phase = fmod(_phase + (speed / STRIDE) * TAU * delta * (-1.0 if backwards else 1.0), TAU)
 	var s := sin(_phase) * 0.9 * _swing
 	var tuck := 0.6 if airborne else 0.0

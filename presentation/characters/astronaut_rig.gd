@@ -102,7 +102,7 @@ func animate(state: PlayerSimState, delta: float, height: float) -> void:
 		clip = "Duck"
 	elif speed > 0.6:
 		clip = "Run_Gun" if speed > 3.2 else "Walk_Gun"
-		var local := flat.rotated(Vector3.UP, -state.yaw)
+		var local := flat.rotated(Vector3.UP, -state.body_yaw)
 		var forward := -local.z
 		rate = speed / (RUN_ANIM_SPEED if clip == "Run_Gun" else WALK_ANIM_SPEED) * (1.0 if forward >= -0.1 else -1.0)
 		twist = clampf(atan2(-local.x, absf(local.z) + 0.001) * signf(rate), -MAX_LEG_TWIST, MAX_LEG_TWIST)
