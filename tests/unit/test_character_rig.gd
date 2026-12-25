@@ -85,6 +85,9 @@ func test_meshy_uninitialized_rig_rejects_first_person_safely() -> void:
 		assert_false(rig.is_setup_ready(), character + ": new rig is not ready before setup")
 		assert_false(rig.make_first_person(), character + ": first-person conversion refuses an uninitialized rig")
 		assert_false(rig.has_first_person_mantle(), character + ": mantle is unavailable before setup")
+		rig.set_detail(false, 0)
+		rig.animate(_state(PlayerSimState.Move.GROUND, Vector3.ZERO), 1.0 / 60.0, 1.8)
+		rig.set_first_person_mantle(true)
 
 
 ## A failed arm extraction must restore the selected third-person body mesh.
@@ -380,6 +383,21 @@ func _valid_meshy_animation() -> Animation:
 
 ## Every selectable character must expose the complete retarget map, valid
 ## rest segments and the same required animation set.
+## A failed core rig must not receive render, hit, or muzzle callbacks.
+func test_player_visual_guards_failed_character_rig_callbacks() -> void:
+	var visual := PlayerVisual.new()
+	add_child_autofree(visual)
+	var rig := MeshyRig.new("sentinel")
+	visual.add_child(rig)
+	visual.rig = rig
+	visual._rig_ready = false
+	var state := _state(PlayerSimState.Move.GROUND, Vector3.ZERO)
+	visual.update_from(null, state, 1.0, 1.0)
+	visual.flash_hit(true)
+	visual.on_fire()
+	assert_eq(visual.muzzle_position(), Vector3.INF, "failed rig has no muzzle position")
+
+
 func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
 	var source_scene := load(ArmoredRig.ANIM_SOURCE) as PackedScene
 	assert_not_null(source_scene, "Universal Animation Library source scene loads")
@@ -400,6 +418,7 @@ func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
 		var rig := MeshyRig.new(c)
 		add_child_autofree(rig)
 		rig.setup(Color.ORANGE)
+		assert_true(rig.is_setup_ready(), "%s: rig commits only after setup completes" % c)
 		assert_not_null(rig._skeleton, "%s: target Skeleton3D loads" % c)
 		if rig._skeleton == null:
 			continue
