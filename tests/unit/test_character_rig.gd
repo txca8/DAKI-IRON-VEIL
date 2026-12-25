@@ -213,9 +213,12 @@ func test_weapon_marker_contract_rejects_missing_and_duplicate_markers() -> void
 	add_child_autofree(weapon)
 	var errors := WeaponModels.marker_errors(weapon)
 	assert_true(str(errors).contains("Support"), "missing Support marker is reported")
+	var duplicate_branch := Node3D.new()
+	duplicate_branch.name = "DuplicateMarkerBranch"
+	weapon.add_child(duplicate_branch)
 	var duplicate := Node3D.new()
 	duplicate.name = "Grip"
-	weapon.add_child(duplicate)
+	duplicate_branch.add_child(duplicate)
 	errors = WeaponModels.marker_errors(weapon)
 	assert_true(str(errors).contains("Grip"), "duplicate Grip marker is rejected as ambiguous")
 	assert_true(WeaponModels.find_marker(weapon, "Grip") == null, "ambiguous marker lookup returns null")
