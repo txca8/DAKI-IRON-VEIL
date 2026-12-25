@@ -239,6 +239,8 @@ func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
 		rig._arms.append(PackedInt32Array([upper, fore, hand, root_bone]))
 		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
 				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+	rig._weapon_arm_setup_ready = rig._validate_weapon_arm_setup()
+	assert_true(rig._weapon_arm_setup_valid(), "synthetic rig passes the one-time arm-cache validation")
 	var valid_weapon := Node3D.new()
 	for marker_name: String in ["Muzzle", "Grip", "Support"]:
 		var marker := Node3D.new()
