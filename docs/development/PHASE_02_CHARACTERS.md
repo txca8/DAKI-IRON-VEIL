@@ -96,3 +96,12 @@ Phase 2 is not complete until:
 - Added `_animation_state_for()` to map `AIR` and `MANTLE` to `air`, `SLIDE` to `crouch`, and grounded stance to `ground` / `crouch`. The mantle mapping is an interim fallback because the required clip set has no dedicated mantle clip.
 - Added `test_animation_transition_maps_all_movement_states`.
 - Issue E3M8KQ1; event EVT-20261225-140822-01; fix FIX-CHAR-013. Source and test are NOT VERIFIED; no Godot runtime is installed in the current work environment.
+
+
+## User-Supplied Core GLB Review and Runtime Guards (2026-12-25)
+- Inspected the four attached binary GLBs directly. All four contain 24 body joints with identical direct parent hierarchy. The mapped spine, neck/head, shoulder/arm, and leg chains match the expected target map; the clavicles branch from the chest as expected.
+- Each checked-in core *_fingers_skin.tres resource contains 54 named binds: 24 body binds plus 30 finger/thumb binds. All expected 30 finger names exist for both hands in Sentinel, Vanguard, Operative, and Spacer; the bind list is parent-before-child. The earlier chat statement that the characters had no finger bones was incorrect for the runtime setup: the source GLB skeleton has 24 body joints, while the separate Skin resource supplies the 30 extra finger binds and MeshyRig adds them at setup.
+- The one-sample animation embedded in each GLB is the rig-check clip, not the game's locomotion source. MeshyRig.setup() removes the source AnimationPlayer and _retarget_to() uses ArmoredRig.ANIM_SOURCE (UAL1_Standard.glb) to generate the runtime animation library. Do not regenerate character animations merely to replace the one-sample GLB clip.
+- Added direct-parent validation for mapped target bones based on the observed four GLB hierarchies. Added runtime guards for rig scene / Skeleton3D / mesh counts and finger Skin bind names, parent ordering, duplicate names, and finite non-singular bind transforms. Added regression tests. Source commits: df5e110e097c04ce432f256ff1e5abd75bfbed52 and cb37ec651b4c1e827a1dbd4f30bdff5fb647cef3.
+- NOT VERIFIED: Godot import, direct imported Skeleton3D rests, UAL source skeleton topology, unit tests, retargeted animation appearance, and in-game weapon/hand poses. No original GLB, Skin, mesh, scene, or baked resource was changed.
+- Issues: E91QP26 remains IN PROGRESS; E6F1N92 is FIXED IN SOURCE — NOT VERIFIED. QA-CHAR-009 pending.
