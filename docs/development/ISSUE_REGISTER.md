@@ -6,6 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
+| E2P7M5Q | First-/third-person camera, body and muzzle handoff | 2026-12-25T17:21:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-172121-01 |
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
 | E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-154756-01 |
@@ -287,3 +288,9 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ### EVT-20261225-171436-01 — Arm IK validation moved out of frame loop
 - Static review found the initial safety guard repeated full topology/rest validation from multiple IK functions per frame. It now runs once when arm bones are cached; runtime pose paths read the cached result. Missing chain bones are recorded before rest access.
 - Commits: de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a; 7aace230bae62c88d1fb42430adf5b85c7fca061. Not run.
+
+## E2P7M5Q — First-/third-person presentation handoff
+- Evidence: `game/match.gd` delegated camera/body selection but directly hid private FirstPersonView nodes after their per-frame update; local tracer and flash remained sourced from the first-person muzzle in third person.
+- Source correction: FirstPersonView now owns effective mode state after scope blending; third-person suppresses first-person arms, viewmodel and muzzle light; Match uses the body rig muzzle for local third-person flash/tracer and applies body recoil.
+- Scope: Sentinel, Vanguard, Operative and Spacer presentation path. No simulation rules, movement, Lobby, boot, scenes, or original assets changed.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Practical validation deferred to Phase 11.

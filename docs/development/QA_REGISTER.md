@@ -12,6 +12,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | ID | Scope | Required check | Platforms | Status |
 |---|---|---|---|---|
+| QA-CHAR-034 | First-/third-person integration | Run the new mode-policy and touch-indicator GUT tests; inspect FP↔TP transitions, scope override, death/spectator fallback, local body recoil, muzzle flash and tracer origin with all four core characters | Android ARM64, Windows, Linux; touch mode on Android | NOT VERIFIED — Phase 11 |
 | QA-CHAR-001 | Body facing and replicated yaw | Run focused simulation/network snapshot tests; verify forward, backward, left, right, and diagonal movement plus aiming transitions in-game | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-002 | Low-tier PBR character materials | Run reduced-mesh/material unit test and compare Low/Medium/High renders under equivalent lighting | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-003 | Arm IK | Run focused IK tests including parallel poles and zero-length targets; inspect elbow/wrist stability in animation for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED |

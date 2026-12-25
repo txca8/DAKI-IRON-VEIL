@@ -2,7 +2,7 @@
 
 **Phase status:** IN PROGRESS  
 **Last updated:** 2026-12-25  
-**Working branch:** `phase-2/low-tier-character-preload-fix`
+**Working branch:** `phase-2/first-third-person-integration`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
@@ -319,3 +319,15 @@ Phase 2 is not complete until:
 ### One-time arm IK validation — 2026-12-25T17:14:36+03:00
 - Arm-chain topology and rest geometry are now validated once during bone-cache creation; per-frame weapon/IK methods only check the cached validity flag. Missing chain bones no longer reach rest-transform lookups.
 - Event EVT-20261225-171436-01; commits de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a and 7aace230bae62c88d1fb42430adf5b85c7fca061. Not run; Phase 2 remains IN PROGRESS.
+
+## First-/Third-Person Presentation Integration — 2026-12-25T17:21:21+03:00
+- Root cause: camera mode was computed in `game/match.gd`, while FirstPersonView continued to animate and pose its hidden viewmodel/arms before Match hid them. The local firing event also sourced the tracer from the first-person muzzle even when the third-person body weapon was visible.
+- Added an explicit requested/effective view-mode contract to `FirstPersonView`. Effective third person is resolved after the current scope blend and requires the player to be alive; ADS and death force first person.
+- FirstPersonView now owns visibility of the viewmodel, arms and its local muzzle light. It skips first-person arm animation/IK while third person is active and resets the camera's shoulder offset before the next view update.
+- Match now supplies the requested mode for host/client players, explicitly forces first person for both spectator paths, and no longer reaches into private FirstPersonView nodes to hide them.
+- Local third-person firing now applies recoil to the visible body rig and sources muzzle flash/tracer from that rig's cached Muzzle marker. First-person fire retains the viewmodel muzzle path.
+- The touch view button now remains visually highlighted while third person is selected.
+- Added `tests/unit/test_view_mode_integration.gd` for mode policy and persistent touch-button state.
+- Source/test commit: `c341c9922d4833f614e8bafabaa67352603433c9`; branch: `phase-2/first-third-person-integration`.
+- No GUT, parser, import, runtime, device, or visual test was executed. Status: FIXED IN SOURCE — NOT VERIFIED. Practical testing remains deferred to Phase 11.
+- Rollback: revert source/test commit `c341c9922d4833f614e8bafabaa67352603433c9` and this documentation commit on `phase-2/first-third-person-integration`; do not touch `main`.
