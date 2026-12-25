@@ -160,3 +160,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Coverage expansion (EVT-20261225-170844-01): added source-level regressions for all seven WeaponModels definitions and all four core character arm-chain caches. NOT RUN; Phase 11 remains the execution gate.
 
 - Out-of-tree follow-up (EVT-20261225-171015-01): nested marker regression now validates root-local transform composition before adding the weapon to the SceneTree; all seven weapon marker offsets also use the root-local helper. NOT RUN.
+
+- Marker lookup performance follow-up (EVT-20261225-171122-01): recursive marker searches are now performed only when attaching/switching a weapon; per-frame first-person IK and muzzle queries use cached references. No performance measurement or runtime check was performed.
