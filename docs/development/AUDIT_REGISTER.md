@@ -10,6 +10,8 @@ This is the audit view of issues. Permanent lifecycle IDs are authoritative; see
 | E64VX08 | AUD-CHAR-004 | Character presentation | Body yaw, upper-body aim twist, arm IK, and weapon grip changes have not received visual validation in actual gameplay scenes for the four core characters. | High | IN PROGRESS |
 | E3M8KQ1 | — | Movement animation | `Move.MANTLE` previously fell through to ground locomotion; mapped to the airborne fallback because no dedicated mantle clip exists. | Medium | FIXED IN SOURCE — NOT VERIFIED |
 
+| E6F1N92 | — | Runtime finger Skin setup | Core-four Skin resources have 54 binds each (24 body + 30 finger); setup now validates expected binds and fails safely on invalid data. | Medium | FIXED IN SOURCE — NOT VERIFIED |
+
 ## Severity guide
 - Critical: data loss, security exposure, or game-blocking failure.
 - High: major gameplay/presentation failure or broad character/platform impact.
