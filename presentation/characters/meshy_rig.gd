@@ -386,16 +386,19 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	# Baked on this device once: the new characters ship without clips.
 	var cached := "user://hero_anims_v1_%s.res" % c
 	if not rebake and MIXAMO.has(c) and ResourceLoader.exists(cached):
-		var saved: AnimationLibrary = load(cached)
-		if saved != null and saved.has_meta("grip"):
+		var saved := load(cached) as AnimationLibrary
+		if saved != null and saved.has_meta("grip") and typeof(saved.get_meta("grip")) == TYPE_TRANSFORM3D:
 			_grips[c] = saved.get_meta("grip")
 			_libraries[c] = saved
 			return saved
+		push_warning("MeshyRig: ignoring invalid retarget cache '%s'." % cached)
 	if not rebake and ResourceLoader.exists(anims_path(c)):
-		var baked: AnimationLibrary = load(anims_path(c))
-		_grips[c] = baked.get_meta("grip")
-		_libraries[c] = baked
-		return baked
+		var baked := load(anims_path(c)) as AnimationLibrary
+		if baked != null and baked.has_meta("grip") and typeof(baked.get_meta("grip")) == TYPE_TRANSFORM3D:
+			_grips[c] = baked.get_meta("grip")
+			_libraries[c] = baked
+			return baked
+		push_warning("MeshyRig: ignoring invalid baked animation library '%s'." % anims_path(c))
 	var src: Node = (load(ANIM_SOURCE) as PackedScene).instantiate()
 	var src_player: AnimationPlayer = src.find_children("*", "AnimationPlayer", true, false)[0]
 	var src_skel: Skeleton3D = src.find_children("*", "Skeleton3D", true, false)[0]
