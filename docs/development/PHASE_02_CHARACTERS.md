@@ -38,7 +38,7 @@ No tests, builds, exports, CI jobs, or target-device visual checks were run for 
 Phase 2 is not complete until:
 - Skeleton maps and rest poses are checked for Sentinel, Vanguard, Operative, and Spacer.
 - Retargeted baked animation resources are reliable for the four core characters; legacy Mixamo user-cache versioning `E77DJ13` is explicitly deferred outside this scope.
-- Focused tests for the four core characters pass when authorized to run.
+- Focused tests for the four core characters pass in the Godot 4.7.2 environment.
 - In-game visual review confirms turning, locomotion, weapon aim, hand grips, and first-/third-person poses.
 - Remaining defects and platform limitations are recorded.
 - User explicitly approves transition to Phase 3.
