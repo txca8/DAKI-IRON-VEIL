@@ -73,6 +73,7 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Status: FIXED IN SOURCE — NOT VERIFIED.
 
 | E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140025-01 |
+| E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
 
 ## E74QK20 — Partial directional gait library
 - Severity: MEDIUM (missing locomotion clips can cause incomplete BlendSpace playback or animation errors).
@@ -81,3 +82,12 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: focused character-rig tests pass; verify strafe/backpedal and crouch-strife visually on Sentinel, Vanguard, Operative, and Spacer.
 - Rollback: revert commit `fea1907b74b57340dd5d94f25f983e30953a9184`.
 - Status: FIXED IN SOURCE — NOT VERIFIED.
+
+
+## E3M8KQ1 — Mantle animation state falls through to ground
+- Severity: MEDIUM (visible mismatch during mantle traversal; movement simulation is unaffected).
+- Evidence: `PlayerSimState.Move` includes `MANTLE`, but `ArmoredRig.animate()` previously selected `air` only for `AIR`; `MANTLE` therefore retained the default `ground` transition. The current required clip list contains no dedicated mantle clip.
+- Fix: centralize movement-state mapping in `_animation_state_for()`; map `MANTLE` to the existing `air` pose as an interim fallback, `SLIDE` to `crouch`, and grounded stance to the corresponding locomotion blend. Add state-mapping regression coverage.
+- Acceptance: `test_animation_transition_maps_all_movement_states` passes; in-game mantle traversal no longer plays ground gait and the interim pose is visually accepted or replaced by an approved mantle clip.
+- Rollback: revert commits `7faf26d475df465cd0a2e59ab103262778cb5315` and `205a38774b470ad82af91f0a1d49e735f8f1d531`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The dedicated mantle animation remains a visual acceptance limitation.
