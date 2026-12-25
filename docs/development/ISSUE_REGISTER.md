@@ -17,6 +17,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140137-01 |
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
+| E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
@@ -172,3 +173,13 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 #### EVT-20261225-161833-01 — First-person vault hand pose follow-up
 - Follow-up: first-person mantle now restores the original finger rest poses while the vault clip is active, then reapplies the right-hand grip and left-hand support curls when IK resumes. Added assertions for open fingers during the mantle and restored curls after exit.
 - Follow-up commits: source `4c815c0d79e135373cb03eb816e5f33382f47fda`; test `3994a7ca0d1b74f020f3f91d18ae290b72658f1d`. Event EVT-20261225-161833-01. Status remains FIXED IN SOURCE — NOT VERIFIED; no Godot execution was performed.
+
+
+## E5R8N2L — Inactive character weapon modifier
+- Severity: LOW (unnecessary per-skeleton modifier processing while a remote character is dead and hidden).
+- Evidence: `PlayerVisual.update_from()` sets the visual invisible and calls `set_detail(false, 0)` for dead states. `ArmoredRig.set_detail()` previously kept `HoldWeapon.active = true` unconditionally. Godot 4.7 documents that an active `SkeletonModifier3D` processes; therefore the modifier remained eligible for skeleton updates even though animation detail was paused.
+- Fix: set `HoldWeapon.active = anim_every > 0`. Far/off-screen LOD rates (2, 3, 6) remain active so the weapon stays attached; zero detail disables the modifier. Respawn/detail restoration re-enables it through the existing `set_detail()` path.
+- Regression: `test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes` checks zero-rate disable and far/near re-enable.
+- Acceptance: run the regression in Godot 4.7.2; inspect dead remote characters and respawn to confirm no modifier work while dead and normal hand-weapon attachment after respawn.
+- Rollback: revert source commit `e8173a2db1da8dacce2d64fb82181b1fa22065ba` and test commit `352aefe2805f162f39fca8838a5728ee76caa5e6` on `phase-2/dead-character-modifier-idle`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No parser, GUT, runtime, performance measurement, build, or CI was run.
