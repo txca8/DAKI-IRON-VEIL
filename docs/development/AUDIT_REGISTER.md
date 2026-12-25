@@ -88,3 +88,10 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - No original or generated asset, scene, gameplay, Lobby or boot file was modified; legacy low-tier materials were retained.
 - Issue E9L2Q4A; FIX-CHAR-031; QA-CHAR-027; event EVT-20261225-163256-01. Source commit 0021892f5ad2ebb918de57efc87a28c8329d536b; test commit ddf9feb926d2825dd4009f9b6663dce0c974043c; branch `phase-2/low-tier-character-preload-fix`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT, import, runtime, performance, build, CI or visual checks were run.
+
+
+## 2026-12-25T16:34:53+03:00 — First-person High mesh preload dependency
+- Static evidence: `MeshyRig.make_first_person()` replaces the Meshy body mesh with the High tier mesh, but Low/Medium `MeshyRig.paths()` previously returned only the selected body mesh. The High mesh needed for the first-person arm cut was therefore absent from the match preload list.
+- Added selected-tier + High mesh dependency selection for Low/Medium; High is not duplicated. Regression covers all four core characters and all three tiers.
+- E9L2Q4A; FIX-CHAR-032; QA-CHAR-028; EVT-20261225-163453-01. Source 77eae9abf98dff405a5e7033a307ea18b034f62a; test e278e67779eb72207b3b0468ad9d199bab16bcdc.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/build/CI was run; no assets were changed.
