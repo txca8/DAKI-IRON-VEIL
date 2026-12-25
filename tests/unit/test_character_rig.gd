@@ -899,6 +899,7 @@ func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
 
 func test_skeleton_child_transform_refresh_propagates_parent_rotation() -> void:
 	var skeleton := Skeleton3D.new()
+	add_child_autofree(skeleton)
 	var root := skeleton.add_bone("root")
 	var child := skeleton.add_bone("child")
 	skeleton.set_bone_parent(child, root)
@@ -912,7 +913,6 @@ func test_skeleton_child_transform_refresh_propagates_parent_rotation() -> void:
 	var after := skeleton.get_bone_global_pose(child)
 	assert_true(before.origin.is_finite() and after.origin.is_finite(), "child global pose remains finite")
 	assert_false(before.origin.is_equal_approx(after.origin), "child global position follows the updated parent rotation")
-	skeleton.free()
 
 
 func test_ik_bend_direction_handles_parallel_poles() -> void:
