@@ -276,3 +276,12 @@ Phase 2 is not complete until:
 - Added test_meshy_finger_curl_parent_frames_are_stable_during_mutation. It captures the proximal frame, simulates its curl, and checks that the distal axis remains derived from the original frame rather than the mutated one.
 - This is a completion of the same E6T3P9Q root issue, not a duplicate issue. FIX-CHAR-036; QA-CHAR-032; EVT-20261225-165829-01. Source and test changes are on branch phase-2/finger-chain-rest-frame-stability.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No GLB, Skin, baked animation, mesh, scene, gameplay, Lobby, or boot assets were modified. Existing v3 retarget and v2 Mantle cache resources remain pending regeneration in Phase 11.
+
+
+## Weapon grip and arm-IK integrity — 2026-12-25T17:06:07+03:00
+- Closed the source-level marker/replacement integrity gap for the four core character presentation path: recursive unique Muzzle/Grip/Support lookup now supports nested weapon subassemblies; malformed marker hierarchies are rejected before they can replace the current weapon.
+- Third-person and first-person weapon switching now preserve the last valid weapon if a replacement is invalid. First-person pose lookup uses the same marker resolver.
+- Added a preflight for both arm chains, direct parent topology and finite positive rest lengths before running IK.
+- Updated the hold-preview tool and added marker/transaction regression coverage.
+- Issue E8K4M2R; fix FIX-CHAR-037; QA QA-CHAR-033; event EVT-20261225-170607-01; branch `phase-2/weapon-grip-system-integrity`.
+- FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. Natural pose, clipping and animation behavior still require visual validation in Phase 11. Phase 2 remains IN PROGRESS.
