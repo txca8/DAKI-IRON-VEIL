@@ -290,3 +290,8 @@ Phase 2 is not complete until:
 ### Source read-back correction — 2026-12-25T17:07:54+03:00
 - Corrected doubled trailing continuation characters in the weapon marker and arm-chain guards after source read-back; both files were re-fetched. This is not a parser run or visual verification.
 - Event EVT-20261225-170754-01; corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04. Phase 2 remains IN PROGRESS.
+
+
+### Cross-weapon and four-character source coverage — 2026-12-25T17:08:44+03:00
+- Added regression source for all seven weapon definitions and all four core characters' cached arm IK chains. No Godot tests or runtime checks were run; Phase 2 remains IN PROGRESS pending later validation and visual acceptance.
+- Event EVT-20261225-170844-01; test commit 71ffafbe26bef17f3f579525b71a672d25563728.
