@@ -282,3 +282,8 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 
 ### EVT-20261225-171321-01 — Regression assertion wording
 - Clarified that the all-weapon support assertion checks configured weapon-local marker spacing only, not the arm's reach envelope. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa; not run.
+
+
+### EVT-20261225-171436-01 — Arm IK validation moved out of frame loop
+- Static review found the initial safety guard repeated full topology/rest validation from multiple IK functions per frame. It now runs once when arm bones are cached; runtime pose paths read the cached result. Missing chain bones are recorded before rest access.
+- Commits: de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a; 7aace230bae62c88d1fb42430adf5b85c7fca061. Not run.
