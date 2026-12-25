@@ -22,3 +22,4 @@ For each new entry include:
 - Remaining risks or follow-up.
 
 Do not describe planned work as completed work.
+| 2026-12-25 | 2 — Realistic Characters | Harden Meshy retarget-library acceptance: require every runtime clip and a finite, non-singular grip transform; narrow Meshy-specific regression loops to Sentinel, Vanguard, Operative, Spacer | `fix/movement-body-facing` | `FIX_REGISTER.md` — FIX-CHAR-009 | FIXED IN SOURCE — NOT VERIFIED; tests/import/runtime not run; `CharacterRig.SELECTABLE` unchanged |
