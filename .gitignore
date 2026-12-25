@@ -26,3 +26,6 @@ meshy_output/
 /native/bin/
 /native/src/*.os
 /native/.sconsign.dblite
+
+# Derived, validated glTF copies generated before Godot import
+art/animations/generated/
