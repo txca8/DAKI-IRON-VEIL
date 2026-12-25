@@ -267,3 +267,11 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Root cause: expected rig-space up used only the model's 180-degree rotation and ignored the imported Skeleton3D node transform.
 - Fix: derive expected rest-up in rig space from the actual skeleton-to-rig basis multiplied by the Skeleton3D global-rest basis. No production animation/IK behavior changed.
 - File: tests/unit/test_character_rig.gd. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED. Rollback: revert this commit.
+
+
+## FIX-CHAR-060 — Keep the skinned body visible when animation setup fails
+- Evidence: user reports no menu operator and no player/bot bodies in the run-110 Android APK. CI/export logs do not include an on-device runtime session, so the exact Android failure trigger is not confirmed.
+- Code defect addressed: the core MeshyRig readiness contract required AnimationTree and HoldWeapon even after a valid body mesh/material/skin had been constructed. A later animation-stage failure called _fail_setup(), freed the model, and PlayerVisual hid the rig.
+- Fix: resolve the first available mesh/material tier, explicitly show the model/mesh, mark the body ready before animation setup, and retain it in a static pose if retargeting or AnimationTree/HoldWeapon setup fails. Added regression tests for tier fallback order and body readiness without animation nodes.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Commit: 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+- Status: SOURCE MITIGATION COMMITTED — NOT VERIFIED ON ANDROID. Exact device-side trigger remains open. Rollback: revert commit 0ed2275a79d21c401bb0db780b577fdbf3c88322.

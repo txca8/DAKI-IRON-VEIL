@@ -383,3 +383,11 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Evidence: run 51828158702 failed with 9.583 degrees against 3 degrees.
 - Root cause: expected direction omitted the imported Skeleton3D node transform and assumed the model PI rotation was the entire skeleton-to-rig transform.
 - Fix: derive expected direction using the actual skeleton-to-rig basis. Production code unchanged. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED.
+
+
+## E7V4M2K — Character bodies disappear when animation setup does not complete
+- Evidence: user reports the menu operator and all player/bot bodies are absent in the run-110 Android APK. The CI job proves export and unit tests only; it does not reproduce the app on the user's phone.
+- Source-level failure path: MeshyRig required both AnimationTree and HoldWeapon for setup readiness. If retargeting or animation/modifier initialization failed after body preparation, _fail_setup() freed the model and PlayerVisual hid the rig.
+- Mitigation: preserve a valid skinned body independently of optional animation setup; select an available mesh/material tier and retain a static visible body when animation setup fails. Added regression coverage for tier fallback and readiness without animation nodes.
+- Files/commit: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd — 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+- Status: MITIGATION COMMITTED — NOT VERIFIED ON ANDROID. The precise runtime trigger and successful device-side appearance are still unverified.

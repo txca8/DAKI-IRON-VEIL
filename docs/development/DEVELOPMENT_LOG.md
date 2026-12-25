@@ -331,3 +331,11 @@ Do not describe planned work as completed work.
 - Changed file: tests/unit/test_character_rig.gd only. No assets, scenes, production gameplay, Lobby, or boot files changed.
 - Commit: 2525f856d66a5bbd4e21cc25b9e470dd50e553d1.
 - No new CI, local Godot test, build, or export was started. Status: TEST FIXES COMMITTED — NOT VERIFIED.
+
+
+## 2026-12-26T01:52:56+03:00 — Preserve visible character bodies when optional rig animation setup fails
+- User-reported symptom: selected operator in the menu and player/bot bodies are absent in the run-110 Android APK. The run-110 export and unit tests passed, but no live Android runtime log is available; the exact device-side trigger remains NOT VERIFIED.
+- Source finding: MeshyRig previously treated animation retargeting and AnimationTree/HoldWeapon initialization as mandatory for body readiness. Any failure in those later stages called _fail_setup(), freed the already-built model, and caused PlayerVisual to hide the rig.
+- Change: add a quality-tier mesh/material fallback, explicitly show the skinned body, and commit body readiness before optional animation setup. If animation resources or the animation graph fail, retain the body in a static pose rather than suppressing all player/bot bodies. Added focused regression tests for tier order and body readiness without an AnimationTree.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Commit: 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+- No original assets, gameplay simulation, Lobby scenes, boot.gd, or scene files changed. No Godot executable/device runtime is available here. No parser, GUT, build, export, or CI was run. Status: SOURCE MITIGATION COMMITTED — NOT VERIFIED ON ANDROID; Phase 2 remains open.
