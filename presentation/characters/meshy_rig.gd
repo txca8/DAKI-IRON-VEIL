@@ -162,6 +162,14 @@ static func rig_scene_path(c: String) -> String:
 static func tier_mesh_path(c: String, t: String) -> String:
 	return DIR + c + "/" + c + "_mesh_" + t + ".res"
 
+## Preferred tier first, then progressively safer available tiers.
+static func _tier_fallback_order(preferred: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for candidate: String in [preferred, "medium", "high", "low"]:
+		if TIERS.has(candidate) and not out.has(candidate):
+			out.append(candidate)
+	return out
+
 
 ## Builds that leave the 2K textures out (the Android presets) have no
 ## high material: high detail falls back to the 1K medium one.
@@ -277,34 +285,52 @@ func setup(color: Color) -> void:
 		_fail_setup("expected exactly one skinned MeshInstance3D for '%s', found %d" % [character, meshes.size()])
 		return
 	var mesh_instance := meshes[0] as MeshInstance3D
-	var mesh_path := tier_mesh_path(character, tier)
-	var tier_mesh := load(mesh_path) as Mesh
-	if tier_mesh == null:
-		_fail_setup("missing or invalid tier mesh '%s'" % mesh_path)
-		return
-	_mat = make_tier_material(character, tier, color)
-	if _mat == null:
-		_fail_setup("could not construct PBR material for '%s' tier '%s'" % [character, tier])
-		return
-	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
-	if library == null:
-		_fail_setup("retargeting did not produce a valid AnimationLibrary for '%s'" % character)
+	# A device may not contain the preferred quality tier (for example, an
+	# Android export can omit the High material). Select the first complete
+	# mesh/material pair instead of discarding the entire character.
+	var tier_mesh: Mesh
+	for candidate_tier: String in _tier_fallback_order(tier):
+		var candidate_mesh_path := tier_mesh_path(character, candidate_tier)
+		var candidate_appearance_path := tier_appearance_preload_path(character, candidate_tier)
+		if not ResourceLoader.exists(candidate_mesh_path) or not ResourceLoader.exists(candidate_appearance_path):
+			continue
+		var candidate_mesh := load(candidate_mesh_path) as Mesh
+		if candidate_mesh == null:
+			continue
+		var candidate_material := make_tier_material(character, candidate_tier, color)
+		if candidate_material == null:
+			continue
+		tier = candidate_tier
+		tier_mesh = candidate_mesh
+		_mat = candidate_material
+		break
+	if tier_mesh == null or _mat == null:
+		_fail_setup("no complete mesh/material tier is available for '%s' (requested '%s')" % [character, tier])
 		return
 	mesh_instance.mesh = tier_mesh
 	mesh_instance.skin = skin
 	mesh_instance.material_override = _mat
+	mesh_instance.visible = true
 	if tier == "high":
 		mesh_instance.lod_bias = HIGH_LOD_BIAS
 	_model.rotation.y = PI
+	_model.visible = true
 	add_child(_model)
+	# The body is a valid visual independently of animation. Commit it before
+	# loading/building animation so an animation-resource failure cannot hide
+	# every player and bot on the device.
+	_setup_ready = true
 	_curl_hands()
 	for animation_player: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
 		animation_player.queue_free()
+	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
+	if library == null:
+		push_warning("MeshyRig: animation setup unavailable for '%s'; keeping its visible static body." % character)
+		return
 	_build_tree(library, MESHY_UPPER)
 	if _tree == null or _hold == null or not is_instance_valid(_tree) or not is_instance_valid(_hold):
-		_fail_setup("AnimationTree or HoldWeapon modifier failed to initialize for '%s'" % character)
+		push_warning("MeshyRig: animation/weapon modifier unavailable for '%s'; keeping its visible body." % character)
 		return
-	_setup_ready = true
 
 
 ## Roll back the incomplete, unattached character model and retain a readable
@@ -330,8 +356,12 @@ func _fail_setup(reason: String) -> void:
 ## their previous setup contract and remain outside this phase's audit scope.
 func is_setup_ready() -> bool:
 	if CORE_CHARACTERS.has(character):
-		return _setup_ready and is_instance_valid(_model) and is_instance_valid(_skeleton) \
-				and is_instance_valid(_tree) and is_instance_valid(_hold)
+		if not _setup_ready or not is_instance_valid(_model) or not is_instance_valid(_skeleton):
+			return false
+		for mesh_instance: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+			if mesh_instance.visible and mesh_instance.mesh != null and mesh_instance.skin != null:
+				return true
+		return false
 	return MIXAMO.has(character)
 
 

@@ -85,6 +85,34 @@ func test_skinned_clips() -> void:
 
 ## An uninitialized core rig must refuse first-person conversion without
 ## dereferencing its model, skeleton, or AnimationTree.
+func test_meshy_tier_fallback_order_keeps_a_valid_quality_path() -> void:
+	assert_eq(MeshyRig._tier_fallback_order("low"), PackedStringArray(["low", "medium", "high"]))
+	assert_eq(MeshyRig._tier_fallback_order("medium"), PackedStringArray(["medium", "high", "low"]))
+	assert_eq(MeshyRig._tier_fallback_order("high"), PackedStringArray(["high", "medium", "low"]))
+	assert_eq(MeshyRig._tier_fallback_order("unknown"), PackedStringArray(["medium", "high", "low"]))
+
+
+## A complete skinned body remains renderable when its optional animation
+## graph/modifier is unavailable on a target device.
+func test_meshy_body_readiness_does_not_require_animation_tree() -> void:
+	var rig := MeshyRig.new("sentinel")
+	add_child_autofree(rig)
+	var model := Node3D.new()
+	rig.add_child(model)
+	var skeleton := Skeleton3D.new()
+	model.add_child(skeleton)
+	var body := MeshInstance3D.new()
+	body.mesh = BoxMesh.new()
+	body.skin = Skin.new()
+	model.add_child(body)
+	rig._model = model
+	rig._skeleton = skeleton
+	rig._setup_ready = true
+	assert_null(rig._tree, "fixture has no AnimationTree")
+	assert_null(rig._hold, "fixture has no HoldWeapon modifier")
+	assert_true(rig.is_setup_ready(), "the valid visible body is not hidden by optional animation setup")
+
+
 func test_meshy_uninitialized_rig_rejects_first_person_safely() -> void:
 	for character: String in CORE_CHARACTERS:
 		var rig := MeshyRig.new(character)
