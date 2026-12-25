@@ -19,3 +19,9 @@ This is the audit view of issues. Permanent lifecycle IDs are authoritative; see
 - Low: limited polish, maintainability, or non-blocking issue.
 
 Do not mark an issue resolved solely because code was edited. Every status transition must be appended to [Issue History](ISSUE_HISTORY.md) using the same permanent issue ID.
+
+## 2026-12-25T15:26:22+03:00 — Phase 2 topology regression review
+- Static review of the UAL source validator, target validator, retarget-cache acceptance, and read-only diagnostic found no further production-code defect that can be safely proven without imported Godot resources or runtime evidence.
+- Improved regression coverage instead: all mapped parent edges are now individually tested for validator rejection, including all four core target rigs. QA-CHAR-020; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
+- Negative finding: no additional hand/weapon pose tuning or dedicated Mantle implementation is justified from static source alone; the latter still lacks an approved dedicated clip.
+- NOT VERIFIED: no Godot parser, tests, imports, bake, runtime, or visual inspection executed.
