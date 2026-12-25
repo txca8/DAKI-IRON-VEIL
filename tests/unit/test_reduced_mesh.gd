@@ -168,10 +168,10 @@ func test_first_person_arm_cut_rejects_invalid_skin_arrays() -> void:
 	var skeleton := Skeleton3D.new()
 	var invalid_bone := ArmoredRig._arms_only(
 			_first_person_arm_fixture(true, false, true), skin, skeleton, {"RightArm": true})
-	var invalid_weights := ArmoredRig._arms_only(
-			_first_person_arm_fixture(false, true, true), skin, skeleton, {"RightArm": true})
 	assert_eq(invalid_bone.get_surface_count(), 0, "out-of-range Skin bind index is rejected")
-	assert_eq(invalid_weights.get_surface_count(), 0, "out-of-range influence weights are rejected")
+	assert_false(ArmoredRig._valid_arm_weights(PackedFloat32Array([1.5, 0.0, 0.0, 0.0,
+			1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]), 3, 4),
+			"out-of-range influence weights are rejected before ArrayMesh normalization")
 
 
 ## A zero-length bind-space upper arm must not divide by zero during the shoulder cut.
