@@ -481,6 +481,7 @@ func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 
 func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -> void:
 	var player := AnimationPlayer.new()
+	add_child_autofree(player)
 	var library := AnimationLibrary.new()
 	assert_eq(player.add_animation_library("", library), OK, "default AnimationLibrary registers")
 	assert_eq(player.get_animation_library(""), library, "AnimationPlayer retains the test library")
@@ -494,20 +495,23 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	assert_true(_validation_errors_contain(errors, "missing required source animation 'Pistol_Aim_Up'"),
 			"missing required source clips are rejected before retarget sampling")
 
-	# Keep this fixture focused on duration: no tracks or key times can
-	# obscure whether the zero-length Animation survives library registration.
+	# Godot enforces ANIM_MIN_LENGTH (0.001) in Animation.set_length().
+	# Use a non-finite duration to exercise the validator's invalid-duration path.
 	var invalid_duration := Animation.new()
-	invalid_duration.length = 0.0
-	assert_eq(invalid_duration.length, 0.0, "fixture creates an exactly zero-duration Animation")
-	library.remove_animation("Pistol_Aim_Up")
+	invalid_duration.length = INF
+	assert_true(not is_finite(invalid_duration.length), "fixture retains a non-finite duration")
 	assert_eq(library.add_animation("Pistol_Aim_Up", invalid_duration), OK,
-			"zero-duration source clip registers in the default library")
+			"invalid-duration source clip registers in the default library")
 	var registered_invalid_duration := library.get_animation("Pistol_Aim_Up")
-	assert_eq(registered_invalid_duration, invalid_duration, "default library retains the zero-duration fixture")
-	assert_eq(registered_invalid_duration.length, 0.0, "registered source clip remains zero-duration")
+	assert_eq(registered_invalid_duration, invalid_duration, "default library retains the invalid-duration fixture")
+	assert_true(not is_finite(registered_invalid_duration.length), "registered source clip remains non-finite")
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
 	assert_true(_validation_errors_contain(errors, "invalid duration"),
-			"zero-duration source clips are rejected before frame-count calculation")
+			"non-finite source clip durations are rejected before frame-count calculation")
+
+	library.remove_animation("Pistol_Aim_Up")
+	assert_eq(library.add_animation("Pistol_Aim_Up", _valid_meshy_source_animation()), OK,
+			"restore the valid source clip before subsequent validation cases")
 
 	var partial_tracks := _valid_meshy_source_animation()
 	for track_index in range(partial_tracks.get_track_count() - 1, -1, -1):
@@ -952,7 +956,10 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	var head: int = rig._b_head
 	var to_rig := rig.global_transform.affine_inverse() * sk.global_transform
 	var head_up_rig := (to_rig.basis * sk.get_bone_global_pose(head).basis).orthonormalized().y
-	var rest_up_rig := (Basis(Vector3.UP, PI) * sk.get_bone_global_rest(head).basis.orthonormalized()).y
+	# Compare in rig space using the imported Skeleton3D transform. The
+	# skeleton node may carry its own import rotation; assuming model PI alone
+	# produces a false angle even when the head is correctly levelled.
+	var rest_up_rig := (to_rig.basis * sk.get_bone_global_rest(head).basis.orthonormalized()).y
 	assert_lt(rad_to_deg(head_up_rig.angle_to(rest_up_rig)), 3.0, "far LOD keeps head upright and facing aim")
 
 ## The weapon modifier stays active for scheduled far LOD, but pauses when the rig is inactive.
