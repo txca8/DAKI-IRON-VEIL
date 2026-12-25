@@ -1,0 +1,49 @@
+# Issue Register
+
+This is the current-state index. Every issue receives one permanent ID that is never reused or changed, including after closure or reopening.
+
+## Current issues
+
+| Issue ID | Area | First recorded | Current status | Latest event |
+|---|---|---|---|---|
+| E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | OPEN | EVT-20261225-131925-01 |
+| E82KM41 | Invalid cached/baked animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-131925-02 |
+| E91QP26 | Skeleton maps and rest-pose validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | OPEN | EVT-20261225-131925-03 |
+| E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | OPEN | EVT-20261225-131925-04 |
+
+## Status definitions
+
+- **OPEN** — issue identified; no accepted fix yet.
+- **IN PROGRESS** — investigation or implementation is active.
+- **FIXED IN SOURCE — NOT VERIFIED** — code was changed, but the relevant validation has not passed or has not been run.
+- **RESOLVED — VERIFIED** — the agreed verification criteria passed and evidence is linked.
+- **REOPENED** — a previously resolved issue was found to persist or recur; keep the same issue ID.
+- **BLOCKED** — work cannot proceed until a named dependency is available.
+- **WONT FIX** — only with an explicit documented technical decision and user approval where project scope requires it.
+
+## Mandatory lifecycle rules
+
+1. Create one permanent ID per distinct root issue, e.g. `E77DJ13`. Never recycle IDs.
+2. Record all timestamps as ISO 8601 with an explicit UTC offset. Project-local timestamps use `+03:00` (Iraq); also include UTC when available.
+3. Record both `discovered_at` and `recorded_at`. If the original discovery time is unknown, write `UNKNOWN`; never invent or backdate a time. The migration/registration time is recorded separately.
+4. Every state change, attempted fix, verification, failed verification, reopening, and closure gets a new immutable event row in [ISSUE_HISTORY.md](ISSUE_HISTORY.md).
+5. Never delete or overwrite old events. Correct mistakes by appending a correction event that references the erroneous event.
+6. A code change alone cannot resolve an issue. Use `FIXED IN SOURCE — NOT VERIFIED` until the exact acceptance checks pass.
+7. If a fix fails or is incomplete, append a failed-verification/reopen event under the same ID. Do not create a duplicate issue for the same root cause.
+8. A reopened issue keeps its original ID and history; update only its current-state row and append the new event.
+9. Every issue must include evidence, affected files/systems, severity, acceptance criteria, fix commits, verification evidence, and rollback information when applicable.
+10. Record all relevant findings, including rejected hypotheses and negative results, without presenting assumptions as facts.
+
+## Timestamp format
+
+`2026-12-25T13:19:25+03:00`
+
+For an event where UTC is also known, record both local and UTC timestamps. Use the actual time of the event, not the time a report is later edited.
+
+## Links
+
+- [Immutable Issue Event History](ISSUE_HISTORY.md)
+- [Audit Register](AUDIT_REGISTER.md)
+- [Fix Register](FIX_REGISTER.md)
+- [QA Register](QA_REGISTER.md)
+- [Issue template](templates/ISSUE_TEMPLATE.md)
