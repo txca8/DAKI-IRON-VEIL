@@ -735,6 +735,8 @@ static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary
 	var mapped_source_by_name := {}
 	for source_name: String in mapped_names:
 		mapped_source_by_name[String(mapped_names[source_name])] = source_name
+		if source_name != "pelvis" and not MAPPED_PARENTS.has(source_name):
+			errors.append("%s mapped bone '%s' has no declared parent" % [rig_label, source_name])
 	for child_source: String in MAPPED_PARENTS:
 		var parent_source: String = String(MAPPED_PARENTS[child_source])
 		var parent_name: String = String(mapped_names.get(parent_source, ""))
@@ -753,6 +755,9 @@ static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary
 			if mapped_source_by_name.has(ancestor_name):
 				nearest_mapped_ancestor = String(mapped_source_by_name[ancestor_name])
 				break
+			var helper_rest := skeleton.get_bone_rest(ancestor)
+			if not helper_rest.origin.is_finite() or not helper_rest.basis.is_finite() or absf(helper_rest.basis.determinant()) < 1e-8:
+				errors.append("%s helper bone '%s' has an invalid rest transform" % [rig_label, ancestor_name])
 			ancestor = skeleton.get_bone_parent(ancestor)
 		if nearest_mapped_ancestor != parent_source:
 			errors.append("%s topology mismatch: '%s' must descend from mapped bone '%s'; nearest mapped ancestor is '%s'" % [
