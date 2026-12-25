@@ -245,3 +245,19 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Corrected test fixtures: default AnimationLibrary registration, the two existing Skin helper bones, reversible topology mutation, and direct raw-weight validator coverage.
 - Commits: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6, 4a91951a1d62f612b4d920805a9b561a1211b1f6, 4c287d727d28c23b77d597fe645d5eb6a40abf00, 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
 - NOT VERIFIED: no Godot parser/GUT/import/runtime/visual run after these changes. The far-LOD head orientation and parent-topology checks remain especially important to re-evaluate.
+
+
+## QA-CHAR-039 — UAL source animation preflight regression
+- Run 51823875561: missing clip, invalid duration, wrong target NodePath and duplicate rotation-track assertions failed.
+- Corrected preflight to read the default AnimationLibrary directly and added explicit library fixture registration checks.
+- Status: NOT VERIFIED. No CI or local GUT run started for this correction.
+
+## QA-CHAR-040 — Target and source skeleton parent topology regressions
+- Run 51823875561: target and UAL source direct-parent assertions failed after the previous unparent mutation.
+- Validators now compare named parent edges; tests use direct set_bone_parent(..., -1) mutation and restore original parents/rests.
+- Status: NOT VERIFIED. No CI or local GUT run started for this correction.
+
+## QA-CHAR-041 — Finger Skin mapped body binds
+- Run 51823875561: finger-only Skin did not satisfy the expected missing-Hips assertion.
+- Validator now enumerates each BONE_MAP source/target pair; regression asserts exactly the 30 finger binds are present and Hips is absent.
+- Status: NOT VERIFIED. No CI or local GUT run started for this correction.

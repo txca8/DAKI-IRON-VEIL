@@ -215,3 +215,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Source commit e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6. Test commits 4a91951a1d62f612b4d920805a9b561a1211b1f6, 4c287d727d28c23b77d597fe645d5eb6a40abf00, and 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
 - Verification boundary: source read-back only. Godot is not installed in the current execution environment; no local GUT/parser/import/build/export was run. The available GitHub Actions connector does not expose workflow_dispatch; no new run against the new SHA could be launched. Previous CI run tested dc6a92c, not these fixes.
 - Remaining: verify far-LOD head angle, all parent-topology regressions, the four core character setup paths, and weapon grip tests in Godot 4.7.2. No original assets/scenes/gameplay/Lobby/boot files changed.
+
+
+## 2026-12-25T21:01:13+03:00 — Four remaining Meshy validation regressions
+- Reviewed the exact Unit Test job for run 51823875561 (commit 858c63898dd4ff52a34bf22aee2a6b5a80c9a672): 398/402 tests passed; four test cases failed.
+- The failing cases were grouped into default-library source animation preflight, target skeleton parent topology, UAL source skeleton parent topology, and finger Skin mapped-body binds.
+- Changed presentation/characters/meshy_rig.gd to inspect the live default AnimationLibrary, compare named parent edges, and enumerate all mapped body binds from BONE_MAP. Changed tests/unit/test_character_rig.gd to use direct reversible parent mutations and explicit fixture/error assertions.
+- No character GLBs, Skin resources, meshes, scenes, gameplay, Lobby, or boot files were changed.
+- No Godot executable is installed in this environment. No parser, GUT, import, runtime, visual check, build, export, or CI was run after the changes. Status: FIXED IN SOURCE — NOT VERIFIED.
