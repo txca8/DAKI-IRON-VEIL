@@ -92,3 +92,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Read-only diagnostic: `tools/inspect_character_retarget.gd`; bake path: `tools/rig_meshy_fingers.gd`.
 - Status: NOT RUN. Godot 4.7.2 import/parser/GUT/retarget bake/runtime/visual validation remains deferred to final QA.
 - Evidence: E7M4Q29, FIX-CHAR-029, event EVT-20261225-161708-01; branch `phase-2/mantle-animation-integration`.
+
+- First-person finger follow-up: while mantle is active, original finger rest transforms are restored (open palm); on exit, grip/support curls are reapplied. Regression assertions are in `test_first_person_mantle_plays_on_arm_only_rig`. Follow-up event EVT-20261225-161833-01; NOT RUN.
