@@ -805,6 +805,17 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 		var rest := source.get_bone_global_rest(bone)
 		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
 			errors.append("invalid global rest transform for source bone '%s'" % source_name)
+		var actual_parent := source.get_bone_parent(bone)
+		if PARENT.has(source_name):
+			var expected_parent_name: String = PARENT[source_name]
+			var expected_parent := source.find_bone(expected_parent_name)
+			if expected_parent < 0 or actual_parent != expected_parent:
+				errors.append("source bone '%s' has parent '%s'; expected '%s'" % [
+						source_name,
+						source.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
+						expected_parent_name])
+		elif source_name == "pelvis" and actual_parent >= 0:
+			errors.append("source pelvis '%s' must be a root bone" % source_name)
 		if CHAIN.has(source_name):
 			var child_name: String = CHAIN[source_name]
 			var child := source.find_bone(child_name)
@@ -814,12 +825,6 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 			var direction := source.get_bone_global_rest(child).origin - rest.origin
 			if not direction.is_finite() or direction.length_squared() < 1e-8:
 				errors.append("degenerate source rest segment '%s' -> '%s'" % [source_name, child_name])
-		else:
-			var parent := source.get_bone_parent(bone)
-			if parent < 0:
-				errors.append("source leaf bone '%s' has no mapped parent" % source_name)
-			elif not BONE_MAP.has(source.get_bone_name(parent)):
-				errors.append("source parent '%s' of '%s' is not mapped" % [source.get_bone_name(parent), source_name])
 	var pelvis := source.find_bone("pelvis")
 	if pelvis >= 0:
 		var pelvis_y := source.get_bone_global_rest(pelvis).origin.y
