@@ -689,8 +689,10 @@ static func _animation_library_errors(library: AnimationLibrary, expected_skelet
 				elif track_type == Animation.TYPE_POSITION_3D:
 					if typeof(key_value) != TYPE_VECTOR3:
 						errors.append("animation '%s' position track '%s' has a non-Vector3 key" % [clip, track_name])
-					elif not (key_value as Vector3).is_finite():
-						errors.append("animation '%s' position track '%s' has a non-finite key" % [clip, track_name])
+					else:
+						var position: Vector3 = key_value
+						if not position.is_finite():
+							errors.append("animation '%s' position track '%s' has a non-finite key" % [clip, track_name])
 			if track_type == Animation.TYPE_ROTATION_3D:
 				if not expected_bones.has(track_name):
 					errors.append("animation '%s' has an unexpected rotation track '%s'" % [clip, track_name])
