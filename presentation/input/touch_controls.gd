@@ -311,6 +311,8 @@ func _has_kind(kind: int) -> bool:
 
 
 func _is_pressed(button: Dictionary) -> bool:
+	if button.id == "view":
+		return third_person
 	for f in _fingers.values():
 		if f.has("button") and f.button.id == button.id:
 			return true

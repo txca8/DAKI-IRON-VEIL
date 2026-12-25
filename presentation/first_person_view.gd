@@ -84,6 +84,8 @@ var scope_amount: float = 0.0
 var _scope_target: bool = false
 var _scope_zoom: float = 1.0
 var _scope_overlay: bool = false
+var _third_person_requested: bool = false
+var _third_person_active: bool = false
 
 
 func _ready() -> void:
@@ -128,6 +130,21 @@ static func _flash_texture() -> Texture2D:
 	t.width = 64
 	t.height = 64
 	return t
+
+
+## Request a third-person camera. The effective state is resolved after the
+## current frame's scope blend has advanced in update_view().
+func set_third_person_requested(enabled: bool) -> void:
+	_third_person_requested = enabled
+
+
+func is_third_person_active() -> bool:
+	return _third_person_active
+
+
+## Scope always takes priority over the requested shoulder camera.
+static func should_use_third_person(requested: bool, alive: bool, scope_amount: float) -> bool:
+	return requested and alive and scope_amount < 0.01
 
 
 ## First-person arms of `style` (CharacterRig.STYLES) in `color`; rigs that
@@ -300,6 +317,11 @@ func update_view(feet: Vector3, eye_height: float, yaw: float, pitch: float, s: 
 	scope_amount = move_toward(scope_amount, 1.0 if _scope_target and s.alive else 0.0, delta / SCOPE_TIME)
 	var zoom := lerpf(1.0, _scope_zoom, scope_amount)
 	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(_base_fov + _fov_extra) * 0.5) / zoom))
+	_third_person_active = should_use_third_person(_third_person_requested, s.alive, scope_amount)
+	# The shoulder offset is applied by Match after this update. Reset it here
+	# first so returning to first person cannot retain last frame's offset.
+	camera.position.x = 0.0
+	camera.position.z = 0.0
 
 	# Sway from look speed (the weapon lags the view).
 	var look_delta := Vector2(angle_difference(_last_yaw, yaw), pitch - _last_pitch)
@@ -370,14 +392,14 @@ func update_view(feet: Vector3, eye_height: float, yaw: float, pitch: float, s: 
 	_flash.visible = _flash_time > 0.0
 	_flash_light.light_energy = (0.8 if Settings.get_value("accessibility", "reduce_flashes") == true else 2.5) \
 			if _flash_time > 0.0 else 0.0
-	_flash_light.visible = _flash_time > 0.0 and Settings.video("lights") == true
+	_flash_light.visible = _flash_time > 0.0 and not _third_person_active and Settings.video("lights") == true
 	if _muzzle != null:
 		_flash_light.global_position = _muzzle.global_position
 	var behind_scope := scope_overlay_visible()
 	var mantle_view := s.move_state == PlayerSimState.Move.MANTLE and _arms != null and _arms.has_first_person_mantle()
-	_viewmodel.visible = s.alive and not behind_scope and not mantle_view
+	_viewmodel.visible = s.alive and not behind_scope and not mantle_view and not _third_person_active
 	if _arms != null:
-		_arms.visible = s.alive and _models.has(_current_id) and not behind_scope
+		_arms.visible = s.alive and _models.has(_current_id) and not behind_scope and not _third_person_active
 		if _arms.visible:
 			_arms.set_first_person_mantle(mantle_view)
 			if mantle_view:
@@ -397,6 +419,8 @@ func update_view(feet: Vector3, eye_height: float, yaw: float, pitch: float, s: 
 ## Death cam (PLAN §2.6): from where we died, looking at the killer.
 func death_cam(from: Vector3, target: Vector3, delta: float) -> void:
 	scope_amount = 0.0
+	_third_person_requested = false
+	_third_person_active = false
 	global_position = from
 	camera.position = Vector3.ZERO
 	camera.fov = _base_fov

@@ -619,6 +619,7 @@ func _render_host(delta: float) -> void:
 	if s.alive:
 		input.confirm_slot(s.weapon_slot)
 	var kick := from.recoil.lerp(s.recoil, alpha)
+	view.set_third_person_requested(touch.third_person)
 	view.update_view(from.position.lerp(s.position, alpha), me.config.eye_for(s.stance), input.look_yaw + kick.x,
 			input.look_pitch + kick.y, s, me.current_weapon(), delta)
 	_apply_view(prev, s, alpha, me.net_id, me.display_name, me.is_bot, me.character, me.color)
@@ -658,6 +659,7 @@ func _render_spectator(delta: float) -> void:
 	var from := prev if prev != null and prev.discontinuity_gen == s.discontinuity_gen else s
 	_ensure_arms()
 	view.set_scope(null)
+	view.set_third_person_requested(false)
 	hud.set_scope(0.0, false)
 	view.update_view(from.position.lerp(s.position, alpha), p.config.eye_for(s.stance),
 			lerp_angle(from.yaw, s.yaw, alpha), lerpf(from.pitch, s.pitch, alpha), s, p.current_weapon(), delta)
@@ -703,6 +705,7 @@ func _render_client_spectator(delta: float) -> void:
 	s.reload = PackedInt32Array([0])
 	_ensure_arms()
 	view.set_scope(null)
+	view.set_third_person_requested(false)
 	hud.set_scope(0.0, false)
 	view.update_view(s.position, MOVEMENT.eye_for(s.stance), s.yaw, s.pitch, s, weapon, delta)
 	var names := {}
@@ -823,6 +826,7 @@ func _render_client(delta: float) -> void:
 	if s.alive:
 		input.confirm_slot(s.weapon_slot)
 	var kick := from.recoil.lerp(s.recoil, client.alpha())
+	view.set_third_person_requested(touch.third_person)
 	view.update_view(feet, me.config.eye_for(s.stance), input.look_yaw + kick.x, input.look_pitch + kick.y, s,
 			me.current_weapon(), delta)
 	var names := {}
@@ -1179,7 +1183,7 @@ func _apply_view(prev: PlayerSimState, s: PlayerSimState, alpha: float, id: int,
 	var camera: Camera3D = view.camera
 	camera.position.x = 0.0
 	camera.position.z = 0.0
-	if not (touch.third_person and s.alive and view.scope_amount < 0.01):
+	if not view.is_third_person_active():
 		if _self_visual != null:
 			_self_visual.visible = false
 		return
@@ -1193,10 +1197,6 @@ func _apply_view(prev: PlayerSimState, s: PlayerSimState, alpha: float, id: int,
 	_self_visual.update_from(prev, s, alpha, _time)
 	_self_visual.position += offset
 	_self_visual.hide_nameplate()
-	# Hide the first-person weapon and arms.
-	view._viewmodel.visible = false
-	if view._arms != null:
-		view._arms.visible = false
 	# Pull the camera back and right, stopping short of walls.
 	var from: Vector3 = camera.global_position
 	var to := from + camera.global_basis * Vector3(0.55, 0.2, 2.3)
@@ -1205,6 +1205,17 @@ func _apply_view(prev: PlayerSimState, s: PlayerSimState, alpha: float, id: int,
 	if not hit.is_empty():
 		to = from.lerp(hit.position, 0.85)
 	camera.global_position = to
+
+
+## The visible weapon determines the local tracer origin: the body weapon in
+## third person, otherwise the first-person viewmodel. Fall back safely if the
+## body rig has not produced a valid muzzle marker yet.
+func _local_muzzle_position() -> Vector3:
+	if view.is_third_person_active() and _self_visual != null:
+		var body_muzzle := _self_visual.muzzle_position()
+		if body_muzzle != Vector3.INF:
+			return body_muzzle
+	return view.muzzle_position()
 
 
 ## A quality change that moves characters to another tier (MeshyRig.TIERS)
@@ -1287,11 +1298,16 @@ func _handle_event(e: Dictionary) -> void:
 			elif local:
 				var heavy: bool = e.weapon in [&"arc_launcher", &"rail_sniper", &"scatter_gun"]
 				view.kick(2.0 if heavy else 1.0)
+				if view.is_third_person_active() and _self_visual != null:
+					_self_visual.on_fire()
+					var local_muzzle := _self_visual.muzzle_position()
+					if local_muzzle != Vector3.INF:
+						effects.muzzle_flash(local_muzzle)
 				hud.on_fired(2.0 if heavy else 1.0)
 				if e.get("predicted_hit", false):
 					hud.on_hit_marker(false, false)
 			if e.has("end"):
-				var from: Vector3 = view.muzzle_position() if local else (muzzle if muzzle != Vector3.INF else e.origin)
+				var from: Vector3 = _local_muzzle_position() if local else (muzzle if muzzle != Vector3.INF else e.origin)
 				effects.tracer(from, e.end, e.weapon == &"rail_sniper")
 				if e.hit_world or e.hit_player:
 					effects.impact(e.end, e.hit_player)
