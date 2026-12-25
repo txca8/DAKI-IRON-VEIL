@@ -14,6 +14,19 @@ func _state(move: PlayerSimState.Move, velocity: Vector3, yaw: float = 0.0) -> P
 	return s
 
 
+func test_animation_transition_maps_all_movement_states() -> void:
+	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.GROUND, PlayerSimState.Stance.STAND),
+			"ground", "standing ground movement uses the ground BlendSpace")
+	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.GROUND, PlayerSimState.Stance.CROUCH),
+			"crouch", "crouched ground movement uses the crouch BlendSpace")
+	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.AIR, PlayerSimState.Stance.STAND),
+			"air", "airborne movement uses the jump pose")
+	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.SLIDE, PlayerSimState.Stance.SLIDE),
+			"crouch", "sliding uses the crouch fallback")
+	assert_eq(ArmoredRig._animation_state_for(PlayerSimState.Move.MANTLE, PlayerSimState.Stance.STAND),
+			"air", "mantling does not play ground locomotion without a mantle clip")
+
+
 func test_every_style_animates() -> void:
 	for style: String in CharacterRig.STYLES:
 		var rig := CharacterRig.create(style)
