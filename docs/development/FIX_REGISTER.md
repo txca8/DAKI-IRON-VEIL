@@ -17,3 +17,5 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Exact checks run and results.
 - Known limitations and rollback commit/revert instructions.
 - Corresponding immutable event in `ISSUE_HISTORY.md`.
+
+| FIX-CHAR-006 | E38RN52 | 2026-12-25T13:29:59+03:00 | Harden Meshy finger-bake tool input, geometry, skin-weight and animation-bake failure paths without running the tool or replacing generated assets | `tools/rig_meshy_fingers.gd` | `fix/movement-body-facing` — `fdb1e330ed293fd931180916c8c8cbf610e8189c`, `f943f4a2f5715571fb6072701e6915f63276321b`, `73f74edb59bb711869c93aa2e1c1c0e3ea315a4a` | FIXED IN SOURCE — NOT VERIFIED; tool not executed and generated resources were not touched |
