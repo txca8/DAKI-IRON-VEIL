@@ -23,6 +23,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-009 | Core-four imported skeleton topology and finger Skin guards | Run test_meshy_target_parent_topology_is_enforced, test_meshy_fingers, and setup-failure cases in Godot 4.7.2; inspect hand curls and weapon grip in first-/third-person scenes | Android, Windows, Linux | NOT VERIFIED |
 
+| QA-CHAR-010 | Core-four retarget animation track integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; verify all required clips contain keyed rotation tracks for every mapped bone and a keyed pelvis position track in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
