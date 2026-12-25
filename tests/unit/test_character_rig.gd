@@ -156,7 +156,8 @@ func _make_mapped_skeleton(use_target_names: bool, add_twist_bone: bool = false)
 			var parent := skeleton.find_bone(parent_name)
 			skeleton.set_bone_parent(bone, parent)
 		var local_y := 0.5 if source_name == "right_arm_twist" else 1.0
-		skeleton.set_bone_rest(bone, Transform3D(Basis.IDENTITY, Vector3(0.0, local_y, 0.0)))
+		var local_basis := Basis(Vector3.RIGHT, deg_to_rad(20.0)) if source_name == "right_arm_twist" else Basis.IDENTITY
+		skeleton.set_bone_rest(bone, Transform3D(local_basis, Vector3(0.0, local_y, 0.0)))
 	return skeleton
 
 
@@ -164,6 +165,12 @@ func test_meshy_target_skeleton_allows_unmapped_twist_bone_but_checks_ancestry()
 	var skeleton := _make_mapped_skeleton(true, true)
 	assert_true(MeshyRig._target_skeleton_errors(skeleton).is_empty(),
 			"unmapped twist bone between mapped joints is accepted")
+	var animated_ancestor := Basis(Vector3.UP, PI * 0.5)
+	var mapped_global := {"upperarm_r": animated_ancestor}
+	var twist_index := skeleton.find_bone("RightArmTwist")
+	var expected_parent_basis := animated_ancestor * skeleton.get_bone_rest(twist_index).basis
+	assert_true(MeshyRig._animated_bone_global_basis(skeleton, twist_index, mapped_global).is_equal_approx(expected_parent_basis),
+			"unmapped helper bone inherits the animated mapped ancestor basis")
 	var child := skeleton.find_bone("RightForeArm")
 	var wrong_parent := skeleton.find_bone("RightShoulder")
 	skeleton.set_bone_parent(child, wrong_parent)
