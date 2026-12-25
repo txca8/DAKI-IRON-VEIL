@@ -133,3 +133,9 @@ Do not describe planned work as completed work.
 - Added test_meshy_rest_frame_correction_preserves_bone_roll for the same-axis/different-roll regression.
 - E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source commits 34f7f57e2700da92753bfe9eab515e9fc8a8c62d and 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/import/retarget bake/runtime/visual/performance/build/CI checks run. No source assets or scenes changed. Rollback: revert the two commits on the task branch.
+
+## 2026-12-25T16:52:21+03:00 — Finger curl coordinate-frame correction
+- Fixed the procedural finger-curl coordinate contract: hand-space bend axes are converted into each joint's parent rest frame. Thumb directions now use global rest positions and are snapshotted before any joint rest changes.
+- Added a rotated-parent regression while retaining existing four-character finger/Skin/idempotence coverage.
+- E6T3P9Q; FIX-CHAR-035; QA-CHAR-031; EVT-20261225-165221-01. Source c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f; test 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef; branch phase-2/full-rest-frame-retargeting.
+- FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/import/runtime/visual checks were run; no assets or scenes changed.
