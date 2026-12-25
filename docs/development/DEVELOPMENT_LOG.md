@@ -49,5 +49,6 @@ Do not describe planned work as completed work.
 ## Retarget Cache Versioning (2026-12-25)
 - Added cache version 2 metadata to generated AnimationLibraries, rejected missing/outdated versions, and bumped the per-user cache filename to v2.
 - Added regression coverage for current, stale, and missing cache versions. Existing bake tool persists metadata from the generated library; no baked assets were changed.
+- Corrected forced-rebake semantics: `rebake=true` now bypasses the in-memory cache and leaves the old entry intact until replacement succeeds. Added regression coverage. Commits `91758da4` and `9bf7a728`.
 - Issue E77DJ13; FIX-CHAR-022; QA-CHAR-017; event EVT-20261225-150837-01.
 - NOT VERIFIED: Godot parser/tests, four-character rebake, resource save/reload, and runtime acceptance were not executed.
