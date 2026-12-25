@@ -319,6 +319,23 @@ func _setup_mixamo() -> void:
 	_build_tree(library, MESHY_UPPER)
 
 
+## Open the first-person fingers during a vault, then restore their weapon
+## grip curls when first-person IK resumes.
+func set_first_person_mantle(active: bool) -> void:
+	if not has_first_person_mantle():
+		return
+	super.set_first_person_mantle(active)
+	if _finger_rest_poses.is_empty():
+		return
+	if active:
+		for bone: int in _finger_rest_poses:
+			var rest: Transform3D = _finger_rest_poses[bone]
+			_skeleton.set_bone_rest(bone, rest)
+			_skeleton.set_bone_pose_rotation(bone, rest.basis.get_rotation_quaternion())
+	else:
+		_curl_hands()
+
+
 ## The animations don't move the fingers, so the curl goes into the finger
 ## bones' rests: the tree's pose resets then leave them curled, with nothing
 ## to redo each frame. Restore the original rests before changing the left-hand
