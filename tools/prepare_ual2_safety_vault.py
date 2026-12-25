@@ -30,12 +30,12 @@ def _read_glb_document(data: bytes) -> tuple[dict, int, int]:
         raise ValueError("SafetyVault JSON chunk extends beyond the GLB file.")
 
     try:
-        document = json.loads(data[json_start:json_end].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+        document = json.loads(data[json_start:json_end].decode("utf-8").rstrip(" \t\r\n\0"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"SafetyVault JSON chunk is invalid: {error}") from error
 
     bin_length, bin_type = struct.unpack_from("<I4s", data, json_end)
-    if bin_type != b"BIN\\0" or json_end + 8 + bin_length != len(data):
+    if bin_type != b"BIN\0" or json_end + 8 + bin_length != len(data):
         raise ValueError("SafetyVault GLB must contain one complete BIN chunk after JSON.")
 
     buffers = document.get("buffers", [])
