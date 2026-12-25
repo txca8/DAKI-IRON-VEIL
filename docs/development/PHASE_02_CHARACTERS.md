@@ -261,3 +261,10 @@ Phase 2 is not complete until:
 - Added the roll-specific regression test_meshy_rest_frame_correction_preserves_bone_roll.
 - Issue E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source commits 34f7f57e2700da92753bfe9eab515e9fc8a8c62d and 9cde3b8f33671d31d49ef6a6cb0fc42bf69e5298; test commit 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
 - FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/retarget bake/runtime/visual/performance/build/CI validation was run. Existing v2 baked resources were left untouched; regeneration and imported-pose verification remain scheduled for Phase 11. Phase 2 remains IN PROGRESS.
+
+## Finger curl coordinate correction — 2026-12-25T16:52:21+03:00
+- Static review found the procedural curl axis was calculated in hand space but applied unchanged to all finger joints, despite later joints using rotated parent-local frames. Thumb axes also mixed child-local rest offsets with the hand-space palm normal and were sampled after earlier joints had already been modified.
+- The curl now transforms each hand-space bend axis into the current parent rest frame. Thumb segment directions are derived from global rest positions and snapshotted before mutation.
+- Added test_meshy_finger_curl_axis_uses_parent_rest_frame. Existing all-four finger Skin and idempotence tests remain.
+- Issue E6T3P9Q; FIX-CHAR-035; QA-CHAR-031; EVT-20261225-165221-01. Source commits c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f; test commit 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef; branch phase-2/full-rest-frame-retargeting.
+- FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual validation was run. Phase 2 remains IN PROGRESS.
