@@ -300,3 +300,8 @@ Phase 2 is not complete until:
 ### Root-local weapon marker transform correction — 2026-12-25T17:10:15+03:00
 - Weapon marker validation and grip-shift now compose local transforms up to the weapon root, so they work before candidate attachment to the SceneTree. This follows the Godot 4.7 Node3D global-transform contract. Updated nested-marker and all-weapon regression source accordingly.
 - Event EVT-20261225-171015-01; commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. No tests run; Phase 2 remains IN PROGRESS.
+
+
+### Cached weapon marker references — 2026-12-25T17:11:22+03:00
+- Cached Muzzle/Grip/Support references at weapon attach/switch time, removing recursive marker lookup from per-frame IK and muzzle query paths. This follows Godot 4.7 Node.find_children() guidance; no performance measurements or runtime checks were performed.
+- Event EVT-20261225-171122-01; commits 9312807402fe0465ce6bec1b7023b7ad618adc0d and 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. Phase 2 remains IN PROGRESS.
