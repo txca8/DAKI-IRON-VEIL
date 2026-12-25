@@ -136,3 +136,25 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 ### EVT-20261225-171436-01 — Cache arm-chain validation at skeleton setup
 - Moved the full arm topology/rest-geometry validation to the end of `_cache_bones()`. Per-frame IK entry points now read one cached boolean instead of repeatedly traversing bone parents and checking transforms/lengths. Missing upper/forearm/hand bones are recorded as an invalid chain before any rest lookup, preventing invalid-index reads.
 - Regression setup now explicitly validates its synthetic arm cache. Commits: `de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a`, `7aace230bae62c88d1fb42430adf5b85c7fca061`. Not run.
+
+## FIX-CHAR-042 — Cache the hips bone used by ArmoredRig weapon IK
+- Problem: `_validate_weapon_arm_setup()`, the Lobby display-pose refresh, and immediate weapon placement referenced `_b_hips`, but the member was undeclared and `_cache_bones()` never populated it. Godot 4.7.2 therefore rejected `armored_rig.gd` at parse time, preventing `ArmoredRig` and its `MeshyRig` subclass from loading.
+- Change: declared `_b_hips`, resolve the exact `Hips` bone once in `_cache_bones()`, and retain the existing cached-index validation before any Skeleton3D refresh.
+- Regression: `test_core_characters_have_valid_weapon_ik_chains` now checks the cached Hips index for each core character; the synthetic transactional weapon test also supplies a valid cached Hips index.
+- Files: `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: source `b8ea98a0e852968a877b49f4c783dfcfd942f36a`; test `c4895a6c914841e16815790905fffccb323c386c`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/runtime check has been run after the change.
+
+## FIX-CHAR-043 — Make weapon marker uniqueness traversal explicit
+- Problem: the CI regression `test_weapon_marker_contract_rejects_missing_and_duplicate_markers` reported that duplicate Grip descendants were not detected by the existing `find_children()` lookup.
+- Change: replace wildcard/class-filter lookup with an explicit descendant traversal. It returns a marker only when exactly one matching Node3D exists below the weapon root; duplicate matches return null.
+- Files: `presentation/weapon_models.gd`.
+- Commit: `4f989872e2ff35ab6cdaad5f220bcc169dccce94`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The regression has not been rerun.
+
+## FIX-CHAR-044 — Accept one UAL root helper above the pelvis
+- Problem: `test_meshy_source_parent_topology_is_enforced` failed its hard-coded assertion that the UAL pelvis must have parent index -1. This assumption was stricter than the supported skeleton contract and was not backed by an import/runtime inspection.
+- Change: accept either a root pelvis or a pelvis directly parented to one root helper; reject deeper helper chains. Extend the regression to validate the allowed shape and reject a nested helper chain.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: source `bc4e2c7dd285467494c8b7de76a903f5b837e6dd`; test `babdc04a57a51dc09e172b563a71f7a8cf4d535d`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The UAL import topology and regression remain unverified in Godot 4.7.2.
