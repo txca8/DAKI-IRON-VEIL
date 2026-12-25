@@ -364,7 +364,7 @@ Phase 2 is not complete until:
 ## CI failure triage — 2026-12-25T19:36:50+03:00
 - Reviewed GitHub Actions run [51813375695](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51813375695), commit `522c05aa912b1ae5893e27b3417fefc2dcfb7a4a`: 344/401 tests passed, 57 failed; Android/Desktop/Release jobs were skipped.
 - Root compile failure: `ArmoredRig` referenced undeclared `_b_hips`. Added the cached Hips member and setup-time lookup; added a core-four cache assertion. FIX-CHAR-042 / E9H2P6T.
-- Independent weapon marker regression: duplicate Grip descendants were not rejected. Replaced marker lookup with explicit descendant traversal. FIX-CHAR-043 / E8K4M2R.
+- Weapon marker regression fixture correction: the test attempted to add duplicate same-name siblings, contrary to Godot 4.7 Node naming rules. The second Grip is now nested under a separate branch; production recursive lookup is unchanged. FIX-CHAR-043 / E8K4M2R.
 - UAL topology test over-constrained the pelvis to be a root. The source validator now permits a pelvis directly below one root helper and rejects deeper helper chains. FIX-CHAR-044 / E91QP26.
 - Mantle import remains BLOCKED: `ual2_safety_vault_cc0.glb` has accessor 14 pointing to bufferView 595224 although the file contains 211 bufferViews. BufferView 14 has byteOffset 595224 and byteLength 4160, matching the 65 MAT4 inverse-bind matrices. Original asset is unchanged; a separate corrected derivative/import path is required.
 - Code commits: `b8ea98a0e852968a877b49f4c783dfcfd942f36a`, `4f989872e2ff35ab6cdaad5f220bcc169dccce94`, `bc4e2c7dd285467494c8b7de76a903f5b837e6dd`, `babdc04a57a51dc09e172b563a71f7a8cf4d535d`, `c4895a6c914841e16815790905fffccb323c386c`.
