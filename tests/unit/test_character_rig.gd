@@ -132,6 +132,36 @@ func _check_fingers(c: String) -> void:
 		assert_true(on_fingers.has(name), "%s: %s moves vertices" % [c, name])
 
 
+## Re-entering the first-person pose must replace the support curl, not
+## accumulate another rotation in the finger rest transforms.
+func test_meshy_finger_curl_is_idempotent_across_view_change() -> void:
+	for character: String in CharacterRig.SELECTABLE:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		var right_third := _finger_rest_snapshot(rig, "Right")
+		var left_third := _finger_rest_snapshot(rig, "Left")
+		assert_true(rig.make_first_person(), "%s enters first-person arm pose" % character)
+		var right_first := _finger_rest_snapshot(rig, "Right")
+		var left_first := _finger_rest_snapshot(rig, "Left")
+		assert_ne(left_first, left_third, "%s uses the first-person support-hand curl" % character)
+		rig._curl_hands()
+		assert_eq(_finger_rest_snapshot(rig, "Right"), right_first,
+				"%s right-hand curl does not accumulate" % character)
+		assert_eq(_finger_rest_snapshot(rig, "Left"), left_first,
+				"%s left-hand first-person curl does not accumulate" % character)
+
+
+func _finger_rest_snapshot(rig: MeshyRig, side: String) -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	for finger: String in MeshyRig.GRIP_CURL:
+		for joint in 3:
+			var bone := rig._skeleton.find_bone("%sHand%s%d" % [side, finger, joint + 1])
+			if bone >= 0:
+				result.append(rig._skeleton.get_bone_rest(bone))
+	return result
+
+
 ## The pistol-aim clips bow the neck; ArmoredRig._level_head keeps the head
 ## upright (rest orientation) when looking straight ahead.
 func test_head_stays_level_while_aiming() -> void:
