@@ -172,3 +172,9 @@ Phase 2 is not complete until:
 - Source commit: e4ff2acc53b3528f6f4e60264d4bb8a7f26692af; regression-test commit: 2d0c2e99ebaca9480822eb00e6c32d7a4110d429; branch: phase-2/character-source-hardening.
 - Scope remains Sentinel, Vanguard, Operative, and Spacer. No original assets, generated resources, scenes, gameplay, Lobby, or boot files were changed.
 - NOT VERIFIED: Godot 4.7.2 parser, test execution, import, diagnostic, retarget bake, and visual checks were not run. The dedicated Mantle clip is still unavailable; the existing air fallback remains the safe source behavior until an approved animation clip exists. Weapon/hand and animation visual acceptance remains deferred to final QA.
+
+## Topology regression coverage update (2026-12-25T15:26:22+03:00)
+- Expanded source skeleton topology regression to exercise every mapped direct-parent edge in `MeshyRig.PARENT`, not only the left clavicle.
+- Expanded target skeleton topology regression across Sentinel, Vanguard, Operative, and Spacer for every mapped edge; each temporary unparent is restored before continuing.
+- QA reference: QA-CHAR-020; issue E91QP26; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
+- Status: SOURCE UPDATED — NOT VERIFIED. No Godot parser/tests/import/retarget/runtime/visual checks were run. No assets or scenes changed.
