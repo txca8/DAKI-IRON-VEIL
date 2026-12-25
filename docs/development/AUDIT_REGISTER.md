@@ -150,3 +150,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 ## 2026-12-25T17:08:44+03:00 — Cross-weapon and core-character coverage
 - Added regression source iterating all seven entries in `WeaponModels.MODELS`, checking marker contract and non-degenerate muzzle/support offsets. Added a four-character setup regression checking both cached IK chains for Sentinel, Vanguard, Operative and Spacer.
 - Test commit 71ffafbe26bef17f3f579525b71a672d25563728; event EVT-20261225-170844-01. No tests were run.
+
+
+## 2026-12-25T17:10:15+03:00 — Pre-tree weapon marker transform correction
+- Checked Godot 4.7 Node3D docs: `global_transform` fails to identity and `global_position` to zero outside the SceneTree. Weapon candidate validation occurs before attachment, so the earlier use of those properties would have made marker transform validation ineffective and would have broken unparented `grip_shift()` calculations.
+- Added `marker_transform_in_root()` that composes Node3D local transforms from the marker up to the weapon root. Updated marker preflight, grip shift, ArmoredRig marker caching, and regressions to use this root-local transform independent of tree membership.
+- Event EVT-20261225-171015-01; commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f. NOT VERIFIED: no Godot parser/GUT/runtime/visual execution.
