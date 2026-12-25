@@ -84,3 +84,14 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Files: presentation/characters/meshy_rig.gd; tests/unit/test_character_rig.gd.
 - Branch: phase-2/finger-chain-rest-frame-stability. Source commit: d719fe6c648e0ff724964b157cad33869375873c; test commit: 5b3670044fcab19ef55b789ae1c8dbdc64e3aa68.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run; no source assets or scenes changed.
+
+
+## FIX-CHAR-037 — Transactional weapon markers and arm-chain invariants
+- Problem: weapon marker lookup was direct-child-only even though the rig's documented contract allowed nested transformed markers. `hold_model()` queued the current weapon for deletion before validating the incoming model, while first-person switching updated state and hid existing models before replacement validation. IK also indexed arm/rest caches without checking the two complete chains.
+- Change: added `WeaponModels.find_marker()` and `marker_errors()` for unique recursive Muzzle/Grip/Support markers and finite, non-singular root/marker transforms. `ArmoredRig.hold_model()` now validates before replacing, preserves the previous weapon on failure, and returns success/failure. `set_weapon()` commits the weapon ID only through the validated replacement path. First-person viewmodel switching now validates the candidate before changing visibility/current ID and resolves nested markers consistently. Arm IK validates both chain hierarchies and finite positive segment lengths before accessing cached data. Hold preview now retains its previous valid model on rejection.
+- Regression: `test_weapon_markers_support_nested_transforms`, `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`, and `test_armored_rig_rejects_weapon_replacement_transactionally`.
+- Files: `presentation/weapon_models.gd`, `presentation/characters/armored_rig.gd`, `presentation/first_person_view.gd`, `tools/hold_preview/hold_preview.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: `d0f02e0a0a69f94dd29911e26923227125dfa5ac`, `19f703a7ff903e2bdfdfe9dfd64977820125506f`, `242ca9cd58794d32bfc4732ac57ded10b54a3556`, `452473ebe651c3e3243ce39494c822e5d2e40dc2`, `6afb347d7a5ed93db5922399cf77c936628c5123`, `2b523fd22517f868d7a1affe495a3401ec99be79`, `f0f378e611e3a50cee6fc31946378c73b979f9ed`.
+- Branch: `phase-2/weapon-grip-system-integrity`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No art assets were replaced or modified.
+- Rollback: revert the commits above on the task branch; do not revert unrelated phase-two commits.
