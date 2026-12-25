@@ -102,3 +102,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Runtime acceptance: inspect a dead remote character for correct hidden state and verify the weapon remains hand-anchored after respawn. Measure only in the final performance stage; no performance gain is claimed here.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/runtime checks remain deferred to Phase 11.
 - Evidence: E5R8N2L, EVT-20261225-162316-01, FIX-CHAR-030; branch `phase-2/dead-character-modifier-idle`.
+
+## QA-CHAR-027 — Character tier preload dependencies
+- Scope: `MeshyRig.tier_appearance_preload_path()` and `MeshyRig.paths()`, consumed by `MatchPreload.paths()/run()`.
+- Expected: Low preloads each core character's `*_albedo_1k.png` and does not preload the unused legacy `*_mat_low.tres`; Medium/High preload the matching material resource. All four core characters must resolve their required paths.
+- Regression: `test_tier_preload_paths_match_runtime_materials`.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime checks remain deferred until Phase 11.
+- Evidence: E9L2Q4A; FIX-CHAR-031; EVT-20261225-163256-01; branch `phase-2/low-tier-character-preload-fix`.
