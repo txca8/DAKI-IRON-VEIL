@@ -137,6 +137,17 @@ func test_tier_preload_paths_match_runtime_materials() -> void:
 					character + ": %s preloads its material" % tier)
 			assert_true(ResourceLoader.exists(material_path),
 					character + ": %s material resource exists" % tier)
+		for tier: String in ["low", "medium", "high"]:
+			var mesh_paths := MeshyRig.tier_mesh_preload_paths(character, tier)
+			assert_true(mesh_paths.has(MeshyRig.tier_mesh_path(character, tier)),
+					character + ": %s body mesh is preloaded" % tier)
+			if tier != "high":
+				assert_true(mesh_paths.has(MeshyRig.tier_mesh_path(character, "high")),
+						character + ": first-person High arms mesh is preloaded from %s" % tier)
+			else:
+				assert_eq(mesh_paths.size(), 1, character + ": High mesh is not duplicated")
+			for mesh_path: String in mesh_paths:
+				assert_true(ResourceLoader.exists(mesh_path), character + ": mesh preload path exists: " + mesh_path)
 
 
 ## First-person extraction accepts valid unindexed surfaces and float bone-index arrays.
