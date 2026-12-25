@@ -27,4 +27,4 @@ Do not describe planned work as completed work.
 
 | 2026-12-25T13:58:12+03:00 | 2 — Realistic Characters | Correct slide body-facing to follow momentum instead of reversed movement wish; add focused regression coverage | `fix/movement-body-facing` | E43JM72 / FIX-CHAR-011 — `f8ecb7df03c5a3a8540e71d41c9fc96a6440a9e1` | FIXED IN SOURCE — NOT VERIFIED; no tests/build/CI/runtime checks run |
 
-| 2026-12-25T14:00:25+03:00 | 2 — Realistic Characters | Harden directional gait clip generation against partial AnimationLibraries; add core-four setup and partial-set regression coverage | `fix/movement-body-facing` | E74QK20 / FIX-CHAR-012 | FIXED IN SOURCE — NOT VERIFIED; tests/import/runtime not run |
+| 2026-12-25T14:01:37+03:00 | 2 — Realistic Characters | Harden directional gait clip generation against partial AnimationLibraries; add core-four setup and partial-set regression coverage | `fix/movement-body-facing` | E74QK20 / FIX-CHAR-012 | FIXED IN SOURCE — NOT VERIFIED; tests/import/runtime not run |
