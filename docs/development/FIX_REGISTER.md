@@ -122,3 +122,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 ### EVT-20261225-171237-01 — Empty-hand state reset
 - Clearing a held model through the documented `hold_model(null)` path now clears `_weapon_id`, cached Muzzle reference, hold-ready state and switch timer. This prevents the same weapon ID from being treated as already selected after the weapon was explicitly removed.
 - Regression extended in `test_armored_rig_rejects_weapon_replacement_transactionally`. Commits: `5ab5ecbc952b2db9a5210aea76351c3ed34663e7`, `79d8773af0f64752382a5bb7240a40a640972690`. Not run.
+
+
+### EVT-20261225-171321-01 — Clarify support marker regression assertion
+- Changed the test description from an arm-reach claim to the exact measured property: support-marker offset relative to the grip stays within the configured weapon range. The assertion measures weapon-local marker spacing only; it does not prove shoulder-to-wrist reach or visual contact.
+- Test commit: `d0b227aa4e9ee473d0d72916f15a769b3599e5aa`. Not run.
