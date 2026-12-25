@@ -25,6 +25,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-010 | Core-four retarget animation track integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; verify all required clips contain keyed rotation tracks for every mapped bone and a keyed pelvis position track in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
 
+| QA-CHAR-011 | Core-four rig setup failure atomicity | In Godot 4.7.2, inject missing tier mesh, material, and retarget-library cases; confirm setup reports the error and leaves no partial model attached for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
