@@ -26,4 +26,4 @@
 
 - Original source assets are preserved; the project uses a trimmed copy of the selected UAL2 clip as its import source.
 - No gameplay movement, mantle collision, mantle tick count, Lobby, boot flow, or original character meshes were changed.
-- Animation retargeting and AnimationTree integration are source changes only until Godot 4.7.2 import, parser, runtime, and visual validation are performed in the final QA phase.
+- Animation retargeting and AnimationTree integration are source changes only until Godot 4.7.2 import, parser, runtime, and visual validation are performed in the final QA phase. Playback is time-scaled to the existing 18-tick mantle duration; no simulation movement or root motion was changed.
