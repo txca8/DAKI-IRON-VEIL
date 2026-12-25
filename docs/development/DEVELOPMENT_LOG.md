@@ -126,3 +126,10 @@ Do not describe planned work as completed work.
 - Added regression coverage for uninitialized rigs, failed extraction rollback on all four core characters, PlayerVisual callback suppression and successful readiness across the core four.
 - E4R7C9P; FIX-CHAR-033; QA-CHAR-029; EVT-20261225-164103-01. Branch `phase-2/character-initialization-recovery`. Source commits: 553a498a5cc7d366af567a718e4a56aec48c508d, 146c9dfdee223ba6a11b5665e623fe8ff660895f, 236c843b3ac73613b769a1777fb4858793925449, 4759f110d33c6e93a031aa8afd92ca2365e1e83f, ed1611d8c7c5a336106c511dc5aa9ae9c09b8e88, b67be6cb73d254daea6c4c1ceabf5f2aabd1f687, 4dd0f795bff7414734669ffc91c2abb4fa5b05dd. Test commits: 56196a763ddd8af48af5cbce703247da19fcf88f, 6cf0bcc361ed7c42942edcec8de4d715cc6567d8.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Tests are authored but not run. No Godot parser, GUT, import, retarget bake, runtime, visual, performance, build or CI checks run. No original assets, gameplay simulation, Lobby, or boot files changed.
+
+## 2026-12-25T16:48:44+03:00 — Full rest-frame retarget correction
+- Replaced direction-only retarget correction in both the main UAL path and external Mantle path with a full orthonormal rest-frame correction for every mapped bone. This resolves the mathematical ambiguity around axial roll and stops hand bones from inheriting a forearm correction.
+- Bumped the retarget cache version and user cache key to v3; v2 baked/user caches are not overwritten and cannot be silently accepted as v3.
+- Added test_meshy_rest_frame_correction_preserves_bone_roll for the same-axis/different-roll regression.
+- E2R8V6M; FIX-CHAR-034; QA-CHAR-030; EVT-20261225-164844-01. Source 34f7f57e2700da92753bfe9eab515e9fc8a8c62d; test 7faadc3fe5ff1d3959d4f6561aebbe5aa7b92a99; branch phase-2/full-rest-frame-retargeting.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/import/retarget bake/runtime/visual/performance/build/CI checks run. No source assets or scenes changed. Rollback: revert the two commits on the task branch.
