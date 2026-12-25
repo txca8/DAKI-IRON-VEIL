@@ -86,7 +86,7 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ## E77DJ13 — Retarget cache versioning
 - Severity: MEDIUM (stale but structurally valid retarget output could preserve obsolete bone corrections or weapon-grip transforms).
 - Evidence: runtime cache path used the fixed `hero_anims_v1` name; cache/baked-library acceptance validated required clips and grip metadata but did not prove the retarget algorithm version, source animation path, or destination skeleton path.
-- Fix: introduced `MeshyRig.RETARGET_VERSION = 2` for the core four only; generated libraries are paired with persistent ConfigFile manifests containing retarget version, source animation path, target skeleton path, and grip transform. The manifest is restored into runtime metadata before validation; core-four cache acceptance rejects missing or mismatched manifests. Their runtime cache uses `hero_anims_v2` plus a `.cfg` manifest, allowing a legacy baked resource to be regenerated once and cached in `user://`. Secondary-character cache behavior remains unchanged.
+- Fix: introduced `MeshyRig.RETARGET_VERSION = 2` for the core four only; generated libraries are paired with persistent ConfigFile manifests containing retarget version, source animation path, target skeleton path, and grip transform. The manifest is restored into runtime metadata before validation; core-four cache acceptance rejects missing or mismatched manifests. Their runtime cache uses `hero_anims_v3` plus a `.cfg` manifest, allowing a legacy baked resource to be regenerated once and cached in `user://`. Secondary-character cache behavior remains unchanged.
 - Legacy behavior: the four core characters no longer read `hero_anims_v1`; their baked resources without matching `.retarget.cfg` manifests are rejected and retargeted from the current source. Secondary-character cache paths and acceptance behavior remain unchanged. No baked asset was rewritten in this change.
 - Acceptance: version/source/skeleton mismatch regression tests pass; inspect all four core baked resources and verify one-time regeneration followed by v2 cache reuse in Godot 4.7.2.
 - Rollback: revert commits `177072fef0030bc5bf97ab6a07d3b2dfda25b859` and `a41f9c66cb61e29eef5b57e1b8c28be23411d489`; note this restores the old unversioned cache behavior.
@@ -101,3 +101,9 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Limitation: actual imported GLB Skeleton3D hierarchies and visible A-Pose/T-Pose conversion remain NOT VERIFIED because source GLBs/rig scenes are LFS assets and no Godot runtime was run in this task.
 - Rollback: revert commits 650a5c2cd153f64cc0568cdb0a628b34c0cfdaa9, 162e491919a89629cb50bac82ef60a0f67d5b9c1, and d706c5b7beaa262e8e91423bc3f99067c7718af2.
 - Status: FIXED IN SOURCE — NOT VERIFIED; acceptance tests and real-asset checks remain pending Phase 11.
+
+
+## E91QP26 — Helper-bone-aware retarget evaluation
+- Fix: leaf-bone rest corrections now inherit the declared mapped parent correction, not the immediate source parent name. Target animation tracks compute their actual parent basis by walking through unmapped helper/twist bones and multiplying each local rest basis from the nearest animated mapped ancestor.
+- This aligns the retarget algorithm with the mapped-ancestry validator; intermediate helper bones are no longer accepted by validation but ignored by transform evaluation.
+- Tests cover helper-bone parent-basis propagation. Real imported skeleton and visual validation remain pending.
