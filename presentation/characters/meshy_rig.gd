@@ -246,29 +246,39 @@ func setup(color: Color) -> void:
 		_model = null
 		_skeleton = null
 		return
-	_model.rotation.y = PI  # faces +Z; Godot forward is -Z
-	add_child(_model)
-	_curl_hands()
-	for mi: MeshInstance3D in meshes:
-		var tier_mesh := load(tier_mesh_path(character, tier)) as Mesh
-		if tier_mesh == null:
-			push_error("MeshyRig: missing tier mesh '%s'." % tier_mesh_path(character, tier))
-			continue
-		mi.mesh = tier_mesh
-		mi.skin = skin
-		_mat = make_tier_material(character, tier, color)
-		if _mat == null:
-			push_error("MeshyRig: missing material resources for '%s' tier '%s'." % [character, tier])
-			continue
-		mi.material_override = _mat
-		if tier == "high":
-			mi.lod_bias = HIGH_LOD_BIAS
-	for a: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
-		a.queue_free()  # Meshy's rig-check clip; the tree drives the skeleton
+	var tier_mesh := load(tier_mesh_path(character, tier)) as Mesh
+	if tier_mesh == null:
+		push_error("MeshyRig: missing tier mesh '%s'." % tier_mesh_path(character, tier))
+		_model.free()
+		_model = null
+		_skeleton = null
+		return
+	_mat = make_tier_material(character, tier, color)
+	if _mat == null:
+		push_error("MeshyRig: missing material resources for '%s' tier '%s'." % [character, tier])
+		_model.free()
+		_model = null
+		_skeleton = null
+		return
 	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
 	if library == null:
 		push_error("MeshyRig: animation retargeting was stopped for character '%s'." % character)
+		_mat = null
+		_model.free()
+		_model = null
+		_skeleton = null
 		return
+	var mesh_instance := meshes[0] as MeshInstance3D
+	mesh_instance.mesh = tier_mesh
+	mesh_instance.skin = skin
+	mesh_instance.material_override = _mat
+	if tier == "high":
+		mesh_instance.lod_bias = HIGH_LOD_BIAS
+	_model.rotation.y = PI  # faces +Z; Godot forward is -Z
+	add_child(_model)
+	_curl_hands()
+	for a: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
+		a.queue_free()  # Meshy's rig-check clip; the tree drives the skeleton
 	_build_tree(library, MESHY_UPPER)
 
 
