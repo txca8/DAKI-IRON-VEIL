@@ -239,3 +239,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Far LOD head: test used a hard-coded PI-only model transform for expected rig-space up, ignoring Skeleton3D's imported local transform. Expected vector now uses the actual skeleton-to-rig basis.
 - Scope is tests/unit/test_character_rig.gd only; production code and assets unchanged. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1.
 - No rerun or local verification. Status: FIXED IN TEST SOURCE — NOT VERIFIED.
+
+
+## 2026-12-26T01:52:56+03:00 — Character body visibility failure-path mitigation
+- Reviewed the exact current branch sources for PlayerVisual, MeshyRig, CharacterRig, ArmoredRig, RenderLayers, FirstPersonView, match rendering, menu hero setup, Android export filters, and the relevant character tests.
+- Confirmed the source had a destructive failure path: MeshyRig only considered the core character ready when its AnimationTree and HoldWeapon modifier existed; a failure after constructing the skinned body freed the model, and PlayerVisual hid the rig. Android CI logs do not include runtime execution on the user's device, so this path is a credible source-level failure mode, not a confirmed explanation of the device report.
+- Implemented a defensive mitigation: mesh/material tier fallback; explicit mesh/model visibility; body readiness committed before optional animation setup; static-body retention when retargeting or animation/modifier setup fails. Added focused regression tests.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Development/QA records updated. Commits: 0ed2275a79d21c401bb0db780b577fdbf3c88322; docs commit 2ed2090aa2c0a73dac399b435d1ce66d7dad92a0.
+- No assets, gameplay simulation, Lobby scenes, boot.gd, or scene files changed. No Godot executable/device runtime available; no parser/GUT/build/export/CI was run. Status: SOURCE MITIGATION COMMITTED — NOT VERIFIED ON ANDROID; exact runtime trigger remains open.

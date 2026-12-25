@@ -411,3 +411,11 @@ Phase 2 is not complete until:
 - Corrected the source validator and regression fixtures without changing the four core character assets or any secondary character data.
 - Changed files: presentation/characters/meshy_rig.gd and tests/unit/test_character_rig.gd, plus the development/QA registers.
 - NOT VERIFIED: no local Godot/GUT/parser/import/runtime/visual checks and no CI/build/export were run. Stage 2 remains open.
+
+
+## Character visibility mitigation — 2026-12-26T01:52:56+03:00
+- User reports that the selected menu operator and all player/bot bodies are absent in the run-110 Android APK.
+- Source-level failure path addressed: core MeshyRig readiness previously depended on AnimationTree and HoldWeapon, and a failure in animation setup destroyed the otherwise prepared body. PlayerVisual then hid it.
+- Added mesh/material tier fallback and kept the skinned body visible/ready independently of optional animation setup; animation failure now degrades to a static body. Added regression tests.
+- Commits: 0ed2275a79d21c401bb0db780b577fdbf3c88322 (code/tests), 2ed2090aa2c0a73dac399b435d1ce66d7dad92a0 (registers).
+- NOT VERIFIED: no local Godot parser/GUT or Android device test was run. The exact device-side trigger and visible result remain unconfirmed. Phase 2 remains open.

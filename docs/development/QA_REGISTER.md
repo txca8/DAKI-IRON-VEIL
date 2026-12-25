@@ -277,3 +277,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Run 51828158702 reported 9.583 degrees against the 3-degree threshold.
 - Corrected the test's expected rig-space up vector to include the actual Skeleton3D-to-rig transform rather than assuming a model-only PI rotation.
 - Status: FIXED IN TEST SOURCE — NOT VERIFIED. No post-fix GUT/CI run.
+
+
+## QA-CHAR-045 — Visible body fallback when animation setup is unavailable
+- Regression coverage added: tier fallback order and the readiness contract for a valid visible skinned body with no AnimationTree/HoldWeapon.
+- Production behavior: MeshyRig now keeps the skinned model visible and ready if animation retargeting or animation/modifier initialization fails; such a body remains static rather than being hidden.
+- Source commit: 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+- NOT VERIFIED: no Godot parser/GUT, Android runtime, visual test, build, export, or CI was run after this change. Device-side appearance remains pending; Phase 2 is not complete.
