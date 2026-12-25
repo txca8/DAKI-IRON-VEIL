@@ -216,7 +216,11 @@ func setup(color: Color) -> void:
 			mi.lod_bias = HIGH_LOD_BIAS
 	for a: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
 		a.queue_free()  # Meshy's rig-check clip; the tree drives the skeleton
-	_build_tree(_retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton))), MESHY_UPPER)
+	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
+	if library == null:
+		push_error("MeshyRig: animation retargeting was stopped for character '%s'." % character)
+		return
+	_build_tree(library, MESHY_UPPER)
 
 
 func _setup_mixamo() -> void:
@@ -243,7 +247,11 @@ func _setup_mixamo() -> void:
 	for a: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
 		a.free()
 	_curl_hands()
-	_build_tree(_retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton))), MESHY_UPPER)
+	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
+	if library == null:
+		push_error("MeshyRig: animation retargeting was stopped for character '%s'." % character)
+		return
+	_build_tree(library, MESHY_UPPER)
 
 
 ## The animations don't move the fingers, so the curl goes into the finger
@@ -381,6 +389,10 @@ func _apply_emission() -> void:
 ## model root by `skel_path`), baked at SAMPLE_FPS unless already baked to
 ## anims_path (`rebake` ignores that file).
 static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebake := false) -> AnimationLibrary:
+	var target_errors := _target_skeleton_errors(c, target)
+	if not target_errors.is_empty():
+		push_error("MeshyRig: invalid target skeleton for '%s': %s" % [c, "; ".join(target_errors)])
+		return null
 	if _libraries.has(c):
 		return _libraries[c]
 	# Baked on this device once: the new characters ship without clips.
@@ -399,9 +411,24 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 			_libraries[c] = baked
 			return baked
 		push_warning("MeshyRig: ignoring invalid baked animation library '%s'." % anims_path(c))
-	var src: Node = (load(ANIM_SOURCE) as PackedScene).instantiate()
-	var src_player: AnimationPlayer = src.find_children("*", "AnimationPlayer", true, false)[0]
-	var src_skel: Skeleton3D = src.find_children("*", "Skeleton3D", true, false)[0]
+	var source_scene := load(ANIM_SOURCE) as PackedScene
+	if source_scene == null:
+		push_error("MeshyRig: missing animation source scene '%s'." % ANIM_SOURCE)
+		return null
+	var src: Node = source_scene.instantiate()
+	var source_players := src.find_children("*", "AnimationPlayer", true, false)
+	var source_skeletons := src.find_children("*", "Skeleton3D", true, false)
+	if source_players.is_empty() or source_skeletons.is_empty():
+		push_error("MeshyRig: animation source '%s' has no AnimationPlayer or Skeleton3D." % ANIM_SOURCE)
+		src.free()
+		return null
+	var src_player := source_players[0] as AnimationPlayer
+	var src_skel := source_skeletons[0] as Skeleton3D
+	var source_errors := _source_skeleton_errors(src_skel)
+	if not source_errors.is_empty():
+		push_error("MeshyRig: invalid animation source skeleton: %s" % "; ".join(source_errors))
+		src.free()
+		return null
 	var src_rest := _global_rests(src_skel)
 	var dst_rest := _global_rests(target)
 	var sb := func(n: String) -> int: return src_skel.find_bone(n)
@@ -477,6 +504,80 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		ResourceSaver.save(library, cached)
 	_libraries[c] = library
 	return library
+
+
+## Validate every destination bone and rest segment before reading mapped
+## indices or returning a cached library for this character.
+static func _target_skeleton_errors(c: String, target: Skeleton3D) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if target == null:
+		errors.append("target Skeleton3D is null")
+		return errors
+	var seen := {}
+	for source_name: String in BONE_MAP:
+		var target_name: String = BONE_MAP[source_name]
+		if seen.has(target_name):
+			errors.append("multiple source bones map to target '%s'" % target_name)
+		seen[target_name] = true
+		var bone := target.find_bone(target_name)
+		if bone < 0:
+			errors.append("missing target bone '%s' (source '%s')" % [target_name, source_name])
+			continue
+		var rest := target.get_bone_global_rest(bone)
+		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
+			errors.append("invalid global rest transform for target bone '%s'" % target_name)
+		if CHAIN.has(source_name):
+			var child_name: String = BONE_MAP.get(CHAIN[source_name], "")
+			var child := target.find_bone(child_name)
+			if child < 0:
+				continue
+			var direction := target.get_bone_global_rest(child).origin - rest.origin
+			if not direction.is_finite() or direction.length_squared() < 1e-8:
+				errors.append("degenerate rest segment '%s' -> '%s'" % [target_name, child_name])
+	var pelvis := target.find_bone(BONE_MAP["pelvis"])
+	if pelvis >= 0:
+		var pelvis_y := target.get_bone_global_rest(pelvis).origin.y
+		if not is_finite(pelvis_y) or absf(pelvis_y) < 1e-6:
+			errors.append("target pelvis rest height is zero or non-finite")
+	return errors
+
+
+## The source rest map also drives the per-bone correction. A missing parent
+## on a leaf bone would otherwise index the correction dictionary with no key.
+static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if source == null:
+		errors.append("source Skeleton3D is null")
+		return errors
+	for source_name: String in BONE_MAP:
+		var bone := source.find_bone(source_name)
+		if bone < 0:
+			errors.append("missing source bone '%s'" % source_name)
+			continue
+		var rest := source.get_bone_global_rest(bone)
+		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
+			errors.append("invalid global rest transform for source bone '%s'" % source_name)
+		if CHAIN.has(source_name):
+			var child_name: String = CHAIN[source_name]
+			var child := source.find_bone(child_name)
+			if child < 0:
+				errors.append("missing source chain bone '%s'" % child_name)
+				continue
+			var direction := source.get_bone_global_rest(child).origin - rest.origin
+			if not direction.is_finite() or direction.length_squared() < 1e-8:
+				errors.append("degenerate source rest segment '%s' -> '%s'" % [source_name, child_name])
+		else:
+			var parent := source.get_bone_parent(bone)
+			if parent < 0:
+				errors.append("source leaf bone '%s' has no mapped parent" % source_name)
+			elif not BONE_MAP.has(source.get_bone_name(parent)):
+				errors.append("source parent '%s' of '%s' is not mapped" % [source.get_bone_name(parent), source_name])
+	var pelvis := source.find_bone("pelvis")
+	if pelvis >= 0:
+		var pelvis_y := source.get_bone_global_rest(pelvis).origin.y
+		if not is_finite(pelvis_y) or absf(pelvis_y) < 1e-6:
+			errors.append("source pelvis rest height is zero or non-finite")
+	return errors
 
 
 static func _source_of(target_bone: String) -> String:
