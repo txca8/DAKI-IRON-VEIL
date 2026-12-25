@@ -202,7 +202,7 @@ static func _source_point(p: Vector2) -> Vector3:
 ## rigs that hold a weapon by its origin still ask.
 static func grip_shift(w: Node3D) -> Vector3:
 	var grip := find_marker(w, "Grip")
-	return reference_grip() - w.to_local(grip.global_position) if grip != null else Vector3.ZERO
+	return reference_grip() - marker_transform_in_root(w, grip).origin if grip != null else Vector3.ZERO
 
 
 ## The pulse rifle's Grip in its model root's space.
