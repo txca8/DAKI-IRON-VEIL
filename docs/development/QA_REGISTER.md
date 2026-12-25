@@ -164,3 +164,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Marker lookup performance follow-up (EVT-20261225-171122-01): recursive marker searches are now performed only when attaching/switching a weapon; per-frame first-person IK and muzzle queries use cached references. No performance measurement or runtime check was performed.
 
 - Empty-hand follow-up (EVT-20261225-171237-01): transactional replacement regression now also checks that `hold_model(null)` clears the current weapon, weapon ID and cached Muzzle reference. NOT RUN.
+
+- Assertion precision follow-up (EVT-20261225-171321-01): all-weapon support check measures the Support-to-Grip offset in weapon-root space against the configured range; it is not a shoulder-to-wrist reach or visual-contact assertion. NOT RUN.
