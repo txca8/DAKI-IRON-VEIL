@@ -117,8 +117,18 @@ static func paths() -> PackedStringArray:
 		if MIXAMO.has(c):
 			out.append(scene_path(c))
 			continue
-		out.append_array([rig_scene_path(c), tier_mesh_path(c, selected_tier),
-				tier_appearance_preload_path(c, selected_tier), finger_skin_path(c), anims_path(c)])
+		out.append(rig_scene_path(c))
+		out.append_array(tier_mesh_preload_paths(c, selected_tier))
+		out.append_array([tier_appearance_preload_path(c, selected_tier), finger_skin_path(c), anims_path(c)])
+	return out
+
+
+## First-person arms always switch to the full High mesh, even when the body
+## uses Low or Medium; preload both resources before the match starts.
+static func tier_mesh_preload_paths(c: String, t: String) -> PackedStringArray:
+	var out := PackedStringArray([tier_mesh_path(c, t)])
+	if t != "high":
+		out.append(tier_mesh_path(c, "high"))
 	return out
 
 
