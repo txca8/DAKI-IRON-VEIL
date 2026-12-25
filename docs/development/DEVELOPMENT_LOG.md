@@ -54,3 +54,5 @@ Do not describe planned work as completed work.
 - NOT VERIFIED: Godot parser/tests, four-character rebake, resource save/reload, and runtime acceptance were not executed.
 
 | 2026-12-25T15:13:33+03:00 | 2 — Realistic Characters | Extend the read-only character retarget diagnostic to validate all four baked AnimationLibraries, version metadata, required clip integrity, grip data, and rig-relative Skeleton3D track paths | `phase-2/character-completion` | E77DJ13 / E91QP26 / QA-CHAR-018 — `6ff50abf3645d4be9d713bca1982eb706e36dede` | SOURCE UPDATED; NOT VERIFIED; diagnostic not run and no baked resource regenerated |
+
+| 2026-12-25T15:23:09+03:00 | 2 — Realistic Characters | Enforce exact direct-parent topology for every mapped UAL source bone and root pelvis; add a regression that corrupts/restores the left-clavicle parent. No assets or scenes changed. | phase-2/character-source-hardening | E91QP26 / FIX-CHAR-024 — e4ff2acc53b3528f6f4e60264d4bb8a7f26692af; 2d0c2e99ebaca9480822eb00e6c32d7a4110d429 | SOURCE UPDATED — NOT VERIFIED; Godot parser/tests/import/diagnostic/runtime/visual checks not run |
