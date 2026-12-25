@@ -1,6 +1,6 @@
 shader_type spatial;
-// Meshy characters (MeshyRig), High and Medium quality: the model's PBR
-// textures in the player's colour (meshy_team.gdshaderinc), with a rim light.
+// Meshy characters (MeshyRig): shared PBR lighting across all quality tiers.
+// High/Medium use PBR maps; Low uses one albedo map and scalar roughness/metallic.
 // glow = spawn-protection shimmer, flash = hit flash.
 #include "res://presentation/characters/meshy_team.gdshaderinc"
 
