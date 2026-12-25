@@ -50,6 +50,9 @@ func test_meshy_retarget() -> void:
 	add_child_autofree(rig)
 	rig.setup(Color.ORANGE)
 	var lib: AnimationLibrary = MeshyRig._libraries["vanguard"]
+	assert_eq(int(lib.get_meta("retarget_version")), MeshyRig.RETARGET_VERSION)
+	assert_eq(String(lib.get_meta("skeleton_path")), String(rig._model.get_path_to(rig._skeleton)))
+	assert_eq(String(lib.get_meta("retarget_source")), ArmoredRig.ANIM_SOURCE)
 	for clip: String in ArmoredRig.CLIPS:
 		assert_true(lib.has_animation(clip), clip)
 	for clip: String in ArmoredRig.DIRECTIONAL_CLIPS:
@@ -66,15 +69,27 @@ func test_meshy_retarget() -> void:
 func test_meshy_animation_library_validation_rejects_incomplete_resources() -> void:
 	var missing_clip := AnimationLibrary.new()
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
+	missing_clip.set_meta("retarget_version", MeshyRig.RETARGET_VERSION)
+	missing_clip.set_meta("skeleton_path", "Skeleton3D")
+	missing_clip.set_meta("retarget_source", ArmoredRig.ANIM_SOURCE)
 	for clip: String in ArmoredRig.CLIPS:
 		if clip != "Pistol_Aim_Up":
 			missing_clip.add_animation(clip, Animation.new())
-	var errors := MeshyRig._animation_library_errors(missing_clip)
+	var errors := MeshyRig._animation_library_errors(missing_clip, "Skeleton3D")
 	assert_true(str(errors).contains("Pistol_Aim_Up"), "missing runtime clip is rejected")
 
 	missing_clip.add_animation("Pistol_Aim_Up", Animation.new())
-	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
-			"complete clip set and identity grip are accepted")
+	assert_true(MeshyRig._animation_library_errors(missing_clip, "Skeleton3D").is_empty(),
+			"complete clips and matching retarget metadata are accepted")
+
+	missing_clip.set_meta("retarget_version", MeshyRig.RETARGET_VERSION - 1)
+	assert_true(str(MeshyRig._animation_library_errors(missing_clip, "Skeleton3D")).contains("retarget version"),
+			"outdated retarget version is rejected")
+	missing_clip.set_meta("retarget_version", MeshyRig.RETARGET_VERSION)
+	missing_clip.set_meta("skeleton_path", "DifferentSkeleton")
+	assert_true(str(MeshyRig._animation_library_errors(missing_clip, "Skeleton3D")).contains("skeleton path"),
+			"cache for a different skeleton path is rejected")
+	missing_clip.set_meta("skeleton_path", "Skeleton3D")
 
 	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
 	errors = MeshyRig._animation_library_errors(missing_clip)
