@@ -15,6 +15,9 @@ const SCENE := "res://art/characters/ubc/Superhero_Male_FullBody.gltf"
 const ANIM_SOURCE := "res://art/characters/ual/UAL1_Standard.glb"
 const CLIPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd", "Jump", "Pistol_Aim_Down",
 		"Pistol_Aim_Neutral", "Pistol_Aim_Up", "Pistol_Shoot"]
+const MANTLE_CLIP := "Mantle"
+## SafetyVault is 0.7333 s; the simulation mantle lasts 18 ticks at 60 Hz.
+const MANTLE_PLAYBACK_SCALE := 2.444444
 const DIRECTIONAL_CLIPS := ["Strafe_Left", "Strafe_Right", "Jog_Back", "Crouch_Left", "Crouch_Right", "Crouch_Back"]
 const UPPER_BONES := ["spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
 		"clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
@@ -191,6 +194,9 @@ class HoldWeapon extends SkeletonModifier3D:
 	var rig: ArmoredRig
 
 	func _process_modification_with_delta(_delta: float) -> void:
+		if rig._state_name == "mantle":
+			rig._place_weapon()
+			return
 		rig._hold_weapon()
 		rig._level_head()
 
@@ -397,16 +403,23 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 		crouch.add_blend_point(_clip(pt[0]), pt[1], -1, pt[0])
 	bt.add_node("crouch", crouch)
 	bt.add_node("air", _clip("Jump"))
+	var mantle_scale := AnimationNodeTimeScale.new()
+	bt.add_node("mantle_ts", mantle_scale)
+	bt.add_node("mantle_clip", _clip(MANTLE_CLIP))
+	bt.connect_node("mantle_ts", 0, "mantle_clip")
 	var state := AnimationNodeTransition.new()
-	state.input_count = 3
+	state.input_count = 4
 	state.set_input_name(0, "ground")
 	state.set_input_name(1, "crouch")
 	state.set_input_name(2, "air")
+	state.set_input_name(3, "mantle")
+	state.set_input_reset(3, true)
 	state.xfade_time = 0.15
 	bt.add_node("state", state)
 	bt.connect_node("state", 0, "loco_ts")
 	bt.connect_node("state", 1, "crouch")
 	bt.connect_node("state", 2, "air")
+	bt.connect_node("state", 3, "mantle_ts")
 	var aim := AnimationNodeBlendSpace1D.new()
 	aim.add_blend_point(_clip("Pistol_Aim_Down"), -1.0, -1, "down")
 	aim.add_blend_point(_clip("Pistol_Aim_Neutral"), 0.0, -1, "neutral")
@@ -438,6 +451,7 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 	_tree.root_node = NodePath("..")
 	_tree.anim_player = _tree.get_path_to(player)
 	_tree.set("parameters/upper/blend_amount", 1.0)
+	_tree.set("parameters/mantle_ts/scale", MANTLE_PLAYBACK_SCALE)
 	_tree.active = true
 	_hold = HoldWeapon.new()
 	_hold.rig = self
@@ -506,8 +520,9 @@ func _advance(delta: float) -> void:
 	# the skeleton here rather than using the previous frame's cached bone globals.
 	_skeleton.force_update_all_bone_transforms()
 	if not _ik:
-		_hold_weapon()  # keep far-LOD weapon placement current between modifier passes
-		_level_head()
+		if _state_name != "mantle":
+			_hold_weapon()  # keep far-LOD weapon placement current between modifier passes
+			_level_head()
 		_place_weapon()
 
 
@@ -753,8 +768,10 @@ static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String
 ## than playing a ground locomotion cycle while the player climbs.
 static func _animation_state_for(move_state: PlayerSimState.Move, stance: PlayerSimState.Stance) -> String:
 	match move_state:
-		PlayerSimState.Move.AIR, PlayerSimState.Move.MANTLE:
+		PlayerSimState.Move.AIR:
 			return "air"
+		PlayerSimState.Move.MANTLE:
+			return "mantle"
 		PlayerSimState.Move.SLIDE:
 			return "crouch"
 		_:
@@ -771,6 +788,7 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	if target != _state_name:
 		_state_name = target
 		_tree.set("parameters/state/transition_request", target)
+	_tree.set("parameters/upper/blend_amount", 0.0 if target == "mantle" else 1.0)
 	# Smooth 2D local velocity (x = right, y = forward) drives the 2D BlendSpaces
 	# directly so strafing left/right and diagonals step cleanly in any direction.
 	var want_move := Vector2.ZERO if sliding else Vector2(local.x, -local.z)
