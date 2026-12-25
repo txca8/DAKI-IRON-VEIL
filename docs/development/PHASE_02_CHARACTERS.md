@@ -2,7 +2,7 @@
 
 **Phase status:** IN PROGRESS  
 **Last updated:** 2026-12-25  
-**Working branch:** `phase-2/mantle-animation-integration`
+**Working branch:** `phase-2/low-tier-character-preload-fix`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
@@ -234,4 +234,8 @@ Phase 2 is not complete until:
 - Added `test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes`.
 - Issue E5R8N2L; FIX-CHAR-030; QA-CHAR-026; event EVT-20261225-162316-01. Source e8173a2db1da8dacce2d64fb82181b1fa22065ba; test 352aefe2805f162f39fca8838a5728ee76caa5e6; branch `phase-2/dead-character-modifier-idle`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/runtime/performance/build/CI checks were run. Phase 2 remains IN PROGRESS.
-undefined
+
+## Low-tier preload correction — 2026-12-25T16:32:56+03:00
+- Low-tier match preload now requests the exact `*_albedo_1k.png` used by `make_tier_material()` instead of the unused legacy `*_mat_low.tres`; Medium/High continue to preload their material resources.
+- Regression added for Sentinel, Vanguard, Operative and Spacer: `test_tier_preload_paths_match_runtime_materials`.
+- Issue E9L2Q4A; FIX-CHAR-031; QA-CHAR-027; EVT-20261225-163256-01. Source `0021892f5ad2ebb918de57efc87a28c8329d536b`; test `ddf9feb926d2825dd4009f9b6663dce0c974043c`. FIXED IN SOURCE — NOT VERIFIED; practical checks remain deferred to Phase 11.
