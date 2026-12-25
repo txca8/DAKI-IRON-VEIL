@@ -147,3 +147,14 @@ Do not describe planned work as completed work.
 - Added test_meshy_finger_curl_parent_frames_are_stable_during_mutation. It captures the proximal frame, simulates its curl, and checks that the distal axis remains derived from the original frame rather than the mutated one.
 - This is a completion of the same E6T3P9Q root issue, not a duplicate issue. FIX-CHAR-036; QA-CHAR-032; EVT-20261225-165829-01. Source and test changes are on branch phase-2/finger-chain-rest-frame-stability.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run. No GLB, Skin, baked animation, mesh, scene, gameplay, Lobby, or boot assets were modified. Existing v3 retarget and v2 Mantle cache resources remain pending regeneration in Phase 11.
+
+
+## 2026-12-25T17:06:07+03:00 — Weapon grip system integrity pass
+- Fixed the shared weapon marker contract: nested transformed Muzzle/Grip/Support markers are now resolved recursively and must be unique with finite, non-singular transforms.
+- Made third-person weapon replacement transactional. An invalid candidate no longer removes the current weapon; weapon IDs are committed only after validation.
+- Made first-person viewmodel replacement transactional. The current ID, visibility and muzzle attachment remain on the last valid weapon until the replacement passes marker validation.
+- Arm IK now verifies both cached chains, their direct parent topology, finite rest transforms and positive finite segment lengths before any solver path indexes them.
+- Updated hold-preview to retain the last valid held model when a candidate fails.
+- Added three regression tests. Test source is committed but intentionally not executed; all parser/GUT/import/runtime/visual verification remains deferred to Phase 11.
+- E8K4M2R; FIX-CHAR-037; QA-CHAR-033; EVT-20261225-170607-01. Branch `phase-2/weapon-grip-system-integrity`. Commits recorded in FIX_REGISTER.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No art assets, scenes, gameplay, Lobby or boot files changed.
