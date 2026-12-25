@@ -6,7 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
-| E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | OPEN | EVT-20261225-132827-01 |
+| E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150837-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
 | E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-150320-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-135218-01 |
@@ -17,6 +17,15 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E74QK20 | Partial directional gait AnimationLibrary accepted as complete | UNKNOWN; timestamp corrected 2026-12-25T14:01:37+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140137-01 |
 | E3M8KQ1 | Mantle movement selects ground locomotion animation | UNKNOWN; registered 2026-12-25T14:08:22+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-140822-01 |
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
+
+## E77DJ13 — Animation retarget cache versioning
+- Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
+- Evidence: per-user cache used a fixed `hero_anims_v1` filename and AnimationLibrary validation had no algorithm-version contract; baked resources likewise could be reused after retarget math changed.
+- Fix: add `MeshyRig.RETARGET_CACHE_VERSION = 2`; generated libraries store integer `retarget_version` metadata; all cached/baked/generated resources must match it. Bump the per-user cache filename to `hero_anims_v2`. The existing `tools/rig_meshy_fingers.gd` bake path saves the returned version-stamped library.
+- Acceptance: `test_meshy_animation_library_validation_rejects_incomplete_resources` passes current/outdated/missing version cases; run the four-character bake workflow and confirm saved `*_anims.res` resources retain version 2 and are accepted after reload.
+- Rollback: revert commits `eb3a2a76c93fc50be381f1eda28bb559fd5cee1d` and `5d2c30a9087a94100a6eca9f1dcbda597ee9ef88`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot execution or resource save/reload check was run; old baked resources are intentionally rejected until rebaked.
+
 
 ## Status definitions
 
