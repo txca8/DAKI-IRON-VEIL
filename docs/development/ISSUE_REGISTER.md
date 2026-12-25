@@ -21,6 +21,8 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 | E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
 | E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |\n| E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
+| E5A7N2K | Same-pass arm IK reads stale parent transforms | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-01 |
+| E5A7N2M | Animation delta backlog after paused/inactive detail | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-02 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
@@ -294,3 +296,18 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Source correction: FirstPersonView now owns effective mode state after scope blending; third-person suppresses first-person arms, viewmodel and muzzle light; Match uses the body rig muzzle for local third-person flash/tracer and applies body recoil.
 - Scope: Sentinel, Vanguard, Operative and Spacer presentation path. No simulation rules, movement, Lobby, boot, scenes, or original assets changed.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Practical validation deferred to Phase 11.
+
+
+## E5A7N2K — Same-pass arm IK parent transform propagation
+- Root cause: the HoldWeapon SkeletonModifier3D changed spine and collarbone rotations, then read shoulder and arm global poses before the modified parent transforms had been refreshed. The IK target could therefore be solved against stale parent transforms.
+- Fix: refresh only the affected bone subtree with `force_update_bone_child_transform()` after each changed spine parent, after collarbone resets, and after display-pose/weapon-attach resets. Validate cached Hips and Spine indices before these calls. Remove the deprecated full-skeleton update and keep pose/weapon work in the single SkeletonModifier3D pass after AnimationMixer.
+- Regression: synthetic parent-rotation propagation test; existing parallel-pole and zero-length IK tests remain.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No GUT, parser, runtime, or visual checks run.
+- Rollback: revert commits `9c19519c5cdd0fc4b39877d9726fd8b77be2db72`, `7b4736586fa278e981123d2369e76b2a7c0b8442`, `fe58b9c1d26d2a5cfb793fad60953e35a0947c83`, and `449fc7cbb008a876014c3dce1dffa43b4303625d`.
+
+## E5A7N2M — Animation delta backlog across pause/LOD states
+- Root cause: `_advance()` accumulated `delta` before checking whether the AnimationTree was inactive or animation detail was zero. A later resume could advance the tree with time accumulated while paused/dead.
+- Fix: clear `_anim_dt` immediately when the tree/skeleton is unavailable, the AnimationTree is inactive, or `_anim_every <= 0`; only accumulate time while animation is active.
+- Regression: extend the modifier pause/resume test to assert that zero-detail and inactive-tree states discard the backlog.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No GUT, parser, runtime, or visual checks run.
+- Rollback: revert commits `050a1790b204c5a769a2c520d56d439d96cad56e`, `414fd72593e7e90f28691be2f6c28ac7b4d6cd0d`, and `cdb909758bf2ac9d63dbdea83a715b395b58d595`.
