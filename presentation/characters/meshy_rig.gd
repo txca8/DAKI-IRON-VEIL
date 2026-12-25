@@ -17,7 +17,7 @@ const STYLIZED_SHADER := preload("res://presentation/characters/meshy_character_
 ## Quality tiers (Settings preset "detail"), each its own mesh and
 ## material baked from the one source model (tools/bake_character_tiers.gd):
 ## high = full mesh, 2K PBR textures; medium = half the triangles, 1K
-## textures; low = a quarter, one 512 posterized texture, stylized shader.
+## textures; low = a quarter, one 1K albedo texture with scalar PBR values.
 const TIERS := ["high", "medium", "low"]
 ## High keeps the full mesh's finer levels further out (its LODs dropped to
 ## a quarter of the triangles from 4 m).
