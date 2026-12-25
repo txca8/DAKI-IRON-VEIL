@@ -95,3 +95,12 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added selected-tier + High mesh dependency selection for Low/Medium; High is not duplicated. Regression covers all four core characters and all three tiers.
 - E9L2Q4A; FIX-CHAR-032; QA-CHAR-028; EVT-20261225-163453-01. Source 77eae9abf98dff405a5e7033a307ea18b034f62a; test e278e67779eb72207b3b0468ad9d199bab16bcdc.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/build/CI was run; no assets were changed.
+
+
+## 2026-12-25T16:41:03+03:00 — Core character initialization and first-person recovery audit
+- Static call-path evidence: setup failures were not communicated to consumers. Core `MeshyRig.setup()` returned void and could leave `_model` null; `FirstPersonView.set_character()` immediately invoked `make_first_person()`, whose Meshy override dereferenced the null model. PlayerVisual continued sending render/hit/fire callbacks, while ArmoredRig animation and detail methods assumed valid runtime nodes. First-person conversion also swapped to High mesh before cut success was known.
+- Root cause addressed as a lifecycle contract, not a single null check: `CharacterRig.is_setup_ready()`; core Meshy setup readiness only after all required resources and runtime nodes are committed; centralized rollback; safe first-person preflight/mesh restoration; consumer guards and distinct fallback handling.
+- Regression coverage added for uninitialized rigs, failed extraction rollback across four characters, PlayerVisual failed-rig callback suppression and successful core readiness.
+- No art assets, gameplay simulation, Lobby scenes, or `boot.gd` changed. Secondary Soldier/Medic/Police/Hacker rig internals were not audited or modified; only the base readiness contract defaults to the historical ready state for existing non-core rigs.
+- E4R7C9P; FIX-CHAR-033; QA-CHAR-029; EVT-20261225-164103-01. Source commits: 553a498a5cc7d366af567a718e4a56aec48c508d, 146c9dfdee223ba6a11b5665e623fe8ff660895f, 236c843b3ac73613b769a1777fb4858793925449, 4759f110d33c6e93a031aa8afd92ca2365e1e83f, ed1611d8c7c5a336106c511dc5aa9ae9c09b8e88, b67be6cb73d254daea6c4c1ceabf5f2aabd1f687, 4dd0f795bff7414734669ffc91c2abb4fa5b05dd. Test commits: 56196a763ddd8af48af5cbce703247da19fcf88f, 6cf0bcc361ed7c42942edcec8de4d715cc6567d8. Branch `phase-2/character-initialization-recovery`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT, import, retarget bake, runtime, visual, performance, build or CI checks were run.
