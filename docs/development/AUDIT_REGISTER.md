@@ -172,3 +172,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 ## 2026-12-25T17:13:21+03:00 — Support marker assertion scope correction
 - Clarified the all-weapon test's assertion message so it describes only the Support-to-Grip weapon-local offset range. It does not claim that the marker is reachable from a character's shoulder or that the hand visually contacts it.
 - Event EVT-20261225-171321-01; test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run.
+
+
+## 2026-12-25T17:14:36+03:00 — Cache arm IK preflight outside frame loops
+- Review found the first implementation called the full topology/rest validation from `_hold_weapon`, `_pose_arms`, `_pull_back`, `_within_reach` and `_reach`. This duplicated skeleton queries and finite checks across one frame.
+- Moved full validation to `_cache_bones()`; runtime paths now read a cached boolean. Missing arm bones are recorded with empty rest data before any invalid bone rest access. Updated synthetic regression to run the same one-time validator.
+- Event EVT-20261225-171436-01; source de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a; test 7aace230bae62c88d1fb42430adf5b85c7fca061. No parser/GUT/performance measurements.
