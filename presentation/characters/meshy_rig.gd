@@ -580,7 +580,13 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		push_error("MeshyRig: invalid animation source skeleton: %s" % "; ".join(source_errors))
 		src.free()
 		return null
-	var animation_errors := _source_animation_errors(src_player)
+	var animation_root := src_player.get_node_or_null(src_player.root_node)
+	if animation_root == null:
+		push_error("MeshyRig: animation source root_node '%s' does not resolve." % src_player.root_node)
+		src.free()
+		return null
+	var source_skeleton_path := String(animation_root.get_path_to(src_skel))
+	var animation_errors := _source_animation_errors(src_player, source_skeleton_path)
 	if not animation_errors.is_empty():
 		push_error("MeshyRig: invalid animation source clips: %s" % "; ".join(animation_errors))
 		src.free()
@@ -667,13 +673,15 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	return library
 
 
-## Reject ambiguous source scenes and malformed source clips before retarget
-## sampling. Invalid lengths must never reach the frame-count calculation.
-static func _source_animation_errors(source_player: AnimationPlayer) -> PackedStringArray:
+## Reject malformed source clips before retarget sampling. Every mapped source
+## bone must have exactly one keyed rotation track targeting the resolved UAL
+## Skeleton3D; pelvis must also have exactly one keyed position track.
+static func _source_animation_errors(source_player: AnimationPlayer, expected_skeleton_path: String = "") -> PackedStringArray:
 	var errors := PackedStringArray()
 	if source_player == null:
 		errors.append("source AnimationPlayer is null")
 		return errors
+	var expected_bones: Array = BONE_MAP.keys()
 	for clip: String in CLIPS:
 		if not source_player.has_animation(clip):
 			errors.append("missing required source animation '%s'" % clip)
@@ -681,8 +689,61 @@ static func _source_animation_errors(source_player: AnimationPlayer) -> PackedSt
 		var animation := source_player.get_animation(clip)
 		if animation == null:
 			errors.append("source animation '%s' is null" % clip)
-		elif not is_finite(animation.length) or animation.length <= 0.0:
+			continue
+		if not is_finite(animation.length) or animation.length <= 0.0:
 			errors.append("source animation '%s' has an invalid duration" % clip)
+			continue
+		var rotations := {}
+		var pelvis_positions := 0
+		for track_index in animation.get_track_count():
+			var track_type := animation.track_get_type(track_index)
+			if track_type != Animation.TYPE_ROTATION_3D and track_type != Animation.TYPE_POSITION_3D:
+				continue
+			var track_path := animation.track_get_path(track_index)
+			var bone_name := String(track_path.get_concatenated_subnames())
+			# Ignore unrelated animated nodes, but never silently accept a mapped
+			# source bone whose track points at a different node.
+			if not expected_bones.has(bone_name):
+				continue
+			var node_path := String(track_path.get_concatenated_names())
+			if not expected_skeleton_path.is_empty() and node_path != expected_skeleton_path:
+				errors.append("source animation '%s' bone '%s' targets '%s'; expected '%s'" % [
+						clip, bone_name, node_path, expected_skeleton_path])
+				continue
+			var key_count := animation.track_get_key_count(track_index)
+			if key_count <= 0:
+				errors.append("source animation '%s' mapped track '%s' has no keys" % [clip, bone_name])
+				continue
+			for key_index in key_count:
+				var key_time := animation.track_get_key_time(track_index, key_index)
+				if not is_finite(key_time) or key_time < 0.0 or key_time > animation.length:
+					errors.append("source animation '%s' track '%s' has an invalid key time" % [clip, bone_name])
+				var key_value: Variant = animation.track_get_key_value(track_index, key_index)
+				if track_type == Animation.TYPE_ROTATION_3D:
+					if typeof(key_value) != TYPE_QUATERNION:
+						errors.append("source animation '%s' rotation track '%s' has a non-quaternion key" % [clip, bone_name])
+					else:
+						var rotation: Quaternion = key_value
+					if not rotation.is_finite() or rotation.length_squared() < 1e-8 or absf(rotation.length_squared() - 1.0) > 0.01:
+						errors.append("source animation '%s' rotation track '%s' has an invalid rotation key" % [clip, bone_name])
+				elif bone_name == BONE_MAP["pelvis"]:
+					if typeof(key_value) != TYPE_VECTOR3 or not (key_value as Vector3).is_finite():
+						errors.append("source animation '%s' pelvis position track has an invalid key" % clip)
+			if track_type == Animation.TYPE_ROTATION_3D:
+				if rotations.has(bone_name):
+					errors.append("source animation '%s' has duplicate rotation track '%s'" % [clip, bone_name])
+				else:
+					rotations[bone_name] = true
+			elif bone_name == BONE_MAP["pelvis"]:
+				pelvis_positions += 1
+			else:
+				errors.append("source animation '%s' has an unexpected position track '%s'" % [clip, bone_name])
+		for bone_name: String in expected_bones:
+			if not rotations.has(bone_name):
+				errors.append("source animation '%s' is missing rotation track '%s'" % [clip, bone_name])
+		if pelvis_positions != 1:
+			errors.append("source animation '%s' must have exactly one pelvis position track (found %d)" % [
+					clip, pelvis_positions])
 	return errors
 
 
