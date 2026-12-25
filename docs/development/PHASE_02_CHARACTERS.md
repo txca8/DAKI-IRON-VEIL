@@ -181,7 +181,7 @@ Phase 2 is not complete until:
 - Added test_meshy_source_parent_topology_is_enforced, which deliberately corrupts the UAL left-clavicle parent, verifies rejection, restores the original hierarchy, and frees the temporary source scene.
 - Source commit: e4ff2acc53b3528f6f4e60264d4bb8a7f26692af; regression-test commit: 2d0c2e99ebaca9480822eb00e6c32d7a4110d429; branch: phase-2/character-source-hardening.
 - Scope remains Sentinel, Vanguard, Operative, and Spacer. No original assets, generated resources, scenes, gameplay, Lobby, or boot files were changed.
-- NOT VERIFIED: Godot 4.7.2 parser, test execution, import, diagnostic, retarget bake, and visual checks were not run. The dedicated Mantle clip is still unavailable; the existing air fallback remains the safe source behavior until an approved animation clip exists. Weapon/hand and animation visual acceptance remains deferred to final QA.
+- NOT VERIFIED: Godot 4.7.2 parser, test execution, import, diagnostic, retarget bake, and visual checks were not run at this point in the work history. The dedicated Mantle clip was integrated later in the Core-Four Mantle Animation Integration entry below; imported-resource and visual acceptance remain deferred to Phase 11.
 
 ## Topology regression coverage update (2026-12-25T15:26:22+03:00)
 - Expanded source skeleton topology regression to exercise every mapped direct-parent edge in `MeshyRig.PARENT`, not only the left clavicle.
