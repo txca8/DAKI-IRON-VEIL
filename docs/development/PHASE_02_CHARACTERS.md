@@ -14,6 +14,7 @@ Improve the existing character presentation, movement-facing behavior, materials
 4. Replaced the runtime Low-tier Meshy stylized material path with the shared PBR shader and fallback material parameters.
 5. Added focused IK robustness handling for parallel pole vectors and near-zero target vectors.
 6. Added validation for cached/baked animation library type and `grip` metadata type.
+7. Made Meshy finger curl idempotent across perspective changes by restoring cached original finger rests before applying the right-hand grip and perspective-specific left-hand support curl; added an all-selectable regression test. Source updated, NOT VERIFIED.
 
 See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 
@@ -22,7 +23,7 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and all-selectable regression coverage are now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
 - Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan. Commit-history review found no retarget-algorithm/cache-key changes in the later 2026-12-24 rig commits, so stale output is not currently proven; cache versioning remains OPEN.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
-- Verify first-person and third-person grip/hand poses in real scenes.
+- Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
 - Check turning and locomotion animation transitions in all directions.
 - Preserve original meshes, textures, animation sources, and user assets.
 
