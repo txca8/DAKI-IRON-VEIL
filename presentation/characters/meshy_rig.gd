@@ -56,6 +56,8 @@ const PARENT := {
 const MESHY_UPPER := ["Spine01", "Spine", "neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 		"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 const SAMPLE_FPS := 30.0
+## Increment whenever retarget sampling, mapping, rest correction, or grip math changes.
+const RETARGET_CACHE_VERSION := 2
 ## Finger curl in degrees per joint (base, middle, tip), towards the palm:
 ## the right hand closes around the grip (the index finger less, on the
 ## trigger), the left cups the fore-end.
@@ -542,7 +544,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	if memory_cached != null:
 		return memory_cached
 	# Baked on this device once: the new characters ship without clips.
-	var cached := "user://hero_anims_v1_%s.res" % c
+	var cached := "user://hero_anims_v2_%s.res" % c
 	if not rebake and MIXAMO.has(c) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
 		var saved_errors := _animation_library_errors(saved, skel_path)
@@ -600,6 +602,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	_grips[c] = Transform3D(hand_fix * Basis.from_euler(GRIP_EULER) * (MESHY_GRIP_SCALE * unit), hand_fix * GRIP_OFFSET * unit)
 
 	var library := AnimationLibrary.new()
+	library.set_meta("retarget_version", RETARGET_CACHE_VERSION)
 	library.set_meta("grip", _grips[c])
 	for clip: String in CLIPS:
 		if not src_player.has_animation(clip):
@@ -667,6 +670,9 @@ static func _animation_library_errors(library: AnimationLibrary, expected_skelet
 	if library == null:
 		errors.append("resource is not an AnimationLibrary")
 		return errors
+	if not library.has_meta("retarget_version") or typeof(library.get_meta("retarget_version")) != TYPE_INT \
+				or int(library.get_meta("retarget_version")) != RETARGET_CACHE_VERSION:
+		errors.append("missing or outdated retarget cache version (expected %d)" % RETARGET_CACHE_VERSION)
 	var expected_bones: Array = BONE_MAP.values()
 	for clip: String in ArmoredRig.CLIPS:
 		if not library.has_animation(clip):
