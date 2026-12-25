@@ -2,7 +2,7 @@
 
 **Phase status:** IN PROGRESS  
 **Last updated:** 2026-12-25  
-**Working branch:** `phase-2/character-source-hardening`
+**Working branch:** `phase-2/retarget-source-track-integrity`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
@@ -25,13 +25,13 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 - Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Source and target skeleton validators now enforce every mapped direct parent relationship, including intermediate spine and limb bones. The new source-topology regression test is authored but NOT RUN. Imported Godot Skeleton3D topology remains pending final QA. See `E91QP26` / `EVT-20261225-152309-01`.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
 - The open retarget user-cache versioning issue `E77DJ13` applies to the legacy Mixamo roster (`Soldier`, `Medic`, `Police`, `Hacker`) and is outside the current core-four scope; defer it without changing or deleting any cache. For the core four, validate the shipped baked animation-library acceptance path instead.
-- Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
+- Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either. UAL retarget preflight now validates mapped track node paths against the resolved source Skeleton3D, duplicate mapped tracks, mapped key data, and presence of mapped rotation data before sampling. It deliberately allows clips to omit static-bone tracks. Source and tests remain NOT VERIFIED.
 - Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
 - Check turning and locomotion animation transitions in all directions.
 - A dedicated mantle animation clip is not present in the current required clip set. The interim `air` pose avoids ground gait during mantle but is not a final climb animation; visual acceptance or an approved source clip is still required.
 - Preserve original meshes, textures, animation sources, and user assets.
 
-## Validation boundary
+## UAL Source Track Integrity Follow-up (2026-12-25)\n- Static review found that _retarget_to() resolved mapped source bones from track subnames but did not check that each mapped track targeted the actual UAL Skeleton3D node path. The read-only diagnostic had a path check, but runtime retargeting did not share it.\n- Added a shared preflight validator for mapped node paths, duplicate mapped rotations, duplicate pelvis position tracks, key counts, finite/in-range key times, valid rotation keys, finite pelvis position keys, and at least one mapped rotation track per required clip. Omitted static-bone tracks remain valid and fall back to rest pose.\n- _retarget_to() now resolves AnimationPlayer.root_node and passes the expected relative Skeleton3D path. The read-only diagnostic invokes the same validator.\n- Regression source covers valid partial tracks, no mapped rotations, wrong target path, duplicate rotations/position, missing clip, zero duration, and null player.\n- Evidence: E91QP26, EVT-20261225-153234-01, FIX-CHAR-026, QA-CHAR-022.\n- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/tests/import/retarget/runtime/visual checks were run; no assets changed.\n\n## Validation boundary
 No tests, builds, exports, CI jobs, or target-device visual checks were run for the work recorded here. All listed changes remain **NOT VERIFIED** at runtime. Static review and commit existence do not establish visual correctness.
 
 ## Exit criteria
