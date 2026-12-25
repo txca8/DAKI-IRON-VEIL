@@ -12,6 +12,10 @@ extends ArmoredRig
 ## (meshy_character.gdshader).
 
 const DIR := "res://art/characters/meshy/"
+const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
+const MANTLE_SOURCE := "res://art/animations/sources/ual2_safety_vault_cc0.glb"
+const MANTLE_SOURCE_CLIP := "SafetyVault"
+const MANTLE_CACHE_VERSION := 1
 const SHADER := preload("res://presentation/characters/meshy_character.gdshader")
 ## Quality tiers (Settings preset "detail"), each its own mesh and
 ## material baked from the one source model (tools/bake_character_tiers.gd):
@@ -531,7 +535,7 @@ static func _take_cached_library(c: String, skel_path: String, rebake := false) 
 	if rebake or not _libraries.has(c):
 		return null
 	var cached := _libraries[c] as AnimationLibrary
-	var errors := _animation_library_errors(cached, skel_path)
+	var errors := _animation_library_errors(cached, skel_path, CORE_CHARACTERS.has(c))
 	if errors.is_empty():
 		_grips[c] = cached.get_meta("grip")
 		return cached
@@ -553,7 +557,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var cached := "user://hero_anims_v2_%s.res" % c
 	if not rebake and MIXAMO.has(c) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
-		var saved_errors := _animation_library_errors(saved, skel_path)
+		var saved_errors := _animation_library_errors(saved, skel_path, CORE_CHARACTERS.has(c))
 		if saved_errors.is_empty():
 			_grips[c] = saved.get_meta("grip")
 			_libraries[c] = saved
@@ -561,7 +565,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		push_warning("MeshyRig: ignoring invalid retarget cache '%s': %s" % [cached, "; ".join(saved_errors)])
 	if not rebake and ResourceLoader.exists(anims_path(c)):
 		var baked := load(anims_path(c)) as AnimationLibrary
-		var baked_errors := _animation_library_errors(baked, skel_path)
+		var baked_errors := _animation_library_errors(baked, skel_path, CORE_CHARACTERS.has(c))
 		if baked_errors.is_empty():
 			_grips[c] = baked.get_meta("grip")
 			_libraries[c] = baked
@@ -622,6 +626,8 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var library := AnimationLibrary.new()
 	library.set_meta("retarget_version", RETARGET_CACHE_VERSION)
 	library.set_meta("grip", _grips[c])
+	if CORE_CHARACTERS.has(c):
+		library.set_meta("mantle_version", MANTLE_CACHE_VERSION)
 	for clip: String in CLIPS:
 		var a: Animation = src_player.get_animation(clip)
 		var tracks := {}  ## source bone index -> [rotation track, position track]
@@ -666,8 +672,14 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		if clip in LOOPING:
 			out.loop_mode = Animation.LOOP_LINEAR
 		library.add_animation(clip, out)
+	if CORE_CHARACTERS.has(c):
+		var mantle := _retarget_external_clip(target, skel_path, MANTLE_SOURCE, MANTLE_SOURCE_CLIP, ArmoredRig.MANTLE_CLIP)
+		if mantle == null:
+			src.free()
+			return null
+		library.add_animation(ArmoredRig.MANTLE_CLIP, mantle)
 	src.free()
-	var library_errors := _animation_library_errors(library, skel_path)
+	var library_errors := _animation_library_errors(library, skel_path, CORE_CHARACTERS.has(c))
 	if not library_errors.is_empty():
 		push_error("MeshyRig: generated animation library for '%s' is incomplete: %s" % [c, "; ".join(library_errors)])
 		return null
@@ -679,16 +691,140 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	return library
 
 
+## Retarget one additional CC0 clip onto the same four selectable Meshy skeletons.
+## The source is a trimmed GLB containing the unchanged SafetyVault motion only.
+static func _retarget_external_clip(target: Skeleton3D, skel_path: String, source_path: String,
+		source_clip: String, output_clip: String) -> Animation:
+	var packed := load(source_path) as PackedScene
+	if packed == null:
+		push_error("MeshyRig: missing external animation source '%s'." % source_path)
+		return null
+	var src: Node = packed.instantiate()
+	var players := src.find_children("*", "AnimationPlayer", true, false)
+	var skeletons := src.find_children("*", "Skeleton3D", true, false)
+	if players.size() != 1 or skeletons.size() != 1:
+		push_error("MeshyRig: external source '%s' must contain exactly one AnimationPlayer and Skeleton3D." % source_path)
+		src.free()
+		return null
+	var player := players[0] as AnimationPlayer
+	var source := skeletons[0] as Skeleton3D
+	var skeleton_errors := _source_skeleton_errors(source)
+	if not skeleton_errors.is_empty():
+		push_error("MeshyRig: invalid external source skeleton: %s" % "; ".join(skeleton_errors))
+		src.free()
+		return null
+	var animation_root := player.get_node_or_null(player.root_node)
+	if animation_root == null:
+		push_error("MeshyRig: external source root_node '%s' does not resolve." % player.root_node)
+		src.free()
+		return null
+	var source_path_relative := String(animation_root.get_path_to(source))
+	var clip_errors := _source_animation_errors(player, source_path_relative, [source_clip])
+	if not clip_errors.is_empty():
+		push_error("MeshyRig: invalid external source clip '%s': %s" % [source_clip, "; ".join(clip_errors)])
+		src.free()
+		return null
+	var source_animation := player.get_animation(source_clip)
+	var src_rest := _global_rests(source)
+	var dst_rest := _global_rests(target)
+	var sb := func(n: String) -> int: return source.find_bone(n)
+	var tb := func(n: String) -> int: return target.find_bone(BONE_MAP[n])
+	var fix := {}
+	for name: String in BONE_MAP:
+		if not CHAIN.has(name):
+			continue
+		var source_bone: int = sb.call(name)
+		var source_child: int = sb.call(CHAIN[name])
+		var target_bone: int = tb.call(name)
+		var target_child: int = tb.call(CHAIN[name])
+		if source_bone < 0 or source_child < 0 or target_bone < 0 or target_child < 0:
+			push_error("MeshyRig: external retarget is missing a mapped chain '%s'." % name)
+			src.free()
+			return null
+		var source_axis: Vector3 = src_rest[source_child].origin - src_rest[source_bone].origin
+		var target_axis: Vector3 = dst_rest[target_child].origin - dst_rest[target_bone].origin
+		if source_axis.length_squared() < 1e-8 or target_axis.length_squared() < 1e-8:
+			push_error("MeshyRig: external retarget has a degenerate rest segment '%s'." % name)
+			src.free()
+			return null
+		fix[name] = Quaternion(target_axis.normalized(), source_axis.normalized())
+	for name: String in BONE_MAP:
+		if fix.has(name):
+			continue
+		var parent := source.get_bone_parent(sb.call(name))
+		if parent < 0:
+			push_error("MeshyRig: external source bone '%s' has no mapped correction parent." % name)
+			src.free()
+			return null
+		var parent_name := source.get_bone_name(parent)
+		if not fix.has(parent_name):
+			push_error("MeshyRig: external source correction parent '%s' is not mapped." % parent_name)
+			src.free()
+			return null
+		fix[name] = fix[parent_name]
+	var hips_ratio: float = dst_rest[tb.call("pelvis")].origin.y / src_rest[sb.call("pelvis")].origin.y
+	if not is_finite(hips_ratio) or hips_ratio <= 0.0:
+		push_error("MeshyRig: external retarget produced an invalid pelvis scale.")
+		src.free()
+		return null
+	var tracks := {}
+	for track_index in source_animation.get_track_count():
+		var bone_index := source.find_bone(String(source_animation.track_get_path(track_index).get_concatenated_subnames()))
+		if bone_index < 0:
+			continue
+		if not tracks.has(bone_index):
+			tracks[bone_index] = [-1, -1]
+		match source_animation.track_get_type(track_index):
+			Animation.TYPE_ROTATION_3D:
+				tracks[bone_index][0] = track_index
+			Animation.TYPE_POSITION_3D:
+				tracks[bone_index][1] = track_index
+	var out := Animation.new()
+	out.resource_name = output_clip
+	out.length = source_animation.length
+	out.loop_mode = Animation.LOOP_NONE
+	var rotation_tracks := {}
+	for name: String in BONE_MAP:
+		var track := out.add_track(Animation.TYPE_ROTATION_3D)
+		out.track_set_path(track, NodePath(skel_path + ":" + BONE_MAP[name]))
+		rotation_tracks[name] = track
+	var pelvis_track := out.add_track(Animation.TYPE_POSITION_3D)
+	out.track_set_path(pelvis_track, NodePath(skel_path + ":" + BONE_MAP["pelvis"]))
+	var frames := maxi(ceili(source_animation.length * SAMPLE_FPS), 1)
+	for frame in frames + 1:
+		var time := minf(float(frame) / SAMPLE_FPS, source_animation.length)
+		var pose := _sample_globals(source, source_animation, tracks, time)
+		var destination_global := {}
+		for name: String in BONE_MAP:
+			var source_index: int = sb.call(name)
+			var delta: Basis = pose[source_index].basis.orthonormalized() * src_rest[source_index].basis.orthonormalized().inverse()
+			destination_global[name] = delta * Basis(fix[name]) * dst_rest[tb.call(name)].basis.orthonormalized()
+		for name: String in BONE_MAP:
+			var parent := target.get_bone_parent(tb.call(name))
+			var parent_basis := Basis.IDENTITY
+			if parent >= 0:
+				var parent_source := _source_of(target.get_bone_name(parent))
+				parent_basis = destination_global[parent_source] if parent_source != "" else dst_rest[parent].basis.orthonormalized()
+			out.rotation_track_insert_key(rotation_tracks[name], time,
+					(parent_basis.inverse() * destination_global[name]).get_rotation_quaternion())
+		var pelvis_index: int = sb.call("pelvis")
+		var pelvis_position: Vector3 = dst_rest[tb.call("pelvis")].origin 				+ (pose[pelvis_index].origin - src_rest[pelvis_index].origin) * hips_ratio
+		out.position_track_insert_key(pelvis_track, time, pelvis_position)
+	src.free()
+	return out
+
+
 ## Reject malformed source clips before retarget sampling. Every mapped source
 ## mapped rotation tracks must target the resolved UAL Skeleton3D; clips may
 ## omit static bones, which correctly retain their source rest transforms.
-static func _source_animation_errors(source_player: AnimationPlayer, expected_skeleton_path: String = "") -> PackedStringArray:
+static func _source_animation_errors(source_player: AnimationPlayer, expected_skeleton_path: String = "",
+		clip_names: Array = CLIPS) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if source_player == null:
 		errors.append("source AnimationPlayer is null")
 		return errors
 	var expected_bones: Array = BONE_MAP.keys()
-	for clip: String in CLIPS:
+	for clip: String in clip_names:
 		if not source_player.has_animation(clip):
 			errors.append("missing required source animation '%s'" % clip)
 			continue
@@ -759,7 +895,8 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 
 ## Reject a cache or baked library unless every runtime clip and the weapon grip
 ## transform are present and usable before the AnimationTree consumes them.
-static func _animation_library_errors(library: AnimationLibrary, expected_skeleton_path: String = "") -> PackedStringArray:
+static func _animation_library_errors(library: AnimationLibrary, expected_skeleton_path: String = "",
+		require_mantle: bool = false) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if library == null:
 		errors.append("resource is not an AnimationLibrary")
@@ -767,8 +904,13 @@ static func _animation_library_errors(library: AnimationLibrary, expected_skelet
 	if not library.has_meta("retarget_version") or typeof(library.get_meta("retarget_version")) != TYPE_INT \
 				or int(library.get_meta("retarget_version")) != RETARGET_CACHE_VERSION:
 		errors.append("missing or outdated retarget cache version (expected %d)" % RETARGET_CACHE_VERSION)
+	if require_mantle and (not library.has_meta("mantle_version") or int(library.get_meta("mantle_version")) != MANTLE_CACHE_VERSION):
+		errors.append("missing or outdated mantle animation version (expected %d)" % MANTLE_CACHE_VERSION)
 	var expected_bones: Array = BONE_MAP.values()
-	for clip: String in ArmoredRig.CLIPS:
+	var required_clips: Array = ArmoredRig.CLIPS.duplicate()
+	if require_mantle:
+		required_clips.append(ArmoredRig.MANTLE_CLIP)
+	for clip: String in required_clips:
 		if not library.has_animation(clip):
 			errors.append("missing required animation '%s'" % clip)
 			continue
@@ -778,6 +920,8 @@ static func _animation_library_errors(library: AnimationLibrary, expected_skelet
 			continue
 		if not is_finite(animation.length) or animation.length <= 0.0:
 			errors.append("animation '%s' has an invalid duration" % clip)
+		if clip == ArmoredRig.MANTLE_CLIP and animation.loop_mode != Animation.LOOP_NONE:
+			errors.append("mantle animation must not loop")
 		var rotation_tracks := {}
 		var has_hips_position := false
 		for track_index in animation.get_track_count():
