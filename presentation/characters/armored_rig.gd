@@ -524,6 +524,11 @@ func _validate_weapon_arm_setup() -> bool:
 	if _skeleton == null or _arms.size() != 2 or _arm_rests.size() != 2:
 		return false
 	var bone_count := _skeleton.get_bone_count()
+	if _b_hips < 0 or _b_hips >= bone_count or _b_spine.is_empty():
+		return false
+	for spine_bone: int in _b_spine:
+		if spine_bone < 0 or spine_bone >= bone_count:
+			return false
 	for arm_index in 2:
 		var bones: PackedInt32Array = _arms[arm_index]
 		var rests: Array = _arm_rests[arm_index]
