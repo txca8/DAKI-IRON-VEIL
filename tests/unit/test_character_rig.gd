@@ -178,6 +178,30 @@ func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 			"grip metadata cache is evicted with invalid animation data")
 
 
+func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -> void:
+	var player := AnimationPlayer.new()
+	var library := player.get_animation_library("")
+	for clip: String in ArmoredRig.CLIPS:
+		library.add_animation(clip, _valid_meshy_animation())
+	assert_true(MeshyRig._source_animation_errors(player).is_empty(),
+			"all required source clips with finite positive durations are accepted")
+
+	library.remove_animation("Pistol_Aim_Up")
+	var errors := MeshyRig._source_animation_errors(player)
+	assert_true(str(errors).contains("missing required source animation 'Pistol_Aim_Up'"),
+			"missing required source clips are rejected before retarget sampling")
+
+	var invalid_duration := _valid_meshy_animation()
+	invalid_duration.length = 0.0
+	library.add_animation("Pistol_Aim_Up", invalid_duration)
+	errors = MeshyRig._source_animation_errors(player)
+	assert_true(str(errors).contains("invalid duration"),
+			"zero-duration source clips are rejected before frame-count calculation")
+
+	assert_true(str(MeshyRig._source_animation_errors(null)).contains("source AnimationPlayer is null"),
+			"null source AnimationPlayer is rejected")
+
+
 func _valid_meshy_animation() -> Animation:
 	var animation := Animation.new()
 	animation.length = 1.0
