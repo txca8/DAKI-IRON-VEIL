@@ -109,3 +109,6 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 
 
 | EVT-20261225-170754-01 | E8K4M2R | 2026-12-25T17:07:54+03:00 | SOURCE READ-BACK CORRECTION | FIXED IN SOURCE — NOT VERIFIED | Source read-back caught doubled trailing continuation characters in the new arm-chain and weapon-root transform guards. Corrected to one GDScript continuation character and re-fetched both files. Corrective commits b93a88591fc5322626c4a33dc07b5ab2fded388f and cc355e700667c16e40d09db28db16df4932f8e04. No Godot parser/GUT/runtime checks were run. |
+
+
+| EVT-20261225-170844-01 | E8K4M2R | 2026-12-25T17:08:44+03:00 | CROSS-WEAPON / CORE-CHARACTER REGRESSION SOURCE ADDED | FIXED IN SOURCE — NOT VERIFIED | Added tests over all seven WeaponModels definitions for complete unique Muzzle/Grip/Support markers and non-degenerate marker spacing, plus all four core Meshy characters for valid two-arm IK caches. Test commit 71ffafbe26bef17f3f579525b71a672d25563728. No tests executed; Phase 11 remains the validation gate. |
