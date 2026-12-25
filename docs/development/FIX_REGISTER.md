@@ -117,3 +117,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 ### EVT-20261225-171122-01 — Cache resolved weapon marker references
 - Godot 4.7 Node.find_children() documentation warns that descendant searches can be slow. Removed repeated marker-tree searches from per-frame paths: ArmoredRig caches the Muzzle marker when attaching a weapon; FirstPersonView caches Muzzle/Grip/Support when a viewmodel becomes current and reuses those references during pose updates.
 - Commits: `9312807402fe0465ce6bec1b7023b7ad618adc0d`, `0cf456f11c3364c3701eb267d1b7ff2ff7360c75`. Source read-back only; no parser/GUT/runtime/performance checks.
+
+
+### EVT-20261225-171237-01 — Empty-hand state reset
+- Clearing a held model through the documented `hold_model(null)` path now clears `_weapon_id`, cached Muzzle reference, hold-ready state and switch timer. This prevents the same weapon ID from being treated as already selected after the weapon was explicitly removed.
+- Regression extended in `test_armored_rig_rejects_weapon_replacement_transactionally`. Commits: `5ab5ecbc952b2db9a5210aea76351c3ed34663e7`, `79d8773af0f64752382a5bb7240a40a640972690`. Not run.
