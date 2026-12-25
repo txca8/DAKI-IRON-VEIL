@@ -671,8 +671,26 @@ static func _animation_library_errors(library: AnimationLibrary, expected_skelet
 				errors.append("animation '%s' track '%s' targets node path '%s'; expected '%s'" % [
 						clip, track_name, track_node_path, expected_skeleton_path])
 			var track_type := animation.track_get_type(track_index)
-			if animation.track_get_key_count(track_index) <= 0:
+			var key_count := animation.track_get_key_count(track_index)
+			if key_count <= 0:
 				errors.append("animation '%s' track '%s' has no keys" % [clip, track_name])
+			for key_index in key_count:
+				var key_time := animation.track_get_key_time(track_index, key_index)
+				if not is_finite(key_time) or key_time < 0.0 or key_time > animation.length:
+					errors.append("animation '%s' track '%s' has an invalid key time" % [clip, track_name])
+				var key_value: Variant = animation.track_get_key_value(track_index, key_index)
+				if track_type == Animation.TYPE_ROTATION_3D:
+					if typeof(key_value) != TYPE_QUATERNION:
+						errors.append("animation '%s' rotation track '%s' has a non-quaternion key" % [clip, track_name])
+					else:
+						var rotation: Quaternion = key_value
+						if not rotation.is_finite() or rotation.length_squared() < 1e-8 or absf(rotation.length_squared() - 1.0) > 0.01:
+							errors.append("animation '%s' rotation track '%s' has an invalid rotation key" % [clip, track_name])
+				elif track_type == Animation.TYPE_POSITION_3D:
+					if typeof(key_value) != TYPE_VECTOR3:
+						errors.append("animation '%s' position track '%s' has a non-Vector3 key" % [clip, track_name])
+					elif not (key_value as Vector3).is_finite():
+						errors.append("animation '%s' position track '%s' has a non-finite key" % [clip, track_name])
 			if track_type == Animation.TYPE_ROTATION_3D:
 				if not expected_bones.has(track_name):
 					errors.append("animation '%s' has an unexpected rotation track '%s'" % [clip, track_name])
