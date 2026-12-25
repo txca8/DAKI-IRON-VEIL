@@ -135,6 +135,7 @@ var _visor_mat := StandardMaterial3D.new()
 var _body_mat := StandardMaterial3D.new()
 var _weapon_id: StringName = &""
 var _weapon_node: Node3D
+var _muzzle_marker: Node3D
 var _hand_scale := 1.0  ## _fp_hand_scale() once first person
 var _twist: float = 0.0
 var _color := Color.WHITE
@@ -1005,8 +1006,7 @@ func on_fire() -> void:
 
 
 func muzzle_position() -> Vector3:
-	var muzzle := WeaponModels.find_marker(_weapon_node, "Muzzle") if _weapon_node != null else null
-	return muzzle.global_position if muzzle != null else Vector3.INF
+	return _muzzle_marker.global_position if is_instance_valid(_muzzle_marker) else Vector3.INF
 
 
 func set_weapon(id: StringName) -> void:
@@ -1039,6 +1039,7 @@ func hold_model(w: Node3D) -> bool:
 		if _weapon_node != null:
 			_weapon_node.queue_free()
 		_weapon_node = null
+		_muzzle_marker = null
 		_grip_at = Vector3.ZERO
 		_support_at = Vector3.ZERO
 		_weapon_local = Transform3D.IDENTITY
@@ -1053,6 +1054,7 @@ func hold_model(w: Node3D) -> bool:
 	if not marker_errors.is_empty():
 		push_error("ArmoredRig: refusing malformed weapon model: %s" % "; ".join(marker_errors))
 		return false
+	var muzzle_marker := WeaponModels.find_marker(w, "Muzzle")
 	var grip_marker := WeaponModels.find_marker(w, "Grip")
 	var support_marker := WeaponModels.find_marker(w, "Support")
 	var previous_weapon := _weapon_node
@@ -1061,6 +1063,7 @@ func hold_model(w: Node3D) -> bool:
 	var next_support := WeaponModels.marker_transform_in_root(w, support_marker).origin
 	add_child(w)
 	_weapon_node = w
+	_muzzle_marker = muzzle_marker
 	_grip_at = next_grip
 	_support_at = next_support
 	# Compute an immediate valid placement so the new weapon never flashes at
