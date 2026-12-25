@@ -178,6 +178,81 @@ func test_meshy_finger_curl_parent_frames_are_stable_during_mutation() -> void:
 	skeleton.free()
 
 
+## Weapon markers may live below transformed subassemblies, but each
+## required marker must resolve uniquely in weapon-root space.
+func test_weapon_markers_support_nested_transforms() -> void:
+	var weapon := Node3D.new()
+	var assembly := Node3D.new()
+	assembly.position = Vector3(0.2, -0.1, 0.3)
+	assembly.rotation = Vector3(0.1, 0.2, -0.15)
+	weapon.add_child(assembly)
+	for marker_name: String in ["Muzzle", "Grip", "Support"]:
+		var marker := Node3D.new()
+		marker.name = marker_name
+		marker.position = Vector3(0.1, 0.02, -0.03)
+		assembly.add_child(marker)
+	add_child_autofree(weapon)
+	assert_true(WeaponModels.marker_errors(weapon).is_empty(), "nested unique weapon markers pass validation")
+	var grip := WeaponModels.find_marker(weapon, "Grip")
+	assert_not_null(grip, "nested Grip marker resolves")
+	assert_true(weapon.to_local(grip.global_position).is_equal_approx(assembly.position + assembly.basis * grip.position),
+			"nested marker position is converted through the complete hierarchy")
+
+
+## Missing or duplicate marker names are rejected rather than dereferenced.
+func test_weapon_marker_contract_rejects_missing_and_duplicate_markers() -> void:
+	var weapon := Node3D.new()
+	for marker_name: String in ["Muzzle", "Grip"]:
+		var marker := Node3D.new()
+		marker.name = marker_name
+		weapon.add_child(marker)
+	add_child_autofree(weapon)
+	var errors := WeaponModels.marker_errors(weapon)
+	assert_true(str(errors).contains("Support"), "missing Support marker is reported")
+	var duplicate := Node3D.new()
+	duplicate.name = "Grip"
+	weapon.add_child(duplicate)
+	errors = WeaponModels.marker_errors(weapon)
+	assert_true(str(errors).contains("Grip"), "duplicate Grip marker is rejected as ambiguous")
+	assert_null(WeaponModels.find_marker(weapon, "Grip"), "ambiguous marker lookup returns null")
+
+
+## A malformed replacement must not destroy the weapon already in the rig.
+func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
+	var rig := ArmoredRig.new()
+	add_child_autofree(rig)
+	var skeleton := Skeleton3D.new()
+	rig.add_child(skeleton)
+	rig._skeleton = skeleton
+	var root_bone := skeleton.add_bone("Root")
+	for side: String in ["Right", "Left"]:
+		var upper := skeleton.add_bone(side + "Upper")
+		skeleton.set_bone_parent(upper, root_bone)
+		var fore := skeleton.add_bone(side + "Fore")
+		skeleton.set_bone_parent(fore, upper)
+		var hand := skeleton.add_bone(side + "Hand")
+		skeleton.set_bone_parent(hand, fore)
+		rig._arms.append(PackedInt32Array([upper, fore, hand, root_bone]))
+		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
+				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+	var valid_weapon := Node3D.new()
+	for marker_name: String in ["Muzzle", "Grip", "Support"]:
+		var marker := Node3D.new()
+		marker.name = marker_name
+		valid_weapon.add_child(marker)
+	assert_true(rig.hold_model(valid_weapon), "a complete weapon is accepted")
+	var held_before: Node3D = rig._weapon_node
+	var invalid_weapon := Node3D.new()
+	for marker_name: String in ["Muzzle", "Grip"]:
+		var marker := Node3D.new()
+		marker.name = marker_name
+		invalid_weapon.add_child(marker)
+	assert_false(rig.hold_model(invalid_weapon), "a weapon missing Support is rejected")
+	assert_same(rig._weapon_node, held_before, "the previous weapon remains assigned")
+	assert_same(held_before.get_parent(), rig, "the previous weapon remains attached")
+	invalid_weapon.free()
+
+
 func test_meshy_retarget() -> void:
 	var rig := MeshyRig.new("vanguard")
 	add_child_autofree(rig)
