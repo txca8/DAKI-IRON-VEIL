@@ -52,6 +52,12 @@ func setup(_color: Color) -> void:
 	pass
 
 
+## True when the rig has completed its required setup and can be animated or converted.
+## Existing non-Meshy rigs keep the historical ready-by-default contract.
+func is_setup_ready() -> bool:
+	return true
+
+
 ## Called every render frame with the interpolated state; `height` is the
 ## smoothed standing (1.8) / crouched (1.2) height.
 func animate(_state: PlayerSimState, _delta: float, _height: float) -> void:
