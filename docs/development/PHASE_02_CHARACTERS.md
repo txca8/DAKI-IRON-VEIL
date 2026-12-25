@@ -14,7 +14,7 @@ Improve the existing character presentation, movement-facing behavior, materials
 4. Replaced the runtime Low-tier Meshy stylized material path with the shared PBR shader and fallback material parameters.
 5. Added focused IK robustness handling for parallel pole vectors and near-zero target vectors.
 6. Added validation for cached/baked animation library type and `grip` metadata type.
-7. Added centralized movement-state-to-AnimationTree mapping; `MANTLE` now uses the airborne pose because no dedicated mantle clip is present, avoiding the previous ground-locomotion fallback. Added state-mapping regression coverage. Source and test are NOT VERIFIED.
+8. Added centralized movement-state-to-AnimationTree mapping; `MANTLE` now uses the airborne pose because no dedicated mantle clip is present, avoiding the previous ground-locomotion fallback. Added state-mapping regression coverage. Source and test are NOT VERIFIED.
 7. Made Meshy finger curl idempotent across perspective changes by restoring cached original finger rests before applying the right-hand grip and perspective-specific left-hand support curl; added a core-four regression test. Source updated, NOT VERIFIED.
 
 See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
@@ -24,7 +24,7 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 - Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
 - Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Existing source/rest guards do not yet prove mapped parent-child topology. See `E91QP26` / `EVT-20261225-134044-01`.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
-- Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan. Commit-history review found no retarget-algorithm/cache-key changes in the later 2026-12-24 rig commits, so stale output is not currently proven; cache versioning remains OPEN.
+- The open retarget user-cache versioning issue `E77DJ13` applies to the legacy Mixamo roster (`Soldier`, `Medic`, `Police`, `Hacker`) and is outside the current core-four scope; defer it without changing or deleting any cache. For the core four, validate the shipped baked animation-library acceptance path instead.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
 - Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
 - Check turning and locomotion animation transitions in all directions.
@@ -37,7 +37,7 @@ No tests, builds, exports, CI jobs, or target-device visual checks were run for 
 ## Exit criteria
 Phase 2 is not complete until:
 - Skeleton maps and rest poses are checked for Sentinel, Vanguard, Operative, and Spacer.
-- Retarget/cache behavior is reliable and stale-cache handling is explicitly addressed.
+- Retargeted baked animation resources are reliable for the four core characters; legacy Mixamo user-cache versioning `E77DJ13` is explicitly deferred outside this scope.
 - Focused tests for the four core characters pass when authorized to run.
 - In-game visual review confirms turning, locomotion, weapon aim, hand grips, and first-/third-person poses.
 - Remaining defects and platform limitations are recorded.
