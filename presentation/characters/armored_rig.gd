@@ -1036,6 +1036,11 @@ func _arm_roots() -> Array:
 ## posed palm against the handle's right side, fingers forward, thumb up;
 ## the rig curls its fingers around it.
 ## Empty: hold the weapon by the grip transform (_grip_local).
+## Whether this arm-only rig has the dedicated first-person mantle clip.
+func has_first_person_mantle() -> bool:
+	return _first_person and _has_mantle
+
+
 ## Enable the vault clip on the arm-only first-person rig. FirstPersonView
 ## hides the weapon viewmodel while the hands clear the obstacle.
 func set_first_person_mantle(active: bool) -> void:
