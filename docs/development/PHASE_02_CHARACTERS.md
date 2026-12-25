@@ -331,3 +331,13 @@ Phase 2 is not complete until:
 - Source/test commit: `c341c9922d4833f614e8bafabaa67352603433c9`; branch: `phase-2/first-third-person-integration`.
 - No GUT, parser, import, runtime, device, or visual test was executed. Status: FIXED IN SOURCE — NOT VERIFIED. Practical testing remains deferred to Phase 11.
 - Rollback: revert source/test commit `c341c9922d4833f614e8bafabaa67352603433c9` and this documentation commit on `phase-2/first-third-person-integration`; do not touch `main`.
+
+
+## Animation and IK Source Fixes (2026-12-25)
+- Corrected same-pass IK transform propagation: after changing each spine bone, the affected child subtree is refreshed before the next child reads its parent basis; collarbone and display-pose changes also refresh the required subtree before shoulder/arm globals are read.
+- Removed `force_update_all_bone_transforms()` from `_advance()` and removed duplicate far-LOD weapon/head pose work there. `HoldWeapon` remains the single SkeletonModifier3D pass after AnimationMixer; the Skeleton3D `skeleton_updated` signal places the weapon after modifiers finish.
+- Added setup validation for the Hips and Spine indices required by the modifier.
+- Fixed animation pause/resume backlog by clearing `_anim_dt` whenever the tree/skeleton is unavailable, the AnimationTree is inactive, or animation detail is zero.
+- Added regressions for Skeleton3D child-transform propagation and delta reset across paused/inactive detail states.
+- Issues: E5A7N2K, E5A7N2M. Fixes: FIX-CHAR-039, FIX-CHAR-040. Commits: 9c19519c5cdd0fc4b39877d9726fd8b77be2db72; 7b4736586fa278e981123d2369e76b2a7c0b8442; fe58b9c1d26d2a5cfb793fad60953e35a0947c83; 050a1790b204c5a769a2c520d56d439d96cad56e; 414fd72593e7e90f28691be2f6c28ac7b4d6cd0d; cdb909758bf2ac9d63dbdea83a715b395b58d595; 449fc7cbb008a876014c3dce1dffa43b4303625d.
+- Source and tests are NOT VERIFIED. No parser, GUT, runtime, build, or visual checks were run; all practical validation remains in Phase 11.
