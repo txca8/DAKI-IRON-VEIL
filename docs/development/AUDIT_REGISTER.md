@@ -79,3 +79,12 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added regression source for zero-rate disable and far/near re-enable. This is a source-level lifecycle fix, not a measured performance result.
 - Issue E5R8N2L; FIX-CHAR-030; QA-CHAR-026; event EVT-20261225-162316-01. Source e8173a2db1da8dacce2d64fb82181b1fa22065ba; test 352aefe2805f162f39fca8838a5728ee76caa5e6; branch `phase-2/dead-character-modifier-idle`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT, runtime, frame-time, memory, build, or CI validation was run.
+
+## 2026-12-25T16:32:56+03:00 — Low-tier character preload dependency correction
+- Static call-path evidence: `MatchPreload.paths()` appends `MeshyRig.paths()`, then `MatchPreload.run()` loads every path. The Low tier's returned appearance path was the legacy `*_mat_low.tres` (stylized shader and `*_flat.png`), but `MeshyRig.make_tier_material()` creates the actual runtime PBR material from `*_albedo_1k.png` and never uses that legacy material.
+- Fixed `MeshyRig.paths()` to select one tier once and use `tier_appearance_preload_path()`: Low returns the actual 1K albedo; Medium/High return their material resources.
+- Added `test_tier_preload_paths_match_runtime_materials` for Sentinel, Vanguard, Operative and Spacer, including resource existence assertions.
+- All four albedo import sidecars were read from the current branch and expose S3TC/ETC2 imported outputs. Binary texture payloads and Godot imports were not opened or executed in this work session.
+- No original or generated asset, scene, gameplay, Lobby or boot file was modified; legacy low-tier materials were retained.
+- Issue E9L2Q4A; FIX-CHAR-031; QA-CHAR-027; event EVT-20261225-163256-01. Source commit 0021892f5ad2ebb918de57efc87a28c8329d536b; test commit ddf9feb926d2825dd4009f9b6663dce0c974043c; branch `phase-2/low-tier-character-preload-fix`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT, import, runtime, performance, build, CI or visual checks were run.
