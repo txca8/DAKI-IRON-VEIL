@@ -528,7 +528,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var cached := "user://hero_anims_v1_%s.res" % c
 	if not rebake and MIXAMO.has(c) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
-		var saved_errors := _animation_library_errors(saved)
+		var saved_errors := _animation_library_errors(saved, skel_path)
 		if saved_errors.is_empty():
 			_grips[c] = saved.get_meta("grip")
 			_libraries[c] = saved
@@ -536,7 +536,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 		push_warning("MeshyRig: ignoring invalid retarget cache '%s': %s" % [cached, "; ".join(saved_errors)])
 	if not rebake and ResourceLoader.exists(anims_path(c)):
 		var baked := load(anims_path(c)) as AnimationLibrary
-		var baked_errors := _animation_library_errors(baked)
+		var baked_errors := _animation_library_errors(baked, skel_path)
 		if baked_errors.is_empty():
 			_grips[c] = baked.get_meta("grip")
 			_libraries[c] = baked
@@ -631,7 +631,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 			out.loop_mode = Animation.LOOP_LINEAR
 		library.add_animation(clip, out)
 	src.free()
-	var library_errors := _animation_library_errors(library)
+	var library_errors := _animation_library_errors(library, skel_path)
 	if not library_errors.is_empty():
 		push_error("MeshyRig: generated animation library for '%s' is incomplete: %s" % [c, "; ".join(library_errors)])
 		return null
@@ -645,7 +645,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 
 ## Reject a cache or baked library unless every runtime clip and the weapon grip
 ## transform are present and usable before the AnimationTree consumes them.
-static func _animation_library_errors(library: AnimationLibrary) -> PackedStringArray:
+static func _animation_library_errors(library: AnimationLibrary, expected_skeleton_path: String = "") -> PackedStringArray:
 	var errors := PackedStringArray()
 	if library == null:
 		errors.append("resource is not an AnimationLibrary")
@@ -664,7 +664,12 @@ static func _animation_library_errors(library: AnimationLibrary) -> PackedString
 		var rotation_tracks := {}
 		var has_hips_position := false
 		for track_index in animation.get_track_count():
-			var track_name := String(animation.track_get_path(track_index).get_concatenated_subnames())
+			var track_path := animation.track_get_path(track_index)
+			var track_node_path := String(track_path.get_concatenated_names())
+			var track_name := String(track_path.get_concatenated_subnames())
+			if not expected_skeleton_path.is_empty() and track_node_path != expected_skeleton_path:
+				errors.append("animation '%s' track '%s' targets node path '%s'; expected '%s'" % [
+						clip, track_name, track_node_path, expected_skeleton_path])
 			var track_type := animation.track_get_type(track_index)
 			if animation.track_get_key_count(track_index) <= 0:
 				errors.append("animation '%s' track '%s' has no keys" % [clip, track_name])
