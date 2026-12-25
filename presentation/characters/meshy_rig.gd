@@ -416,24 +416,55 @@ static func _hand_frame(sk: Skeleton3D, side: String) -> Basis:
 	return Basis(thumb, fingers, palm)
 
 
-## Bends each joint of `side`'s fingers by `curl` degrees towards the palm:
-## about the hand's knuckle line (the fingers' direction × the palm normal),
-## the thumb about its own direction × the palm normal. The auto-rig's
-## finger joints zigzag (the Spacer's point half into the palm), so one
-## joint's own direction would bend it sideways. Set in the rest as well as
-## the pose, so pose resets (the tree's each frame) keep it.
+## Convert a hand-local curl axis into the local frame of the finger's
+## parent bone. Finger joints have independent rest orientations; applying a
+## hand-space axis directly to every joint bends later joints around the wrong
+## axes whenever a parent finger bone is rotated.
+static func _axis_in_hand_parent(sk: Skeleton3D, hand_bone: int, parent_bone: int, axis_hand: Vector3) -> Vector3:
+	if sk == null or hand_bone < 0 or parent_bone < 0:
+		return Vector3.ZERO
+	var hand_frame := sk.get_bone_global_rest(hand_bone).basis.orthonormalized()
+	var parent_frame := sk.get_bone_global_rest(parent_bone).basis.orthonormalized()
+	return (parent_frame.inverse() * hand_frame * axis_hand).normalized()
+
+
+## Thumb joints follow a separate angled chain. Derive each segment direction
+## in hand space from global rest positions, not from a child-local offset.
+static func _thumb_axis_in_hand(sk: Skeleton3D, hand_bone: int, bone: int, adjacent: int, use_child: bool,
+		palm_normal: Vector3) -> Vector3:
+	if sk == null or hand_bone < 0 or bone < 0 or adjacent < 0:
+		return Vector3.ZERO
+	var current := sk.get_bone_global_rest(bone).origin
+	var other := sk.get_bone_global_rest(adjacent).origin
+	var direction_skeleton := other - current if use_child else current - other
+	var hand_frame := sk.get_bone_global_rest(hand_bone).basis.orthonormalized()
+	var direction_hand := (hand_frame.inverse() * direction_skeleton).normalized()
+	return direction_hand.cross(palm_normal).normalized()
+
+
+## Bends each joint of side's fingers towards the palm. The bend axis is
+## derived in hand space, then transformed into each joint's actual parent
+## frame before writing its rest and pose rotations.
 static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
+	var hand_bone := sk.find_bone("%sHand" % side)
+	if hand_bone < 0:
+		return
 	var frame := _hand_frame(sk, side)
 	for finger: String in curl:
 		for k in 3:
 			var bone := sk.find_bone("%sHand%s%d" % [side, finger, k + 1])
 			if bone < 0:
 				continue
-			var axis := frame.y.cross(frame.z)
+			var parent := sk.get_bone_parent(bone)
+			var axis_hand := frame.y.cross(frame.z).normalized()
 			if finger == "Thumb":
-				var next := sk.find_bone("%sHand%s%d" % [side, finger, k + 2])
-				axis = sk.get_bone_rest(next if next >= 0 else bone).origin.normalized().cross(frame.z)
-			var q := Quaternion(axis.normalized(), deg_to_rad(curl[finger][k]))
+				var adjacent_name := "%sHandThumb%d" % [side, k + 2] if k < 2 else "%sHandThumb%d" % [side, k]
+				var adjacent := sk.find_bone(adjacent_name)
+				axis_hand = _thumb_axis_in_hand(sk, hand_bone, bone, adjacent, k < 2, frame.z)
+			var axis_parent := _axis_in_hand_parent(sk, hand_bone, parent, axis_hand)
+			if axis_parent.length_squared() < 1e-8:
+				continue
+			var q := Quaternion(axis_parent, deg_to_rad(curl[finger][k]))
 			var rest := sk.get_bone_rest(bone)
 			sk.set_bone_rest(bone, Transform3D(Basis(q).scaled_local(rest.basis.get_scale()), rest.origin))
 			sk.set_bone_pose_rotation(bone, q)
