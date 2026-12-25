@@ -428,6 +428,12 @@ static func _finger_skin_errors(sk: Skeleton3D, skin: Skin) -> PackedStringArray
 					errors.append("finger bind '%s' is missing parent bind '%s'" % [name, parent])
 				elif int(bind_indices[parent]) >= int(bind_indices[name]):
 					errors.append("finger parent bind '%s' must precede '%s'" % [parent, name])
+	# This Skin is assigned to the full character mesh, not only the added fingers.
+	# Missing a mapped body bind can leave body vertices unweighted or deformed
+	# against an incomplete skeleton even when all 30 finger binds are present.
+	for target_name: String in BONE_MAP.values():
+		if not bind_indices.has(target_name):
+			errors.append("missing mapped body skin bind '%s'" % target_name)
 	for bind_name: String in bind_indices:
 		if sk.find_bone(bind_name) < 0 and not expected_fingers.has(bind_name):
 			errors.append("unexpected non-finger skin bind '%s'" % bind_name)
