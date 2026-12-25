@@ -11,7 +11,8 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E91QP26 | Skeleton maps and rest-pose validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-134821-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-133700-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
-| E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |\n| E43JM72 | Slide body facing follows input instead of momentum | UNKNOWN; registered 2026-12-25T13:58:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135812-01 |
+| E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
+| E43JM72 | Slide body facing follows input instead of momentum | UNKNOWN; registered 2026-12-25T13:58:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135812-01 |
 
 ## Status definitions
 
@@ -68,5 +69,5 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Evidence: `PlayerMovement.step()` previously used `wish_dir` for `body_yaw` regardless of move state, while `Move.SLIDE` updates horizontal velocity through friction and slope acceleration without using `wish_dir` for movement.
 - Fix: while sliding, derive body-facing target from horizontal velocity; retain view-facing behavior while aiming and retain the existing 540 deg/s turn cap.
 - Acceptance: focused movement test passes and runtime slide reversal confirms body remains aligned with momentum. NOT VERIFIED.
-- Rollback: revert the commit recorded for FIX-CHAR-011.
+- Rollback: revert commit `f8ecb7df03c5a3a8540e71d41c9fc96a6440a9e1`.
 - Status: FIXED IN SOURCE — NOT VERIFIED.
