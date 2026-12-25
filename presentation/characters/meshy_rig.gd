@@ -413,18 +413,20 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 	var cached := "user://hero_anims_v1_%s.res" % c
 	if not rebake and MIXAMO.has(c) and ResourceLoader.exists(cached):
 		var saved := load(cached) as AnimationLibrary
-		if saved != null and saved.has_meta("grip") and typeof(saved.get_meta("grip")) == TYPE_TRANSFORM3D:
+		var saved_errors := _animation_library_errors(saved)
+		if saved_errors.is_empty():
 			_grips[c] = saved.get_meta("grip")
 			_libraries[c] = saved
 			return saved
-		push_warning("MeshyRig: ignoring invalid retarget cache '%s'." % cached)
+		push_warning("MeshyRig: ignoring invalid retarget cache '%s': %s" % [cached, "; ".join(saved_errors)])
 	if not rebake and ResourceLoader.exists(anims_path(c)):
 		var baked := load(anims_path(c)) as AnimationLibrary
-		if baked != null and baked.has_meta("grip") and typeof(baked.get_meta("grip")) == TYPE_TRANSFORM3D:
+		var baked_errors := _animation_library_errors(baked)
+		if baked_errors.is_empty():
 			_grips[c] = baked.get_meta("grip")
 			_libraries[c] = baked
 			return baked
-		push_warning("MeshyRig: ignoring invalid baked animation library '%s'." % anims_path(c))
+		push_warning("MeshyRig: ignoring invalid baked animation library '%s': %s" % [anims_path(c), "; ".join(baked_errors)])
 	var source_scene := load(ANIM_SOURCE) as PackedScene
 	if source_scene == null:
 		push_error("MeshyRig: missing animation source scene '%s'." % ANIM_SOURCE)
@@ -514,10 +516,35 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 			out.loop_mode = Animation.LOOP_LINEAR
 		library.add_animation(clip, out)
 	src.free()
+	var library_errors := _animation_library_errors(library)
+	if not library_errors.is_empty():
+		push_error("MeshyRig: generated animation library for '%s' is incomplete: %s" % [c, "; ".join(library_errors)])
+		return null
 	if MIXAMO.has(c):
-		ResourceSaver.save(library, cached)
+		var save_error := ResourceSaver.save(library, cached)
+		if save_error != OK:
+			push_warning("MeshyRig: could not save retarget cache '%s': %s" % [cached, error_string(save_error)])
 	_libraries[c] = library
 	return library
+
+
+## Reject a cache or baked library unless every runtime clip and the weapon grip
+## transform are present and usable before the AnimationTree consumes them.
+static func _animation_library_errors(library: AnimationLibrary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if library == null:
+		errors.append("resource is not an AnimationLibrary")
+		return errors
+	for clip: String in ArmoredRig.CLIPS:
+		if not library.has_animation(clip):
+			errors.append("missing required animation '%s'" % clip)
+	if not library.has_meta("grip") or typeof(library.get_meta("grip")) != TYPE_TRANSFORM3D:
+		errors.append("missing or invalid grip Transform3D metadata")
+	else:
+		var grip: Transform3D = library.get_meta("grip")
+		if not grip.origin.is_finite() or not grip.basis.is_finite() or absf(grip.basis.determinant()) < 1e-8:
+			errors.append("grip Transform3D contains a non-finite or singular transform")
+	return errors
 
 
 ## Validate every destination bone and rest segment before reading mapped
