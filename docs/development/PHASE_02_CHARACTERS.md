@@ -139,3 +139,9 @@ Phase 2 is not complete until:
 - Added `_take_cached_library()` to run the same animation structure/path validator before reuse. Invalid entries are evicted together with `_grips`; valid entries restore the grip Transform3D from the AnimationLibrary metadata to keep the two caches coherent.
 - Added `test_meshy_in_memory_animation_cache_revalidates_skeleton_path` for valid reuse, grip metadata restoration, mismatched-path rejection, and eviction. Commits: `8a623cce7eb5571e710e10e80410600c2aa9b5e9`, `bbf685f0c2bf93523d575892365acd1726c3f2d5`, `2e5a6cff1edde1700b5105693f182c5331234212`, `9ecd439a94d870415ff8fcd62e6a5f2cb9ef00ff`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, tests, import, runtime, or visual checks were run; no assets changed.
+
+## Read-Only Imported Skeleton and UAL Diagnostic (2026-12-25)
+- Added `tools/inspect_character_retarget.gd`. It loads the imported `UAL1_Standard.glb` scene, checks the AnimationPlayer root and Skeleton3D track target path, validates required source clip presence and mapped bone tracks, then loads each core Meshy rig scene and checks target mapped parent/rest topology and finger Skin bind structure.
+- The tool is read-only: it does not save resources, rewrite GLBs, alter import settings, or modify runtime scenes.
+- Run from the project root with Godot 4.7.2 after project import: `godot --headless --path . --script res://tools/inspect_character_retarget.gd`. Exit code 0 means structural checks passed; 1 means at least one required resource or structural check failed. Preserve the complete output for diagnosis.
+- Commit: `e33031de473712210db1bdc2e22691bad64ff949`. Status: NOT VERIFIED; no Godot executable or full project checkout is available in the current working environment, and the UAL GLB is still represented by a Git LFS pointer in the connector.
