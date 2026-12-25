@@ -25,3 +25,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Improved regression coverage instead: all mapped parent edges are now individually tested for validator rejection, including all four core target rigs. QA-CHAR-020; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
 - Negative finding: no additional hand/weapon pose tuning or dedicated Mantle implementation is justified from static source alone; the latter still lacks an approved dedicated clip.
 - NOT VERIFIED: no Godot parser, tests, imports, bake, runtime, or visual inspection executed.
+
+## 2026-12-25T15:28:11+03:00 — Retarget source preflight
+- Static finding: _retarget_to() previously accepted multiple source AnimationPlayers/Skeleton3Ds by selecting element zero and could skip missing required clips; invalid clip durations were not rejected until after generation, despite being used in the sampling frame-count calculation.
+- Added exact-one node validation and pre-sampling clip presence/resource/duration validation. Added source-preflight regression coverage (QA-CHAR-021; FIX-CHAR-025; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c).
+- NOT VERIFIED: no Godot parser/tests/import/retarget/runtime/visual checks. E82KM41/E91QP26 remain open pending imported source data and runtime acceptance.
