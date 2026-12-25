@@ -81,14 +81,24 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
 	for clip: String in ArmoredRig.CLIPS:
 		if clip != "Pistol_Aim_Up":
-			missing_clip.add_animation(clip, Animation.new())
+			missing_clip.add_animation(clip, _valid_meshy_animation())
 	var errors := MeshyRig._animation_library_errors(missing_clip)
 	assert_true(str(errors).contains("Pistol_Aim_Up"), "missing runtime clip is rejected")
 
-	missing_clip.add_animation("Pistol_Aim_Up", Animation.new())
+	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
-			"complete clip set and identity grip are accepted")
+			"complete clips with all mapped bone tracks and identity grip are accepted")
 
+	var empty_clip := Animation.new()
+	empty_clip.length = 1.0
+	missing_clip.remove_animation("Pistol_Aim_Up")
+	missing_clip.add_animation("Pistol_Aim_Up", empty_clip)
+	errors = MeshyRig._animation_library_errors(missing_clip)
+	assert_true(str(errors).contains("missing rotation track"),
+			"an empty animation cannot pass by name alone")
+
+	missing_clip.remove_animation("Pistol_Aim_Up")
+	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
 	errors = MeshyRig._animation_library_errors(missing_clip)
 	assert_true(str(errors).contains("singular"), "singular weapon grip is rejected")
@@ -96,7 +106,20 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
 	assert_true(MeshyRig._animation_library_errors(null).size() > 0, "non-library resources are rejected")
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
-			"restoring a valid grip makes the library valid")
+			"restoring valid tracks and grip makes the library valid")
+
+
+func _valid_meshy_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 1.0
+	for target_name: String in MeshyRig.BONE_MAP.values():
+		var rotation_track := animation.add_track(Animation.TYPE_ROTATION_3D)
+		animation.track_set_path(rotation_track, NodePath("Skeleton3D:" + target_name))
+		animation.rotation_track_insert_key(rotation_track, 0.0, Quaternion.IDENTITY)
+	var hips_track := animation.add_track(Animation.TYPE_POSITION_3D)
+	animation.track_set_path(hips_track, NodePath("Skeleton3D:" + MeshyRig.BONE_MAP["pelvis"]))
+	animation.position_track_insert_key(hips_track, 0.0, Vector3.ZERO)
+	return animation
 
 
 ## Every selectable character must expose the complete retarget map, valid
