@@ -19,8 +19,8 @@ Improve the existing character presentation, movement-facing behavior, materials
 See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 
 ## Open engineering work
-- Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
-- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Existing source/rest guards do not yet prove mapped parent-child topology. See `E91QP26` / `EVT-20261225-134044-01`.
+- Validate actual imported bone maps, hierarchy, and rest poses for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer. Source preflight now verifies nearest mapped ancestry, but imported rig validation remains pending.
+- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Source and target validators now check nearest mapped ancestry for every chain edge while allowing unmapped helper/twist bones. See `E91QP26` / `EVT-20261225-180513-01`.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
 - Verify the new core-four versioned cache in Godot 4.7.2: execute the bake tool to generate four `.retarget.cfg` files, then verify legacy baked-resource rejection, successful retarget fallback, v2 cache persistence, and subsequent cache reuse. The source fix is committed but NOT VERIFIED; do not delete any existing user cache. The ANIM_SOURCE GLB is excluded from current export presets, so do not export before the manifests are generated and committed.
 - Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either.
@@ -95,3 +95,11 @@ Phase 2 is not complete until:
 - The core four no longer load `hero_anims_v1`; each can persist a validated `hero_anims_v2` resource plus `.cfg` manifest. The bake tool also writes `.retarget.cfg` beside each baked `.res`. Existing LFS baked resources/manifests have not yet been regenerated, so exported builds must remain blocked until this step is completed. Secondary-character cache paths and acceptance behavior remain unchanged.
 - Commits: `177072fef0030bc5bf97ab6a07d3b2dfda25b859`, `a41f9c66cb61e29eef5b57e1b8c28be23411d489`, `8a9ade799747dafc27bdb43e7ff8121853211597`, `3d280aedf49d87b853cb1f026ddbeaf7d44c64c5`, `191a85de88e26c0225db3641f7eabcdabd56b408`, `762a294543271cb9453f37e91ed3da188e2585a3`, `d31f46474618d540606ccce2c15561a6d2a46bd8`, `6857f6ea4bdf7ac6f60376b0697172384a175a9d`. Issue E77DJ13 / latest event EVT-20261225-180220-01.
 - Source and regression tests are NOT VERIFIED: no Godot tests, import, cache generation, build, CI, or runtime execution. LFS baked resources were not modified.
+
+
+## Mapped Skeleton Ancestry Guard (2026-12-25)
+- Added `_mapped_parent_errors()` and wired it into both source and target skeleton preflight. For each `CHAIN` edge, the nearest mapped ancestor of the child must be the declared mapped parent. Unmapped helper/twist bones between mapped joints are allowed; an unexpected mapped ancestor is rejected.
+- Existing finite/non-singular global rest transforms, non-degenerate chain directions, and finite/non-zero pelvis height checks remain in place.
+- Added synthetic tests for valid source/target hierarchies, intermediate unmapped twist bones, and incorrect mapped ancestry.
+- Commits: `650a5c2cd153f64cc0568cdb0a628b34c0cfdaa9`, `162e491919a89629cb50bac82ef60a0f67d5b9c1`, `d706c5b7beaa262e8e91423bc3f99067c7718af2`.
+- Source and tests are NOT VERIFIED. Actual imported GLB/rig-scene hierarchy and visible A-Pose/T-Pose conversion remain pending; source assets are LFS pointers in the current repository view.
