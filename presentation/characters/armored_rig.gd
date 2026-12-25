@@ -575,9 +575,13 @@ func set_detail(ik: bool, anim_every: int, phase: int = 0) -> void:
 
 func _advance(delta: float) -> void:
 	if _tree == null or _skeleton == null:
+		_anim_dt = 0.0
+		return
+	if not _tree.active or _anim_every <= 0:
+		_anim_dt = 0.0
 		return
 	_anim_dt += delta
-	if not _tree.active or _anim_every <= 0 or (Engine.get_process_frames() + _anim_phase) % _anim_every != 0:
+	if (Engine.get_process_frames() + _anim_phase) % _anim_every != 0:
 		return
 	_tree.advance(_anim_dt)
 	_anim_dt = 0.0
