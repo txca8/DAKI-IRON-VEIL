@@ -233,15 +233,27 @@ func test_meshy_target_parent_topology_is_enforced() -> void:
 		var rig := MeshyRig.new(character)
 		add_child_autofree(rig)
 		rig.setup(Color.ORANGE)
-		var sk := rig._skeleton
-		var bone := sk.find_bone("LeftArm")
-		var expected_parent := sk.get_bone_parent(bone)
-		assert_gt(expected_parent, -1, "%s: LeftArm has its shoulder parent" % character)
-		sk.set_bone_parent(bone, sk.find_bone("Hips"))
-		var errors := MeshyRig._target_skeleton_errors(sk)
-		assert_true(str(errors).contains("target bone 'LeftArm' has parent"),
-				"%s: invalid mapped parent relationship is rejected" % character)
-		sk.set_bone_parent(bone, expected_parent)
+		var sk := rig._skeleton as Skeleton3D
+		assert_not_null(sk, "%s: target skeleton is available" % character)
+		if sk == null:
+			continue
+		for source_name: String in MeshyRig.PARENT:
+			var target_name: String = MeshyRig.BONE_MAP[source_name]
+			var expected_name: String = MeshyRig.BONE_MAP[MeshyRig.PARENT[source_name]]
+			var bone := sk.find_bone(target_name)
+			var expected_parent := sk.find_bone(expected_name)
+			assert_true(bone >= 0 and expected_parent >= 0,
+					"%s: mapped edge %s -> %s exists" % [character, expected_name, target_name])
+			if bone < 0 or expected_parent < 0:
+				continue
+			var original_parent := sk.get_bone_parent(bone)
+			assert_eq(original_parent, expected_parent,
+					"%s: %s has its expected direct parent" % [character, target_name])
+			sk.set_bone_parent(bone, -1)
+			var errors := MeshyRig._target_skeleton_errors(sk)
+			assert_true(str(errors).contains("target bone '%s' has parent" % target_name),
+					"%s: removing the parent of %s is rejected" % [character, target_name])
+			sk.set_bone_parent(bone, original_parent)
 
 
 ## The source animation skeleton must preserve the same direct mapped parent
@@ -258,21 +270,24 @@ func test_meshy_source_parent_topology_is_enforced() -> void:
 		source_model.free()
 		return
 	var skeleton := skeletons[0] as Skeleton3D
-	var clavicle := skeleton.find_bone("clavicle_l")
-	var expected_parent := skeleton.find_bone("spine_03")
-	var pelvis := skeleton.find_bone("pelvis")
-	assert_true(clavicle >= 0 and expected_parent >= 0 and pelvis >= 0,
-			"source skeleton contains mapped clavicle, chest, and pelvis bones")
-	if clavicle < 0 or expected_parent < 0 or pelvis < 0:
-		source_model.free()
-		return
-	var original_parent := skeleton.get_bone_parent(clavicle)
-	assert_eq(original_parent, expected_parent, "left clavicle is a direct child of the chest")
-	skeleton.set_bone_parent(clavicle, pelvis)
-	var errors := MeshyRig._source_skeleton_errors(skeleton)
-	assert_true(str(errors).contains("source bone 'clavicle_l' has parent"),
-			"incorrect source parent topology is rejected")
-	skeleton.set_bone_parent(clavicle, original_parent)
+	assert_eq(skeleton.get_bone_parent(skeleton.find_bone("pelvis")), -1,
+			"source pelvis is a root bone")
+	for source_name: String in MeshyRig.PARENT:
+		var parent_name: String = MeshyRig.PARENT[source_name]
+		var bone := skeleton.find_bone(source_name)
+		var expected_parent := skeleton.find_bone(parent_name)
+		assert_true(bone >= 0 and expected_parent >= 0,
+				"source mapped edge %s -> %s exists" % [parent_name, source_name])
+		if bone < 0 or expected_parent < 0:
+			continue
+		var original_parent := skeleton.get_bone_parent(bone)
+		assert_eq(original_parent, expected_parent,
+				"source bone %s has its expected direct parent" % source_name)
+		skeleton.set_bone_parent(bone, -1)
+		var errors := MeshyRig._source_skeleton_errors(skeleton)
+		assert_true(str(errors).contains("source bone '%s' has parent" % source_name),
+				"removing the parent of %s is rejected" % source_name)
+		skeleton.set_bone_parent(bone, original_parent)
 	source_model.free()
 
 
