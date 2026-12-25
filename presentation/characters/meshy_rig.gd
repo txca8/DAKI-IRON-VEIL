@@ -59,7 +59,7 @@ const MESHY_UPPER := ["Spine01", "Spine", "neck", "Head", "LeftShoulder", "LeftA
 		"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 const SAMPLE_FPS := 30.0
 ## Increment whenever retarget mapping, rest correction, sampling, or output semantics change.
-const RETARGET_VERSION := 2
+const RETARGET_VERSION := 3
 ## Finger curl in degrees per joint (base, middle, tip), towards the palm:
 ## the right hand closes around the grip (the index finger less, on the
 ## trigger), the left cups the fore-end.
@@ -177,11 +177,11 @@ static func anims_path(c: String) -> String:
 
 
 static func retarget_cache_path(c: String) -> String:
-	return "user://hero_anims_v2_%s.res" % c
+	return "user://hero_anims_v3_%s.res" % c
 
 
 static func retarget_cache_manifest_path(c: String) -> String:
-	return "user://hero_anims_v2_%s.cfg" % c
+	return "user://hero_anims_v3_%s.cfg" % c
 
 
 static func baked_retarget_manifest_path(c: String) -> String:
@@ -549,7 +549,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 			fix[s] = Quaternion(b.normalized(), a.normalized())
 	for s: String in BONE_MAP:
 		if not fix.has(s):
-			fix[s] = fix[src_skel.get_bone_name(src_skel.get_bone_parent(sb.call(s)))]
+			fix[s] = fix[MAPPED_PARENTS[s]]
 	var hips_ratio: float = dst_rest[tb.call("pelvis")].origin.y / src_rest[sb.call("pelvis")].origin.y
 	# The weapon grip, carried into this skeleton's hand space.
 	var hand_fix: Basis = dst_rest[tb.call("hand_r")].basis.orthonormalized().inverse() \
@@ -597,10 +597,7 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 				dst_global[s] = delta * Basis(fix[s]) * dst_rest[tb.call(s)].basis.orthonormalized()
 			for s: String in BONE_MAP:
 				var parent := target.get_bone_parent(tb.call(s))
-				var parent_basis: Basis = Basis.IDENTITY
-				if parent >= 0:
-					var ps := _source_of(target.get_bone_name(parent))
-					parent_basis = dst_global[ps] if ps != "" else dst_rest[parent].basis.orthonormalized()
+				var parent_basis: Basis = _animated_bone_global_basis(target, parent, dst_global) if parent >= 0 else Basis.IDENTITY.orthonormalized()
 				out.rotation_track_insert_key(out_rot[s], time, (parent_basis.inverse() * dst_global[s]).get_rotation_quaternion())
 			var i_p: int = sb.call("pelvis")
 			var hips: Vector3 = dst_rest[tb.call("pelvis")].origin + (pose[i_p].origin - src_rest[i_p].origin) * hips_ratio
@@ -761,6 +758,20 @@ static func _mapped_parent_errors(skeleton: Skeleton3D, mapped_names: Dictionary
 			errors.append("%s topology mismatch: '%s' must descend from mapped bone '%s'; nearest mapped ancestor is '%s'" % [
 					rig_label, child_name, parent_name, nearest_mapped_ancestor if not nearest_mapped_ancestor.is_empty() else "<none>"])
 	return errors
+
+
+## Resolve the animated global basis of a mapped bone's actual parent.
+## Unmapped helper/twist bones inherit the animated basis of their nearest
+## mapped ancestor multiplied by each helper's local rest basis.
+static func _animated_bone_global_basis(skeleton: Skeleton3D, bone_index: int, mapped_global: Dictionary) -> Basis:
+	var source_name := _source_of(skeleton.get_bone_name(bone_index))
+	if source_name != "" and mapped_global.has(source_name):
+		return mapped_global[source_name]
+	var local_basis := skeleton.get_bone_rest(bone_index).basis
+	var parent := skeleton.get_bone_parent(bone_index)
+	if parent < 0:
+		return local_basis
+	return _animated_bone_global_basis(skeleton, parent, mapped_global) * local_basis
 
 
 static func _source_of(target_bone: String) -> String:
