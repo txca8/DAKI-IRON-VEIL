@@ -47,3 +47,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Status: NOT RUN. Godot 4.7.2 CLI and a complete checkout are unavailable in the current work environment.
 - Evidence: issue E91QP26, event EVT-20261225-150552-01.
 
+## QA-CHAR-017 — Retarget cache version invalidation
+- Scope: `MeshyRig.RETARGET_CACHE_VERSION` and AnimationLibrary metadata validation.
+- Expected: current version 2 is accepted; older and missing versions are rejected; the four core `*_anims.res` resources rebuilt by `tools/rig_meshy_fingers.gd` retain version 2 after save/reload.
+- Status: NOT RUN. Godot 4.7.2 parser, unit tests, bake and resource reload checks unavailable in the current work environment.
+- Evidence: issue E77DJ13, event EVT-20261225-150837-01.
