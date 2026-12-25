@@ -8,7 +8,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 |---|---|---|---|---|
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
-| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-152309-01 |
+| E91QP26 | Skeleton maps, rest poses, and imported retarget validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-153234-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-135218-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
 | E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
@@ -133,3 +133,9 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips covers valid library, missing clip, zero duration, and null player.
 - FIX-CHAR-025; QA-CHAR-021; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073 and 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
 - NOT VERIFIED: Godot 4.7.2 parser/test/import/runtime/visual checks remain deferred. E91QP26 and E82KM41 remain IN PROGRESS pending actual imported-resource validation.
+
+### E91QP26 follow-up — UAL source animation track integrity (phase-2/retarget-source-track-integrity)
+- Static review found runtime retargeting did not validate the node-path portion of mapped source animation tracks, even though the read-only diagnostic checked it.
+- Preflight now validates mapped source track paths against AnimationPlayer.root_node -> Skeleton3D, rejects duplicate mapped rotation/pelvis-position tracks, malformed keys, and clips with no mapped rotation tracks. Static-bone omissions remain valid and resolve from rest pose.
+- FIX-CHAR-026; QA-CHAR-022; event EVT-20261225-153234-01.
+- NOT VERIFIED: Godot parser/tests/import/retarget/runtime/visual checks deferred; no assets changed.
