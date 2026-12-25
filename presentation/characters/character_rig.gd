@@ -143,6 +143,16 @@ func make_first_person() -> bool:
 	return false
 
 
+## Whether this rig has a dedicated first-person mantle animation.
+func has_first_person_mantle() -> bool:
+	return false
+
+
+## Toggle the first-person mantle pose when supported by this rig.
+func set_first_person_mantle(_active: bool) -> void:
+	pass
+
+
 ## First person: the head's position in this rig's space (the camera sits
 ## just in front of it).
 func head_position() -> Vector3:
