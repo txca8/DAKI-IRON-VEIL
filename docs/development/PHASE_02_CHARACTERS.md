@@ -314,3 +314,8 @@ Phase 2 is not complete until:
 
 ### Regression assertion wording — 2026-12-25T17:13:21+03:00
 - The all-weapon test now explicitly labels its Support-to-Grip offset range as weapon-local geometry, not a proof of arm reach or visual contact. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run.
+
+
+### One-time arm IK validation — 2026-12-25T17:14:36+03:00
+- Arm-chain topology and rest geometry are now validated once during bone-cache creation; per-frame weapon/IK methods only check the cached validity flag. Missing chain bones no longer reach rest-transform lookups.
+- Event EVT-20261225-171436-01; commits de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a and 7aace230bae62c88d1fb42430adf5b85c7fca061. Not run; Phase 2 remains IN PROGRESS.
