@@ -52,3 +52,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Expected: current version 2 is accepted; older and missing versions are rejected; `rebake=true` bypasses in-memory cache reuse without deleting the old entry; the four core `*_anims.res` resources rebuilt by `tools/rig_meshy_fingers.gd` retain version 2 after save/reload.
 - Status: NOT RUN. Godot 4.7.2 parser, unit tests, bake and resource reload checks unavailable in the current work environment.
 - Evidence: issue E77DJ13, event EVT-20261225-150837-01.
+
+| QA-CHAR-018 | Core-four baked AnimationLibrary version and path integrity | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; verify each baked `*_anims.res` loads, carries the current retarget version, contains valid required clips/keys/grip metadata, and targets its rig-relative Skeleton3D path | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
