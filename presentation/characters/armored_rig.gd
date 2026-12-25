@@ -1193,85 +1193,173 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 		sk.set_bone_pose_rotation(f, (upper.inverse() * fore).get_rotation_quaternion())
 		sk.set_bone_pose_rotation(h, (fore.inverse() * hand_basis).get_rotation_quaternion())
 func make_first_person() -> bool:
-	_tree.active = false
-	_skeleton.reset_bone_poses()
-	_hand_scale = _fp_hand_scale()
-	for chain: Array in _arm_chains():
-		_skeleton.set_bone_pose_scale(_skeleton.find_bone(chain[2]), Vector3.ONE * _hand_scale)
-	_model.rotation.y = PI
+	# Build every cut mesh before changing the rig. A malformed surface must
+	# leave the third-person model intact so FirstPersonView can use its fallback.
 	var keep := {}
 	for root: String in _arm_roots():
-		var stack := [_skeleton.find_bone(root)]
+		var root_bone := _skeleton.find_bone(root)
+		if root_bone < 0:
+			return false
+		var stack := [root_bone]
 		while not stack.is_empty():
 			var b: int = stack.pop_back()
 			keep[_skeleton.get_bone_name(b)] = true
 			stack.append_array(_skeleton.get_bone_children(b))
+	var replacements := {}
+	var eligible := 0
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.skin == null or not mi.visible:
-			mi.visible = false
 			continue
+		if mi.mesh == null:
+			return false
 		var key := mi.mesh.get_instance_id()
 		if not _arms_cache.has(key):
 			_arms_cache[key] = _arms_only(mi.mesh, mi.skin, _skeleton, keep, _arm_chains())
-		mi.mesh = _arms_cache[key]
+		var cut_mesh := _arms_cache[key] as ArrayMesh
+		if cut_mesh == null or cut_mesh.get_surface_count() == 0:
+			return false
+		replacements[mi.get_instance_id()] = cut_mesh
+		eligible += 1
+	if eligible == 0:
+		return false
+
+	_tree.active = false
+	_skeleton.reset_bone_poses()
+	_hand_scale = _fp_hand_scale()
+	for chain: Array in _arm_chains():
+		var hand_bone := _skeleton.find_bone(chain[2])
+		if hand_bone < 0:
+			return false
+		_skeleton.set_bone_pose_scale(hand_bone, Vector3.ONE * _hand_scale)
+	_model.rotation.y = PI
+	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var key := mi.get_instance_id()
+		if replacements.has(key):
+			mi.mesh = replacements[key]
+		else:
+			mi.visible = false
 	return true
 
 
-## `mesh` keeping only triangles mostly weighted to `keep` bones, less the
-## top FP_SHOULDER_CUT of each upper arm (`chains`: upper arm, forearm and
-## hand bone names). Kept vertices follow only the kept bones.
+## `mesh` keeping only triangles mostly weighted to `keep` bones. Invalid
+## or unsupported surface data rejects the whole cut instead of returning
+## a partial arm mesh that could hide missing geometry.
 static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary, chains: Array = []) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	if mesh == null or skin == null or sk == null or skin.get_bind_count() == 0:
+		return out
 	var kept_bind := PackedByteArray()
 	kept_bind.resize(skin.get_bind_count())
 	for i in skin.get_bind_count():
 		var bone_name := String(skin.get_bind_name(i))
 		if bone_name.is_empty():
-			bone_name = sk.get_bone_name(skin.get_bind_bone(i))
+			var bone_index := skin.get_bind_bone(i)
+			if bone_index < 0 or bone_index >= sk.get_bone_count():
+				return out
+			bone_name = sk.get_bone_name(bone_index)
 		kept_bind[i] = 1 if keep.has(bone_name) else 0
+
 	# Each upper arm, shoulder to elbow, in the mesh's bind space.
 	var upper_arms := []
 	for chain: Array in chains:
+		if chain.size() < 2:
+			return out
 		var ends := []
 		for bone_name: String in [chain[0], chain[1]]:
 			for i in skin.get_bind_count():
 				var n := String(skin.get_bind_name(i))
-				if (n if not n.is_empty() else sk.get_bone_name(skin.get_bind_bone(i))) == bone_name:
-					ends.append(skin.get_bind_pose(i).affine_inverse().origin)
-		if ends.size() == 2:
-			upper_arms.append(ends)
-	var out := ArrayMesh.new()
+				if n.is_empty():
+					var bone_index := skin.get_bind_bone(i)
+					if bone_index < 0 or bone_index >= sk.get_bone_count():
+						return out
+					n = sk.get_bone_name(bone_index)
+				if n == bone_name:
+					var pose := skin.get_bind_pose(i)
+					if not pose.origin.is_finite() or not pose.basis.is_finite() or absf(pose.basis.determinant()) < 1e-8:
+						return out
+					ends.append(pose.affine_inverse().origin)
+		if ends.size() != 2:
+			return out
+		upper_arms.append(ends)
+
 	for s in mesh.get_surface_count():
+		if mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+			return ArrayMesh.new()
 		var arrays := mesh.surface_get_arrays(s)
+		if arrays.size() < Mesh.ARRAY_MAX:
+			return ArrayMesh.new()
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
-		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-		if verts.is_empty() or bones.is_empty():
-			continue  # no CPU-side data (headless dummy renderer)
-		var per := bones.size() / verts.size()
+		if verts.is_empty():
+			return ArrayMesh.new()
+		var raw_bones: Variant = arrays[Mesh.ARRAY_BONES]
+		var raw_weights: Variant = arrays[Mesh.ARRAY_WEIGHTS]
+		var bones := PackedInt32Array()
+		if raw_bones is PackedInt32Array:
+			bones = raw_bones
+		elif raw_bones is PackedFloat32Array:
+			for value: float in raw_bones:
+				if not is_finite(value) or not is_equal_approx(value, roundf(value)):
+					return ArrayMesh.new()
+				bones.append(int(value))
+		else:
+			return ArrayMesh.new()
+		var weights := PackedFloat32Array()
+		if raw_weights is PackedFloat32Array:
+			weights = raw_weights
+		elif raw_weights is PackedFloat64Array:
+			for value: float in raw_weights:
+				if not is_finite(value) or absf(value) > 1.0:
+					return ArrayMesh.new()
+				weights.append(value)
+		else:
+			return ArrayMesh.new()
+		var per := 8 if mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS else 4
+		if bones.size() != verts.size() * per or weights.size() != verts.size() * per:
+			return ArrayMesh.new()
+		for i in bones.size():
+			if bones[i] < 0 or bones[i] >= kept_bind.size() or not is_finite(weights[i]) or weights[i] < 0.0 or weights[i] > 1.0:
+				return ArrayMesh.new()
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		if indices.is_empty():
+			if verts.size() % 3 != 0:
+				return ArrayMesh.new()
+			for i in verts.size():
+				indices.append(i)
+		if indices.size() % 3 != 0:
+			return ArrayMesh.new()
+		for index in indices:
+			if index < 0 or index >= verts.size():
+				return ArrayMesh.new()
+
 		var on_arm := PackedByteArray()
 		on_arm.resize(verts.size())
 		for v in verts.size():
 			var w := 0.0
 			for k in per:
-				if kept_bind[bones[v * per + k]]:
-					w += weights[v * per + k]
+				var influence := v * per + k
+				if weights[influence] > 0.0 and kept_bind[bones[influence]]:
+					w += weights[influence]
 			on_arm[v] = 1 if w > 0.5 and not _near_shoulder(verts[v], upper_arms) else 0
+
 		# Kept vertices follow the kept bones only, so nothing stretches back
-		# to the (hidden) body.
+		# to the (hidden) body. A zero-sum retained influence is rejected.
 		for v in verts.size():
 			if not on_arm[v]:
 				continue
 			var total := 0.0
 			for k in per:
-				if kept_bind[bones[v * per + k]]:
-					total += weights[v * per + k]
+				var influence := v * per + k
+				if kept_bind[bones[influence]]:
+					total += weights[influence]
 				else:
-					weights[v * per + k] = 0.0
+					weights[influence] = 0.0
+			if total <= 1e-8:
+				return ArrayMesh.new()
 			for k in per:
 				weights[v * per + k] /= total
+		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var kept := PackedInt32Array()
 		for t in range(0, indices.size(), 3):
 			if on_arm[indices[t]] and on_arm[indices[t + 1]] and on_arm[indices[t + 2]]:
@@ -1291,8 +1379,11 @@ static func _near_shoulder(v: Vector3, upper_arms: Array) -> bool:
 	for seg: Array in upper_arms:
 		var a: Vector3 = seg[0]
 		var ab: Vector3 = seg[1] - a
-		var t := (v - a).dot(ab) / ab.length_squared()
-		if t < FP_SHOULDER_CUT and (v - a - ab * clampf(t, 0.0, 1.0)).length() < ab.length() * 0.6:
+		var length_squared := ab.length_squared()
+		if length_squared < 1e-8:
+			continue
+		var t := (v - a).dot(ab) / length_squared
+		if t < FP_SHOULDER_CUT and (v - a - ab * clampf(t, 0.0, 1.0)).length() < sqrt(length_squared) * 0.6:
 			return true
 	return false
 
