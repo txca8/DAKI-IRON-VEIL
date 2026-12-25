@@ -43,6 +43,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-035 | Arm IK and support-grip source regressions | Run the same-pass Skeleton3D parent-refresh regression, pause/inactive AnimationTree delta-reset regression, and first-person support-wrist Grip-anchor regression; then inspect elbow/wrist/weapon alignment and support-hand contact on the four core characters | Godot 4.7.2 GUT; Android ARM64, Windows, Linux visual review | NOT VERIFIED — Phase 11 |
 
+| QA-CHAR-036 | Exhaustive mapped parent-edge regression | Run test_meshy_source_parent_topology_is_enforced and test_meshy_target_parent_topology_is_enforced; reject each mapped PARENT edge when deliberately detached, then restore it | Godot 4.7.2 with imported UAL and core-four resources | NOT RUN |
+| QA-CHAR-037 | UAL source preflight | Confirm exactly one UAL AnimationPlayer and Skeleton3D are required; required clips exist with finite positive durations; missing clip, zero duration and null player are rejected before sampling | Godot 4.7.2 with UAL source imported | NOT RUN |
+| QA-CHAR-038 | UAL source animation track integrity | Verify mapped track node paths resolve to the UAL Skeleton3D; duplicate mapped tracks and invalid key data are rejected; static-bone track omissions remain valid | Godot 4.7.2 with UAL source imported | NOT RUN |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
@@ -62,16 +66,16 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Evidence: issue E77DJ13, event EVT-20261225-150837-01.
 
 | QA-CHAR-018 | Core-four baked AnimationLibrary version and path integrity | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; verify each baked `*_anims.res` loads, carries RETARGET_CACHE_VERSION=3 and MANTLE_CACHE_VERSION=2, contains valid required clips/keys/grip metadata, and targets its rig-relative Skeleton3D path | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
-| QA-CHAR-020 | Exhaustive mapped parent-edge regression | Run `test_meshy_source_parent_topology_is_enforced` and `test_meshy_target_parent_topology_is_enforced`; confirm each mapped PARENT edge is individually detached, rejected by its validator, and restored across the UAL source and all four core rigs | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
-| QA-CHAR-021 | Retarget source preflight | Confirm exactly one UAL AnimationPlayer and Skeleton3D are required; required clips are all present with finite positive durations; malformed sources return before sampling; regression test covers missing clip, zero duration, and null player | Godot 4.7.2 checkout with UAL LFS asset imported | NOT RUN |
+| QA-CHAR-036 | Exhaustive mapped parent-edge regression | Run `test_meshy_source_parent_topology_is_enforced` and `test_meshy_target_parent_topology_is_enforced`; confirm each mapped PARENT edge is individually detached, rejected by its validator, and restored across the UAL source and all four core rigs | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+| QA-CHAR-037 | Retarget source preflight | Confirm exactly one UAL AnimationPlayer and Skeleton3D are required; required clips are all present with finite positive durations; malformed sources return before sampling; regression test covers missing clip, zero duration, and null player | Godot 4.7.2 checkout with UAL LFS asset imported | NOT RUN |
 | QA-CHAR-023 | Meshy Skin mapped body-bind completeness | Confirm each core character's assigned Skin contains all mapped body binds as well as the 30 finger binds; prove a finger-only Skin is rejected before mesh assignment | Godot 4.7.2 project checkout with core-four LFS assets imported | NOT RUN |
 
-## QA-CHAR-022 — UAL source animation track integrity
+## QA-CHAR-038 — UAL source animation track integrity
 - Scope: _source_animation_errors() in presentation/characters/meshy_rig.gd, its call from _retarget_to(), and tools/inspect_character_retarget.gd.
 - Expected: each required clip has valid duration and at least one keyed mapped rotation track; mapped tracks target the resolved UAL Skeleton3D path; duplicate mapped rotations and duplicate pelvis position tracks are rejected; mapped key times and values are finite/valid; omitted static-bone tracks remain allowed and resolve from rest pose.
 - Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips.
 - Status: NOT RUN. Godot 4.7.2 parser, GUT test, import, diagnostic and retarget execution are intentionally deferred until the 12-phase plan reaches final validation.
-- Evidence: E91QP26, event EVT-20261225-153425-01; FIX-CHAR-026; branch phase-2/retarget-source-track-integrity.
+- Evidence: E91QP26, event EVT-20261225-153425-01; FIX-CHAR-026; QA-CHAR-038; branch phase-2/retarget-source-track-integrity.
 
 
 ## QA-CHAR-023 — Meshy Skin mapped body-bind completeness
@@ -190,3 +194,19 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Expected: shoulder/arm transforms are read after affected parent subtrees are refreshed; inactive/zero-detail time does not accumulate; the support wrist reach line starts at the actual Grip marker while palm-centre offset remains separate.
 - Status: NOT RUN. No parser/GUT/runtime/visual checks have been executed; practical validation remains deferred to Phase 11.
 - Evidence: E5A7N2K / FIX-CHAR-039 / EVT-20261225-181832-01; E5A7N2M / FIX-CHAR-040 / EVT-20261225-181832-02; E5A7N2P / FIX-CHAR-041 / EVT-20261225-182206-01.
+
+
+## QA-CHAR-036 — Exhaustive mapped parent-edge regression
+- Scope: every mapped PARENT edge in the UAL source and each of the four core target rigs.
+- Regression: test_meshy_source_parent_topology_is_enforced and test_meshy_target_parent_topology_is_enforced.
+- Expected: each mapped parent edge is individually detached, rejected by the correct validator, and restored by the test.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import checks remain deferred to Phase 11.
+- Evidence: E91QP26; FIX-CHAR-024; commit b6be973a5566237fe2e5ea25d19968e55325fcb7.
+
+## QA-CHAR-037 — UAL source preflight
+- Scope: source AnimationPlayer/Skeleton3D uniqueness and required animation clip resource/duration validation before retarget sampling.
+- Regression: test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips.
+- Expected: ambiguous source scenes, missing clips, zero-duration clips and null players fail safely before sampling.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import checks remain deferred to Phase 11.
+- Evidence: E82KM41 / E91QP26; FIX-CHAR-025; commits 567b50dacd1c9ab4cdbca82a5354a67e654c2073 and 9e934b372cedba24f8828327d50e016fbc52763c.
+
