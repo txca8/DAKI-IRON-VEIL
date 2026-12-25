@@ -29,7 +29,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-012 | Core-four retarget track node-path integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; verify cache, baked, and generated animation tracks resolve against each rig's exact relative Skeleton3D path in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
 
-| QA-CHAR-013 | Core-four retarget animation key integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; inject zero-length/non-finite rotation and position keys and out-of-range key times; confirm rejection in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
+| QA-CHAR-013 | Core-four retarget animation key integrity | Run `test_meshy_animation_library_validation_rejects_incomplete_resources`; inject zero-length rotation quaternions, non-finite pelvis positions, and out-of-range key times; confirm rejection in Godot 4.7.2 | Android, Windows, Linux | NOT VERIFIED |
 
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
