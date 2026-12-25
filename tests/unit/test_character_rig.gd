@@ -191,12 +191,16 @@ func test_weapon_markers_support_nested_transforms() -> void:
 		marker.name = marker_name
 		marker.position = Vector3(0.1, 0.02, -0.03)
 		assembly.add_child(marker)
-	add_child_autofree(weapon)
-	assert_true(WeaponModels.marker_errors(weapon).is_empty(), "nested unique weapon markers pass validation")
+	assert_true(WeaponModels.marker_errors(weapon).is_empty(), "nested unique weapon markers pass validation before tree attachment")
 	var grip := WeaponModels.find_marker(weapon, "Grip")
 	assert_true(grip != null, "nested Grip marker resolves")
-	assert_true(weapon.to_local(grip.global_position).is_equal_approx(assembly.position + assembly.basis * grip.position),
-			"nested marker position is converted through the complete hierarchy")
+	var relative := WeaponModels.marker_transform_in_root(weapon, grip)
+	var expected := assembly.transform * grip.transform
+	assert_true(relative.origin.is_equal_approx(expected.origin),
+			"nested marker position is composed through the complete local hierarchy")
+	assert_true(relative.basis.is_equal_approx(expected.basis),
+			"nested marker orientation and scale are composed through the hierarchy")
+	weapon.free()
 
 
 ## Missing or duplicate marker names are rejected rather than dereferenced.
@@ -267,8 +271,8 @@ func test_all_weapon_models_satisfy_grip_marker_contract() -> void:
 		var grip := WeaponModels.find_marker(weapon, "Grip")
 		var support := WeaponModels.find_marker(weapon, "Support")
 		if muzzle != null and grip != null and support != null:
-			var muzzle_offset := weapon.to_local(muzzle.global_position) - weapon.to_local(grip.global_position)
-			var support_offset := weapon.to_local(support.global_position) - weapon.to_local(grip.global_position)
+			var muzzle_offset := WeaponModels.marker_transform_in_root(weapon, muzzle).origin - WeaponModels.marker_transform_in_root(weapon, grip).origin
+			var support_offset := WeaponModels.marker_transform_in_root(weapon, support).origin - WeaponModels.marker_transform_in_root(weapon, grip).origin
 			assert_gt(muzzle_offset.length(), 0.05, "%s muzzle is separated from its grip" % id)
 			assert_between(support_offset.length(), 0.015, 0.25, "%s support point stays within the shared arm reach envelope" % id)
 		weapon.free()
