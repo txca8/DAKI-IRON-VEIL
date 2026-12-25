@@ -1,35 +1,37 @@
 # Phase 2 — Realistic Characters
 
 **Phase status:** IN PROGRESS  
-**Last updated:** 2026-12-25  
-**Working branch:** `phase-2/first-third-person-integration`
+**Last updated:** 2026-12-25T18:38:31+03:00  
+**Working branch:** `phase-2/documentation-reconciliation` (documentation-only correction based on `phase-2/first-third-person-integration`)
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
 
-## Completed source changes (not runtime-verified)
-1. Added a body-facing yaw separate from view/aim yaw and connected it to character presentation and network snapshot state.
-2. Added upper-body aim alignment while the body turns.
-3. Added replication assertions for body yaw.
-4. Replaced the runtime Low-tier Meshy stylized material path with the shared PBR shader and fallback material parameters.
-5. Added focused IK robustness handling for parallel pole vectors and near-zero target vectors.
-6. Added validation for cached/baked animation library type and `grip` metadata type.
-8. Added centralized movement-state-to-AnimationTree mapping; `MANTLE` now uses the airborne pose because no dedicated mantle clip is present, avoiding the previous ground-locomotion fallback. Added state-mapping regression coverage. Source and test are NOT VERIFIED.
-7. Made Meshy finger curl idempotent across perspective changes by restoring cached original finger rests before applying the right-hand grip and perspective-specific left-hand support curl; added a core-four regression test. Source updated, NOT VERIFIED.
+## Completed source changes (source-integrated; not runtime-verified)
+The following work is present in the retained Stage 2 integration branch. "Completed" means implemented and recorded in source, not proven by Godot execution or visual QA.
 
-See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
+1. **Body facing and movement presentation:** separated body-facing yaw from view/aim yaw; added upper-body aim alignment, replicated body yaw, remote shortest-angle interpolation, slide facing from momentum, and complete directional gait-library population.
+2. **Character materials and resource loading:** moved the active Low-tier Meshy path to shared PBR shading; corrected Low/Medium material preload dependencies and included the High mesh required by first-person arm extraction.
+3. **Core-four skeleton and Skin safeguards:** added source/target mapped-bone and direct-parent topology validation, finite/non-singular rest/bind checks, mapped body-bind completeness, all 30 finger-bind checks, and setup guards. Scope is Sentinel, Vanguard, Operative, Spacer only.
+4. **Retarget and animation-library integrity:** validates required clips, animation durations, mapped track paths, duplicate tracks, key counts, key times and values, pelvis position data, grip metadata, in-memory cache reuse, and baked-library structure. Both main UAL and external Mantle retargeting use full orthonormal rest-frame correction. Current source constants are RETARGET_CACHE_VERSION=3 and MANTLE_CACHE_VERSION=2.
+5. **Dedicated Mantle animation:** added the CC0 Quaternius UAL2 SafetyVault source, integrated the Mantle clip for Sentinel, Vanguard, Operative and Spacer, aligned playback to the existing 18-tick mantle simulation, and integrated third-person weapon/arm handling plus first-person arm-only playback and finger release/recovery. This supersedes the earlier interim air-pose-only implementation. Source provenance is in ANIMATION_ASSET_SOURCES.md.
+6. **Rig lifecycle and first-person extraction:** added a core-rig readiness contract, atomic setup rollback, safe first-person arm-mesh preflight, body-mesh restoration on extraction failure, and guards for presentation callbacks after setup failure.
+7. **Weapon markers, grip and arm IK:** added recursive unique Muzzle/Grip/Support marker validation, root-local marker transforms, transactional weapon/viewmodel replacement, cached marker references, empty-hand reset, one-time IK chain validation, and parent-transform refresh during same-pass IK. Support-wrist reach now uses the actual Grip marker.
+8. **First-/third-person handoff:** centralized effective view-mode ownership after scope blending; suppresses hidden first-person posing in third person; routes local third-person recoil, muzzle flash and tracer to the visible body weapon; preserves the touch view-mode selected state.
+9. **Finger pose stability:** snapshots original finger rests, restores before curl, computes per-joint axes in parent rest frames, snapshots parent frames before mutation, and releases fingers during first-person Mantle before restoring weapon curls.
+10. **Bake-tool and diagnostics hardening:** hardened Meshy finger/animation bake and native mesh-bake preflight/failure handling; added a read-only retarget diagnostic for the UAL source, Mantle source, core rigs and baked animation libraries.
+11. **Regression source:** added/expanded unit-test source for the above contracts, including the four core characters and all seven weapon definitions. These tests are authored but have not been executed.
 
-## Open engineering work
-- Verify the new mantle-to-air fallback and decide whether a dedicated mantle clip is required for final character quality.
-- Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
-- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Source and target skeleton validators now enforce every mapped direct parent relationship, including intermediate spine and limb bones. The new source-topology regression test is authored but NOT RUN. Imported Godot Skeleton3D topology remains pending final QA. See `E91QP26` / `EVT-20261225-152309-01`.
-- Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
-- The open retarget user-cache versioning issue `E77DJ13` applies to the legacy Mixamo roster (`Soldier`, `Medic`, `Police`, `Hacker`) and is outside the current core-four scope; defer it without changing or deleting any cache. For the core four, validate the shipped baked animation-library acceptance path instead.
-- Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either. UAL retarget preflight now validates mapped track node paths against the resolved source Skeleton3D, duplicate mapped tracks, mapped key data, and presence of mapped rotation data before sampling. It deliberately allows clips to omit static-bone tracks. Source and tests remain NOT VERIFIED.
-- Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
-- Check turning and locomotion animation transitions in all directions.
-- A dedicated mantle animation clip is not present in the current required clip set. The interim `air` pose avoids ground gait during mantle but is not a final climb animation; visual acceptance or an approved source clip is still required.
-- Preserve original meshes, textures, animation sources, and user assets.
+See FIX_REGISTER.md for exact fix IDs, files and source commits; ISSUE_HISTORY.md for immutable event records.
+
+## Open engineering work and validation boundary
+- **Imported Godot data remains unverified:** imported Skeleton3D parent indices/rest transforms, imported UAL/Mantle skeletons, and actual imported animation track paths have not been inspected in Godot 4.7.2.
+- **Baked resources are not regenerated:** the checked-in core-four baked AnimationLibraries have not been rebuilt and reloaded against retarget version 3 and Mantle cache version 2. The read-only diagnostic is authored but has not been executed.
+- **Tests have not run:** no Godot parser, GUT/unit test, import, retarget bake, runtime, build, export, CI, or device check was performed for this batch.
+- **Visual acceptance remains pending:** A/T-pose alignment, all-direction locomotion, body turning/aim, FP↔TP transitions, weapon grip/support-hand contact, clipping, Mantle pose/timing and respawn behavior require real-scene review.
+- **Platform QA remains deferred to Phase 11** as agreed. No performance/FPS claims are made.
+- The legacy Mixamo user-cache work tracked by E77DJ13 remains outside the core-four Stage 2 scope; do not modify or delete secondary-character caches in this phase.
+- Preserve original meshes, textures, animation sources and user assets. Do not change gameplay movement, Lobby scenes or boot flow as part of this documentation reconciliation.
 
 ## UAL Source Track Integrity Follow-up (2026-12-25)
 - Static review found that _retarget_to() resolved mapped source bones from track subnames but did not check that each mapped track targeted the actual UAL Skeleton3D node path. The read-only diagnostic had a path check, but runtime retargeting did not share it.
