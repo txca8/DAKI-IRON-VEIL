@@ -20,7 +20,7 @@ See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
 ## Open engineering work
 - Validate bone maps and skeleton hierarchy for every character rig.
 - Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and all-selectable regression coverage are now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
-- Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan.
+- Determine whether retarget cache versioning must change; do not invalidate or delete user cache without a proven need and an explicit safe migration plan. Commit-history review found no retarget-algorithm/cache-key changes in the later 2026-12-24 rig commits, so stale output is not currently proven; cache versioning remains OPEN.
 - Review source animation import/bake scripts and failure paths.
 - Verify first-person and third-person grip/hand poses in real scenes.
 - Check turning and locomotion animation transitions in all directions.
