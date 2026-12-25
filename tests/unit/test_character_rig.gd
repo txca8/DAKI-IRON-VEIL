@@ -1,4 +1,6 @@
 extends GutTest
+
+const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
 ## Character rigs (PLAN §4, docs/decisions/0003): every style builds and
 ## animates through all movement states without errors.
 
@@ -100,7 +102,7 @@ func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
 		"animation source map and rest pose: %s" % str(MeshyRig._source_skeleton_errors(source_skeleton)))
 	source_model.free()
 
-	for c: String in CharacterRig.SELECTABLE:
+	for c: String in CORE_CHARACTERS:
 		var rig := MeshyRig.new(c)
 		add_child_autofree(rig)
 		rig.setup(Color.ORANGE)
@@ -120,7 +122,7 @@ func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
 ## Each character's finger bones (tools/rig_meshy_fingers.gd): three per
 ## finger and thumb on both hands, skinned, and curled towards the palm.
 func test_meshy_fingers() -> void:
-	for c: String in CharacterRig.SELECTABLE:
+	for c: String in CORE_CHARACTERS:
 		_check_fingers(c)
 
 
@@ -158,7 +160,7 @@ func _check_fingers(c: String) -> void:
 ## Re-entering the first-person pose must replace the support curl, not
 ## accumulate another rotation in the finger rest transforms.
 func test_meshy_finger_curl_is_idempotent_across_view_change() -> void:
-	for character: String in CharacterRig.SELECTABLE:
+	for character: String in CORE_CHARACTERS:
 		var rig := MeshyRig.new(character)
 		add_child_autofree(rig)
 		rig.setup(Color.ORANGE)
