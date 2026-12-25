@@ -35,6 +35,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 | QA-CHAR-015 | Imported core-character and UAL retarget inspection | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; retain full stdout/stderr and exit code for all four core rigs and UAL source | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
 
+| QA-CHAR-019 | UAL source skeleton direct-parent topology | Run test_meshy_source_parent_topology_is_enforced; verify every mapped source bone follows PARENT, pelvis is root, and an intentionally incorrect clavicle parent is rejected | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
