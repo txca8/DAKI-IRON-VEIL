@@ -347,5 +347,5 @@ Phase 2 is not complete until:
 - Corrected the first-person support-hand reach line: the support wrist is now clamped from the actual weapon Grip marker, not the right wrist after its palm-centre/grip offset. The support palm-centre correction remains applied separately.
 - Added a synthetic regression for Grip-anchor reach math. Existing core-four checks cover finger skin binds/weights, finger curl axes in parent rest frames, curl idempotence across first-/third-person changes, complete weapon markers, and valid two-bone IK chains.
 - Scope remains Sentinel, Vanguard, Operative, and Spacer only; no Soldier/Medic/Police/Hacker assets or data were changed.
-- Issue E5A7N2P; fix FIX-CHAR-041; commits `bead524e715b8e26271c8ed615c7129596713ce6`, `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`.
+- Issue E5A7N2P; fix FIX-CHAR-041; commits `bead524e715b8e26271c8ed615c7129596713ce6`, `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`, `242ea2189002a186c59d8b3c6de2366e12502a71`.
 - Source and tests are NOT VERIFIED. No parser, GUT, runtime, build, or visual checks were run; practical hand/weapon pose review remains in Phase 11.
