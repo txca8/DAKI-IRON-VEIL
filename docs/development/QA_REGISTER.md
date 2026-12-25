@@ -158,3 +158,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Source read-back follow-up (EVT-20261225-170754-01): corrected doubled GDScript continuation characters in the two new guards and re-fetched both files. This does not change QA-CHAR-033 status; parser/GUT remain NOT RUN.
 
 - Coverage expansion (EVT-20261225-170844-01): added source-level regressions for all seven WeaponModels definitions and all four core character arm-chain caches. NOT RUN; Phase 11 remains the execution gate.
+
+- Out-of-tree follow-up (EVT-20261225-171015-01): nested marker regression now validates root-local transform composition before adding the weapon to the SceneTree; all seven weapon marker offsets also use the root-local helper. NOT RUN.
