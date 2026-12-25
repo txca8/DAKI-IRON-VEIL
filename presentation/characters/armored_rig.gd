@@ -1128,10 +1128,12 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var parent := sk.get_bone_global_pose(bones[3])
 	var shoulder := parent * (rests[3] as Vector3)
 	var to_target := target - shoulder
+	if to_target.length_squared() < 1e-8:
+		return
 	var d := clampf(to_target.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
 	var dir := to_target.normalized()
 	var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-	var bend := (pole - dir * pole.dot(dir)).normalized()
+	var bend := CharacterRig.stable_bend_direction(dir, pole)
 	var elbow := shoulder + dir * a + bend * sqrt(maxf(l1 * l1 - a * a, 0.0))
 	var wrist := shoulder + dir * d
 	# Upper arm: swing from its clavicle-carried rest direction onto the elbow,

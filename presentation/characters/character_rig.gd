@@ -85,6 +85,17 @@ func on_fire() -> void:
 	pass
 
 
+## Returns a stable unit bend direction perpendicular to the arm direction.
+## A pole parallel to the arm has no projected direction, so choose a safe axis.
+static func stable_bend_direction(direction: Vector3, pole: Vector3) -> Vector3:
+	var dir := direction.normalized()
+	var bend := pole - dir * pole.dot(dir)
+	if bend.length_squared() < 1e-8:
+		var fallback := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+		bend = fallback - dir * fallback.dot(dir)
+	return bend.normalized()
+
+
 ## Two-bone IK in skeleton space for rigs without weapon clips: `chain` is
 ## [upper arm, forearm, hand]; the arm bends towards `pole` so the wrist lands
 ## on `target`. The hand keeps the forearm's direction.
@@ -102,10 +113,12 @@ static func reach(sk: Skeleton3D, chain: Array, target: Vector3, pole: Vector3) 
 	var parent := sk.get_bone_global_pose(sk.get_bone_parent(u))
 	var shoulder := parent * sk.get_bone_rest(u).origin
 	var to_target := target - shoulder
+	if to_target.length_squared() < 1e-8:
+		return
 	var d := clampf(to_target.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
 	var dir := to_target.normalized()
 	var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-	var bend := (pole - dir * pole.dot(dir)).normalized()
+	var bend := stable_bend_direction(dir, pole)
 	var elbow := shoulder + dir * a + bend * sqrt(maxf(l1 * l1 - a * a, 0.0))
 	var wrist := shoulder + dir * d
 	var swing_u := Quaternion((rest_f.origin - rest_u.origin).normalized(), (elbow - shoulder).normalized())

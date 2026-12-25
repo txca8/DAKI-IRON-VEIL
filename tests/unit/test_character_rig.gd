@@ -220,3 +220,20 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	var head_up_rig := (to_rig.basis * sk.get_bone_global_pose(head).basis).orthonormalized().y
 	var rest_up_rig := (Basis(Vector3.UP, PI) * sk.get_bone_global_rest(head).basis.orthonormalized()).y
 	assert_lt(rad_to_deg(head_up_rig.angle_to(rest_up_rig)), 3.0, "far LOD keeps head upright and facing aim")
+
+func test_ik_bend_direction_handles_parallel_poles() -> void:
+	for direction: Vector3 in [Vector3.FORWARD, Vector3.UP, Vector3(1.0, 2.0, 3.0).normalized()]:
+		for pole: Vector3 in [direction, -direction, direction * 4.0]:
+			var bend := CharacterRig.stable_bend_direction(direction, pole)
+			assert_true(bend.is_finite(), "parallel pole produces a finite bend")
+			assert_almost_eq(bend.length(), 1.0, 0.0001, "bend direction is normalized")
+			assert_almost_eq(bend.dot(direction.normalized()), 0.0, 0.0001, "bend stays perpendicular")
+
+
+func test_ik_bend_direction_preserves_valid_pole() -> void:
+	var direction := Vector3(0.0, 0.0, -1.0)
+	var pole := Vector3(1.0, 1.0, 0.0)
+	var expected := (pole - direction * pole.dot(direction)).normalized()
+	var actual := CharacterRig.stable_bend_direction(direction, pole)
+	assert_almost_eq(actual, expected, Vector3.ONE * 0.0001, "valid pole projection remains unchanged")
+
