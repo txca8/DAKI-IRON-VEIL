@@ -137,6 +137,8 @@ func test_tier_materials() -> void:
 		assert_false(low.get_shader_parameter("use_pbr_maps"), c + ": low omits extra PBR maps")
 		assert_eq(low.get_shader_parameter("fallback_roughness"), 0.72, c + ": low roughness fallback")
 		assert_eq(low.get_shader_parameter("fallback_metallic"), 0.35, c + ": low metallic fallback")
+		assert_null(low.get_shader_parameter("mr_tex"), c + ": low has no MR texture")
+		assert_null(low.get_shader_parameter("normal_tex"), c + ": low has no normal texture")
 
 
 func test_rigs_pick_the_tier_for_their_view() -> void:
