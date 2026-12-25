@@ -879,10 +879,19 @@ func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
 	assert_not_null(rig._hold, "character rig creates its weapon modifier")
 	if rig._hold == null:
 		return
+	rig._anim_dt = 8.0
 	rig.set_detail(false, 0)
 	assert_false(rig._hold.active, "zero animation detail disables the modifier")
+	rig._advance(0.016)
+	assert_eq(rig._anim_dt, 0.0, "paused animation detail discards accumulated delta")
 	rig.set_detail(false, 6)
 	assert_true(rig._hold.active, "off-screen animation detail keeps weapon attachment active")
+	var was_active := rig._tree.active
+	rig._tree.active = false
+	rig._anim_dt = 4.0
+	rig._advance(0.016)
+	assert_eq(rig._anim_dt, 0.0, "inactive AnimationTree does not retain a resume backlog")
+	rig._tree.active = was_active
 	rig.set_detail(true, 1)
 	assert_true(rig._hold.active, "near animation detail keeps weapon attachment active")
 
