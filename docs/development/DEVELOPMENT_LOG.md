@@ -190,3 +190,8 @@ Do not describe planned work as completed work.
 
 ## 2026-12-25T17:13:21+03:00 — Regression wording precision
 - Corrected the all-weapon support-marker test message to describe its actual measured property (weapon-root Support-to-Grip offset), not arm reach. Test commit d0b227aa4e9ee473d0d72916f15a769b3599e5aa. Not run.
+
+
+## 2026-12-25T17:14:36+03:00 — Arm IK preflight cached at setup
+- Full arm-chain topology and rest-geometry validation now runs once at `_cache_bones()`, not repeatedly inside per-frame IK paths. Missing chain bones are captured as invalid without reading their rest transforms. The regression fixture now initializes the cached validity through the same validator.
+- Event EVT-20261225-171436-01; source de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a; test 7aace230bae62c88d1fb42430adf5b85c7fca061. No tests or performance measurements run.
