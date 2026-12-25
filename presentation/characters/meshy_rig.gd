@@ -674,8 +674,8 @@ static func _retarget_to(c: String, target: Skeleton3D, skel_path: String, rebak
 
 
 ## Reject malformed source clips before retarget sampling. Every mapped source
-## bone must have exactly one keyed rotation track targeting the resolved UAL
-## Skeleton3D; pelvis must also have exactly one keyed position track.
+## mapped rotation tracks must target the resolved UAL Skeleton3D; clips may
+## omit static bones, which correctly retain their source rest transforms.
 static func _source_animation_errors(source_player: AnimationPlayer, expected_skeleton_path: String = "") -> PackedStringArray:
 	var errors := PackedStringArray()
 	if source_player == null:
@@ -695,6 +695,7 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 			continue
 		var rotations := {}
 		var pelvis_positions := 0
+		var mapped_rotation_count := 0
 		for track_index in animation.get_track_count():
 			var track_type := animation.track_get_type(track_index)
 			if track_type != Animation.TYPE_ROTATION_3D and track_type != Animation.TYPE_POSITION_3D:
@@ -738,16 +739,15 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 					errors.append("source animation '%s' has duplicate rotation track '%s'" % [clip, bone_name])
 				else:
 					rotations[bone_name] = true
+				mapped_rotation_count += 1
 			elif bone_name == BONE_MAP["pelvis"]:
 				pelvis_positions += 1
 			else:
 				errors.append("source animation '%s' has an unexpected position track '%s'" % [clip, bone_name])
-		for bone_name: String in expected_bones:
-			if not rotations.has(bone_name):
-				errors.append("source animation '%s' is missing rotation track '%s'" % [clip, bone_name])
-		if pelvis_positions != 1:
-			errors.append("source animation '%s' must have exactly one pelvis position track (found %d)" % [
-					clip, pelvis_positions])
+		if mapped_rotation_count == 0:
+			errors.append("source animation '%s' has no mapped source rotation tracks" % clip)
+		if pelvis_positions > 1:
+			errors.append("source animation '%s' has duplicate pelvis position tracks" % clip)
 	return errors
 
 
