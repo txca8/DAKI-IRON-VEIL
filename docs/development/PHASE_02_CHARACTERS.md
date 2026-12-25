@@ -50,3 +50,10 @@ Phase 2 is not complete until:
 - `Soldier`, `Medic`, `Police`, and `Hacker` are secondary and planned for later removal. Do not spend additional character audit/fix effort on them, and do not delete their assets or code now.
 - This is a work-scope decision only; the current `CharacterRig.SELECTABLE` list remains unchanged until a separately approved cleanup task.
 - Decision event: `EVT-20261225-134641-01`.
+
+## Core Four Resource Review (2026-12-25)
+- Scope is Sentinel, Vanguard, Operative, Spacer only. No further audit effort is allocated to Soldier, Medic, Police, or Hacker; no assets are deleted.
+- Their four `*_fingers_skin.tres` resources each contain 54 binds (24 body + 30 finger). All 30 expected finger bones are present in parent-before-child bind order; all derived finger-chain segments are finite and non-degenerate.
+- Their four `.glb.import` files agree on scene importer v1, root scale 1.0, named skins enabled, and animation import at 30 FPS.
+- Source `.glb`, `_rig.scn`, `_anims.res`, and UAL source files are Git LFS pointers in the available GitHub view; generated `.godot/imported` scenes are not tracked. Imported skeleton topology, runtime rest transforms, and retarget appearance remain NOT VERIFIED.
+- Evidence: `E91QP26`, event `EVT-20261225-134821-01`. No source, scene, or asset changes; no tests/build/CI run.
