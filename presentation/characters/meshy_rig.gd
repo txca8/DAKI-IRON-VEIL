@@ -112,13 +112,23 @@ func _init(p_character: String = "sentinel") -> void:
 ## Every file the selectable characters load, for loading ahead of a match.
 static func paths() -> PackedStringArray:
 	var out := PackedStringArray()
+	var selected_tier := current_tier()
 	for c: String in CharacterRig.SELECTABLE:
 		if MIXAMO.has(c):
 			out.append(scene_path(c))
 			continue
-		out.append_array([rig_scene_path(c), tier_mesh_path(c, current_tier()), tier_material_path(c, current_tier()),
-				finger_skin_path(c), anims_path(c)])
+		out.append_array([rig_scene_path(c), tier_mesh_path(c, selected_tier),
+				tier_appearance_preload_path(c, selected_tier), finger_skin_path(c), anims_path(c)])
 	return out
+
+
+## Preload the exact appearance resource used by make_tier_material().
+## Low builds its PBR material at runtime and needs only the 1K albedo;
+## its legacy *_mat_low.tres is intentionally not part of the live path.
+static func tier_appearance_preload_path(c: String, t: String) -> String:
+	if t == "low":
+		return DIR + c + "/" + c + "_albedo_1k.png"
+	return tier_material_path(c, t)
 
 
 ## The tier the current quality settings draw characters at.
