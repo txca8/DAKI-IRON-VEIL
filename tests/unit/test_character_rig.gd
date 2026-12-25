@@ -59,6 +59,41 @@ func test_meshy_retarget() -> void:
 			"grip scaled into centimetres")
 
 
+## Every selectable character must expose the complete retarget map, valid
+## rest segments and the same required animation set.
+func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
+	var source_scene := load(ArmoredRig.ANIM_SOURCE) as PackedScene
+	assert_not_null(source_scene, "Universal Animation Library source scene loads")
+	if source_scene == null:
+		return
+	var source_model := source_scene.instantiate()
+	var source_skeletons := source_model.find_children("*", "Skeleton3D", true, false)
+	assert_false(source_skeletons.is_empty(), "animation source contains a Skeleton3D")
+	if source_skeletons.is_empty():
+		source_model.free()
+		return
+	var source_skeleton := source_skeletons[0] as Skeleton3D
+	assert_true(MeshyRig._source_skeleton_errors(source_skeleton).is_empty(),
+		"animation source map and rest pose: %s" % str(MeshyRig._source_skeleton_errors(source_skeleton)))
+	source_model.free()
+
+	for c: String in CharacterRig.SELECTABLE:
+		var rig := MeshyRig.new(c)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		assert_not_null(rig._skeleton, "%s: target Skeleton3D loads" % c)
+		if rig._skeleton == null:
+			continue
+		var target_errors := MeshyRig._target_skeleton_errors(c, rig._skeleton)
+		assert_true(target_errors.is_empty(), "%s target map and rest pose: %s" % [c, "; ".join(target_errors)])
+		var library := MeshyRig._libraries.get(c) as AnimationLibrary
+		assert_not_null(library, "%s: retargeted AnimationLibrary is available" % c)
+		if library == null:
+			continue
+		for clip: String in ArmoredRig.CLIPS:
+			assert_true(library.has_animation(clip), "%s: required clip %s exists" % [c, clip])
+
+
 ## Each character's finger bones (tools/rig_meshy_fingers.gd): three per
 ## finger and thumb on both hands, skinned, and curled towards the palm.
 func test_meshy_fingers() -> void:
