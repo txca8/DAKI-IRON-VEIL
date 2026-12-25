@@ -109,3 +109,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: `test_tier_preload_paths_match_runtime_materials`.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime checks remain deferred until Phase 11.
 - Evidence: E9L2Q4A; FIX-CHAR-031; EVT-20261225-163256-01; branch `phase-2/low-tier-character-preload-fix`.
+
+## QA-CHAR-028 — First-person mesh availability after tiered match preload
+- Scope: `MeshyRig.tier_mesh_preload_paths()`, `MeshyRig.paths()`, and `MeshyRig.make_first_person()`.
+- Expected: each core character preloads its selected body mesh; Low/Medium additionally preload the High mesh used for first-person arm extraction; High preloads its High mesh exactly once.
+- Regression: extended `test_tier_preload_paths_match_runtime_materials` across Sentinel, Vanguard, Operative and Spacer and Low/Medium/High tiers.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime checks remain deferred until Phase 11.
+- Evidence: E9L2Q4A; FIX-CHAR-032; EVT-20261225-163453-01; branch `phase-2/low-tier-character-preload-fix`.
