@@ -75,3 +75,12 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd.
 - Commits: source c5a9a9ded9e1a00c139988b3d1b95eefccfc975c and 952ead6bbf10ccd31d70f7261468cc86f719c21f; test 3bbb67c2a68f4cd1ab3836c29cd8695b38491ef.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run; no assets were modified.
+
+
+## FIX-CHAR-036 — Snapshot finger-chain parent rest frames before curling
+- Problem: FIX-CHAR-035 converted hand-space axes into parent frames but re-read hierarchical global rest frames while earlier proximal joints were already being modified. Distal axes could therefore depend on loop order and mutated ancestor rests.
+- Change: snapshot the hand frame and every relevant finger-parent global-rest basis before the first mutation. Use those immutable frames for all joint-axis conversions during the curl pass.
+- Regression: test_meshy_finger_curl_parent_frames_are_stable_during_mutation.
+- Files: presentation/characters/meshy_rig.gd; tests/unit/test_character_rig.gd.
+- Branch: phase-2/finger-chain-rest-frame-stability. Source commit: d719fe6c648e0ff724964b157cad33869375873c; test commit: 5b3670044fcab19ef55b789ae1c8dbdc64e3aa68.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/visual checks were run; no source assets or scenes changed.
