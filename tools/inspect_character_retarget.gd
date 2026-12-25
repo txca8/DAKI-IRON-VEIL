@@ -150,6 +150,22 @@ func _inspect_character(character: String) -> void:
 		print("Finger Skin bind names, hierarchy order, and transforms: PASS")
 	else:
 		_fail("%s finger Skin: %s" % [character, "; ".join(skin_errors)])
+
+	# Verify the checked-in baked library after cache-version changes. This is
+	# deliberately read-only: rebaking remains a separate, explicit workflow.
+	var baked_path := MeshyRig.anims_path(character)
+	if not ResourceLoader.exists(baked_path):
+		_fail("%s: baked animation library is missing at '%s'." % [character, baked_path])
+	else:
+		var baked := load(baked_path) as AnimationLibrary
+		var skeleton_path := String(model.get_path_to(skeleton))
+		var baked_errors := MeshyRig._animation_library_errors(baked, skeleton_path)
+		if baked_errors.is_empty():
+			print("Baked AnimationLibrary: %s | version=%d | skeleton_path=%s | PASS" % [
+					baked_path, int(baked.get_meta("retarget_version")), skeleton_path])
+		else:
+			_fail("%s baked AnimationLibrary '%s': %s" % [
+					character, baked_path, "; ".join(baked_errors)])
 	model.free()
 
 
