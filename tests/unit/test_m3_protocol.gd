@@ -5,6 +5,13 @@ extends GutTest
 
 func test_snapshot_items_and_owner_slots_round_trip() -> void:
 	var snap := Snapshot.new()
+	var remote := NetEntity.new()
+	remote.id = 9
+	remote.gen = 2
+	remote.yaw = PlayerCommand.quantize_yaw(0.5)
+	remote.body_yaw = PlayerCommand.quantize_yaw(-1.1)
+	remote.pitch = PlayerCommand.quantize_pitch(0.2)
+	snap.entities[remote.id] = remote
 	snap.id = 77
 	snap.items = [{"id": 5, "weapon": Weapons.RAIL, "position": Vector3(1, 2, 3)}, {"id": 6, "weapon": -1, "position": Vector3(-4, 0, 2)}]
 	snap.spot_ticks = PackedInt32Array([0, 1234])
@@ -19,6 +26,9 @@ func test_snapshot_items_and_owner_slots_round_trip() -> void:
 	snap.projectiles = [{"owner": 2, "gen": 1, "action": 9, "weapon": Weapons.FRAG, "position": Vector3.ONE, "velocity": Vector3.UP}]
 	var back := Snapshot.decode(snap.encode({}, []), {})
 	assert_not_null(back)
+	assert_eq(back.entities[9].yaw, remote.yaw)
+	assert_eq(back.entities[9].body_yaw, remote.body_yaw)
+	assert_eq(back.entities[9].pitch, remote.pitch)
 	assert_eq(back.items.size(), 2)
 	assert_eq(back.items[0].weapon, Weapons.RAIL)
 	assert_eq(back.items[1].weapon, -1, "grenade")
