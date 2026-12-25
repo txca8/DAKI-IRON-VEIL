@@ -21,6 +21,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-007 | Meshy finger curl across perspective changes | Run `test_meshy_finger_curl_is_idempotent_across_view_change` for Sentinel, Vanguard, Operative, and Spacer only; inspect repeated first-/third-person transitions for stable finger rest poses | Android, Windows, Linux | NOT VERIFIED |
 | QA-CHAR-008 | Movement animation state transitions | Run `test_animation_transition_maps_all_movement_states`; verify ground, crouch, slide, jump, and mantle transitions in-game for the four core characters. Confirm the temporary airborne mantle pose is acceptable or supply an approved dedicated mantle clip. | Android, Windows, Linux | NOT VERIFIED |
 
+| QA-CHAR-009 | Core-four imported skeleton topology and finger Skin guards | Run test_meshy_target_parent_topology_is_enforced, test_meshy_fingers, and setup-failure cases in Godot 4.7.2; inspect hand curls and weapon grip in first-/third-person scenes | Android, Windows, Linux | NOT VERIFIED |
+
 ## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
