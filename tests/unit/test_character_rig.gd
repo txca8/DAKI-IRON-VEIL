@@ -59,6 +59,29 @@ func test_meshy_retarget() -> void:
 			"grip scaled into centimetres")
 
 
+func test_meshy_animation_library_validation_rejects_incomplete_resources() -> void:
+	var missing_clip := AnimationLibrary.new()
+	missing_clip.set_meta("grip", Transform3D.IDENTITY)
+	for clip: String in ArmoredRig.CLIPS:
+		if clip != "Pistol_Aim_Up":
+			missing_clip.add_animation(clip, Animation.new())
+	var errors := MeshyRig._animation_library_errors(missing_clip)
+	assert_true(str(errors).contains("Pistol_Aim_Up"), "missing runtime clip is rejected")
+
+	missing_clip.add_animation("Pistol_Aim_Up", Animation.new())
+	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
+			"complete clip set and identity grip are accepted")
+
+	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
+	errors = MeshyRig._animation_library_errors(missing_clip)
+	assert_true(str(errors).contains("singular"), "singular weapon grip is rejected")
+
+	missing_clip.set_meta("grip", Transform3D.IDENTITY)
+	assert_true(MeshyRig._animation_library_errors(null).size() > 0, "non-library resources are rejected")
+	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
+			"restoring a valid grip makes the library valid")
+
+
 ## Every selectable character must expose the complete retarget map, valid
 ## rest segments and the same required animation set.
 func test_meshy_retarget_skeleton_maps_all_selectable() -> void:
