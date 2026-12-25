@@ -107,3 +107,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Added `test_all_weapon_models_satisfy_grip_marker_contract` to inspect all seven weapon definitions for unique markers and non-degenerate muzzle/support offsets.
 - Added `test_core_characters_have_valid_weapon_ik_chains` for Sentinel, Vanguard, Operative and Spacer.
 - Test commit: `71ffafbe26bef17f3f579525b71a672d25563728`. Tests remain NOT RUN by the Phase 11 validation policy.
+
+### EVT-20261225-171015-01 — Out-of-tree marker transform correction
+- Godot 4.7 Node3D documentation states that `global_transform` returns identity and `global_position` returns zero when a node is outside the SceneTree. Weapon candidates are validated before attachment, so marker preflight and grip-shift calculation must not use global transforms at that point.
+- Added `WeaponModels.marker_transform_in_root()`, composing the local transforms along the marker's ancestry. Marker validation and `grip_shift()` now use root-local transforms; ArmoredRig caches the same root-local marker positions before adding the candidate. Updated regressions to exercise the unparented case.
+- Commits: `101b5c9b245ae5c5779d206842aa8eaa2c646e54`, `b186bf759d459a502aa8ad12ad97f90e5cb77cf4`, `f11efdc98be60d59ef4209e9daa7c560fdd217c6`, `ca16c154efa7f259c8f946a9441e41e328a8264f`. API reference: https://docs.godotengine.org/en/4.7/classes/class_node3d.html. Source read-back only; no parser/GUT execution.
