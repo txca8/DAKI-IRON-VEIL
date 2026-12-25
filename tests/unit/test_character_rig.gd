@@ -112,6 +112,25 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	assert_true(str(errors).contains("invalid rotation key"),
 			"zero-length quaternion keys are rejected")
 
+	var invalid_position := _valid_meshy_animation()
+	for track_index in invalid_position.get_track_count():
+		if invalid_position.track_get_type(track_index) == Animation.TYPE_POSITION_3D:
+			invalid_position.track_set_key_value(track_index, 0, Vector3(INF, 0.0, 0.0))
+			break
+	missing_clip.remove_animation("Pistol_Aim_Up")
+	missing_clip.add_animation("Pistol_Aim_Up", invalid_position)
+	errors = MeshyRig._animation_library_errors(missing_clip)
+	assert_true(str(errors).contains("non-finite key"),
+			"non-finite pelvis position keys are rejected")
+
+	var invalid_time := _valid_meshy_animation()
+	invalid_time.track_set_key_time(0, 0, 2.0)
+	missing_clip.remove_animation("Pistol_Aim_Up")
+	missing_clip.add_animation("Pistol_Aim_Up", invalid_time)
+	errors = MeshyRig._animation_library_errors(missing_clip)
+	assert_true(str(errors).contains("invalid key time"),
+			"key times beyond the clip duration are rejected")
+
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
