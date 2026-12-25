@@ -512,9 +512,10 @@ func set_detail(ik: bool, anim_every: int, phase: int = 0) -> void:
 	_anim_every = anim_every
 	_anim_phase = phase
 	if _hold != null:
-		# The modifier must still run at far LOD to keep the weapon attached
-		# to the animated hand. _hold_weapon skips the full arm IK when _ik is false.
-		_hold.active = true
+		# Keep the hand-anchored weapon modifier active at every scheduled
+		# animation rate, including far/off-screen LOD. A zero rate is the
+		# paused/dead state; no skeleton modifier work is needed then.
+		_hold.active = anim_every > 0
 
 
 func _advance(delta: float) -> void:
