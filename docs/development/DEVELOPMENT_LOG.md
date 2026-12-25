@@ -169,3 +169,9 @@ Do not describe planned work as completed work.
 ## 2026-12-25T17:08:44+03:00 — Weapon system regression scope expanded
 - Added source regressions across every shipped weapon definition and each of the four core character IK chains. The seven weapon entries are checked for complete unique markers and usable marker spacing; each core rig is checked for two complete IK chains.
 - Test commit 71ffafbe26bef17f3f579525b71a672d25563728; event EVT-20261225-170844-01. Tests remain NOT RUN until Phase 11.
+
+
+## 2026-12-25T17:10:15+03:00 — Weapon marker local-space correction
+- Corrected the marker preflight to avoid global transforms on unparented candidates. Godot 4.7 returns identity/zero for Node3D global transforms/positions outside the SceneTree; the shared helper now composes local transforms from marker to root. `grip_shift()`, third-person marker caching and regression fixtures use the same root-local contract.
+- Event EVT-20261225-171015-01; commits 101b5c9b245ae5c5779d206842aa8eaa2c646e54; b186bf759d459a502aa8ad12ad97f90e5cb77cf4; f11efdc98be60d59ef4209e9daa7c560fdd217c6; ca16c154efa7f259c8f946a9441e41e328a8264f.
+- Source read-back only; tests remain NOT RUN.
