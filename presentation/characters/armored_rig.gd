@@ -576,17 +576,8 @@ func _advance(delta: float) -> void:
 		return
 	_tree.advance(_anim_dt)
 	_anim_dt = 0.0
-	# AnimationTree updates bone poses before the Skeleton3D's deferred transform pass.
-	# Far LOD reads the animated hand immediately to anchor the weapon, so flush
-	# the skeleton here rather than using the previous frame's cached bone globals.
-	_skeleton.force_update_all_bone_transforms()
-	if not _ik:
-		if _state_name != "mantle":
-			_hold_weapon()  # keep far-LOD weapon placement current between modifier passes
-			_level_head()
-			_place_weapon()
-		else:
-			_place_mantle_weapon()
+	# HoldWeapon is a SkeletonModifier3D. Godot runs it after AnimationMixer,
+	# so pose evaluation and weapon placement stay in one modifier pass.
 
 
 ## The animation-library clips for this body: rotations only, except the
@@ -946,6 +937,7 @@ func _hold_weapon() -> void:
 			_skeleton.set_bone_pose_rotation(bone, _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
 			if bone_name == "Hips":
 				_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_rest(bone).origin)
+		_skeleton.force_update_bone_child_transform(_b_hips)
 		for leg: Array in [["RightUpLeg", -0.09], ["LeftUpLeg", 0.09]]:
 			var thigh := _skeleton.find_bone(leg[0])
 			if thigh < 0:
@@ -990,10 +982,14 @@ func _hold_weapon() -> void:
 		var final_b := target_b if w >= 0.999 else cur_b.slerp(target_b, w)
 		var parent_b := _skeleton.get_bone_global_pose(parent).basis.orthonormalized()
 		_skeleton.set_bone_pose_rotation(bone, (parent_b.inverse() * final_b).get_rotation_quaternion())
+		# Refresh this spine branch before the next child reads its parent basis.
+		_skeleton.force_update_bone_child_transform(bone)
 	# Keep both collarbones at rest so run/shoot clips don't pull the shoulders
 	# into unnatural spikes or away from the fore-end.
 	_skeleton.set_bone_pose_rotation(_arms[0][3], _skeleton.get_bone_rest(_arms[0][3]).basis.get_rotation_quaternion())
 	_skeleton.set_bone_pose_rotation(_arms[1][3], _skeleton.get_bone_rest(_arms[1][3]).basis.get_rotation_quaternion())
+	if _b_spine.size() > 0:
+		_skeleton.force_update_bone_child_transform(_b_spine[0])
 	var shoulder := to_rig * _skeleton.get_bone_global_pose(_arms[0][0]).origin
 	var sw := sin(PI * (_switch_t / SWITCH_SECONDS)) if _switch_t > 0.0 else 0.0
 	var sprint := _sprint_blend * clampf(1.0 - absf(_recoil) * 4.0, 0.0, 1.0)
@@ -1092,6 +1088,7 @@ func hold_model(w: Node3D) -> bool:
 			_hold_offset = target_hold[0]
 			_hold_blade = float(target_hold[1])
 			_hold_ready = true
+		_skeleton.force_update_bone_child_transform(_b_hips)
 		var to_rig := global_transform.affine_inverse() * _skeleton.global_transform
 		var shoulder := to_rig * _skeleton.get_bone_global_pose(_arms[0][0]).origin
 		var aim := Basis(Vector3.RIGHT, _look_pitch)
