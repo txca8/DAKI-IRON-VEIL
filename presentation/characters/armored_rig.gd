@@ -516,6 +516,21 @@ func _weapon_arm_setup_valid() -> bool:
 		for bone_index in 4:
 			if bones[bone_index] < 0 or bones[bone_index] >= bone_count:
 				return false
+		if _skeleton.get_bone_parent(bones[0]) != bones[3] \\
+				or _skeleton.get_bone_parent(bones[1]) != bones[0] \\
+				or _skeleton.get_bone_parent(bones[2]) != bones[1]:
+			return false
+		var upper_rest: Transform3D = rests[0]
+		var fore_rest: Transform3D = rests[1]
+		var hand_rest: Transform3D = rests[2]
+		var upper_length := float(rests[4])
+		var fore_length := float(rests[5])
+		if not upper_rest.origin.is_finite() or not fore_rest.origin.is_finite() \\
+				or not hand_rest.origin.is_finite() or not upper_rest.basis.is_finite() \\
+				or not fore_rest.basis.is_finite() or not hand_rest.basis.is_finite() \\
+				or not is_finite(upper_length) or not is_finite(fore_length) \\
+				or upper_length <= 0.001 or fore_length <= 0.001:
+			return false
 	return true
 
 
@@ -881,7 +896,7 @@ func _level_head() -> void:
 ## During a mantle, keep the weapon attached to the animated right hand
 ## while the left arm is free to brace against the obstacle.
 func _place_mantle_weapon() -> void:
-	if _weapon_node == null or _arms.is_empty() or not is_inside_tree():
+	if _weapon_node == null or not _weapon_arm_setup_valid() or not is_inside_tree():
 		return
 	var to_rig := global_transform.affine_inverse() * _skeleton.global_transform
 	_weapon_local = to_rig * _skeleton.get_bone_global_pose(_arms[0][2]) * _grip_local()
