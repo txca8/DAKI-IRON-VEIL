@@ -76,6 +76,45 @@ func test_skinned_clips() -> void:
 	assert_eq(anim.current_animation, "idle")
 
 
+## An uninitialized core rig must refuse first-person conversion without
+## dereferencing its model, skeleton, or AnimationTree.
+func test_meshy_uninitialized_rig_rejects_first_person_safely() -> void:
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		assert_false(rig.is_setup_ready(), character + ": new rig is not ready before setup")
+		assert_false(rig.make_first_person(), character + ": first-person conversion refuses an uninitialized rig")
+		assert_false(rig.has_first_person_mantle(), character + ": mantle is unavailable before setup")
+
+
+## A failed arm extraction must restore the selected third-person body mesh.
+func test_meshy_failed_first_person_extraction_restores_body_mesh() -> void:
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		assert_true(rig.is_setup_ready(), character + ": setup commits a complete rig")
+		if not rig.is_setup_ready():
+			continue
+		var meshes := rig._model.find_children("*", "MeshInstance3D", true, false)
+		assert_eq(meshes.size(), 1, character + ": one body mesh is present")
+		if meshes.size() != 1:
+			continue
+		var mesh_instance := meshes[0] as MeshInstance3D
+		var original_mesh := mesh_instance.mesh
+		var high_mesh: Mesh = load(MeshyRig.tier_mesh_path(character, "high"))
+		var cache_key := high_mesh.get_instance_id()
+		var had_cache := ArmoredRig._arms_cache.has(cache_key)
+		var previous_cache: Variant = ArmoredRig._arms_cache.get(cache_key)
+		ArmoredRig._arms_cache[cache_key] = ArrayMesh.new()
+		assert_false(rig.make_first_person(), character + ": invalid cached cut is rejected")
+		assert_same(mesh_instance.mesh, original_mesh, character + ": failed extraction restores the body mesh")
+		if had_cache:
+			ArmoredRig._arms_cache[cache_key] = previous_cache
+		else:
+			ArmoredRig._arms_cache.erase(cache_key)
+
+
 func test_meshy_retarget() -> void:
 	var rig := MeshyRig.new("vanguard")
 	add_child_autofree(rig)
