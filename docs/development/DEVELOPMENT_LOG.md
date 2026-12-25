@@ -64,3 +64,11 @@ Do not describe planned work as completed work.
 | 2026-12-25T15:33:49+03:00 | 2 — Realistic Characters | Corrected doubled GDScript line-continuation characters in the new source-preflight regression test after repository read-back; no production logic changed | phase-2/retarget-source-track-integrity | E91QP26 / QA-CHAR-022 — fe3a1a5519ff732750a73417d9ff7aa1dc8e43eb | SOURCE CORRECTED — NOT VERIFIED; no Godot parser or test run |
 
 | 2026-12-25T15:34:25+03:00 | 2 — Realistic Characters | Extend UAL source preflight regression coverage for zero quaternion, non-finite pelvis position and out-of-range key time | phase-2/retarget-source-track-integrity | E91QP26 / FIX-CHAR-026 / QA-CHAR-022 — dcabe50ec096d7972bf9f0cca73c4b8c5a6a9bb2 | TEST SOURCE UPDATED — NOT VERIFIED; no Godot parser or GUT execution |
+
+
+## Core Meshy Skin body-bind completeness (2026-12-25T15:47:56+03:00)
+- Static review found `_finger_skin_errors()` verified all 30 finger binds but did not require the same Skin resource to contain the mapped body binds used by the full character mesh. A finger-only Skin could therefore pass this preflight despite missing mapped body bindings.
+- Added a required-bind check for every `MeshyRig.BONE_MAP` target before the Skin is accepted. Added a regression fixture that keeps all 30 finger binds while omitting body binds and expects rejection.
+- Scope: Sentinel, Vanguard, Operative, Spacer only. No Mesh, Skin, GLB, scene, or baked resource was changed.
+- Issue E91QP26; FIX-CHAR-027; QA-CHAR-023; event EVT-20261225-154756-01. Source commit 3e333e95714870dbf67c661b8df135469237b88c; test commit d008c6932297bb465b57bb5f43b715d4289e7ec7; branch `phase-2/finger-frame-preflight`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser, GUT test, import, retarget, runtime, build, CI, or visual check was run. Rollback: revert the two source/test commits on this branch.
