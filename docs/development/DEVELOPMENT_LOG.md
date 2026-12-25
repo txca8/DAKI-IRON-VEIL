@@ -273,3 +273,11 @@ Do not describe planned work as completed work.
 - Added a standard-library Python preparation tool that strictly validates the source layout and writes a corrected derivative; the original GLB is not rewritten. Added a `skip` import sidecar for the original, redirected `MeshyRig.MANTLE_SOURCE`, ignored the generated output folder and wired the script into the shared Godot project action before `godot --headless --import`.
 - Commits: `ed8ccaa4e9f483067c3d2784f0431673f63ac846`, `80b1b0c335688193cc24f5b3f03f1dd2e33e7a4b`, `02c27ec8e2826d2accedd4fa50222beac2fd903e`, `ef0549b5244ccb7a65102d174816d75fb2f94258`, `38fceb7d22ad7f5b39c6c14ea1f210831475a06e`.
 - NOT VERIFIED: no script execution, Godot import, retarget bake/save/reload, runtime playback, visual check, test, build or CI was run. Local prerequisite: `python3 tools/prepare_ual2_safety_vault.py` before opening/importing the project.
+
+
+## 2026-12-25T20:05:44+03:00 — SafetyVault all-accessor remap follow-up
+- Reviewed CI run 51816944105. It failed in `Prepare SafetyVault animation source` at accessor 1 (`bufferView=40668`); later workflow steps were skipped.
+- Re-inspected the actual source GLB bytes from the repository. All 211 accessor references are byte offsets, each matching one unique bufferView's `byteOffset`; all 211 bufferView ranges are inside the embedded BIN buffer.
+- Replaced the one-accessor repair with a validated full offset-to-index remap for all 211 accessors. The original source asset is preserved; only the ignored generated derivative is written.
+- Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`, `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
+- Verification boundary: static GLB structure inspected; Python generator, Godot import, retarget bake, runtime playback, GUT, build and CI NOT RUN.

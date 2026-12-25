@@ -375,3 +375,11 @@ Phase 2 is not complete until:
 - Added `ual2_safety_vault_cc0.glb.import` with `importer="skip"`, redirected `MeshyRig.MANTLE_SOURCE` to the generated copy, and added preparation to `.github/actions/godot-project/action.yml` before the editor import.
 - Local workflow: run `python3 tools/prepare_ual2_safety_vault.py` before opening Godot or invoking a manual import.
 - NOT VERIFIED: no script execution, Godot import, retarget bake, resource save/reload, runtime playback, visual check, test, build or CI run was performed.
+
+
+## SafetyVault source repair follow-up — 2026-12-25T20:05:44+03:00
+- Run 51816944105 revealed the first non-destructive repair still failed at accessor 1 because the source GLB's defect is systemic: all 211 accessor `bufferView` values are byte offsets, not indices.
+- Static inspection confirmed a one-to-one mapping for all 211 offsets to the 211 bufferViews and confirmed every bufferView range is within the embedded BIN buffer.
+- Updated the preparation script to remap all references and reject missing/ambiguous mappings or invalid view ranges before producing the derivative. The original GLB remains unchanged.
+- Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`, `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
+- NOT VERIFIED: the script has not been executed; Godot import, retarget bake/save/reload, Mantle runtime/visual acceptance, GUT, build and CI remain pending.

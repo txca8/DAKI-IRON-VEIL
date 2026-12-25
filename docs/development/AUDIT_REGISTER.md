@@ -16,7 +16,7 @@ This is the audit view of issues. Permanent lifecycle IDs are authoritative; see
 
 | E6F1N92 | — | Runtime finger Skin setup | Core-four Skin resources have 54 binds each (24 body + 30 finger); setup now validates expected binds and fails safely on invalid data. | Medium | FIXED IN SOURCE — NOT VERIFIED |
 | E4P9N31 | — | First-person arm extraction | Added complete mesh/surface/skin-array preflight and safe rejection before rig mutation. | High | FIXED IN SOURCE — NOT VERIFIED |
-| E7M4Q29 | — | Core-four Mantle animation | A standard-library preparation script validates the malformed SafetyVault GLB and generates a corrected derivative without modifying the original. Godot skips importing the original source and loads the generated derivative; import, bake and playback remain unverified. | High | FIXED IN SOURCE — NOT VERIFIED |
+| E7M4Q29 | — | Core-four Mantle animation | CI follow-up found all 211 accessor bufferView references were byte offsets, not indices. The preparation script now maps every reference to its unique bufferView index after validating all view ranges and the embedded BIN length; it writes only the generated derivative and preserves the original source. Python execution, Godot import, bake and playback remain unverified. | High | FIXED IN SOURCE — NOT VERIFIED |
 | E8K4M2R | — | Weapon markers and IK | Transactional replacement and arm-chain preflight remain in source. CI exposed an invalid duplicate-marker test fixture using same-name siblings; the test now places the second marker in a separate branch. Production recursive lookup is unchanged. Post-fix regression remains unverified. | High | FIXED IN SOURCE — NOT VERIFIED |
 | E2R8V6M | — | Retarget rest-frame correction | Main UAL and Mantle retarget paths use full orthonormal rest-frame correction; baked resources still need regeneration. | High | FIXED IN SOURCE — NOT VERIFIED |
 | E9L2Q4A | — | Character preload dependencies | Low PBR albedo and selected/High mesh preload dependencies are aligned with runtime paths. | Medium | FIXED IN SOURCE — NOT VERIFIED |
@@ -198,3 +198,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - The earlier "no dedicated Mantle clip" finding is retained as historical discovery, not as current state. The dedicated clip is now integrated in source.
 - No source code, scenes, gameplay, Lobby, boot flow or assets were changed by this documentation correction. No tests/build/CI/runtime checks were run.
 - Working documentation branch: phase-2/documentation-reconciliation; based on phase-2/first-third-person-integration.
+
+
+## 2026-12-25T20:05:44+03:00 — SafetyVault complete bufferView reference correction
+- CI run 51816944105 exposed accessor 1 still pointing to byte offset 40668 after the previous script corrected only accessor 14.
+- Static inspection of the original GLB found 211 accessors and 211 bufferViews; all 211 accessor references uniquely equal a bufferView byteOffset. Every bufferView byte range fits within the embedded BIN buffer (659276 bytes).
+- Updated `tools/prepare_ual2_safety_vault.py` to map all accessor references from byte offsets to actual bufferView indices and validate the complete mapping before writing the derivative. Original GLB remains unchanged.
+- Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`; literal GLB chunk-marker correction `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
+- Static structure verified only. The Python script, Godot import, retarget bake, runtime, tests and CI have not been run.

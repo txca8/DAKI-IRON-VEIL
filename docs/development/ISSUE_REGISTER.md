@@ -23,7 +23,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |
 | E6T3P9Q | Finger curl parent-frame mutation order | 2026-12-25T16:52:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-165829-01 |
 | E4P9N31 | First-person arm mesh extraction input integrity | 2026-12-25T15:56:00+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-155600-01 |
-| E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T16:17:08+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-194157-01 |
+| E7M4Q29 | Core-four dedicated Mantle animation integration | 2026-12-25T20:05:44+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-200544-01 |
 | E8K4M2R | Weapon marker resolution, replacement transaction and arm IK invariants | 2026-12-25T17:06:07+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-193915-01 |
 | E9H2P6T | ArmoredRig Hips cache missing from declaration and setup | 2026-12-25T19:36:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-194338-01 |
 | E2R8V6M | Full rest-frame retarget correction for mapped bones | 2026-12-25T16:48:44+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164844-01 |
