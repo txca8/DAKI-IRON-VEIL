@@ -155,5 +155,5 @@ Phase 2 is not complete until:
 ## Retarget Cache Versioning (2026-12-25)
 - Added `MeshyRig.RETARGET_CACHE_VERSION = 2`. Newly generated retarget AnimationLibraries carry integer `retarget_version` metadata; validation rejects unversioned or older resources before reuse.
 - Bumped the legacy per-user cache key from `hero_anims_v1` to `hero_anims_v2`. Existing v1 user cache files are left untouched.
-- The four core baked `*_anims.res` resources have not been regenerated or overwritten. The existing `tools/rig_meshy_fingers.gd` bake workflow saves the version-stamped library returned by `MeshyRig._retarget_to()`; run it for Sentinel, Vanguard, Operative, and Spacer before final packaging.
+- The four core baked `*_anims.res` resources have not been regenerated or overwritten. The existing `tools/rig_meshy_fingers.gd` bake workflow saves the version-stamped library returned by `MeshyRig._retarget_to()`; run it for Sentinel, Vanguard, Operative, and Spacer before final packaging. Explicit `rebake=true` now bypasses the in-memory cache too, preserving the old entry until successful regeneration.
 - Issue E77DJ13; fix FIX-CHAR-022; QA-CHAR-017. Status: FIXED IN SOURCE — NOT VERIFIED; no parser/tests/bake/save/reload/runtime checks.
