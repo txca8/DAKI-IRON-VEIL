@@ -26,4 +26,4 @@ Only record checks that were actually executed. Planned checks belong under “P
 - A headless/dummy-renderer result cannot establish visual quality or GPU performance.
 - Do not infer cross-platform parity from a single platform.
 
-| QA-CHAR-008 | Core-four retarget cache versioning | Run the cache metadata regression test for Sentinel, Vanguard, Operative, and Spacer; load legacy/missing/mismatched baked resources; confirm retarget fallback, v2 user-cache save, and subsequent v2 cache reuse; confirm secondary cache behavior is unchanged | Android, Windows, Linux | NOT VERIFIED — deferred to Phase 11 |
+| QA-CHAR-008 | Core-four retarget cache versioning | Run manifest round-trip regression; execute the bake tool for Sentinel, Vanguard, Operative, and Spacer; verify each baked `.res` has a matching `.retarget.cfg`; load legacy/missing/mismatched resources; confirm fallback, v2 user-cache save/reuse, and unchanged secondary cache behavior | Android, Windows, Linux | NOT VERIFIED — bake/import/runtime validation pending; export blocked until manifests exist |
