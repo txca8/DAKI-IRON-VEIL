@@ -41,7 +41,9 @@ Only record checks that were actually executed. Planned checks belong under “P
 | QA-CHAR-021 | Animation pause/resume delta | Run the modifier pause/resume regression; verify zero-detail and inactive AnimationTree states discard accumulated delta and resume without a time jump | Android, Windows, Linux | NOT VERIFIED — GUT/runtime checks deferred to Phase 11 |
 | QA-CHAR-022 | First-person support-hand reach anchor | Run the Grip-anchor regression and inspect support wrist/palm placement at the weapon fore-end for Sentinel, Vanguard, Operative, and Spacer | Android, Windows, Linux | NOT VERIFIED — GUT/runtime/visual checks deferred to Phase 11 |
 
-| QA-CHAR-035 | Arm IK and support-grip source regressions | Run the same-pass Skeleton3D parent-refresh regression, pause/inactive AnimationTree delta-reset regression, and first-person support-wrist Grip-anchor regression; then inspect elbow/wrist/weapon alignment and support-hand contact on the four core characters | Godot 4.7.2 GUT; Android ARM64, Windows, Linux visual review | NOT VERIFIED — Phase 11 |\n\n## QA rules
+| QA-CHAR-035 | Arm IK and support-grip source regressions | Run the same-pass Skeleton3D parent-refresh regression, pause/inactive AnimationTree delta-reset regression, and first-person support-wrist Grip-anchor regression; then inspect elbow/wrist/weapon alignment and support-hand contact on the four core characters | Godot 4.7.2 GUT; Android ARM64, Windows, Linux visual review | NOT VERIFIED — Phase 11 |
+
+## QA rules
 - Include exact command, test name, device/OS, renderer, and build identifier when applicable.
 - Separate PASS, FAIL, BLOCKED, and NOT RUN.
 - A headless/dummy-renderer result cannot establish visual quality or GPU performance.
@@ -59,7 +61,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Status: NOT RUN. Godot 4.7.2 parser, unit tests, bake and resource reload checks unavailable in the current work environment.
 - Evidence: issue E77DJ13, event EVT-20261225-150837-01.
 
-| QA-CHAR-018 | Core-four baked AnimationLibrary version and path integrity | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; verify each baked `*_anims.res` loads, carries the current retarget version, contains valid required clips/keys/grip metadata, and targets its rig-relative Skeleton3D path | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN || QA-CHAR-020 | Exhaustive mapped parent-edge regression | Run `test_meshy_source_parent_topology_is_enforced` and `test_meshy_target_parent_topology_is_enforced`; confirm each mapped PARENT edge is individually detached, rejected by its validator, and restored across the UAL source and all four core rigs | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+| QA-CHAR-018 | Core-four baked AnimationLibrary version and path integrity | Run `godot --headless --path . --script res://tools/inspect_character_retarget.gd`; verify each baked `*_anims.res` loads, carries RETARGET_CACHE_VERSION=3 and MANTLE_CACHE_VERSION=2, contains valid required clips/keys/grip metadata, and targets its rig-relative Skeleton3D path | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
+| QA-CHAR-020 | Exhaustive mapped parent-edge regression | Run `test_meshy_source_parent_topology_is_enforced` and `test_meshy_target_parent_topology_is_enforced`; confirm each mapped PARENT edge is individually detached, rejected by its validator, and restored across the UAL source and all four core rigs | Godot 4.7.2 project checkout with LFS assets imported | NOT RUN |
 | QA-CHAR-021 | Retarget source preflight | Confirm exactly one UAL AnimationPlayer and Skeleton3D are required; required clips are all present with finite positive durations; malformed sources return before sampling; regression test covers missing clip, zero duration, and null player | Godot 4.7.2 checkout with UAL LFS asset imported | NOT RUN |
 | QA-CHAR-023 | Meshy Skin mapped body-bind completeness | Confirm each core character's assigned Skin contains all mapped body binds as well as the 30 finger binds; prove a finger-only Skin is rejected before mesh assignment | Godot 4.7.2 project checkout with core-four LFS assets imported | NOT RUN |
 
@@ -133,7 +136,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Scope: MeshyRig._rest_frame_correction(), _retarget_to(), _retarget_external_clip(), retarget cache versioning, and weapon grip metadata for Sentinel, Vanguard, Operative and Spacer.
 - Expected: each mapped target rest frame is aligned to its corresponding source rest frame on all three axes; axial roll is preserved; leaf hand bones receive their own correction rather than inheriting a forearm correction; both the main UAL and Mantle paths use the same algorithm; v2 retarget caches are rejected under v3 and v1 Mantle caches are rejected under v2.
 - Regression: test_meshy_rest_frame_correction_preserves_bone_roll uses same-direction bone axes with different roll and verifies the full correction resolves the difference.
-- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/retarget bake/runtime/visual validation remains deferred to Phase 11. The existing v2 baked animation resources have not been regenerated.
+- Status: NOT RUN. Godot 4.7.2 parser/GUT/import/retarget bake/runtime/visual validation remains deferred to Phase 11. The existing baked animation resources have not been regenerated to v3 retarget / v2 Mantle cache contracts.
 - Evidence: E2R8V6M; FIX-CHAR-034; EVT-20261225-164844-01; branch phase-2/full-rest-frame-retargeting.
 
 ## QA-CHAR-031 — Per-joint finger curl coordinate frames
