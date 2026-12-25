@@ -341,3 +341,11 @@ Phase 2 is not complete until:
 - Added regressions for Skeleton3D child-transform propagation and delta reset across paused/inactive detail states.
 - Issues: E5A7N2K, E5A7N2M. Fixes: FIX-CHAR-039, FIX-CHAR-040. Commits: 9c19519c5cdd0fc4b39877d9726fd8b77be2db72; 7b4736586fa278e981123d2369e76b2a7c0b8442; fe58b9c1d26d2a5cfb793fad60953e35a0947c83; 050a1790b204c5a769a2c520d56d439d96cad56e; 414fd72593e7e90f28691be2f6c28ac7b4d6cd0d; cdb909758bf2ac9d63dbdea83a715b395b58d595; 449fc7cbb008a876014c3dce1dffa43b4303625d.
 - Source and tests are NOT VERIFIED. No parser, GUT, runtime, build, or visual checks were run; all practical validation remains in Phase 11.
+
+
+## Hand, Finger, and Weapon-Grip Source Fixes (2026-12-25)
+- Corrected the first-person support-hand reach line: the support wrist is now clamped from the actual weapon Grip marker, not the right wrist after its palm-centre/grip offset. The support palm-centre correction remains applied separately.
+- Added a synthetic regression for Grip-anchor reach math. Existing core-four checks cover finger skin binds/weights, finger curl axes in parent rest frames, curl idempotence across first-/third-person changes, complete weapon markers, and valid two-bone IK chains.
+- Scope remains Sentinel, Vanguard, Operative, and Spacer only; no Soldier/Medic/Police/Hacker assets or data were changed.
+- Issue E5A7N2P; fix FIX-CHAR-041; commits `bead524e715b8e26271c8ed615c7129596713ce6`, `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`.
+- Source and tests are NOT VERIFIED. No parser, GUT, runtime, build, or visual checks were run; practical hand/weapon pose review remains in Phase 11.
