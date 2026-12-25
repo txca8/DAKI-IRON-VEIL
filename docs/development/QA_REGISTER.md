@@ -154,3 +154,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Regression: `test_weapon_markers_support_nested_transforms`; `test_weapon_marker_contract_rejects_missing_and_duplicate_markers`; `test_armored_rig_rejects_weapon_replacement_transactionally`.
 - Status: NOT RUN. Godot 4.7.2 parser/GUT/import/runtime/visual checks remain deferred to Phase 11. This source change does not prove natural-looking grip, clipping-free animation, or runtime stability.
 - Evidence: E8K4M2R; FIX-CHAR-037; EVT-20261225-170607-01; branch `phase-2/weapon-grip-system-integrity`.
+
+- Source read-back follow-up (EVT-20261225-170754-01): corrected doubled GDScript continuation characters in the two new guards and re-fetched both files. This does not change QA-CHAR-033 status; parser/GUT remain NOT RUN.
