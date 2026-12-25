@@ -273,3 +273,8 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 ### EVT-20261225-171122-01 — Cache marker references outside frame loops
 - Removed repeated recursive `find_children()` traversals from first-person per-frame weapon posing and third-person muzzle queries. Markers are resolved once at weapon attachment/switch and cached as Node3D references.
 - Commits: 9312807402fe0465ce6bec1b7023b7ad618adc0d; 0cf456f11c3364c3701eb267d1b7ff2ff7360c75. No Godot parser/GUT/runtime/performance checks were run.
+
+
+### EVT-20261225-171237-01 — Empty-hand state correction
+- The documented null-model path now clears the weapon ID and cached marker/transition state as well as the model reference, so selecting the same weapon again is not blocked by a stale ID. Regression source added; not executed.
+- Commits: 5ab5ecbc952b2db9a5210aea76351c3ed34663e7; 79d8773af0f64752382a5bb7240a40a640972690.
