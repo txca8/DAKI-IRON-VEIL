@@ -8,7 +8,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 |---|---|---|---|---|
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-180220-01 |
 | E82KM41 | Invalid cached/baked animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135126-01 |
-| E91QP26 | Skeleton maps and rest-pose validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-134821-01 |
+| E91QP26 | Skeleton maps and rest-pose validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-180513-01 |
 | E64VX08 | Character turning, animation, IK and weapon-grip visual validation | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | IN PROGRESS | EVT-20261225-133700-01 |
 | E38RN52 | Character mesh-bake tool input and geometry validation | 2026-12-25T13:29:43+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-133037-01 |
 | E51PW90 | Meshy finger rest curl accumulates across perspective changes | 2026-12-25T13:32:50+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-135218-01 |
@@ -91,3 +91,13 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Acceptance: version/source/skeleton mismatch regression tests pass; inspect all four core baked resources and verify one-time regeneration followed by v2 cache reuse in Godot 4.7.2.
 - Rollback: revert commits `177072fef0030bc5bf97ab6a07d3b2dfda25b859` and `a41f9c66cb61e29eef5b57e1b8c28be23411d489`; note this restores the old unversioned cache behavior.
 - Status: FIXED IN SOURCE — NOT VERIFIED; no Godot import, tests, cache generation, build, or runtime execution performed.
+
+
+## E91QP26 — Mapped skeleton ancestry and rest-pose preflight
+- Severity: HIGH (a mismatched hierarchy can make retargeted animation use the wrong parent basis even when all named bones exist).
+- Fix: both source and target validators now verify the nearest mapped ancestor for every declared CHAIN edge. Unmapped helper/twist bones are allowed between mapped joints; a different nearest mapped ancestor is rejected before retargeting.
+- Existing rest preflight remains active: mapped global rest transforms must be finite and non-singular, chain segments must be finite/non-degenerate, and pelvis height must be finite and non-zero.
+- Tests added for valid mapped hierarchies, allowed unmapped twist bones, and incorrect mapped ancestry on source and target skeletons.
+- Limitation: actual imported GLB Skeleton3D hierarchies and visible A-Pose/T-Pose conversion remain NOT VERIFIED because source GLBs/rig scenes are LFS assets and no Godot runtime was run in this task.
+- Rollback: revert commits 650a5c2cd153f64cc0568cdb0a628b34c0cfdaa9, 162e491919a89629cb50bac82ef60a0f67d5b9c1, and d706c5b7beaa262e8e91423bc3f99067c7718af2.
+- Status: FIXED IN SOURCE — NOT VERIFIED; acceptance tests and real-asset checks remain pending Phase 11.
