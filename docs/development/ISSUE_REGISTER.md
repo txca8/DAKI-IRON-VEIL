@@ -19,6 +19,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E6F1N92 | Runtime core Meshy finger Skin validation and setup failure handling | 2026-12-25T14:48:19+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-145514-01 |
 | E5R8N2L | Dead character weapon modifier remains active | 2026-12-25T16:23:16+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-162316-01 |
 | E9L2Q4A | Character tier preload dependencies incomplete | 2026-12-25T16:32:56+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-163453-01 |
+| E4R7C9P | Core Meshy rig initialization and first-person failure recovery | 2026-12-25T16:41:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-164103-01 |
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
@@ -200,3 +201,13 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Regression extended to all four core characters and all three tiers.
 - Follow-up commits: source `77eae9abf98dff405a5e7033a307ea18b034f62a`; test `e278e67779eb72207b3b0468ad9d199bab16bcdc`; event `EVT-20261225-163453-01`; FIX-CHAR-032; QA-CHAR-028.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/GUT/import/runtime/performance/build/CI checks were run; no assets were changed.
+
+
+## E4R7C9P — Core Meshy rig initialization and first-person failure recovery
+- Severity: HIGH (a failed core rig resource/setup path could cascade into null model/skeleton/AnimationTree access during first-person conversion or later presentation callbacks).
+- Evidence: `MeshyRig.setup()` returned void across multiple resource/retarget failure paths; `FirstPersonView.set_character()` immediately called `make_first_person()`; the Meshy override accessed `_model.find_children()` before checking whether setup succeeded. `PlayerVisual` also forwarded animation, detail, hit and fire callbacks without a setup-state contract. `ArmoredRig.animate()` and `_advance()` assumed a valid AnimationTree/Skeleton.
+- Root cause: no shared readiness contract between rig construction and its presentation consumers, plus first-person mesh replacement occurred before extraction success was known.
+- Fix: added `CharacterRig.is_setup_ready()`; core Meshy rigs become ready only after rig, Skin, tier mesh/material, retarget library, AnimationTree and HoldWeapon modifier are committed. Centralized setup rollback in `MeshyRig._fail_setup()`. First-person conversion preflights the High mesh and restores the selected body mesh if arm extraction fails. `FirstPersonView` now rejects failed candidates and tries its distinct fallback once. `PlayerVisual` suppresses callbacks for a failed core rig. Animation/detail processing now guards missing runtime nodes.
+- Regression: uninitialized core rig rejection, first-person extraction rollback for all four core characters, PlayerVisual failed-rig callback guards, and successful readiness assertions across the core four.
+- Rollback: revert the source/test commits on `phase-2/character-initialization-recovery`; no assets were changed.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Godot parser/GUT/import/runtime/visual validation has not been run and remains deferred to Phase 11.
