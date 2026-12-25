@@ -39,3 +39,8 @@ Phase 2 is not complete until:
 - In-game visual review confirms turning, locomotion, weapon aim, hand grips, and first-/third-person poses.
 - Remaining defects and platform limitations are recorded.
 - User explicitly approves transition to Phase 3.
+
+## Latest Skeleton Resource Review (2026-12-25)
+- Static parsing of the eight saved character `Skin` text resources found all 22 mapped body-bone bind names after the documented Mixamo renames. Every saved bind-pose transform parsed as finite and non-singular; mapped rest-segment lengths derived from inverse bind transforms were non-zero. Derived pelvis heights were within 0.8013–1.0965 resource units.
+- This does not validate direct `Skeleton3D` parent-child topology, imported scene rest transforms, or the animation source skeleton. The source GLBs and Universal Animation Library GLB are Git LFS pointers in the repository view available here; imported `.godot` scenes and a Godot executable are unavailable in this environment.
+- Evidence: `E91QP26`, event `EVT-20261225-134442-01`. No runtime tests or asset modifications were performed.
