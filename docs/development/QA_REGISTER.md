@@ -413,3 +413,6 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 
 | 2026-12-26 | Phase 2 follow-up, CI #205 full-log review | Run 51966998103 / job 160672959352: 364/365 tests passed; one function failed with 24 third-person left-palm contact assertions (0.0646–0.0685 m vs <0.030 m). First-person grip test passed. The same log exposed a parse-failed and ignored `test_character_rig.gd` script, two missing-translation startup errors, stale baked-animation cache warnings, GUT child/orphan warnings, one deprecated wait helper, and renderer/ObjectDB cleanup leaks. Test fixture and stale translation setting were corrected in commits 9d164a6 and 06fd9f0; grip diagnostics were added in 876edd3/252fc41. No post-change run yet. | GitHub Actions / Godot 4.7.2 | FAILED — THIRD-PERSON GRIP; FOLLOW-UP FIXES NOT VERIFIED | [Run 205](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51966998103) |
+
+
+| 2026-12-26 | Grip diagnostic static review | Read-back aligned the test-only support target offset with production's orthonormalized weapon basis; commit 67bdcbb. This is not a runtime or test result. | Repository source read-back | STATIC REVIEW — PASS; GUT NOT RUN | `tests/unit/test_weapon_grip.gd` |
