@@ -423,3 +423,8 @@ Do not describe planned work as completed work.
 - Root cause: `_support_wrist_in_reach()` clamped the wrist point to the weapon line. Because the palm centre is offset from the wrist, this operation displaced the actual palm away from the fore-end.
 - Updated `presentation/characters/armored_rig.gd` to clamp the palm target and reconstruct the wrist by preserving the transformed palm-to-wrist offset. No thresholds, assets, scenes, gameplay, Lobby, or boot files changed.
 - Static source review and repository read-back: pending. Godot/GUT/CI/build/export/device/visual verification: NOT RUN. Rollback: revert the source-fix commit. Phase 2 remains OPEN.
+
+## 2026-12-26T17:57:02+03:00 — Palm-target fallback and pistol override ordering
+- Static read-back of the palm-contact correction found two branch cases that must preserve the resolved target: the no-finger-frame fallback and the pistol's alternate support target.
+- Initialized the palm target from the incoming support point and assign the final support target only after the pistol override. Source commit a910008af91dec04ca09ef141c3700388e798623.
+- No test thresholds, assets, scenes, gameplay, Lobby or boot files changed. Godot/GUT/CI/runtime/visual checks NOT RUN.
