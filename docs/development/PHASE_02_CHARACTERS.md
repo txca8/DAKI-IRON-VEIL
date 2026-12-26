@@ -1,7 +1,7 @@
 # Phase 2 — Realistic Characters
 
 **Phase status:** IN PROGRESS  
-**Last updated:** 2026-12-25T18:40:53+03:00  
+**Last updated:** 2026-12-26T09:24:55+03:00  
 **Working branch:** `phase-2/documentation-reconciliation` (documentation-only correction based on `phase-2/first-third-person-integration`)
 
 ## Objective
@@ -431,3 +431,10 @@ Phase 2 is not complete until:
 - NOT VERIFIED: no Godot run, CI, APK export, or device test has been performed after these changes. Phase 2 remains open until the new APK confirms full locomotion, weapon hold, first-person arms, bot animation and acceptable measured FPS.
 
 - Bake preflight hardening: all directional clips, two-arm IK, Pulse Rifle attachment and first-person arm extraction are now required before a core animation library is saved. Commit: 0f672d099532fedb05a250f9bcab20f32bac29d3. NOT VERIFIED.
+
+
+### CI bake-gate regression — 2026-12-26T09:24:55+03:00
+- Run 51908163244 passed the Unit tests, but did not build Android/Desktop because it was a pull-request validation run.
+- Run 51908324602 passed Unit tests but failed both export jobs in the new animation bake step. Godot reported `Identifier not found: Settings` from `presentation/weapon_models.gd`, which is an `@tool` script. `WeaponModels.has()` then failed because the script had not compiled.
+- Replaced the compile-time autoload reference with a guarded SceneTree lookup and a High-detail fallback. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+- NOT VERIFIED: no CI rerun after this correction; no libraries, APK or export have yet been produced by the updated pipeline. Phase 2 remains open.
