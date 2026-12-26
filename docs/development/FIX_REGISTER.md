@@ -329,3 +329,12 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: `pose_local = head_rest_local.inverse() * parent_global.inverse() * upright`; retain the explicit head child-transform refresh. Source commit `c02d8b8c59b92be2af483961025256507041997e`.
 - Test hardening: capture the final pose on `modification_processed`, assert the modifier ran, and print diagnostic values in the assertion message. Test commit `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`.
 - Status: FIX COMMITTED — NOT VERIFIED. Do not weaken <3°. Rollback in reverse order: revert test commit, then source commit.
+
+
+## FIX-CHAR-068 — Reject finger joints without supporting geometry samples
+- Root cause: `tools/rig_meshy_fingers.gd` used a finite fallback coordinate when a requested finger-height slice had no vertices, and converted a zero-sample thumb-root centroid to `Vector3.ZERO`. This could allow a syntactically valid but geometry-unsupported finger chain to be generated.
+- Fix: empty slices now return a non-finite vector that the existing chain validation rejects; thumb-root fitting requires at least three supporting vertices.
+- Scope: bake tool only. No generated resources, original GLBs, gameplay, Lobby, or boot files changed.
+- Commit: `e2eef339cfcd38244420e27c70a7141d07505e12`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/tool/test/resource/visual run. Equal-width X-band finger segmentation remains a separate heuristic risk.
+- Rollback: revert `e2eef339cfcd38244420e27c70a7141d07505e12`.
