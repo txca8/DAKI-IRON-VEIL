@@ -376,3 +376,6 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 | E3M8KQ6 | AUD-CHAR-024 | Core character regression test parse failure | CI #205 reported a stale three-argument call to the four-argument support-wrist helper, incompatible argument types, and uninferrable locals in `test_character_rig.gd`; GUT ignored the script. Updated the fixture to the current API and explicit types. | High | TEST FIX COMMITTED — NOT VERIFIED |
 | E3M8KQ7 | AUD-CHAR-025 | Missing English translation resource reference | CI #205 reported two failures opening `res://locale/strings.en.translation`; repository read-back confirmed no resource or source translation file exists. Cleared the stale project setting. | Medium | CONFIG FIX COMMITTED — NOT VERIFIED |
 | E3M8KQ4 | AUD-CHAR-022 | Third-person support palm contact | CI #205 still reports 24 failures at 0.0646–0.0685 m. Added test-only diagnostics to determine whether the requested wrist is outside the actual arm reach or the post-modifier pose diverges from the requested target. | High | OPEN — DIAGNOSTIC CI PENDING |
+
+
+| E3M8KQ4 | AUD-CHAR-022 | Grip diagnostic transform parity | Test-only TP support offset now uses the orthonormalized weapon basis, matching production; commit 67bdcbb. | High | DIAGNOSTIC CORRECTION COMMITTED — NOT VERIFIED |
