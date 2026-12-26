@@ -87,7 +87,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var left_hand_basis := (sk.global_transform.basis * left_hand_pose.basis).orthonormalized()
 			var support_target := support + w.global_basis.orthonormalized() * ArmoredRig.TP_SUPPORT_AT
 			var expected_wrist := support_target - left_hand_basis * l_palm_local
-			var shoulder_pose: Transform3D = sk.get_bone_global_pose(chains[1][3])
+			var shoulder_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][0]))
 			var shoulder := sk.global_transform * (shoulder_pose * (rig._arm_rests[1][3] as Vector3))
 			var expected_reach := shoulder.distance_to(expected_wrist)
 			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) \
