@@ -408,7 +408,7 @@ func set_first_person_mantle(active: bool) -> void:
 		for bone: int in _finger_rest_poses:
 			var rest: Transform3D = _finger_rest_poses[bone]
 			_skeleton.set_bone_rest(bone, rest)
-			_skeleton.set_bone_pose_rotation(bone, Quaternion.IDENTITY)
+			_skeleton.reset_bone_pose(bone)
 	else:
 		_curl_hands()
 
@@ -534,7 +534,7 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 			var q := Quaternion(axis_parent, deg_to_rad(curl[finger][k]))
 			var rest := sk.get_bone_rest(bone)
 			sk.set_bone_rest(bone, Transform3D(Basis(q) * rest.basis, rest.origin))
-			sk.set_bone_pose_rotation(bone, Quaternion.IDENTITY)
+			sk.reset_bone_pose(bone)
 
 
 ## First person: the arms are cut from the full mesh (the camera is

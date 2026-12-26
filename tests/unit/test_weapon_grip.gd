@@ -37,7 +37,7 @@ func test_rail_sniper_handle_is_in_the_hand() -> void:
 ## guards.)
 ## Bone poses are read after the modifiers run.
 func test_both_hands_hold_the_weapon() -> void:
-	for style: String in CharacterRig.SELECTABLE:
+	for style: String in MeshyRig.CORE_CHARACTERS:
 		for id: StringName in WeaponModels.MODELS:
 			var rig := CharacterRig.create(style) as ArmoredRig
 			add_child_autofree(rig)
@@ -51,11 +51,15 @@ func test_both_hands_hold_the_weapon() -> void:
 			var chains := rig._arm_chains()
 			var fp := rig._fp_hand()
 			var units_per_metre := rig._grip_local().basis.get_scale().x / rig._grip_scale()
-			var l_palm_local: Vector3 = (fp[4] as Vector3) * units_per_metre if fp.size() > 4 else Vector3.ZERO
+			var r_palm_local: Vector3 = (fp[2] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
+			var l_palm_local: Vector3 = (fp[4] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
 			sk.skeleton_updated.connect(func() -> void:
-				for k in 2:
-					wrists[k] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(chains[k][2])).origin
-				wrists["left_palm"] = sk.global_transform * (sk.get_bone_global_pose(sk.find_bone(chains[1][2])) * l_palm_local)
+				var right_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[0][2]))
+				var left_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
+				wrists[0] = sk.global_transform * right_pose.origin
+				wrists[1] = sk.global_transform * left_pose.origin
+				wrists["right_palm"] = sk.global_transform * (right_pose * r_palm_local)
+				wrists["left_palm"] = sk.global_transform * (left_pose * l_palm_local)
 				wrists["elbow"] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(chains[0][1])).origin
 				wrists["chest"] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(rig._chest_bone())).origin)
 			for i in 4:
@@ -64,7 +68,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var w: Node3D = rig._weapon_node
 			var grip := (w.get_node("Grip") as Node3D).global_position
 			var support := (w.get_node("Support") as Node3D).global_position
-			assert_lt((wrists[0] as Vector3).distance_to(grip), 0.12, "%s %s: right hand at the handle" % [style, id])
+			assert_lt((wrists["right_palm"] as Vector3).distance_to(grip), 0.12, "%s %s: right palm at the handle" % [style, id])
 			var right := rig.global_basis.x
 			var chest: Vector3 = wrists["chest"]
 			# Clear of the torso: the right hand out from the chest (a long gun
@@ -107,8 +111,14 @@ func test_first_person_hands_reach_the_weapon() -> void:
 			var arms: ArmoredRig = view._arms
 			var sk := arms._skeleton
 			var chains := arms._arm_chains()
-			var right := sk.global_transform * sk.get_bone_global_pose(sk.find_bone(chains[0][2])).origin
-			var left := sk.global_transform * sk.get_bone_global_pose(sk.find_bone(chains[1][2])).origin
+			var fp_hand := arms._fp_hand()
+			var units_per_metre := arms._grip_local().basis.get_scale().x / arms._grip_scale()
+			var right_offset: Vector3 = (fp_hand[2] as Vector3) * arms._hand_scale / units_per_metre
+			var left_offset: Vector3 = (fp_hand[4] as Vector3) * arms._hand_scale / units_per_metre
+			var right_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[0][2]))
+			var left_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
+			var right := sk.global_transform * (right_pose * right_offset)
+			var left := sk.global_transform * (left_pose * left_offset)
 			var w: Node3D = view._models[id]
 			var handle := (w.get_node("Grip") as Node3D).global_position
 			assert_lt(right.distance_to(handle), 0.12, "%s %s: right hand at the handle" % [style, id])

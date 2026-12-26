@@ -888,7 +888,10 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	# Smooth 2D local velocity (x = right, y = forward) drives the 2D BlendSpaces
 	# directly so strafing left/right and diagonals step cleanly in any direction.
 	var want_move := _local_locomotion_blend(flat, rendered_yaw, sliding)
-	_move_blend = _move_blend.lerp(want_move, minf(dt * 12.0, 1.0))
+	if want_move == Vector2.ZERO:
+		_move_blend = _move_blend.move_toward(Vector2.ZERO, dt * 20.0)
+	else:
+		_move_blend = _move_blend.lerp(want_move, minf(dt * 12.0, 1.0))
 	_tree.set("parameters/loco/blend_position", _move_blend)
 	var rate := _locomotion_playback_rate(speed, state.stance == PlayerSimState.Stance.CROUCH)
 	_tree.set("parameters/loco_ts/scale", rate)
@@ -899,10 +902,12 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	# turns independently towards movement.
 	var aim_delta := wrapf(state.yaw - rendered_yaw + PI, 0.0, TAU) - PI
 	_twist = -clampf(aim_delta, -MAX_AIM_TWIST, MAX_AIM_TWIST)
-	_crouch_blend = lerpf(_crouch_blend, 1.0 if state.stance != PlayerSimState.Stance.STAND else 0.0, minf(dt * 12.0, 1.0))
-	_sprint_blend = lerpf(_sprint_blend, 1.0 if (state.sprinting and state.move_state == PlayerSimState.Move.GROUND) else 0.0,
-			minf(dt * 10.0, 1.0))
-	_slide_blend = lerpf(_slide_blend, 1.0 if sliding else 0.0, minf(dt * 14.0, 1.0))
+	var crouch_target := 1.0 if state.stance != PlayerSimState.Stance.STAND else 0.0
+	var sprint_target := 1.0 if (state.sprinting and state.move_state == PlayerSimState.Move.GROUND) else 0.0
+	var slide_target := 1.0 if sliding else 0.0
+	_crouch_blend = move_toward(_crouch_blend, 0.0, dt * 10.0) if crouch_target == 0.0 else lerpf(_crouch_blend, crouch_target, minf(dt * 12.0, 1.0))
+	_sprint_blend = move_toward(_sprint_blend, 0.0, dt * 10.0) if sprint_target == 0.0 else lerpf(_sprint_blend, sprint_target, minf(dt * 10.0, 1.0))
+	_slide_blend = move_toward(_slide_blend, 0.0, dt * 14.0) if slide_target == 0.0 else lerpf(_slide_blend, slide_target, minf(dt * 14.0, 1.0))
 	_model.rotation.y = PI
 	# Subtle tactical lean back into a slide, keeping the boots above the floor.
 	_model.rotation.x = -deg_to_rad(14.0) * _slide_blend
@@ -937,12 +942,10 @@ func _level_head() -> void:
 	if _b_chest >= 0:
 		_skeleton.force_update_bone_child_transform(_b_chest)
 	var parent_global := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized()
-	var head_rest_local := _skeleton.get_bone_rest(_b_head).basis.orthonormalized()
-	# Bone pose rotation is applied relative to the bone's local rest transform.
-	# Convert the desired skeleton-space orientation through both parent pose
-	# and this bone's rest basis before assigning the pose rotation.
+	# Godot 4 Bone Pose includes Bone Rest. Convert an absolute target only
+	# through the current parent pose; removing local rest again adds error.
 	_skeleton.set_bone_pose_rotation(_b_head,
-			_pose_rotation_from_global_basis(parent_global, head_rest_local, upright))
+			_pose_rotation_from_global_basis(parent_global, upright))
 	_skeleton.force_update_bone_child_transform(_b_head)
 
 
@@ -964,11 +967,9 @@ func _place_weapon() -> void:
 
 
 ## Convert an absolute skeleton-space target into the bone's rest-relative pose.
-static func _pose_rotation_from_global_basis(parent_global: Basis, rest_local: Basis,
-		target_global: Basis) -> Quaternion:
-	var pose_local := rest_local.orthonormalized().inverse() \
-			* parent_global.orthonormalized().inverse() * target_global.orthonormalized()
-	return pose_local.get_rotation_quaternion()
+static func _pose_rotation_from_global_basis(parent_global: Basis, target_global: Basis) -> Quaternion:
+	# Godot 4 Bone Pose is the absolute local transform, including Bone Rest.
+	return (parent_global.orthonormalized().inverse() * target_global.orthonormalized()).get_rotation_quaternion()
 
 
 ## The weapon shouldered along the aim, the right hand on its handle and the
@@ -999,8 +1000,7 @@ func _hold_weapon() -> void:
 			var spread := Basis(Vector3.BACK, leg[1]) * _skeleton.get_bone_global_pose(thigh).basis
 			var thigh_parent := _skeleton.get_bone_parent(thigh)
 			_skeleton.set_bone_pose_rotation(thigh, _pose_rotation_from_global_basis(
-					_skeleton.get_bone_global_pose(thigh_parent).basis,
-					_skeleton.get_bone_rest(thigh).basis, spread))
+					_skeleton.get_bone_global_pose(thigh_parent).basis, spread))
 		var lobby_offset: Vector3 = LOBBY_HOLDS.get(str(get("character")), SHOULDER_TO_HANDLE)
 		_hold_offset = lobby_offset
 		_hold_blade = BLADE
@@ -1040,8 +1040,7 @@ func _hold_weapon() -> void:
 		var cur_b := _skeleton.get_bone_global_pose(bone).basis.orthonormalized()
 		var final_b := target_b if w >= 0.999 else cur_b.slerp(target_b, w)
 		var parent_b := _skeleton.get_bone_global_pose(parent).basis.orthonormalized()
-		_skeleton.set_bone_pose_rotation(bone, _pose_rotation_from_global_basis(
-				parent_b, _spine_local_rests[i], final_b))
+		_skeleton.set_bone_pose_rotation(bone, _pose_rotation_from_global_basis(parent_b, final_b))
 		# Refresh this spine branch before the next child reads its parent basis.
 		_skeleton.force_update_bone_child_transform(bone)
 	# Keep both collarbones at rest so run/shoot clips don't pull the shoulders
@@ -1373,9 +1372,6 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var u := bones[0]
 	var f := bones[1]
 	var h := bones[2]
-	var rest_u_basis: Basis = rests[6]
-	var rest_f_basis: Basis = rests[8]
-	var rest_h_basis: Basis = rests[10]
 	var l1: float = rests[4]
 	var l2: float = rests[5]
 	var parent := sk.get_bone_global_pose(bones[3])
@@ -1396,13 +1392,13 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var base_u_dir := (base_u * (rests[7] as Vector3)).normalized()
 	var swing_u := Quaternion(base_u_dir, (elbow - shoulder).normalized())
 	var upper := Basis(swing_u) * base_u
-	sk.set_bone_pose_rotation(u, _pose_rotation_from_global_basis(parent_b, rest_u_basis, upper))
+	sk.set_bone_pose_rotation(u, _pose_rotation_from_global_basis(parent_b, upper))
 	# Forearm: from where the upper arm carried it onto the wrist.
 	var base_f := upper * (rests[8] as Basis)
 	var fore_dir := (base_f * (rests[9] as Vector3)).normalized()
 	var swing_f := Quaternion(fore_dir, (wrist - elbow).normalized())
 	var fore := Basis(swing_f) * base_f
-	sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, rest_f_basis, fore))
+	sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, fore))
 	if hand_basis != Basis():
 		# The forearm takes the hand's roll about its own axis (as the radius
 		# does), so the wrist only bends instead of wringing the skin.
@@ -1416,7 +1412,7 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 			twist = Quaternion(twist.get_axis(), MAX_FOREARM_TWIST)
 		fore = fore * Basis(twist)
 		sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, rest_f_basis, fore))
-		sk.set_bone_pose_rotation(h, _pose_rotation_from_global_basis(fore, rest_h_basis, hand_basis))
+		sk.set_bone_pose_rotation(h, _pose_rotation_from_global_basis(fore, hand_basis))
 	else:
 		sk.set_bone_pose_rotation(h, Quaternion.IDENTITY)
 func make_first_person() -> bool:
