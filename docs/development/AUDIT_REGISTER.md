@@ -263,3 +263,10 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 
 
 - E3M8KQ3: far-LOD head leveling was skipped because the hand-anchored weapon branch returned before the head correction. Run 51909341809 had 404/405 passing tests; the sole failure measured 9.583° against a <3° limit. Source fix `356ec08ed9c6988d92fb5664dcc6770d906b0606` applies head leveling after scheduled animation. NOT VERIFIED.
+
+
+## 2026-12-26T10:07:23+03:00 — Repeat CI failure / head pose cache refresh
+- Inspected run `51911709211` and its Unit Tests job logs. The run used branch `fix/phase-2-test-failures` at `a73c0eec7be7097b027a8811a481b2bf9e9ede9a`; 404/405 tests passed and the same far-LOD head-angle assertion failed at 9.583°. Android, desktop and release jobs were skipped.
+- Re-read `ArmoredRig._level_head()`: the earlier fix had already added calls in far and near paths, so the prior root-cause statement (missing call) was incomplete. The helper set the local head pose rotation but did not force-update the head bone's child transform cache afterward.
+- Added `_skeleton.force_update_bone_child_transform(_b_head)` immediately after the rotation setter. Commit `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- No tests or CI were run after this change. Status: SOURCE FIX COMMITTED — NOT VERIFIED. No APK from run #132. No assets, scenes, gameplay, Lobby, or boot files changed.
