@@ -974,20 +974,23 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	rig.set_weapon(&"pulse_rifle")
 	rig.set_detail(false, 2, 0)
 	var s := _state(PlayerSimState.Move.GROUND, Vector3(-5.0, 0.0, 0.0))
-	for i in 12:
-		rig.animate(s, 1.0 / 60.0, 1.8)
-		await wait_process_frames(1)
 	var sk := rig._skeleton
-	var hand_world := sk.global_transform * sk.get_bone_global_pose(rig._arms[0][2]).origin
-	var grip_world := (rig._weapon_node.get_node("Grip") as Node3D).global_position
-	assert_lt(hand_world.distance_to(grip_world), 0.12, "far LOD keeps weapon grip at the right hand")
 	var head: int = rig._b_head
 	var modifier_runs := [0]
 	var final_head_basis := [Basis.IDENTITY]
+	assert_not_null(rig._hold, "far LOD rig owns its head/weapon modifier")
+	if rig._hold == null:
+		return
 	rig._hold.modification_processed.connect(func() -> void:
 		modifier_runs[0] += 1
 		final_head_basis[0] = sk.get_bone_global_pose(head).basis
 	)
+	for i in 12:
+		rig.animate(s, 1.0 / 60.0, 1.8)
+		await wait_process_frames(1)
+	var hand_world := sk.global_transform * sk.get_bone_global_pose(rig._arms[0][2]).origin
+	var grip_world := (rig._weapon_node.get_node("Grip") as Node3D).global_position
+	assert_lt(hand_world.distance_to(grip_world), 0.12, "far LOD keeps weapon grip at the right hand")
 	var to_rig := rig.global_transform.affine_inverse() * sk.global_transform
 	# Compare the final pose emitted by SkeletonModifier3D, not an intermediate
 	# pose read before the modifier's deferred pass has completed.
