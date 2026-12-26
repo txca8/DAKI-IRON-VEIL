@@ -50,7 +50,8 @@ func test_both_hands_hold_the_weapon() -> void:
 			var wrists := {}
 			var chains := rig._arm_chains()
 			var fp := rig._fp_hand()
-			var l_palm_local: Vector3 = fp[4] if fp.size() > 4 else Vector3.ZERO
+			var units_per_metre := rig._grip_local().basis.get_scale().x / rig._grip_scale()
+			var l_palm_local: Vector3 = (fp[4] as Vector3) * units_per_metre if fp.size() > 4 else Vector3.ZERO
 			sk.skeleton_updated.connect(func() -> void:
 				for k in 2:
 					wrists[k] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(chains[k][2])).origin

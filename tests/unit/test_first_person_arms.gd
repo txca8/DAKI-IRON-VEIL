@@ -25,7 +25,9 @@ func test_hands_reach_the_weapon() -> void:
 		var at := func(bone: String) -> Vector3:
 			return cam * (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(bone))).origin
 		var chains := rig._arm_chains()
-		var grip: Vector3 = cam * (v._models[Loadouts.PULSE.id] as Node3D).global_position
+		var weapon := v._models[Loadouts.PULSE.id] as Node3D
+		var grip_marker := weapon.get_node("Grip") as Node3D
+		var grip: Vector3 = cam * grip_marker.global_position
 		gut.p("%s grip %s" % [style, grip])
 		for c: Array in chains:
 			gut.p("  %s %s / %s / %s" % [c[0], at.call(c[0]), at.call(c[1]), at.call(c[2])])

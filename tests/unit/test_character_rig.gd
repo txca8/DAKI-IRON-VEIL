@@ -1052,7 +1052,7 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	# pose read before the modifier's deferred pass has completed.
 	var rest_up_rig := (to_rig.basis * sk.get_bone_global_rest(head).basis.orthonormalized()).y
 	assert_gt(modifier_runs[0], 0, "far LOD head modifier ran after AnimationTree evaluation")
-	var head_up_rig := (to_rig.basis * final_head_basis[0]).orthonormalized().y
+	var head_up_rig: Vector3 = (to_rig.basis * final_head_basis[0]).orthonormalized().y
 	var head_angle := rad_to_deg(head_up_rig.angle_to(rest_up_rig))
 	assert_lt(head_angle, 3.0,
 			"far LOD head upright; angle=%.4f pose=%s parent=%s rest=%s twist=%.4f pitch=%.4f" % [
