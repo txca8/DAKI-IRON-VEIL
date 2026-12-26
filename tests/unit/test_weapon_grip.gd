@@ -90,7 +90,8 @@ func test_both_hands_hold_the_weapon() -> void:
 			var shoulder_pose: Transform3D = sk.get_bone_global_pose(chains[1][3])
 			var shoulder := sk.global_transform * (shoulder_pose * (rig._arm_rests[1][3] as Vector3))
 			var expected_reach := shoulder.distance_to(expected_wrist)
-			var max_reach := float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])
+			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) \
+					* sk.global_transform.basis.get_scale().x
 			var diagnostic := "actual_wrist=%s expected_wrist=%s wrist_delta=%.4f target_reach=%.4f max_reach=%.4f" % [
 					str(wrists[1]), str(expected_wrist), (wrists[1] as Vector3).distance_to(expected_wrist),
 					expected_reach, max_reach]
