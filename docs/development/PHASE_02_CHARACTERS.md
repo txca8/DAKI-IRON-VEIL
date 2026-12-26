@@ -545,3 +545,8 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Corrected `ArmoredRig._support_wrist_in_reach()`: reach clamping now acts on the palm target, then reconstructs the wrist while preserving the palm-to-wrist offset. This prevents the palm's perpendicular offset from being mistaken for a grip-position error.
 - Acceptance threshold remains <0.030 m. No character/weapon assets or unrelated systems changed.
 - Source fix: `presentation/characters/armored_rig.gd`. Status: FIXED IN SOURCE — NOT VERIFIED pending focused Godot/GUT and CI.
+
+### Support palm target branch-safety follow-up (2026-12-26T17:57:02+03:00)
+- Preserved the incoming support point for rigs without finger-frame metadata and moved palm-target capture after the pistol-specific support target override.
+- This keeps the palm-centre correction valid for fallback ArmoredRig and pistol paths as well as the four Meshy core characters.
+- Source commit a910008af91dec04ca09ef141c3700388e798623. Static source review only; Godot/GUT/CI and visual checks NOT VERIFIED.
