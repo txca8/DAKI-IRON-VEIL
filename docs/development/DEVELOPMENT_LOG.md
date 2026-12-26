@@ -367,3 +367,12 @@ Do not describe planned work as completed work.
 - File: `presentation/characters/armored_rig.gd`. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
 - No tests, CI rerun, bake, build, export, APK or device test was run after this commit. Status: SOURCE FIX COMMITTED — NOT VERIFIED. Do not close Phase 2 or request APK testing until the same regression test passes and export jobs complete.
 - Rollback: revert `eadb051e428d9bbb19638cafefc39dad19f6fe50`; this restores the previous head-pose refresh behavior.
+
+
+## 2026-12-26T10:48:00+03:00 — Stop speculative head-pose fixes; add targeted CI diagnostics
+- CI run `51914020687` (#137), commit `efbba330aff92caa3e185b52178608dd3b361d4a`: 404/405 tests passed; `test_far_detail_keeps_weapon_in_hand` still reports exactly 9.5832745° against <3°. Android/Desktop/Release jobs were skipped; no APK was produced.
+- The follow-up `force_update_bone_child_transform(_b_head)` change did not alter the result. Two production-side attempts have now failed to change the measured angle; stop further speculative pose changes.
+- New approach: add focused test diagnostics for head/rest up vectors, local pose rotation, head and parent global bases, rest basis, cached `_head_rest`, `_twist`, `_look_pitch`, AnimationTree state, IK state and animation delta. Preserve the <3° assertion; do not weaken the acceptance threshold.
+- File: `tests/unit/test_character_rig.gd`. Commit: `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
+- NOT VERIFIED: no Godot/GUT/CI execution after adding diagnostics. Next step is one user-triggered CI run to collect the diagnostic line, then identify the incorrect coordinate-space/pose input before changing production code. No APK until tests pass and export completes.
+- No gameplay, Lobby, boot, scenes or assets changed. Rollback: revert `54843b4c6d5d1d46534961d861a462dc09e0c1a0` to remove diagnostics only.
