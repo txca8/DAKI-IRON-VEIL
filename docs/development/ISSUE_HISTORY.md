@@ -252,3 +252,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - The seventh failure was caused by the newly added test diagnostic indexing `chains[1][3]`; the arm chain contains only indices 0–2. Corrected to `chains[1][0]` in commit `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc`.
 - No new run has verified these corrections. The Third Person grip distance assertion did not execute in this run, so the original IK defect remains open.
 - Other warnings observed: stale baked animation retarget/mantle caches for Sentinel, Operative, Spacer; renderer RID/ObjectDB/resource leaks at process shutdown. These are recorded for separate triage and were not modified.
+
+
+## EVT-20261226-205337-01 — CI #223 confirms Third-Person support palm remains the only failing test
+- Reviewed CI run `51983906882`, job `160726464675`, on SHA `7dd34258d6aa319d58539e15acdfc698558fb8a4`: 411/412 passed; 24 assertions in `test_both_hands_hold_the_weapon` failed at 0.0646–0.0685 m versus <0.030 m. Android, Desktop and Release jobs were skipped.
+- The current diagnostic showed wrist deltas of 0.0235–0.0719 m but did not isolate final hand-basis error from wrist reach-clamp displacement.
+- Added test-only requested/final hand-basis comparison and explicit palm/closest-point/support-target vectors in `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
+- Official Godot 4.7 documentation confirms `skeleton_updated` fires after SkeletonModifier3D processing; the test's sampling phase is therefore not assumed to be the cause. No runtime IK code or threshold changed. Instrumentation awaits a new test run; E3M8KQ4 remains OPEN.
