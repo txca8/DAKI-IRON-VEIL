@@ -468,3 +468,11 @@ Do not describe planned work as completed work.
 - Added test-only measurements for requested versus final post-modifier support-hand basis, actual palm, closest segment point and support target. Commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
 - Checked Godot 4.7 SkeletonModifier3D/Skeleton3D documentation and the official Godot TPS demo. The TPS demo uses an authored `GunBone` attachment and does not provide a directly reusable dynamic two-hand IK solution. The project's custom solver remains in place.
 - No production behavior or thresholds changed. No test was run after the instrumentation commit; root cause and repair remain NOT VERIFIED. No assets, gameplay, Lobby or boot files changed.
+
+
+## EVT-20261226-210729-01 — CI #228 review and weapon-grip test sampling correction
+- Inspected CI #228 `51986330472`, job `160734169668`: 411/412 passing; 24 assertions in the single failing function `test_both_hands_hold_the_weapon`; Android/Desktop/Release were skipped.
+- Re-examined the Godot 4.7 API contract. `Skeleton3D.get_bone_global_pose()` documents that modifier-produced pose data must be read during `SkeletonModifier3D.modification_processed`. The test was reading the bone from `skeleton_updated`, which was not the documented signal window for reading that transient pose.
+- Changed `tests/unit/test_weapon_grip.gd` to sample during `rig._hold.modification_processed`; added a sample-count assertion so the test cannot silently inspect an uninitialized dictionary.
+- No production IK code, assets, acceptance thresholds, gameplay, Lobby scenes, or boot files changed.
+- Verification: repository source read-back after commit only. Godot/GUT/CI verification of the corrected sampling is pending; E3M8KQ4 remains OPEN.

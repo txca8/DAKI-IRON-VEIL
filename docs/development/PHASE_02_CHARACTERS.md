@@ -582,3 +582,10 @@ The earlier entry saying implementation was not started is superseded: the curre
 - CI run `51983906882`: 411/412 tests passed; the only failure remains 24 Third-Person support-palm contact assertions across Sentinel, Vanguard, Operative and Spacer. Measured distance remains 0.0646–0.0685 m against <0.030 m. Platform builds were skipped.
 - Existing wrist diagnostics were insufficient to identify whether final hand orientation diverges from the requested support frame or whether the wrist is displaced by reach clamping. Added test-only basis-angle and palm-vector diagnostics in commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
 - No production IK fix is claimed. No threshold was weakened. Phase 2 remains OPEN pending a verified root-cause correction and four-character visual acceptance.
+
+
+## 2026-12-26 follow-up — CI #228: correct final modifier-pose sampling
+- CI #228 `51986330472` / job `160734169668`: 411/412 tests passed; the only failure remained the 24 third-person support-palm assertions in `test_both_hands_hold_the_weapon`.
+- The test's diagnostic read `get_bone_global_pose()` from `skeleton_updated`. Godot 4.7 documents `SkeletonModifier3D.modification_processed` as the signal window for reading the pose produced by a modifier. Changed the test to sample at `rig._hold.modification_processed` and assert that a sample was received.
+- This corrects the measurement contract; it is not yet evidence of a production IK fix. No production rig code or thresholds changed.
+- NOT VERIFIED: corrected GUT/CI, four-character visual grip, animation-state coverage and device behavior. Phase 2 remains OPEN.

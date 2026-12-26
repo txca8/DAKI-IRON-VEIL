@@ -259,3 +259,11 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - The current diagnostic showed wrist deltas of 0.0235–0.0719 m but did not isolate final hand-basis error from wrist reach-clamp displacement.
 - Added test-only requested/final hand-basis comparison and explicit palm/closest-point/support-target vectors in `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
 - Official Godot 4.7 documentation confirms `skeleton_updated` fires after SkeletonModifier3D processing; the test's sampling phase is therefore not assumed to be the cause. No runtime IK code or threshold changed. Instrumentation awaits a new test run; E3M8KQ4 remains OPEN.
+
+
+## EVT-20261226-210729-01 — CI #228 and correction of modifier-pose sampling
+- Reviewed run `51986330472`, job `160734169668`: 411/412 tests passed; the only failing function remained `test_both_hands_hold_the_weapon`, with 24 third-person palm-contact assertions at 0.0646–0.0685 m versus <0.030 m. Platform build/release jobs were skipped.
+- The added diagnostics showed a repeated actual hand basis across different core characters despite distinct requested support bases. Re-checked the Godot 4.7 API contract rather than modifying the production solver from potentially invalid measurements.
+- Official Godot 4.7 `Skeleton3D.get_bone_global_pose()` documentation says modifier-produced pose data should be read during `SkeletonModifier3D.modification_processed`. The test sampled through `skeleton_updated`; changed it to the modifier's own completion signal and added a sample-count assertion.
+- Changed only `tests/unit/test_weapon_grip.gd` in this correction. Production IK and all acceptance thresholds remain unchanged.
+- This supersedes the earlier assumption that sampling in `skeleton_updated` was sufficient for reading the modifier-produced bone pose. CI/GUT verification is pending; no fix is claimed yet.

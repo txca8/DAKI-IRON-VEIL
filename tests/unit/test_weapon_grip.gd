@@ -53,7 +53,8 @@ func test_both_hands_hold_the_weapon() -> void:
 			var units_per_metre := rig._grip_local().basis.get_scale().x / rig._grip_scale()
 			var r_palm_local: Vector3 = (fp[2] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
 			var l_palm_local: Vector3 = (fp[4] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
-			sk.skeleton_updated.connect(func() -> void:
+			wrists["sample_count"] = 0
+			rig._hold.modification_processed.connect(func() -> void:
 				var right_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[0][2]))
 				var left_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
 				wrists[0] = sk.global_transform * right_pose.origin
@@ -65,6 +66,8 @@ func test_both_hands_hold_the_weapon() -> void:
 			for i in 4:
 				rig.animate(s, 0.016, 1.8)
 				await wait_process_frames(1)
+			assert_gt(int(wrists["sample_count"]), 0,
+					"%s %s: HoldWeapon modifier did not publish a final-pose sample" % [style, id])
 			var w: Node3D = rig._weapon_node
 			var grip := (w.get_node("Grip") as Node3D).global_position
 			var support := (w.get_node("Support") as Node3D).global_position

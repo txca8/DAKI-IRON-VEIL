@@ -386,3 +386,10 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 | E3M8KQ4 | AUD-CHAR-022 | Third-person support palm contact | CI #206 aborted before the palm-distance assertion due to the diagnostic index error; no new IK measurement is available. | High | OPEN — REQUIRES POST-FIX CI |
 
 | E3M8KQ4 | AUD-CHAR-028 | CI #223 confirms persistent third-person palm-contact failure | Run 51983906882 reports 24 assertions at 0.0646–0.0685 m vs <0.030 m. Added test-only requested/final hand-basis and palm-vector diagnostics in 476a8ab to isolate orientation divergence from reach displacement. | High | OPEN — DIAGNOSTIC COMMIT NOT YET RUN |
+
+
+### AUD-CHAR-029 — Third-person grip test sampled outside the modifier-pose window (2026-12-26T21:07:29+03:00)
+- CI #228 `51986330472` showed 411/412 passing and 24 palm-contact failures in the sole failing function. Diagnostic output showed repeated actual hand-basis values across distinct core rigs.
+- Godot 4.7 `Skeleton3D.get_bone_global_pose()` documentation specifies that modifier-produced pose data should be read during `SkeletonModifier3D.modification_processed`. The test sampled through `Skeleton3D.skeleton_updated` instead.
+- Updated `tests/unit/test_weapon_grip.gd` to sample from `rig._hold.modification_processed` and added a sample-count guard. No production solver change or threshold relaxation.
+- Static source change only. CI/GUT and visual behavior NOT VERIFIED. If valid modifier-window measurements still fail, continue production IK investigation using those measurements.

@@ -532,3 +532,11 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - The run's wrist diagnostics show the actual wrist differs from the un-clamped expected wrist by 0.0235–0.0719 m, while the palm-to-segment error is larger. The existing diagnostic does not yet separate requested-vs-final hand orientation from reach-clamp displacement.
 - Added test-only measurements for requested versus final post-modifier support-hand basis, palm-to-target distance, actual palm and closest segment point in commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
 - No production IK behavior or acceptance thresholds changed. No post-instrumentation GUT/CI run is available yet; root cause remains OPEN and no fix is claimed.
+
+
+## E3M8KQ4 follow-up — CI #228 and modifier-pose sampling correction (2026-12-26T21:07:29+03:00)
+- CI run `51986330472`, job `160734169668`: 411/412 tests passed; the sole failing function was `test_both_hands_hold_the_weapon`, with 24 palm-contact assertions still failing at approximately 0.0646–0.0685 m against the unchanged <0.030 m limit. Android/Desktop/Release jobs were skipped.
+- The diagnostic showed the same final-basis values repeated across different character rigs while requested support-hand bases differed substantially. This prompted a re-check of the exact Godot 4.7 sampling contract.
+- Godot 4.7 `Skeleton3D.get_bone_global_pose()` explicitly directs callers who need the modifier-produced pose to read it during `SkeletonModifier3D.modification_processed`. The test instead sampled from `Skeleton3D.skeleton_updated`, which is not the documented accessor window for reading the transient modifier pose.
+- Corrected the regression test to sample at `rig._hold.modification_processed` and added a guard proving the modifier emitted a sample. This is a test-measurement correction only; no production IK, thresholds, character assets, or gameplay code changed.
+- Status: TEST HARNESS CORRECTION COMMITTED — CI VERIFICATION PENDING. E3M8KQ4 remains OPEN until the focused assertion passes; if it still fails with modifier-window measurements, continue into the production solver with those valid measurements.
