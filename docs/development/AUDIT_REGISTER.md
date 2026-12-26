@@ -247,3 +247,12 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Implemented a defensive mitigation: mesh/material tier fallback; explicit mesh/model visibility; body readiness committed before optional animation setup; static-body retention when retargeting or animation/modifier setup fails. Added focused regression tests.
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Development/QA records updated. Commits: 0ed2275a79d21c401bb0db780b577fdbf3c88322; docs commit 2ed2090aa2c0a73dac399b435d1ce66d7dad92a0.
 - No assets, gameplay simulation, Lobby scenes, boot.gd, or scene files changed. No Godot executable/device runtime available; no parser/GUT/build/export/CI was run. Status: SOURCE MITIGATION COMMITTED — NOT VERIFIED ON ANDROID; exact runtime trigger remains open.
+
+
+
+## 2026-12-26T09:10:00+03:00 — Root-cause audit: static core characters and missing weapon/FP arms
+- Re-read the live branch sources and run 51860620000 logs. The test log showed all four baked Meshy animation resources were rejected for outdated retarget/mantle metadata and missing Mantle. The runtime source fallback points to `art/characters/ual/UAL1_Standard.glb`, which Android's export preset excludes. The build action imported assets but had no step to regenerate the four core `*_anims.res` libraries.
+- Confirmed dependency chain: failed library -> no `AnimationTree` / `HoldWeapon` -> no locomotion or procedural weapon placement; first-person extraction returns false when `_tree` is null. This is a source/build-pipeline explanation strongly matching the user's report; the exact APK contents and runtime branch were not directly inspected on device.
+- Implemented a build-time rebake and validation tool, wired into Android and desktop/web export jobs. Restored 15 m / 30 m IK/animation LOD distances documented by the existing character main-thread benchmark.
+- Files changed: `tools/bake_meshy_animations.gd` (new), `.github/workflows/ci.yml`, `presentation/player_visual.gd`, `tests/unit/test_character_rig.gd`.
+- No original assets, scenes, gameplay, Lobby, or boot files changed. No CI/GUT/build/export/device verification was run. Status: SOURCE FIX COMMITTED — NOT VERIFIED.
