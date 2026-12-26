@@ -65,7 +65,7 @@ const RETARGET_CACHE_VERSION := 3
 ## Finger curl in degrees per joint (base, middle, tip), towards the palm:
 ## the right hand closes around the grip (the index finger less, on the
 ## trigger), the left cups the fore-end.
-const GRIP_CURL := {"Thumb": [15.0, 30.0, 25.0], "Index": [25.0, 50.0, 35.0], "Middle": [70.0, 80.0, 50.0],
+const GRIP_CURL := {"Thumb": [15.0, 30.0, 25.0], "Index": [0.0, 0.0, 0.0], "Middle": [70.0, 80.0, 50.0],
 		"Ring": [75.0, 80.0, 50.0], "Pinky": [80.0, 80.0, 50.0]}
 const SUPPORT_CURL := {"Thumb": [16.0, 28.0, 20.0], "Index": [48.0, 56.0, 36.0], "Middle": [56.0, 62.0, 42.0],
 		"Ring": [45.0, 45.0, 30.0], "Pinky": [50.0, 45.0, 30.0]}
