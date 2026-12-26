@@ -387,3 +387,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 ### EVT-20261226-174328-01 — Final source read-back correction
 - Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
 - Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.
+
+
+
+## QA-CHAR-055 — Support palm contact after reach compensation
+- Evidence: CI run 51963184209 completed 411/412 tests; only `test_both_hands_hold_the_weapon` failed. Left palm-to-weapon-line distances were 0.059–0.069 m for the four core characters across six long guns, against the unchanged <0.030 m limit.
+- Root cause: reach clamping operated on the wrist target, not the palm target; the palm-centre offset was consequently lost relative to the weapon line.
+- Source fix: clamp the palm target and reconstruct the wrist from the transformed palm-to-wrist offset in `presentation/characters/armored_rig.gd`.
+- NOT RUN after the fix: Godot parser/GUT, CI, build/export, runtime or visual QA. Keep Phase 2 OPEN until the focused test passes and all four core rigs are visually checked.

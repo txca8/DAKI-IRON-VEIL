@@ -344,3 +344,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 ### EVT-20261226-174328-01 — Final source read-back correction
 - Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
 - Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.
+
+
+
+### AUD-CHAR-021 — Support palm contact drift from wrist-based reach clamping
+- CI run `51963184209` tested `c1a6702761916e44206a3ad0b3d42f082d313a6b`: 411/412 tests passed. The sole failure was `test_both_hands_hold_the_weapon`; all 24 long-gun/core-four combinations measured 0.059–0.069 m palm distance from the Grip-to-Support line, versus <0.030 m.
+- Source trace: `_pose_arms()` computes the support wrist by subtracting the palm-centre offset from the desired palm point. `_support_wrist_in_reach()` then clamped that wrist onto the weapon line, discarding the perpendicular component needed to keep the palm on the fore-end.
+- Fix: clamp the palm target instead and reconstruct the wrist using the same transformed palm-to-wrist offset. Updated only `presentation/characters/armored_rig.gd`; no thresholds or assets changed.
+- Static source review/read-back: pending. Godot/GUT, runtime, visual and device validation: NOT VERIFIED.

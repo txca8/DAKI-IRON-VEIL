@@ -1280,8 +1280,9 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		# Offset the left wrist back by the left palm centre so the palm itself
 		# sits on the fore-end rather than the wrist bone pushing the hand past it.
 		var l_centre: Vector3 = fp[4] if fp.size() > 4 else Vector3.ZERO
-		support = support_target - support_basis * (l_centre * _hand_scale / unit)
-	var support_wrist := _support_wrist_in_reach(support, handle, to_skel)
+		var support_palm_offset := support_basis * (l_centre * _hand_scale / unit)
+		support = support_target - support_palm_offset
+	var support_wrist := _support_wrist_in_reach(support, support_target, handle, to_skel)
 	# Elbows down, out and slightly back in first person; third person keeps
 	# them aligned with the aim direction even while the legs twist to strafe.
 	var aim_turn := Basis(Vector3.UP, -_twist) if _tree.active else Basis.IDENTITY
@@ -1331,11 +1332,14 @@ func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float
 	return clampf((-b - sqrt(disc)) / 2.0, 0.0, most)
 
 
-## Clamp the support wrist to the weapon line that starts at the actual
-## Grip marker. The right wrist is offset from that marker by the palm/grip
-## transform and must not become the line origin for the support arm.
-func _support_wrist_in_reach(support: Vector3, handle: Vector3, to_skel: Transform3D) -> Vector3:
-	return to_skel.affine_inverse() * _within_reach(1, to_skel * support, to_skel * handle)
+## Keep the support palm on the weapon line when reach compensation is needed.
+## Clamp the palm target, then restore its palm-to-wrist offset; clamping the
+## wrist itself moves the palm sideways by the offset's perpendicular component.
+func _support_wrist_in_reach(support_wrist: Vector3, support_palm: Vector3, handle: Vector3,
+		to_skel: Transform3D) -> Vector3:
+	var reachable_palm := _within_reach(1, to_skel * support_palm, to_skel * handle)
+	var palm_to_wrist := to_skel.basis * (support_palm - support_wrist)
+	return to_skel.affine_inverse() * (reachable_palm - palm_to_wrist)
 
 
 ## The point nearest `want` along the weapon (from `handle` towards `want`)

@@ -537,3 +537,11 @@ The earlier entry saying implementation was not started is superseded: the curre
 ### EVT-20261226-174328-01 — Final source read-back correction
 - Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
 - Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.
+
+
+
+## Support-hand palm contact correction (2026-12-26T17:56:03+03:00)
+- CI run `51963184209` passed 411/412 tests. The remaining failure was the support palm being 0.059–0.069 m from the weapon line across the four core characters and six long guns.
+- Corrected `ArmoredRig._support_wrist_in_reach()`: reach clamping now acts on the palm target, then reconstructs the wrist while preserving the palm-to-wrist offset. This prevents the palm's perpendicular offset from being mistaken for a grip-position error.
+- Acceptance threshold remains <0.030 m. No character/weapon assets or unrelated systems changed.
+- Source fix: `presentation/characters/armored_rig.gd`. Status: FIXED IN SOURCE — NOT VERIFIED pending focused Godot/GUT and CI.
