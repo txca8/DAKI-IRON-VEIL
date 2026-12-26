@@ -352,3 +352,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Source trace: `_pose_arms()` computes the support wrist by subtracting the palm-centre offset from the desired palm point. `_support_wrist_in_reach()` then clamped that wrist onto the weapon line, discarding the perpendicular component needed to keep the palm on the fore-end.
 - Fix: clamp the palm target instead and reconstruct the wrist using the same transformed palm-to-wrist offset. Updated only `presentation/characters/armored_rig.gd`; no thresholds or assets changed.
 - Static source review/read-back: pending. Godot/GUT, runtime, visual and device validation: NOT VERIFIED.
+
+### AUD-CHAR-021 follow-up — fallback and pistol target ordering
+- Read-back identified the need to preserve the incoming support target when no finger-frame metadata exists and to capture the pistol-specific support target only after its override.
+- Corrected the fallback initialization and target assignment order in presentation/characters/armored_rig.gd, commit a910008af91dec04ca09ef141c3700388e798623.
+- No test thresholds or assets changed. Godot/GUT/runtime/visual verification remains NOT VERIFIED.
