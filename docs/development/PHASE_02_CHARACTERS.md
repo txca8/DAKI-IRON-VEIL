@@ -419,3 +419,13 @@ Phase 2 is not complete until:
 - Added mesh/material tier fallback and kept the skinned body visible/ready independently of optional animation setup; animation failure now degrades to a static body. Added regression tests.
 - Commits: 0ed2275a79d21c401bb0db780b577fdbf3c88322 (code/tests), 2ed2090aa2c0a73dac399b435d1ce66d7dad92a0 (registers).
 - NOT VERIFIED: no local Godot parser/GUT or Android device test was run. The exact device-side trigger and visible result remain unconfirmed. Phase 2 remains open.
+
+
+
+## Animation export regression — 2026-12-26T09:10:00+03:00
+- Run 51860620000 logs proved the four core baked animation libraries were stale and rejected. Android excludes the UAL source GLB that runtime fallback requires; the build jobs previously did not regenerate current `*_anims.res` files.
+- Added a pre-export build tool that reconstructs and validates all four core character animation libraries, including Mantle and HoldWeapon readiness, then saves them to the existing resource paths. The source GLB remains build-time only.
+- Restored the previously measured 15 m / 30 m remote-character IK/animation LOD thresholds and added a regression assertion.
+- Core characters covered: Sentinel, Vanguard, Operative, Spacer. Secondary character assets remain untouched.
+- Commits: 82ec225, e9888fc, 3edee0f, 429433e.
+- NOT VERIFIED: no Godot run, CI, APK export, or device test has been performed after these changes. Phase 2 remains open until the new APK confirms full locomotion, weapon hold, first-person arms, bot animation and acceptable measured FPS.
