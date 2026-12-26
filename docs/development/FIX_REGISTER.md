@@ -292,3 +292,10 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Status: COMMITTED — NOT VERIFIED ON DEVICE. Rollback: revert commit 3edee0fa7df6f55badb402ee26656079632be278 and its test commit if required.
 
 - Build-tool preflight hardened in commit 0f672d099532fedb05a250f9bcab20f32bac29d3: it now checks all directional clips, the two-arm IK chain, Pulse Rifle attachment and successful first-person arm extraction before writing the baked resource.
+
+
+## FIX-CHAR-063 — Remove editor-incompatible Settings autoload reference from weapon model tool script
+- Evidence: GitHub Actions run 51908324602 failed both export jobs. Godot 4.7.2 reported `Identifier not found: Settings` at `presentation/weapon_models.gd`; the script is `@tool`, while `Settings` is a project autoload not available as a compile-time global in the editor/tool context. The subsequent `WeaponModels.has()` failure was cascading from the failed script compilation, not a missing API implementation.
+- Fix: resolve the `Settings` node through the active `SceneTree` at runtime, use its `video("detail")` method when available, and fall back to `high` for editor/headless contexts without the autoload. No material/LOD values changed.
+- File: `presentation/weapon_models.gd`. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+- Verification: SOURCE COMMITTED — NOT VERIFIED; no rerun after fix. Rollback: revert `dea8e594faa761dd24f3ef10aacfb273087244a5`.
