@@ -359,3 +359,11 @@ Do not describe planned work as completed work.
 
 
 - CI #128 (`51909341809`) failed only `test_far_detail_keeps_weapon_in_hand`: 404/405 passed; head-up error measured 9.583° against a <3° assertion at `tests/unit/test_character_rig.gd:991`. Investigation found `_hold_weapon()` returned early in the far-LOD branch before applying `_level_head()`, leaving the animated head uncorrected. Added head leveling after the scheduled animation in far LOD and after arm IK in near LOD. File: `presentation/characters/armored_rig.gd`; commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`. No gameplay, Lobby, boot, scenes or assets changed. NOT VERIFIED: no post-fix CI rerun, export or device test.
+
+## 2026-12-26T10:07:23+03:00 — Follow-up: force-refresh the corrected Far-LOD head pose
+- CI run 51911709211 (#132) repeated the same sole failure: 404/405 tests passed; `test_far_detail_keeps_weapon_in_hand` still measured 9.583° against the <3° limit. Android, desktop and release jobs were skipped; no APK was produced.
+- Re-inspected the exact branch source. The prior commit did call `_level_head()` in the far-LOD path, but that helper only set the head's local pose rotation and did not force-refresh the head bone and descendants before the test/readback. The earlier diagnosis that the missing call alone was the cause was incomplete.
+- Source correction: after setting the head pose rotation, call `Skeleton3D.force_update_bone_child_transform(_b_head)` so the updated head pose and descendants are recalculated before consumers read the global bone pose. Godot 4.7 API documents this method as forcing the transform update for the selected bone and all children.
+- File: `presentation/characters/armored_rig.gd`. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- No tests, CI rerun, bake, build, export, APK or device test was run after this commit. Status: SOURCE FIX COMMITTED — NOT VERIFIED. Do not close Phase 2 or request APK testing until the same regression test passes and export jobs complete.
+- Rollback: revert `eadb051e428d9bbb19638cafefc39dad19f6fe50`; this restores the previous head-pose refresh behavior.
