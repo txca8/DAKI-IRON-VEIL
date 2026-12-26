@@ -13,6 +13,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## Pending validation
 
+## QA-CHAR-055 — Render-frame directional BlendSpace alignment
+- Regression: run `test_core_locomotion_blend_uses_rendered_body_yaw` for forward/backward, left/right and all diagonal directions on Sentinel, Vanguard, Operative and Spacer.
+- Runtime follow-up: inspect backward run, strafing, diagonal changes and stopping while the rendered body yaw is interpolating between ticks.
+- Status: NOT RUN. The focused Godot/GUT launch was denied because executable-path authorization was unavailable. Visual/runtime verification remains NOT VERIFIED.
+
 ## QA-CHAR-054 — Finger rig and deformation validation
 - For Sentinel, Vanguard, Operative and Spacer, verify hand mesh topology and identify thumb/index/middle/ring/little vertex regions from geometry, not guessed vertex indices.
 - Add 15 joints per hand (3 per digit) in derived assets; establish parent hierarchy, inverse bind matrices, JOINTS_0/WEIGHTS_0 assignments and weight normalization.

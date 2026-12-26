@@ -18,7 +18,7 @@ const CLIPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd"
 const MANTLE_CLIP := "Mantle"
 ## SafetyVault is 0.7333 s; the simulation mantle lasts 18 ticks at 60 Hz.
 const MANTLE_PLAYBACK_SCALE := 2.444444
-const DIRECTIONAL_CLIPS := ["Strafe_Left", "Strafe_Right", "Jog_Back", "Crouch_Left", "Crouch_Right", "Crouch_Back"]
+const DIRECTIONAL_CLIPS := ["Strafe_Left", "Strafe_Right", "Walk_Back", "Jog_Back", "Crouch_Left", "Crouch_Right", "Crouch_Back"]
 const UPPER_BONES := ["spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
 		"clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 const LOOPING := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd", "Jump", "Pistol_Idle",
@@ -388,6 +388,7 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 		["Sprint", Vector2(0.0, 8.0)],
 		["Strafe_Left", Vector2(-5.2, 0.0)],
 		["Strafe_Right", Vector2(5.2, 0.0)],
+		["Walk_Back", Vector2(0.0, -2.0)],
 		["Jog_Back", Vector2(0.0, -5.0)],
 	]:
 		loco.add_blend_point(_clip(pt[0]), pt[1], -1, pt[0])
@@ -651,12 +652,13 @@ func _ensure_directional_clips(library: AnimationLibrary) -> void:
 	if hips_b < 0:
 		push_error("ArmoredRig: cannot generate directional gait clips; missing hips bone '%s'." % hips_name)
 		return
-	var idle_ref: Animation = library.get_animation("Idle") if library.has_animation("Idle") else null
-	var crouch_ref: Animation = library.get_animation("Crouch_Idle") if library.has_animation("Crouch_Idle") else idle_ref
+	var standing_ref: Animation = library.get_animation("Jog_Fwd") if library.has_animation("Jog_Fwd") else null
+	var crouch_ref: Animation = library.get_animation("Crouch_Fwd") if library.has_animation("Crouch_Fwd") else null
 	var generated := {
-		"Strafe_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 1.0, false, false),
-		"Strafe_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, -1.0, false, false),
-		"Jog_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 0.0, true, false),
+		"Strafe_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, 1.0, false, false),
+		"Strafe_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, -1.0, false, false),
+		"Walk_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, 0.0, true, false, true),
+		"Jog_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, 0.0, true, false),
 		"Crouch_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 1.0, false, true),
 		"Crouch_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, -1.0, false, true),
 		"Crouch_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 0.0, true, true),
@@ -681,8 +683,8 @@ static func _missing_directional_clips(library: AnimationLibrary) -> PackedStrin
 ## Synthesizes one looping gait clip in skeleton space (model faces +Z, model
 ## left is +X): `strafe_dir` = +1 left / -1 right, or `back` = true for backpedal.
 static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String, legs: Array,
-		ref_anim: Animation, strafe_dir: float, back: bool, crouched: bool) -> Animation:
-	var length := 1.05 if crouched else (0.78 if back else 0.64)
+		ref_anim: Animation, strafe_dir: float, back: bool, crouched: bool, walk: bool = false) -> Animation:
+	var length := 1.05 if crouched else (0.95 if walk else (0.78 if back else 0.64))
 	var frames := 24
 	var out := Animation.new()
 	out.length = length
@@ -737,9 +739,11 @@ static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String
 			if ref_anim.track_get_type(t) == Animation.TYPE_ROTATION_3D:
 				var nt := out.add_track(Animation.TYPE_ROTATION_3D)
 				out.track_set_path(nt, path)
-				var q := ref_anim.rotation_track_interpolate(t, 0.0)
-				out.rotation_track_insert_key(nt, 0.0, q)
-				out.rotation_track_insert_key(nt, length, q)
+				for k in frames + 1:
+					var frac := float(k) / float(frames)
+					var ref_time := minf(ref_anim.length * frac, ref_anim.length)
+					var q: Quaternion = ref_anim.rotation_track_interpolate(t, ref_time)
+					out.rotation_track_insert_key(nt, length * frac, q)
 
 	var hips_pos_tr := out.add_track(Animation.TYPE_POSITION_3D)
 	out.track_set_path(hips_pos_tr, NodePath(skel_path + ":" + hips_name))
@@ -757,7 +761,7 @@ static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String
 				trs.append(-1)
 		leg_tracks.append(trs)
 
-	var stride_scale := 0.65 if crouched else 1.0
+	var stride_scale := 0.65 if crouched else (0.75 if walk else 1.0)
 	for k in frames + 1:
 		var frac := float(k) / float(frames)
 		var time := length * frac
@@ -845,13 +849,30 @@ static func _animation_state_for(move_state: PlayerSimState.Move, stance: Player
 			return "crouch" if stance != PlayerSimState.Stance.STAND else "ground"
 
 
+static func _local_locomotion_blend(flat: Vector3, rendered_yaw: float, sliding: bool) -> Vector2:
+	var speed := Vector2(flat.x, flat.z).length()
+	if sliding or speed <= 0.35:
+		return Vector2.ZERO
+	var local := flat.rotated(Vector3.UP, -rendered_yaw)
+	return Vector2(local.x, -local.z)
+
+
+static func _locomotion_playback_rate(speed: float, crouched: bool) -> float:
+	if speed <= 1.2:
+		return 1.0
+	var reference := 3.0 if crouched else 5.2
+	return clampf(speed / reference, 0.9, 1.25)
+
+
 func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	if _tree == null or _skeleton == null or _model == null:
 		return
 	var dt := minf(delta, 0.05)
 	var flat := Vector3(state.velocity.x, 0.0, state.velocity.z)
 	var speed := flat.length()
-	var local := flat.rotated(Vector3.UP, -state.body_yaw)
+	# PlayerVisual interpolates its root yaw between simulation ticks. Use the
+	# rig's rendered global yaw so locomotion matches the visible body frame.
+	var rendered_yaw := global_rotation.y
 	var sliding := state.move_state == PlayerSimState.Move.SLIDE
 	var target := _animation_state_for(state.move_state, state.stance)
 	if target == "mantle" and not _has_mantle:
@@ -862,17 +883,17 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	_tree.set("parameters/upper/blend_amount", 0.0 if target == "mantle" else 1.0)
 	# Smooth 2D local velocity (x = right, y = forward) drives the 2D BlendSpaces
 	# directly so strafing left/right and diagonals step cleanly in any direction.
-	var want_move := Vector2.ZERO if sliding else Vector2(local.x, -local.z)
+	var want_move := _local_locomotion_blend(flat, rendered_yaw, sliding)
 	_move_blend = _move_blend.lerp(want_move, minf(dt * 12.0, 1.0))
 	_tree.set("parameters/loco/blend_position", _move_blend)
-	var rate := clampf(speed / 5.2, 0.9, 1.25) if speed > 1.2 else 1.0
+	var rate := _locomotion_playback_rate(speed, state.stance == PlayerSimState.Stance.CROUCH)
 	_tree.set("parameters/loco_ts/scale", rate)
 	_tree.set("parameters/crouch/blend_position", Vector2.ZERO if sliding else _move_blend)
 	_tree.set("parameters/aim/blend_position", clampf(state.pitch / 1.2, _aim_down, _aim_up))
 	_look_pitch = state.pitch
 	# Keep the upper body and weapon aimed at the view while the lower body
 	# turns independently towards movement.
-	var aim_delta := wrapf(state.yaw - state.body_yaw + PI, 0.0, TAU) - PI
+	var aim_delta := wrapf(state.yaw - rendered_yaw + PI, 0.0, TAU) - PI
 	_twist = -clampf(aim_delta, -MAX_AIM_TWIST, MAX_AIM_TWIST)
 	_crouch_blend = lerpf(_crouch_blend, 1.0 if state.stance != PlayerSimState.Stance.STAND else 0.0, minf(dt * 12.0, 1.0))
 	_sprint_blend = lerpf(_sprint_blend, 1.0 if (state.sprinting and state.move_state == PlayerSimState.Move.GROUND) else 0.0,

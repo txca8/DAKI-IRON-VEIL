@@ -4,6 +4,8 @@ Chronological record of engineering work in this repository.
 
 | Timestamp (Iraq, +03:00) | Phase | Work item | Branch | Commit | Status |
 
+| 2026-12-26T12:47:00+03:00 | 2 — Realistic Characters | Aligned core-four directional locomotion and aim twist to the rendered/interpolated rig yaw; added an eight-direction regression for all four characters. `git diff --check` passed; Godot/GUT launch was denied by executable-path authorization. | fix/phase-2-test-failures | Not committed — commit operation denied by workspace guard | SOURCE CHANGE MADE — RUNTIME / VISUAL NOT VERIFIED |
+
 | 2026-12-26T12:34:00+03:00 | 2 — Realistic Characters | Inspected uploaded characters.zip binaries: four GLBs, each one skinned mesh/skin and shared 24-joint hierarchy; JOINTS_0/WEIGHTS_0 present, no finger joints. Registered approved finger-rig expansion (15 joints per hand) and required topology/weight validation. No source or original asset changes. | fix/phase-2-test-failures | Documentation commits pending | AUDIT VERIFIED — IMPLEMENTATION NOT STARTED |
 
 | 2026-12-26T12:24:00+03:00 | 2 — Realistic Characters | Registered two user-reported visual defects and began source audit: backward-run upper/lower-body coordination and third-person rifle low-ready hold. Inspected core-four routing through MeshyRig (extends ArmoredRig), inherited locomotion BlendSpace and synthesized Jog_Back clip, Mixamo bone-name mapping, and inherited weapon markers/custom arm IK. No runtime reproduction or root-cause confirmation yet; no production source changed. Added permanent issue/event/QA records. | fix/phase-2-test-failures | Documentation commits pending | DOCUMENTED — INVESTIGATION IN PROGRESS |

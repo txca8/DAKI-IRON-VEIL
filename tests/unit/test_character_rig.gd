@@ -398,6 +398,13 @@ func test_meshy_retarget() -> void:
 	var mantle := lib.get_animation(ArmoredRig.MANTLE_CLIP)
 	assert_almost_eq(mantle.length, 22.0 / 30.0, 0.02, "vault source duration is preserved")
 	assert_eq(mantle.loop_mode, Animation.LOOP_NONE, "vault clip is one-shot")
+	var walk_back := lib.get_animation("Walk_Back")
+	var jog_back := lib.get_animation("Jog_Back")
+	assert_not_null(walk_back, "standing backward movement has a dedicated walking clip")
+	assert_not_null(jog_back, "standing backward movement retains a dedicated running clip")
+	if walk_back != null and jog_back != null:
+		assert_gt(walk_back.length, jog_back.length,
+				"backward walk uses a longer, slower cycle than backward jog")
 	var idle := lib.get_animation("Idle")
 	assert_eq(idle.get_track_count(), MeshyRig.BONE_MAP.size() + 1, "a rotation per mapped bone plus hips position")
 	var hips: Vector3 = idle.track_get_key_value(idle.get_track_count() - 1, 0)
@@ -1156,3 +1163,126 @@ func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
 func test_player_visual_animation_lod_matches_measured_ranges() -> void:
 	assert_eq(PlayerVisual.IK_RANGE, 15.0, "full arm IK is limited to the near 15 m")
 	assert_eq(PlayerVisual.FAR_RANGE, 30.0, "mid-distance animation uses reduced update rate after 15 m")
+
+
+## Directional blend input must use the rendered/interpolated body frame, not
+## the latest simulation yaw, or rapid yaw changes skew all directional gaits.
+func test_core_locomotion_blend_uses_rendered_body_yaw() -> void:
+	var rendered_yaw := 0.6
+	var view_yaw := rendered_yaw + 0.3
+	var directions := [
+		Vector2(0.0, 1.0), Vector2(0.0, -1.0),
+		Vector2(-1.0, 0.0), Vector2(1.0, 0.0),
+		Vector2(-0.7071068, 0.7071068), Vector2(0.7071068, 0.7071068),
+		Vector2(-0.7071068, -0.7071068), Vector2(0.7071068, -0.7071068),
+	]
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		rig.rotation.y = rendered_yaw
+		for direction: Vector2 in directions:
+			var local_velocity := Vector3(direction.x, 0.0, -direction.y) * 5.2
+			var state := _state(PlayerSimState.Move.GROUND,
+					local_velocity.rotated(Vector3.UP, rendered_yaw), 0.0)
+			state.yaw = view_yaw
+			rig._move_blend = Vector2.ZERO
+			rig.animate(state, 0.05, 1.8)
+			assert_gt(rig._move_blend.normalized().dot(direction.normalized()), 0.999,
+					"%s preserves the requested directional gait %s" % [character, str(direction)])
+			assert_almost_eq(rig._twist, -0.3, 0.0001,
+					"%s upper-body aim twist uses the rendered body yaw" % character)
+
+
+func test_local_locomotion_blend_and_stop_threshold() -> void:
+	var rendered_yaw := 0.6
+	var directions := [
+		Vector2(0.0, 1.0), Vector2(0.0, -1.0),
+		Vector2(-1.0, 0.0), Vector2(1.0, 0.0),
+		Vector2(-0.7071068, 0.7071068), Vector2(0.7071068, 0.7071068),
+		Vector2(-0.7071068, -0.7071068), Vector2(0.7071068, -0.7071068),
+	]
+	for direction: Vector2 in directions:
+		var local := Vector3(direction.x, 0.0, -direction.y) * 5.2
+		var world_velocity := local.rotated(Vector3.UP, rendered_yaw)
+		var actual := ArmoredRig._local_locomotion_blend(world_velocity, rendered_yaw, false)
+		assert_gt(actual.normalized().dot(direction.normalized()), 0.999,
+				"rendered yaw maps requested direction %s" % str(direction))
+	assert_eq(ArmoredRig._local_locomotion_blend(Vector3.ZERO, rendered_yaw, false), Vector2.ZERO,
+			"zero velocity selects idle")
+	assert_eq(ArmoredRig._local_locomotion_blend(Vector3(0.2, 0.0, 0.0), rendered_yaw, false), Vector2.ZERO,
+			"tiny residual velocity is treated as stopped")
+	assert_eq(ArmoredRig._local_locomotion_blend(Vector3(5.0, 0.0, -5.0), rendered_yaw, true), Vector2.ZERO,
+			"sliding force does not feed the ground locomotion blend")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(0.0, false), 1.0, 0.0001,
+			"stopped standing movement does not retain a speed scale")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(5.2, false), 1.0, 0.0001,
+			"reference standing jog keeps normal playback")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(8.5, false), 1.25, 0.0001,
+			"sprint playback is capped consistently")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(3.0, true), 1.0, 0.0001,
+			"crouch movement uses crouch reference speed")
+
+
+func test_core_locomotion_stopping_decays_to_idle() -> void:
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		rig._move_blend = Vector2(0.0, -5.0)
+		rig._sprint_blend = 1.0
+		rig._crouch_blend = 1.0
+		var state := _state(PlayerSimState.Move.GROUND, Vector3.ZERO)
+		state.stance = PlayerSimState.Stance.STAND
+		state.sprinting = false
+		for i in 20:
+			rig.animate(state, 1.0 / 60.0, 1.8)
+		assert_lt(rig._move_blend.length(), 0.05,
+				"%s blend decays to idle instead of continuing backward" % character)
+		assert_almost_eq(rig._sprint_blend, 0.0, 0.0001,
+				"%s sprint lean settles on stop" % character)
+		assert_almost_eq(rig._crouch_blend, 0.0, 0.0001,
+				"%s stance blend settles to standing" % character)
+
+
+func test_directional_gait_resamples_upper_body_reference() -> void:
+	var skeleton := Skeleton3D.new()
+	add_child_autofree(skeleton)
+	var pelvis := skeleton.add_bone("pelvis")
+	var spine := skeleton.add_bone("spine")
+	skeleton.set_bone_parent(spine, pelvis)
+	skeleton.set_bone_rest(pelvis, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 0.0)))
+	skeleton.set_bone_rest(spine, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.5, 0.0)))
+	var leg_bones := []
+	for side: String in ["l", "r"]:
+		var previous := pelvis
+		var names := ["thigh_" + side, "calf_" + side, "foot_" + side, "toe_" + side]
+		for index in names.size():
+			var bone := skeleton.add_bone(names[index])
+			skeleton.set_bone_parent(bone, previous)
+			skeleton.set_bone_rest(bone, Transform3D(Basis.IDENTITY,
+					Vector3(0.15 if side == "l" else -0.15, 0.7 - index * 0.23, 0.0)))
+			previous = bone
+		leg_bones.append(names)
+	var reference := Animation.new()
+	reference.length = 1.0
+	var track := reference.add_track(Animation.TYPE_ROTATION_3D)
+	reference.track_set_path(track, NodePath("Skeleton3D:spine"))
+	reference.rotation_track_insert_key(track, 0.0, Quaternion.IDENTITY)
+	reference.rotation_track_insert_key(track, 1.0, Quaternion(Vector3.UP, deg_to_rad(30.0)))
+	var generated := ArmoredRig._make_gait_clip(skeleton, "Skeleton3D", "pelvis",
+			leg_bones, reference, 0.0, true, false)
+	var upper_track := -1
+	for track_index in generated.get_track_count():
+		if String(generated.track_get_path(track_index).get_concatenated_subnames()) == "spine":
+			upper_track = track_index
+			break
+	assert_gte(upper_track, 0, "generated back clip retains an upper-body spine track")
+	if upper_track >= 0:
+		assert_gt(generated.track_get_key_count(upper_track), 2,
+				"upper-body reference is resampled through the gait cycle")
+		var first: Quaternion = generated.track_get_key_value(upper_track, 0)
+		var middle: Quaternion = generated.track_get_key_value(
+				upper_track, generated.track_get_key_count(upper_track) / 2)
+		assert_false(first.is_equal_approx(middle),
+				"upper-body pose changes between generated gait keyframes")
