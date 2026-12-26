@@ -183,6 +183,14 @@ func test_meshy_finger_curl_axis_uses_parent_rest_frame() -> void:
 	skeleton.free()
 
 
+## The rifle grip keeps the right index finger extended and away from the trigger.
+func test_meshy_rifle_grip_keeps_index_off_trigger() -> void:
+	assert_eq(MeshyRig.GRIP_CURL["Index"], [0.0, 0.0, 0.0],
+			"the right index finger stays in its authored extended rest pose")
+	assert_gt(MeshyRig.GRIP_CURL["Middle"][0], 0.0,
+			"the remaining right fingers still curl around the pistol grip")
+
+
 ## Curl axes for distal phalanges must use the parent frames captured
 ## before proximal phalanges are modified during the same curl operation.
 func test_meshy_finger_curl_parent_frames_are_stable_during_mutation() -> void:
