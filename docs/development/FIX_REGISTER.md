@@ -307,3 +307,10 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: call `_level_head()` in the far-LOD branch after each scheduled animation update, and after `_pose_arms()` in the near-IK branch so final spine/arm pose changes do not leave the head stale.
 - File: `presentation/characters/armored_rig.gd`. Commit: `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
 - Verification: SOURCE FIX COMMITTED — NOT VERIFIED. No rerun after fix. Rollback: revert `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+
+## FIX-CHAR-065 — Refresh the head bone transform after leveling
+- Evidence: CI run `51911709211` (#132) repeated the same failure after FIX-CHAR-064: `test_far_detail_keeps_weapon_in_hand` measured 9.583° (expected <3°); 404/405 tests passed. Export jobs were skipped.
+- Re-diagnosis: the far-LOD path already called `_level_head()`; therefore the previous missing-call diagnosis was incomplete. `_level_head()` set the head's local pose rotation but did not force-refresh that bone's cached global transform and descendants before readback.
+- Fix: call `_skeleton.force_update_bone_child_transform(_b_head)` immediately after setting the head pose rotation.
+- File: `presentation/characters/armored_rig.gd`. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- Verification: SOURCE COMMITTED — NOT VERIFIED. No CI/GUT rerun or device validation yet. Rollback: revert `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
