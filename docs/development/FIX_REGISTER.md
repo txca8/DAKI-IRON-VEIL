@@ -314,3 +314,11 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: call `_skeleton.force_update_bone_child_transform(_b_head)` immediately after setting the head pose rotation.
 - File: `presentation/characters/armored_rig.gd`. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
 - Verification: SOURCE COMMITTED — NOT VERIFIED. No CI/GUT rerun or device validation yet. Rollback: revert `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+
+
+## FIX-CHAR-066 — Instrument persistent far-LOD head pose regression (diagnostics only)
+- CI #137 (`51914020687`) repeated the exact 9.5832745° failure after FIX-CHAR-065; 404/405 passed. Android/Desktop/Release were skipped.
+- Both production-side attempts (head-level call placement and explicit head child-transform refresh) failed to change the measured value. No further speculative production change is justified.
+- Added a diagnostic line to `test_far_detail_keeps_weapon_in_hand` capturing head/rest up vectors, local pose rotation, head/parent global bases, rest basis, cached rest basis, aim twist/pitch, tree state, IK and animation delta. The original <3° assertion remains unchanged.
+- File: `tests/unit/test_character_rig.gd`; commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
+- Status: DIAGNOSTIC INSTRUMENTATION COMMITTED — NOT VERIFIED. Rollback: revert the diagnostic commit.
