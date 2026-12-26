@@ -258,3 +258,6 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - No original assets, scenes, gameplay, Lobby, or boot files changed. No CI/GUT/build/export/device verification was run. Status: SOURCE FIX COMMITTED — NOT VERIFIED.
 
 - Follow-up hardening of the bake gate: the script now fails export preparation if any directional clip is absent, the two-arm IK chain is invalid, the Pulse Rifle cannot attach, or first-person arm extraction fails. Commit 0f672d099532fedb05a250f9bcab20f32bac29d3. No Godot execution performed.
+
+
+| E3M8KQ2 | AUD-CHAR-009 | Weapon model tool-script settings access | `presentation/weapon_models.gd` is `@tool` but used the `Settings` autoload as a compile-time global. Run 51908324602 failed both export jobs during bake; `WeaponModels.has()` then failed as a cascade from the script compile error. Replaced with guarded SceneTree lookup and High fallback. Commit `dea8e594faa761dd24f3ef10aacfb273087244a5`. | High | FIXED IN SOURCE — NOT VERIFIED |
