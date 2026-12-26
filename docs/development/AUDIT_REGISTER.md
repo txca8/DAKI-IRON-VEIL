@@ -314,3 +314,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - `sim/player_movement.gd` sets `body_yaw` to `s.yaw` only while AIM is held; otherwise it turns toward `wish_dir`, including a backward wish direction.
 - `ArmoredRig.animate()` computes local velocity relative to `state.body_yaw` and feeds `Jog_Back` only when the body remains facing the view. Thus non-aim backward input becomes a turn toward travel, while aimed backward input is a true backpedal.
 - No gameplay/simulation source changed. User approval is needed to change the non-aim facing policy; keep E64VX09 open until that design decision is made.
+
+
+### AUD-CHAR-018 — View-facing directional locomotion
+- User approved preserving view-facing body orientation during non-AIM and AIM directional movement.
+- `sim/player_movement.gd` now assigns `body_yaw = s.yaw` while directional input is active, regardless of AIM. AIM continues to align body/view while stationary. Slide remains momentum-facing because slide velocity drives its trajectory.
+- This removes the previous non-AIM turn-toward-`wish_dir` policy. It does not change movement velocity or acceleration calculations.
+- Source commit: `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+- Static diff/read-back: VERIFIED. Godot parser/tests, host-client determinism, and in-game animation: NOT VERIFIED.
