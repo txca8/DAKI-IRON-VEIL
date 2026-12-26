@@ -286,3 +286,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Found that the desired head basis was converted into parent space but not into the head bone's pose space: the bone's local rest basis was missing from the `set_bone_pose_rotation()` conversion. Applied `head_rest_local.inverse() * parent_global.inverse() * upright`.
 - Added final-modifier sampling through `modification_processed` to avoid reading an intermediate pose. Commits: source `c02d8b8c59b92be2af483961025256507041997e`; test `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`.
 - NOT VERIFIED: no Godot/GUT/CI execution after changes. No APK. No unrelated files/assets/scenes/gameplay/Lobby/boot changed.
+
+### AUD-CHAR-014 — Existing finger rig implementation audit (2026-12-26T12:37:16+03:00)
+- Current branch already contains tools/rig_meshy_fingers.gd, presentation/characters/meshy_rig.gd finger hierarchy/curl logic, and derived finger mesh + Skin resources for all four core characters.
+- Uploaded source GLBs are byte-identical to the four repository LFS objects (SHA-256 recorded in ISSUE_HISTORY.md, event EVT-20261226-123716-01).
+- All four Skin resources were fetched and parsed: bind_count=54, 54 named binds, exactly 30 finger binds (15 per hand), and no missing expected names.
+- Runtime setup validates Skin binds, adds the bones, assigns the derived mesh and Skin, then applies right grip / left support curl. Tests cover finger axis conversion, stable parent frames, idempotence, first-person mantle opening/restoration and Skin validation.
+- Structural evidence: VERIFIED. Godot execution and visual deformation: NOT VERIFIED. No source/asset changes made during this audit.
+- Review risk: the generator derives finger locations and weights heuristically from hand-space geometry; source comments assume fingers extend along +Y and use a fixed knuckle threshold. This needs runtime visual validation on all four characters before calling the finger rig production-ready.
