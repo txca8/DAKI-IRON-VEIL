@@ -397,3 +397,9 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Source file: `presentation/characters/armored_rig.gd`. Regression acceptance remains unchanged.
 - Rollback: revert the source-fix commit.
 - Verification: static source review/read-back only. Focused Godot/GUT, CI rerun, runtime and visual checks are NOT VERIFIED.
+
+## FIX-CHAR-056 — Preserve support palm target across fallback and pistol branches
+- Initialized the palm target from the incoming support point for rigs without finger-frame metadata.
+- Captured the final palm target after the pistol-specific support target override, preserving the two-handed pistol placement contract.
+- File: presentation/characters/armored_rig.gd. Commit: a910008af91dec04ca09ef141c3700388e798623.
+- Static source read-back only. Godot/GUT/CI/runtime/visual verification NOT RUN.
