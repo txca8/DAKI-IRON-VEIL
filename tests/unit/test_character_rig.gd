@@ -1129,3 +1129,9 @@ func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
 				"finger-only fixture does not contain the Hips body bind")
 	assert_true(_validation_errors_contain(errors, "missing mapped body skin bind 'Hips'"),
 			"a Skin with all finger binds but no body binds is rejected; errors=%s" % str(errors))
+
+
+## Keep mobile remote-character animation LOD aligned with the measured budget.
+func test_player_visual_animation_lod_matches_measured_ranges() -> void:
+	assert_eq(PlayerVisual.IK_RANGE, 15.0, "full arm IK is limited to the near 15 m")
+	assert_eq(PlayerVisual.FAR_RANGE, 30.0, "mid-distance animation uses reduced update rate after 15 m")
