@@ -429,3 +429,5 @@ Phase 2 is not complete until:
 - Core characters covered: Sentinel, Vanguard, Operative, Spacer. Secondary character assets remain untouched.
 - Commits: 82ec225, e9888fc, 3edee0f, 429433e.
 - NOT VERIFIED: no Godot run, CI, APK export, or device test has been performed after these changes. Phase 2 remains open until the new APK confirms full locomotion, weapon hold, first-person arms, bot animation and acceptable measured FPS.
+
+- Bake preflight hardening: all directional clips, two-arm IK, Pulse Rifle attachment and first-person arm extraction are now required before a core animation library is saved. Commit: 0f672d099532fedb05a250f9bcab20f32bac29d3. NOT VERIFIED.
