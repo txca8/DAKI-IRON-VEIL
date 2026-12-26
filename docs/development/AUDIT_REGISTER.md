@@ -256,3 +256,5 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Implemented a build-time rebake and validation tool, wired into Android and desktop/web export jobs. Restored 15 m / 30 m IK/animation LOD distances documented by the existing character main-thread benchmark.
 - Files changed: `tools/bake_meshy_animations.gd` (new), `.github/workflows/ci.yml`, `presentation/player_visual.gd`, `tests/unit/test_character_rig.gd`.
 - No original assets, scenes, gameplay, Lobby, or boot files changed. No CI/GUT/build/export/device verification was run. Status: SOURCE FIX COMMITTED — NOT VERIFIED.
+
+- Follow-up hardening of the bake gate: the script now fails export preparation if any directional clip is absent, the two-arm IK chain is invalid, the Pulse Rifle cannot attach, or first-person arm extraction fails. Commit 0f672d099532fedb05a250f9bcab20f32bac29d3. No Godot execution performed.
