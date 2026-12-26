@@ -436,3 +436,6 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - New traced cause: `_level_head()` computed a parent-relative desired basis but passed it directly to `set_bone_pose_rotation()`, omitting the head bone's own local rest basis. Corrected by converting desired skeleton-space orientation through `get_bone_rest(_b_head).basis.inverse()` and the current parent global pose.
 - Source commit `c02d8b8c59b92be2af483961025256507041997e`; final-modifier regression-test commit `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`.
 - Status: OPEN — FIX NOT VERIFIED. Keep open until the test passes in CI and the character animations are validated in a device APK.
+
+### E64VX11 status update — 2026-12-26T12:37:16+03:00
+Existing finger-rig implementation is present in the current branch; this issue is now OPEN — VISUAL / RUNTIME VALIDATION, not implementation-not-started. Four source GLBs match repository LFS objects; all four Skin resources have 54 binds including all 30 finger joints. Existing generator, runtime bone creation/curl code and unit-test coverage are confirmed by source inspection. No Godot runtime test or visual deformation check was possible. Do not regenerate or replace the existing resources until the visual validation identifies a concrete defect.
