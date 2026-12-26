@@ -13,6 +13,16 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## Pending validation
 
+## QA-CHAR-052 — Backward-run locomotion and body coordination
+- Reproduce backward run, backward diagonals, transitions between forward/strafe/backward, and full-speed sprint with Sentinel, Vanguard, Operative and Spacer.
+- Capture pelvis/hips, spine/chest and body-yaw behavior; verify the upper-body aim layer does not create a split-facing artifact. Compare animation tracks and runtime state before changing locomotion logic.
+- Status: NOT RUN — user-reported visual defect; no device capture or Godot reproduction available in this work session.
+
+## QA-CHAR-053 — Third-person low-ready rifle hold
+- Validate actual imported skeleton bone names and hierarchy for all four core rigs before creating any BoneAttachment3D or IK modifier nodes.
+- Fit the supplied stock/muzzle/right-palm/left-palm/elbow targets; inspect front and side views; verify finger trigger discipline, armor clearance, grip contact and weapon attachment stability through idle/walk/run/aim/fire/reload.
+- Status: NOT RUN — reference and approximate coordinates received; no rig edit or visual preview performed.
+
 | ID | Scope | Required check | Platforms | Status |
 |---|---|---|---|---|
 | QA-CHAR-034 | First-/third-person integration | Run the new mode-policy and touch-indicator GUT tests; inspect FP↔TP transitions, scope override, death/spectator fallback, local body recoil, muzzle flash and tracer origin with all four core characters | Android ARM64, Windows, Linux; touch mode on Android | NOT VERIFIED — Phase 11 |
