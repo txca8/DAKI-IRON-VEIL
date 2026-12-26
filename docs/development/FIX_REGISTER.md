@@ -18,6 +18,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 | FIX-CHAR-004 | E82KM41 | 2026-12-25T13:11:19+03:00 | Validate cached and baked AnimationLibrary resources and Transform3D grip metadata; warn and skip invalid resources | `presentation/characters/meshy_rig.gd` | `fix/movement-body-facing` — `f581ad6285f02c359531b3d9c0039309b02f7037` | FIXED IN SOURCE — NOT VERIFIED; cache rebuild path not exercised |
 | FIX-CHAR-005 | E91QP26 | 2026-12-25T13:27:17+03:00 | Add fail-fast validation for mapped source/target bones, rest transforms, chain directions and pelvis height; stop retargeting safely when source data is invalid; add all-selectable regression coverage | `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/movement-body-facing` — `859190e20baa9a93b9a4c2d647eb719158987f29`, `f54876034b88d372c5202b08c5742353ce16a96b`, `079c80f6b257069972d10dcc33c5675faeab3c73`, `4435db9875afa4bfe259e0d947356f868508c0ac` | NOT VERIFIED — focused tests not run; actual skeleton data and visual retargeting still require runtime validation |
 
+| FIX-CHAR-057 | E3M8KQ4 / E3M8KQ5 | 2026-12-26T18:13:12+03:00 | Replace max-only palm reach clamp with a segment-parameter solution that constrains the offset wrist to the two-bone solver's minimum/maximum reachable annulus while keeping the palm on the Grip-to-Support line; addresses third-person palm drift and first-person slim-rig fore-end reach | `presentation/characters/armored_rig.gd` | `fix/phase-2-test-failures` — `947a49f054be9a1011c1ab9d3d642515a47d1081` | SOURCE FIX COMMITTED — NOT VERIFIED; repository read-back only; no Godot/GUT/CI/runtime/visual check after commit; no thresholds changed |
+
 ## Required fields for future fixes
 - Fix ID, permanent issue ID, event timestamp, and root cause/evidence.
 - Full file paths and full commit SHA.
@@ -405,4 +407,3 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Static source read-back only. Godot/GUT/CI/runtime/visual verification NOT RUN.
 
 
-| FIX-CHAR-057 | E3M8KQ4 / E3M8KQ5 | 2026-12-26T18:13:12+03:00 | Replace max-only palm reach clamp with a segment-parameter solution that constrains the offset wrist to the two-bone solver's minimum/maximum reachable annulus while keeping the palm on the Grip-to-Support line; addresses third-person palm drift and first-person slim-rig fore-end reach | `presentation/characters/armored_rig.gd` | `fix/phase-2-test-failures` — `947a49f054be9a1011c1ab9d3d642515a47d1081` | SOURCE FIX COMMITTED — NOT VERIFIED; repository read-back only; no Godot/GUT/CI/runtime/visual check after commit; no thresholds changed |
