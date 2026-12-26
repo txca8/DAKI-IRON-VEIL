@@ -6,6 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
+| E3M8KQ3 | Far-LOD head leveling skipped after animation | 2026-12-26T09:34:00+03:00 | FIX COMMITTED — NOT VERIFIED | EVT-20261226-093400-01 |
 | E3M8KQ2 | Weapon model tool-script autoload resolution | 2026-12-26T09:24:55+03:00 | FIX COMMITTED — NOT VERIFIED | EVT-20261226-092455-01 |
 | E2P7M5Q | First-/third-person camera, body and muzzle handoff | 2026-12-25T17:21:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-172121-01 |
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
@@ -413,3 +414,11 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Evidence: run 51908324602 (both desktop and Android jobs) reported `Identifier not found: Settings` in `presentation/weapon_models.gd`, an `@tool` script. The later `WeaponModels.has()` call failure was a cascade after the script failed compilation.
 - Fix: guarded runtime lookup of the `Settings` node through `SceneTree`; editor/headless fallback is High detail. Commit `dea8e594faa761dd24f3ef10aacfb273087244a5`.
 - Status: FIX COMMITTED — NOT VERIFIED. Keep open until bake succeeds in CI and exports are produced.
+
+
+## E3M8KQ3 — Far-LOD head leveling skipped after animation
+- Severity: HIGH for visible remote-character pose correctness.
+- Evidence: CI #128 (`51909341809`), `test_far_detail_keeps_weapon_in_hand`: 9.583° head-up error, expected <3°; 404/405 tests passed.
+- Root cause: `_hold_weapon()` returned early from the far-LOD branch before `_level_head()` could correct the head after the AnimationTree update.
+- Fix: apply `_level_head()` after scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+- Status: FIX COMMITTED — NOT VERIFIED. Keep open until CI passes and the APK is visually checked.
