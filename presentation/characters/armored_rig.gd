@@ -911,8 +911,13 @@ func _level_head() -> void:
 	var upright := Basis(Vector3.UP, -_twist) * Basis(Vector3.LEFT, _look_pitch * HEAD_PITCH) * _head_rest
 	if _b_chest >= 0:
 		_skeleton.force_update_bone_child_transform(_b_chest)
-	var local := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized().inverse() * upright
-	_skeleton.set_bone_pose_rotation(_b_head, local.get_rotation_quaternion())
+	var parent_global := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized()
+	var head_rest_local := _skeleton.get_bone_rest(_b_head).basis.orthonormalized()
+	# Bone pose rotation is applied relative to the bone's local rest transform.
+	# Convert the desired skeleton-space orientation through both parent pose
+	# and this bone's rest basis before assigning the pose rotation.
+	var pose_local := head_rest_local.inverse() * parent_global.inverse() * upright
+	_skeleton.set_bone_pose_rotation(_b_head, pose_local.get_rotation_quaternion())
 	_skeleton.force_update_bone_child_transform(_b_head)
 
 
