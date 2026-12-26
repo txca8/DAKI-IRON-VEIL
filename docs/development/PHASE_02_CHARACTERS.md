@@ -516,3 +516,10 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Right index: `MeshyRig.GRIP_CURL["Index"]` is now [0°, 0°, 0°], preserving the finger's authored extended rest pose and keeping it away from the trigger. Other right-hand fingers remain curled. Source/test commits: `a74dbd7b7469e347771f585542d46b89db7b953a`, `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
 - Backward facing diagnosis: non-AIM movement rotates `body_yaw` toward `wish_dir`; AIM holds body yaw at view yaw, so only aimed backward input selects a true `Jog_Back` gait. No simulation source changed. Await user decision on whether non-AIM backward input should preserve view-facing orientation.
 - NOT VERIFIED: Godot parser/GUT, in-game index clearance, front/side pose, all-four-character weapon grip, backward gait, body/upper-body coordination, Android device appearance.
+
+
+## View-facing directional locomotion (2026-12-26T12:51:16+03:00)
+- Approved behavior: while directional movement is active, body/torso facing follows view yaw in both AIM and non-AIM. Backward and lateral inputs therefore use directional gait rather than turning the full character toward travel. Stationary non-AIM retains free-look body orientation; stationary AIM aligns to view. Slides remain momentum-facing.
+- Implementation: `sim/player_movement.gd`; source commit `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+- Movement velocity, acceleration, speed caps, input mapping, collision, and slide physics were not changed.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Runtime animation, server/client replay parity, Godot tests and Android visual validation remain open.
