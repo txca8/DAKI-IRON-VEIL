@@ -988,7 +988,20 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	# skeleton node may carry its own import rotation; assuming model PI alone
 	# produces a false angle even when the head is correctly levelled.
 	var rest_up_rig := (to_rig.basis * sk.get_bone_global_rest(head).basis.orthonormalized()).y
-	assert_lt(rad_to_deg(head_up_rig.angle_to(rest_up_rig)), 3.0, "far LOD keeps head upright and facing aim")
+	var head_angle := rad_to_deg(head_up_rig.angle_to(rest_up_rig))
+	var head_parent := sk.get_bone_parent(head)
+	print("FAR_HEAD_DIAGNOSTIC angle_deg=", head_angle,
+		" head=", head, " parent=", head_parent,
+		" head_up_rig=", head_up_rig, " rest_up_rig=", rest_up_rig,
+		" head_pose_rotation=", sk.get_bone_pose_rotation(head),
+		" head_global_basis=", sk.get_bone_global_pose(head).basis,
+		" parent_global_basis=", sk.get_bone_global_pose(head_parent).basis if head_parent >= 0 else Basis.IDENTITY,
+		" head_rest_basis=", sk.get_bone_global_rest(head).basis,
+		" _head_rest=", rig._head_rest,
+		" _twist=", rig._twist, " _look_pitch=", rig._look_pitch,
+		" tree_active=", rig._tree.active if rig._tree != null else false,
+		" ik=", rig._ik, " anim_dt=", rig._anim_dt)
+	assert_lt(head_angle, 3.0, "far LOD keeps head upright and facing aim")
 
 ## The weapon modifier stays active for scheduled far LOD, but pauses when the rig is inactive.
 func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
