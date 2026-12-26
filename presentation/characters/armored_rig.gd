@@ -1411,7 +1411,7 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 		if twist.get_angle() > MAX_FOREARM_TWIST:
 			twist = Quaternion(twist.get_axis(), MAX_FOREARM_TWIST)
 		fore = fore * Basis(twist)
-		sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, rest_f_basis, fore))
+		sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, fore))
 		sk.set_bone_pose_rotation(h, _pose_rotation_from_global_basis(fore, hand_basis))
 	else:
 		sk.set_bone_pose_rotation(h, Quaternion.IDENTITY)

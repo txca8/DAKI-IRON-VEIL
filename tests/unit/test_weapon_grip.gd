@@ -103,7 +103,7 @@ func test_first_person_hands_reach_the_weapon() -> void:
 	s.move_state = PlayerSimState.Move.GROUND
 	s.reload = PackedInt32Array([0, 0])
 	s.weapons = PackedInt32Array([0, 0])
-	for style: String in CharacterRig.SELECTABLE:
+	for style: String in MeshyRig.CORE_CHARACTERS:
 		view.set_character(style, Color.WHITE)
 		for id: StringName in WeaponModels.MODELS:
 			for i in 3:

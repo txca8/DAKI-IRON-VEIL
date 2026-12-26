@@ -340,7 +340,7 @@ func test_first_person_support_reach_uses_weapon_grip_anchor() -> void:
 		skeleton.set_bone_parent(hand, fore)
 		rig._arms.append(PackedInt32Array([upper, fore, hand, hips]))
 		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
-				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY])
 	rig._b_hips = hips
 	rig._b_spine = PackedInt32Array([spine])
 	skeleton.force_update_bone_child_transform(hips)
