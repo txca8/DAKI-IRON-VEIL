@@ -291,3 +291,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 - New build step runs after Godot project import and before Android/desktop/web export. It must build each of Sentinel, Vanguard, Operative and Spacer; require AnimationTree and HoldWeapon; validate all runtime clips, Mantle metadata and grip; and save each library to its existing `*_anims.res` path. A failure exits non-zero and blocks export.
 - Added unit assertion locking the measured 15 m / 30 m remote-character animation LOD thresholds.
 - NOT VERIFIED: the new bake script has not been run by Godot 4.7.2; no CI/GUT/build/export or Android runtime test was run in this turn. Device FPS, locomotion, first-person arms and weapon pose remain pending.
+
+- Pre-export bake gate also validates directional locomotion clips, two-arm IK readiness, Pulse Rifle attachment and first-person arm extraction. Commit 0f672d099532fedb05a250f9bcab20f32bac29d3. NOT VERIFIED until executed by Godot 4.7.2.
