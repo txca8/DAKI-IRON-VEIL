@@ -51,7 +51,7 @@ enabled=PackedStringArray("res://addons/daki_android/plugin.cfg", "res://addons/
 
 [internationalization]
 
-locale/translations=PackedStringArray()
+locale/translations=PackedStringArray("res://locale/strings.en.translation")
 locale/translations.dedicated_server=PackedStringArray()
 
 [physics]
