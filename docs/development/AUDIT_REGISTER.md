@@ -302,3 +302,15 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Hardened both paths to fail closed: empty slices return a non-finite vector caught by existing chain validation; thumb-root fitting requires at least three samples.
 - Source commit: `e2eef339cfcd38244420e27c70a7141d07505e12`.
 - Static source review: VERIFIED. Godot parse/tool run, generated-resource comparison, and visual deformation: NOT VERIFIED. The equal-width X-band segmentation remains a heuristic risk.
+
+
+### AUD-CHAR-016 — Trigger-safe right index pose
+- `MeshyRig.GRIP_CURL` previously applied [25°, 50°, 35°] to the right index finger, curling it onto/near the trigger despite the user's reference requiring an extended index finger outside the trigger guard.
+- Changed the right grip Index curl to [0°, 0°, 0°], leaving the finger in its authored extended rest pose. Added a source-level regression assertion; the other fingers retain their grip curl.
+- Source/test commits: `a74dbd7b7469e347771f585542d46b89db7b953a`, `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
+- Structural source review: VERIFIED. Godot/GUT and visual clearance: NOT VERIFIED.
+
+### AUD-CHAR-017 — Backward movement body-facing decision
+- `sim/player_movement.gd` sets `body_yaw` to `s.yaw` only while AIM is held; otherwise it turns toward `wish_dir`, including a backward wish direction.
+- `ArmoredRig.animate()` computes local velocity relative to `state.body_yaw` and feeds `Jog_Back` only when the body remains facing the view. Thus non-aim backward input becomes a turn toward travel, while aimed backward input is a true backpedal.
+- No gameplay/simulation source changed. User approval is needed to change the non-aim facing policy; keep E64VX09 open until that design decision is made.
