@@ -4,6 +4,7 @@ This is the audit view of issues. Permanent lifecycle IDs are authoritative; see
 
 | Issue ID | Legacy audit ID | Area | Finding / evidence | Severity | Current status |
 |---|---|---|---|---|---|
+| E3M8KQ3 | AUD-CHAR-010 | Far-LOD head leveling | `_hold_weapon()` returned from the far-LOD branch before applying `_level_head()`. CI #128 measured 9.583° head-up error in the far-LOD regression test. Added head leveling after animation and after near-LOD IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`. | High | FIXED IN SOURCE — NOT VERIFIED |
 | E3M8KQ2 | AUD-CHAR-009 | Weapon model tool-script settings access | `presentation/weapon_models.gd` (`@tool`) referenced the `Settings` autoload as a compile-time global. Run 51908324602 failed both export jobs at bake; the later `WeaponModels.has()` error cascaded from script compilation failure. Replaced with guarded SceneTree lookup and High fallback. Commit `dea8e594faa761dd24f3ef10aacfb273087244a5`. | High | FIXED IN SOURCE — NOT VERIFIED |
 | E5A7N2P | AUD-CHAR-008 | First-person weapon support IK | Support wrist reach was clamped from the offset right wrist instead of the weapon Grip marker, shifting the left hand off the intended weapon line. | High | FIXED IN SOURCE — NOT VERIFIED |
 | E5A7N2K | AUD-CHAR-006 | Arm IK modifier | Parent spine/collarbone rotations were changed inside HoldWeapon, then shoulder/arm globals were read before the affected subtree was refreshed. Replaced deprecated full-skeleton update with targeted child-transform refreshes and kept IK in the single post-AnimationMixer modifier pass. | High | FIXED IN SOURCE — NOT VERIFIED |
@@ -259,3 +260,6 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - No original assets, scenes, gameplay, Lobby, or boot files changed. No CI/GUT/build/export/device verification was run. Status: SOURCE FIX COMMITTED — NOT VERIFIED.
 
 - Follow-up hardening of the bake gate: the script now fails export preparation if any directional clip is absent, the two-arm IK chain is invalid, the Pulse Rifle cannot attach, or first-person arm extraction fails. Commit 0f672d099532fedb05a250f9bcab20f32bac29d3. No Godot execution performed.
+
+
+- E3M8KQ3: far-LOD head leveling was skipped because the hand-anchored weapon branch returned before the head correction. Run 51909341809 had 404/405 passing tests; the sole failure measured 9.583° against a <3° limit. Source fix `356ec08ed9c6988d92fb5664dcc6770d906b0606` applies head leveling after scheduled animation. NOT VERIFIED.
