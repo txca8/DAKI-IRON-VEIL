@@ -350,3 +350,5 @@ Do not describe planned work as completed work.
 - Files: NEW `tools/bake_meshy_animations.gd`; MODIFIED `.github/workflows/ci.yml`, `presentation/player_visual.gd`, `tests/unit/test_character_rig.gd`.
 - Commits: 82ec225744ef263379883590e916e7f1de1d0fc2 (bake tool), e9888fc8d2056ad1843897e392beca27c1d96d84 (export workflow), 3edee0fa7df6f55badb402ee26656079632be278 (LOD), 429433e57f6bd55b5521546c8236c352701930a9 (LOD regression test).
 - No original Meshy assets, gameplay simulation, Lobby scenes, `boot.gd`, or scene files changed. No CI/GUT/build/export or Android runtime test was started in this turn. Status: SOURCE + PIPELINE FIX COMMITTED — NOT VERIFIED; FPS recovery and in-game poses remain unverified until a new APK is tested.
+
+- Build-tool hardening follow-up: pre-export validation now also requires every directional locomotion clip, a valid two-arm IK chain, successful Pulse Rifle attachment, and successful first-person arm-mesh extraction before saving a library. Commit: 0f672d099532fedb05a250f9bcab20f32bac29d3. Still NOT VERIFIED by Godot/CI.
