@@ -238,3 +238,8 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 ## EVT-20261226-183108-01 — Diagnostic transform parity correction
 - Static read-back compared the new test diagnostic with production `_pose_arms()`; production derives `TP_SUPPORT_AT` using the orthonormalized weapon basis. Updated the diagnostic to use the same basis and avoid a scale-induced false measurement.
 - Commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. No production behavior changed; no tests run.
+
+
+## EVT-20261226-183108-01 — Diagnostic transform parity correction
+- Static read-back compared the new test diagnostic with production `_pose_arms()`; production derives `TP_SUPPORT_AT` using the orthonormalized weapon basis. Updated the diagnostic to use the same basis and avoid a scale-induced false measurement.
+- Commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. No production behavior changed; no tests run.
