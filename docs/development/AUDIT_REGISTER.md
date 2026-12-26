@@ -270,3 +270,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Re-read `ArmoredRig._level_head()`: the earlier fix had already added calls in far and near paths, so the prior root-cause statement (missing call) was incomplete. The helper set the local head pose rotation but did not force-update the head bone's child transform cache afterward.
 - Added `_skeleton.force_update_bone_child_transform(_b_head)` immediately after the rotation setter. Commit `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
 - No tests or CI were run after this change. Status: SOURCE FIX COMMITTED — NOT VERIFIED. No APK from run #132. No assets, scenes, gameplay, Lobby, or boot files changed.
+
+
+## 2026-12-26T10:48:00+03:00 — CI #137 confirms unchanged far-head angle; switch to instrumentation
+- Run `51914020687` tested `efbba330aff92caa3e185b52178608dd3b361d4a`; unit job failed only `test_far_detail_keeps_weapon_in_hand`, with 9.5832745° vs <3° (404/405 passed). Export jobs skipped.
+- The production change adding `force_update_bone_child_transform(_b_head)` had no effect on the measured angle. This rules out treating stale child-transform refresh as a sufficient root-cause fix. Combined with the prior failed call-placement change, stop speculative production edits.
+- Added test-only diagnostics to expose head/rest vectors and local/global/parent bases plus aim/animation state. Commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0`. No execution after this instrumentation.
