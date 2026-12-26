@@ -558,3 +558,10 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Updated `_support_wrist_in_reach()` to parameterize the palm along the weapon line and solve for a corresponding wrist point inside the two-bone reachable annulus. Existing acceptance thresholds remain unchanged.
 - Commit: `947a49f054be9a1011c1ab9d3d642515a47d1081`; source file: `presentation/characters/armored_rig.gd`.
 - NOT VERIFIED: no Godot/GUT/CI run after the fix and no visual/runtime/device checks. The focused weapon-grip suite remains pending; Phase 2 is not complete.
+
+
+## 2026-12-26 follow-up — CI #205
+- Latest run `51966998103` still fails the third-person support-palm contact test: 24 assertions, 0.0646–0.0685 m against the unchanged 0.030 m threshold. First-person reach passes.
+- The full log also revealed `test_character_rig.gd` was excluded by parse errors from a stale helper call. The fixture was updated to the current helper signature in commit `9d164a69106e2d0d86db65a105a4e05bcf965b37`; this restoration is NOT VERIFIED until GUT runs again.
+- The missing English translation reference was cleared from `project.godot` in `06fd9f047d4a809432bd4d7eac9a8b01214d6552`; import verification is pending.
+- Added wrist-target diagnostics to the grip test; no IK production source or thresholds were changed in this diagnostic pass. The third-person source defect remains OPEN pending those measurements.
