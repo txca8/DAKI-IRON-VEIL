@@ -87,14 +87,28 @@ func test_both_hands_hold_the_weapon() -> void:
 			var left_hand_basis := (sk.global_transform.basis * left_hand_pose.basis).orthonormalized()
 			var support_target := support + w.global_basis.orthonormalized() * ArmoredRig.TP_SUPPORT_AT
 			var expected_wrist := support_target - left_hand_basis * l_palm_local
+			# Compare the requested weapon-space hand frame with the final
+			# post-modifier hand frame; this isolates orientation from reach error.
+			var weapon_basis_rig := rig._weapon_local.basis.orthonormalized()
+			var support_fingers := (weapon_basis_rig * ArmoredRig.SUPPORT_FINGERS).normalized()
+			var support_palm_normal := weapon_basis_rig * ArmoredRig.SUPPORT_PALM
+			support_palm_normal = (support_palm_normal - support_fingers * support_palm_normal.dot(support_fingers)).normalized()
+			var local_support_frame: Basis = fp[3]
+			var requested_hand_basis := Basis(support_fingers.cross(support_palm_normal),
+					support_fingers, support_palm_normal) * local_support_frame.inverse()
+			var actual_hand_basis_rig := rig.global_basis.orthonormalized().inverse() \
+					* sk.global_transform.basis.orthonormalized() * left_hand_pose.basis.orthonormalized()
+			var basis_delta := rad_to_deg(actual_hand_basis_rig.get_rotation_quaternion().angle_to(
+					requested_hand_basis.orthonormalized().get_rotation_quaternion()))
 			var shoulder_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][0]))
 			var shoulder := sk.global_transform * (shoulder_pose * (rig._arm_rests[1][3] as Vector3))
 			var expected_reach := shoulder.distance_to(expected_wrist)
 			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) \
 					* sk.global_transform.basis.get_scale().x
-			var diagnostic := "actual_wrist=%s expected_wrist=%s wrist_delta=%.4f target_reach=%.4f max_reach=%.4f" % [
+			var diagnostic := "actual_palm=%s closest=%s support_target=%s palm_to_target=%.4f actual_wrist=%s expected_wrist=%s wrist_delta=%.4f basis_delta_deg=%.2f requested_basis=%s actual_basis=%s target_reach=%.4f max_reach=%.4f" % [
+					str(left_palm), str(on_gun), str(support_target), left_palm.distance_to(support_target),
 					str(wrists[1]), str(expected_wrist), (wrists[1] as Vector3).distance_to(expected_wrist),
-					expected_reach, max_reach]
+					basis_delta, str(requested_hand_basis), str(actual_hand_basis_rig), expected_reach, max_reach]
 			assert_lt(left_palm.distance_to(on_gun), slack,
 					"%s %s: left palm on the weapon; %s" % [style, id, diagnostic])
 			if ArmoredRig.HOLDS.has(id):
