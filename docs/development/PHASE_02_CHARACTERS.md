@@ -1,7 +1,7 @@
 # Phase 2 — Realistic Characters
 
 **Phase status:** IN PROGRESS  
-**Last updated:** 2026-12-26T09:24:55+03:00  
+**Last updated:** 2026-12-26T09:34:00+03:00  
 **Working branch:** `phase-2/documentation-reconciliation` (documentation-only correction based on `phase-2/first-third-person-integration`)
 
 ## Objective
@@ -438,3 +438,10 @@ Phase 2 is not complete until:
 - Run 51908324602 passed Unit tests but failed both export jobs in the new animation bake step. Godot reported `Identifier not found: Settings` from `presentation/weapon_models.gd`, which is an `@tool` script. `WeaponModels.has()` then failed because the script had not compiled.
 - Replaced the compile-time autoload reference with a guarded SceneTree lookup and a High-detail fallback. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`.
 - NOT VERIFIED: no CI rerun after this correction; no libraries, APK or export have yet been produced by the updated pipeline. Phase 2 remains open.
+
+
+### Far-LOD head pose regression — 2026-12-26T09:34:00+03:00
+- CI #128 (`51909341809`) completed 405 tests: 404 passed, 1 failed. The sole failure was `test_far_detail_keeps_weapon_in_hand`, reporting 9.583° head-up error against a <3° limit.
+- Root cause found in `ArmoredRig._hold_weapon()`: the far-LOD branch returned after placing the weapon at the right hand without calling `_level_head()`.
+- Added head leveling after each scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+- NOT VERIFIED: no CI rerun, no export and no APK. Phase 2 remains open.
