@@ -233,3 +233,8 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Found two startup errors from the missing `res://locale/strings.en.translation`; repository read-back confirmed the file and source formats are absent. Cleared the stale project setting in commit `06fd9f047d4a809432bd4d7eac9a8b01214d6552`.
 - Added diagnostic values to the grip regression failure message to compare actual vs expected wrist, target reach, and maximum reach. Commits: `876edd3c12005d17d5532a52be0ffc8207922501`, `252fc41430c4e7f25858f86c53f4d7737cf2f2fa`.
 - No post-change CI/Godot run is available yet. Existing branch has no workflow run for the new commits; no PR was opened and no build/export was started.
+
+
+## EVT-20261226-183108-01 — Diagnostic transform parity correction
+- Static read-back compared the new test diagnostic with production `_pose_arms()`; production derives `TP_SUPPORT_AT` using the orthonormalized weapon basis. Updated the diagnostic to use the same basis and avoid a scale-induced false measurement.
+- Commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. No production behavior changed; no tests run.
