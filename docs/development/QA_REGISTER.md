@@ -5,6 +5,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 ## Executed checks
 
 | Date | Scope | Check | Environment | Result | Evidence |
+| 2026-12-26 | Phase 2 animation bake pipeline | Run 51908163244: `test` job and Unit tests passed. Run 51908324602: Unit tests passed, but `build-desktop` and `build-android` both failed in the pre-export bake step with `Identifier not found: Settings` in `presentation/weapon_models.gd`; exports were skipped and no APK was produced. | GitHub Actions / Godot 4.7.2 | FAILED — BAKE GATE | [Run 122](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51908163244), [Run 123](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51908324602) |
 |---|---|---|---|---|---|
 | 2026-12-25 | Stage 2 integration at `522c05aa912b1ae5893e27b3417fefc2dcfb7a4a` | GitHub Actions run 51813375695: 401 GUT tests, 344 passed and 57 failed. The log records an `ArmoredRig` parse error (`_b_hips` undeclared), duplicate Grip-marker assertions, the UAL pelvis-root assertion, and a malformed SafetyVault GLB import. Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED | [Run 51813375695](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51813375695) |
 | 2026-12-25 | Phase 2 character changes | No tests, builds, exports, CI jobs, or device runs were executed as part of the current work sequence. | Not run | NOT RUN | Explicitly recorded to avoid implying validation |
@@ -293,3 +294,9 @@ Only record checks that were actually executed. Planned checks belong under “P
 - NOT VERIFIED: the new bake script has not been run by Godot 4.7.2; no CI/GUT/build/export or Android runtime test was run in this turn. Device FPS, locomotion, first-person arms and weapon pose remain pending.
 
 - Pre-export bake gate also validates directional locomotion clips, two-arm IK readiness, Pulse Rifle attachment and first-person arm extraction. Commit 0f672d099532fedb05a250f9bcab20f32bac29d3. NOT VERIFIED until executed by Godot 4.7.2.
+
+
+## QA-CHAR-047 — @tool weapon model detail lookup
+- Source change: replace compile-time `Settings.video("detail")` access in `presentation/weapon_models.gd` with a guarded runtime `SceneTree` lookup and High fallback. Commit `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+- Required next check: rerun CI; confirm bake script compiles, validates and saves all four core animation libraries, then confirm Android/Desktop exports proceed. Do not treat the previous passing Unit tests as bake validation.
+- Status: NOT VERIFIED — no post-fix CI rerun or APK/device test.
