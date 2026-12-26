@@ -523,3 +523,12 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Implementation: `sim/player_movement.gd`; source commit `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
 - Movement velocity, acceleration, speed caps, input mapping, collision, and slide physics were not changed.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Runtime animation, server/client replay parity, Godot tests and Android visual validation remain open.
+
+
+## 2026-12-26T17:42:00+03:00 — CI #186 root-cause repair (runtime verification pending)
+- Fixed Godot 4 absolute Bone Pose conversion through parent global pose only; removed duplicate local-rest inversion across head, spine, leg and arm IK.
+- Reset curled fingers to their modified rest pose; mantle test probes the middle finger while separately preserving the straight trigger index.
+- Completed both 11-slot synthetic arm fixtures; corrected palm-centre calculations and unit conversion; restricted weapon/FP acceptance tests to the core four.
+- Made zero-target movement/crouch/sprint/slide blend-out deterministic while preserving eased blend-in.
+- Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6; files: presentation/characters/armored_rig.gd, presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd, tests/unit/test_first_person_arms.gd, tests/unit/test_weapon_grip.gd.
+- NOT VERIFIED: no Godot/GUT/CI/build/export/visual/device checks after commit. Phase 2 remains OPEN.

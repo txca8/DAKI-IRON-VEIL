@@ -375,3 +375,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Expected: backward input selects backpedal while torso/head remain view-facing; left/right input selects strafe without whole-body turn; forward input remains forward gait.
 - Regression checks required: idle free-look, AIM idle, forward/back/left/right/diagonal at walk and sprint where permitted, slide start/end, mantle entry/exit, deterministic host/client replay.
 - NOT RUN: Godot parser, unit/GUT, server/client parity, animation playback, Android device. QA remains OPEN until visual and runtime evidence exists.
+
+
+## QA-CHAR-054 — Phase 2 character IK / grip regression repair (2026-12-26T17:42:00+03:00)
+- Evidence: CI run 51960874166 on ea3217d62ff4d31bb599e7e03b8142b768f4029f: 401/412 passed. Logs show head error ~15–16°, arm fixture validation failures, finger mantle/curl assertion failures, palm/marker mismatches and idle blend residuals.
+- Repair commit: 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6. Covers absolute Bone Pose conversion, finger reset-to-rest, 11-slot fixtures, palm-centre/unit calculations, core-four scope and deterministic zero-target blend-out.
+- NOT RUN: Godot 4.7.2 parser/GUT, CI, build/export, device or visual tests. No assertion thresholds changed. QA remains OPEN.
+- Next: focused test_character_rig.gd, test_first_person_arms.gd and test_weapon_grip.gd; then visual front/side/back and first/third-person checks for Sentinel, Vanguard, Operative and Spacer.

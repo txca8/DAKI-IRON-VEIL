@@ -439,3 +439,11 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 
 ### E64VX11 status update — 2026-12-26T12:37:16+03:00
 Existing finger-rig implementation is present in the current branch; this issue is now OPEN — VISUAL / RUNTIME VALIDATION, not implementation-not-started. Four source GLBs match repository LFS objects; all four Skin resources have 54 binds including all 30 finger joints. Existing generator, runtime bone creation/curl code and unit-test coverage are confirmed by source inspection. No Godot runtime test or visual deformation check was possible. Do not regenerate or replace the existing resources until the visual validation identifies a concrete defect.
+
+
+### Follow-up EVT-20261226-174200-01 — CI #186 root-cause repairs committed
+- CI run 51960874166 tested HEAD ea3217d62ff4d31bb599e7e03b8142b768f4029f and reported 401/412 passing. Failure clusters included ~15° head orientation deviation, failed two-arm fixture validation, finger mantle/curl assertions, grip/hand-to-marker assertions, and residual idle blends.
+- Root cause: the shared absolute-pose conversion removed the local Bone Rest a second time. Godot 4 Bone Pose includes Bone Rest, so targets must be converted through the current parent global pose only. This affected head, spine, leg and two-bone arm IK.
+- Additional causes: finger curl changed Bone Rest then forced identity pose; two synthetic arm fixtures omitted the 11th cached hand-rest basis; tests compared wrist origins with palm markers and multiplied palm offsets by units-per-metre instead of using hand-scale divided by units-per-metre; mantle test used the intentionally extended trigger index as its curled-finger probe; weapon tests included secondary character classes despite the core-four scope; zero-target blend lerp left residuals.
+- Source/test repair commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6 pushed to fix/phase-2-test-failures. Files: ArmoredRig, MeshyRig, test_character_rig, test_first_person_arms, test_weapon_grip.
+- Verification boundary: source write/readback and whitespace scan only. No Godot/GUT/CI/build/export/visual/device verification after this commit. Keep all findings OPEN until focused tests and four-character visual QA pass.

@@ -332,3 +332,10 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Regression: `test_core_locomotion_blend_uses_rendered_body_yaw` checks forward, backward, left/right and all four diagonals for all four core rigs.
 - Verification: `git diff --check` passed. Focused Godot/GUT execution was blocked by executable-path authorization; visual/runtime behavior remains NOT VERIFIED.
 - Commit: not created; commit operation was denied by the workspace staged-change guard.
+
+
+### AUD-CHAR-020 — CI #186 source root-cause correction (2026-12-26T17:42:00+03:00)
+- Tested SHA ea3217d62ff4d31bb599e7e03b8142b768f4029f; run 51960874166 failed with 401/412 passing. Head orientation ~15–16°; other failures in fixture validation, finger pose/mantle, palm marker distances and idle blend tails.
+- Source cause: duplicate local-rest inverse in the absolute Bone Pose conversion; Godot 4 pose includes rest. Also identity finger pose after modifying rest, and lerp-only blend-out.
+- Test causes: incomplete 11-value synthetic arm cache, wrong wrist-vs-palm measurement and inverse unit conversion, mantle test probing trigger index, and character matrix exceeding the core-four scope.
+- Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6 updates 5 source/test files. Static write/readback and whitespace scan only; runtime and visual verification NOT VERIFIED.

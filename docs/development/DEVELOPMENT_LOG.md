@@ -403,3 +403,10 @@ Do not describe planned work as completed work.
 
 
 | 2026-12-26T12:51:16+03:00 | 2 — Realistic Characters | Implemented approved view-facing directional locomotion in `sim/player_movement.gd`: active non-slide movement keeps body_yaw aligned to view yaw with or without AIM; stationary non-AIM preserves body yaw; stationary AIM aligns; slides remain momentum-facing. Movement velocity/acceleration unchanged. Commit 0515cb2f0ad55361cc9bcb861383db6d64754c05. Godot/tests/replay/visual/device checks NOT VERIFIED. | fix/phase-2-test-failures | 0515cb2f0ad55361cc9bcb861383db6d64754c05 | FIXED IN SOURCE — ANIMATION QA OPEN |
+
+
+## 2026-12-26T17:42:00+03:00 — Phase 2 IK, finger pose, weapon grip and locomotion repair
+- Traced run 51960874166 against exact tested SHA ea3217d62ff4d31bb599e7e03b8142b768f4029f (401/412 passing). Found duplicate local-rest inverse in Godot 4 absolute Bone Pose conversion, identity finger pose overriding modified rests, two incomplete synthetic arm fixtures, wrong palm-centre measurement and units conversion, mantle probe on the deliberately straight index, secondary characters in core-four grip tests, and residual zero-target blends.
+- Implemented the source and test corrections in commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6 on fix/phase-2-test-failures.
+- No assets, scenes, gameplay, Lobby, boot.gd, or secondary character rigs changed. No assertion thresholds relaxed.
+- Verification: source read/write and whitespace scan only. Godot/GUT/CI/build/export/visual/device verification NOT RUN. Phase 2 remains OPEN.

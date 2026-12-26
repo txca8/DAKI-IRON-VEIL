@@ -358,3 +358,27 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Scope: shared deterministic simulation facing state. Movement velocity, acceleration, speeds, collisions, and input mapping unchanged.
 - Status: FIXED IN SOURCE — NOT VERIFIED. Must validate Godot parser/tests, host-client replay parity, forward/back/strafe/diagonal gait, slide/mantle transitions and Android visuals.
 - Rollback: revert `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+
+
+## FIX-CHAR-071 — Correct Godot 4 absolute Bone Pose conversion
+- Root cause: _pose_rotation_from_global_basis removed local Bone Rest after already converting through the current parent pose. Godot 4 Bone Pose includes Bone Rest.
+- Fix: parent-local absolute pose = inverse(parent global pose) × target global pose. Updated head, spine, leg and arm IK call sites; removed obsolete rest argument.
+- File: presentation/characters/armored_rig.gd. Regression test now uses non-identity parent/child rests and asserts the absolute target.
+- Status: SOURCE FIX COMMITTED — NOT VERIFIED. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6.
+
+## FIX-CHAR-072 — Reset finger pose to modified rest
+- Root cause: identity pose overrode the curled Bone Rest in Godot 4.
+- Fix: MeshyRig resets each curled/restored finger pose to Bone Rest. Trigger-safe right index remains straight; mantle regression now probes Middle1.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd.
+- Status: SOURCE FIX COMMITTED — NOT VERIFIED. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6.
+
+## FIX-CHAR-073 — Correct palm-centre QA and arm fixtures
+- Root cause: two synthetic fixtures omitted the 11th hand-rest basis; weapon tests compared wrist origins to grip/palm markers and used the inverse units conversion. Character matrix also included secondary characters.
+- Fix: completed fixtures; palm centre = hand pose × (palm offset × hand scale / units-per-metre); tests now cover MeshyRig.CORE_CHARACTERS only. Assertion thresholds unchanged.
+- Files: tests/unit/test_character_rig.gd, tests/unit/test_first_person_arms.gd, tests/unit/test_weapon_grip.gd.
+- Status: TEST SOURCE FIX COMMITTED — NOT VERIFIED. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6.
+
+## FIX-CHAR-074 — Deterministic idle blend-out
+- Root cause: lerp-only zero-target blend-out left non-zero movement, crouch and sprint values after stop.
+- Fix: move_toward for zero targets, preserving the existing eased blend-in path.
+- File: presentation/characters/armored_rig.gd. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6. Status: SOURCE FIX COMMITTED — NOT VERIFIED.
