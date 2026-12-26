@@ -322,3 +322,10 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Added a diagnostic line to `test_far_detail_keeps_weapon_in_hand` capturing head/rest up vectors, local pose rotation, head/parent global bases, rest basis, cached rest basis, aim twist/pitch, tree state, IK and animation delta. The original <3° assertion remains unchanged.
 - File: `tests/unit/test_character_rig.gd`; commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
 - Status: DIAGNOSTIC INSTRUMENTATION COMMITTED — NOT VERIFIED. Rollback: revert the diagnostic commit.
+
+## FIX-CHAR-067 — Convert desired head orientation through the bone's local rest basis
+- Evidence: CI #141 (`51918461552`) still failed only `test_far_detail_keeps_weapon_in_hand`: 404/405 passed; head angle remained 9.5832745° vs <3°. Export jobs were skipped.
+- Trace: `animate()` manually advances AnimationTree -> Skeleton3D evaluates the head parent pose -> `HoldWeapon._process_modification_with_delta()` calls `_hold_weapon()` and `_level_head()` -> test samples final pose. The previous conversion used only `parent_global.inverse() * upright`, but `set_bone_pose_rotation()` writes a pose rotation relative to the bone's rest transform. The head's non-identity local rest basis was omitted.
+- Fix: `pose_local = head_rest_local.inverse() * parent_global.inverse() * upright`; retain the explicit head child-transform refresh. Source commit `c02d8b8c59b92be2af483961025256507041997e`.
+- Test hardening: capture the final pose on `modification_processed`, assert the modifier ran, and print diagnostic values in the assertion message. Test commit `786bc10c117d04408e23f7b79c8a02965e25f721`.
+- Status: FIX COMMITTED — NOT VERIFIED. Do not weaken <3°. Rollback in reverse order: revert test commit, then source commit.
