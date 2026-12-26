@@ -299,3 +299,11 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: resolve the `Settings` node through the active `SceneTree` at runtime, use its `video("detail")` method when available, and fall back to `high` for editor/headless contexts without the autoload. No material/LOD values changed.
 - File: `presentation/weapon_models.gd`. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`.
 - Verification: SOURCE COMMITTED — NOT VERIFIED; no rerun after fix. Rollback: revert `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+
+
+## FIX-CHAR-064 — Apply head leveling in scheduled far-character LOD
+- Evidence: CI run `51909341809` executed 405 tests; 404 passed and `test_far_detail_keeps_weapon_in_hand` failed at line 991 because head-up error was 9.583° (expected <3°).
+- Root cause: `_hold_weapon()` returned early from the `_ik == false` far-LOD branch after hand-anchored weapon placement, before calling `_level_head()`. The helper existed but the runtime modifier path did not apply it.
+- Fix: call `_level_head()` in the far-LOD branch after each scheduled animation update, and after `_pose_arms()` in the near-IK branch so final spine/arm pose changes do not leave the head stale.
+- File: `presentation/characters/armored_rig.gd`. Commit: `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+- Verification: SOURCE FIX COMMITTED — NOT VERIFIED. No rerun after fix. Rollback: revert `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
