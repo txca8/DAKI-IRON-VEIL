@@ -6,7 +6,8 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
-| E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-175829-01 |
+| E3M8KQ5 | First-person support hand misses weapon fore-end on slim core rigs | UNKNOWN; registered 2026-12-26T18:13:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-181312-02 |
+| E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | SOURCE FIX UPDATED — NOT VERIFIED | EVT-20261226-181312-01 |
 | E64VX11 | Core-four finger rig and skin weights | 2026-12-26T12:34:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; VISUAL VALIDATION OPEN | EVT-20261226-1239-01 |
 | E64VX10 | Third-person rifle low-ready weapon handling and hand pose | 2026-12-26T12:24:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; VISUAL POSE OPEN | EVT-20261226-1239-02 |
 | E64VX09 | Backward-run locomotion and upper/lower-body coordination | 2026-12-26T12:24:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; ANIMATION QA OPEN | EVT-20261226-125116-01 |
@@ -467,3 +468,16 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Source read-back caught two branch-specific requirements: rigs without finger-frame metadata must retain the incoming support point, and the pistol-specific support override must be applied before recording the palm target.
 - Initialized the fallback palm target from the incoming support argument and moved target capture after the pistol override.
 - Source correction commit: a910008af91dec04ca09ef141c3700388e798623. Static source review only; Godot/GUT remains NOT VERIFIED.
+
+
+## E3M8KQ4 follow-up — Support wrist reachable-annulus correction (2026-12-26T18:13:12+03:00)
+- Evidence: CI run 51964747890 on tested SHA 5594b3b5a26f621610f6ac7c47619f11e36b743c failed 24 left-palm contact assertions in `test_both_hands_hold_the_weapon` (0.0639–0.0668 m against <0.030 m) across the four core characters and six long guns.
+- Revised static root-cause trace: the two-bone solver constrains the wrist to an annulus (minimum elbow-fold distance through maximum arm reach). The prior palm-only maximum clamp did not constrain the offset wrist to that same annulus; `_reach()` then clamped the wrist independently and moved the palm off the weapon line.
+- Fix: parameterize the palm along the Grip-to-Support line and choose the closest point whose corresponding offset wrist lies within the solver's reachable annulus. No test threshold changed.
+- Source commit: 947a49f054be9a1011c1ab9d3d642515a47d1081. Static read-back only; Godot/GUT/CI after this commit NOT RUN.
+
+## E3M8KQ5 — First-person support hand cannot reach the fore-end on Operative and Spacer
+- Evidence: CI run 51964747890 on tested SHA 5594b3b5a26f621610f6ac7c47619f11e36b743c failed six assertions in `test_first_person_hands_reach_the_weapon`: Operative and Spacer on arc_launcher, rail_sniper and scatter_gun measured 0.094–0.127 m from the Support marker (required <0.080 m).
+- Static root-cause trace: the same shared support-wrist helper clamped the palm without accounting for the palm-to-wrist offset against both minimum and maximum wrist reach. The IK solver then independently clamped the wrist, so the measured palm no longer followed the weapon marker.
+- Fix: shared reachable-annulus solution in `ArmoredRig._support_wrist_in_reach()`, preserving the palm line while keeping the offset wrist within the two-bone solver's reachable range where the weapon line permits it.
+- Source commit: 947a49f054be9a1011c1ab9d3d642515a47d1081. Static read-back only; Godot/GUT/CI after this commit NOT RUN.

@@ -403,3 +403,6 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Captured the final palm target after the pistol-specific support target override, preserving the two-handed pistol placement contract.
 - File: presentation/characters/armored_rig.gd. Commit: a910008af91dec04ca09ef141c3700388e798623.
 - Static source read-back only. Godot/GUT/CI/runtime/visual verification NOT RUN.
+
+
+| FIX-CHAR-057 | E3M8KQ4 / E3M8KQ5 | 2026-12-26T18:13:12+03:00 | Replace max-only palm reach clamp with a segment-parameter solution that constrains the offset wrist to the two-bone solver's minimum/maximum reachable annulus while keeping the palm on the Grip-to-Support line; addresses third-person palm drift and first-person slim-rig fore-end reach | `presentation/characters/armored_rig.gd` | `fix/phase-2-test-failures` — `947a49f054be9a1011c1ab9d3d642515a47d1081` | SOURCE FIX COMMITTED — NOT VERIFIED; repository read-back only; no Godot/GUT/CI/runtime/visual check after commit; no thresholds changed |

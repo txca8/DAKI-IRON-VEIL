@@ -428,3 +428,11 @@ Do not describe planned work as completed work.
 - Static read-back of the palm-contact correction found two branch cases that must preserve the resolved target: the no-finger-frame fallback and the pistol's alternate support target.
 - Initialized the palm target from the incoming support point and assign the final support target only after the pistol override. Source commit a910008af91dec04ca09ef141c3700388e798623.
 - No test thresholds, assets, scenes, gameplay, Lobby or boot files changed. Godot/GUT/CI/runtime/visual checks NOT RUN.
+
+
+## 2026-12-26T18:13:12+03:00 — Shared support-hand reach path correction
+- Re-read CI run `51964747890` (tested SHA `5594b3b5a26f621610f6ac7c47619f11e36b743c`): two test functions failed, not one. `test_both_hands_hold_the_weapon` had 24 third-person palm-to-line assertions (0.0639–0.0668 m; limit <0.030 m). `test_first_person_hands_reach_the_weapon` had six Operative/Spacer fore-end assertions (0.094–0.127 m; limit <0.080 m).
+- Traced both paths through `WeaponModels`, `ArmoredRig._hold_weapon()` / `FirstPersonView.update_view()`, `_pose_arms()`, `_support_wrist_in_reach()`, and `_reach()`. The old helper constrained the palm's maximum reach only; the two-bone solver independently clamps the offset wrist to its minimum/maximum reachable annulus.
+- Replaced the max-only clamp with a segment-parameter solution: keep the palm on the Grip-to-Support line while selecting the closest corresponding wrist point within the arm's reachable annulus.
+- Source commit: `947a49f054be9a1011c1ab9d3d642515a47d1081`. Updated the permanent issue, fix, QA, phase and audit records. No thresholds, assets, scenes, gameplay, Lobby or boot files changed.
+- VERIFIED: branch/source read-back and the 30-assertion failure classification. NOT VERIFIED: Godot parser/GUT, CI after the fix, runtime pose, visual contact or device behavior. Phase 2 remains OPEN.

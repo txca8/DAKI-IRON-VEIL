@@ -400,3 +400,13 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Source read-back caught two path-order requirements: preserve the input support target when finger-frame metadata is absent, and capture the pistol's overridden palm target after selecting its pistol-specific offset.
 - Corrected both in presentation/characters/armored_rig.gd, commit a910008af91dec04ca09ef141c3700388e798623.
 - NOT RUN: Godot parser/GUT, CI, runtime or visual checks. Acceptance threshold remains unchanged.
+
+
+| 2026-12-26 | Phase 2 support-hand grip regression | CI run 51964747890 (run #201, attempt 2, tested SHA 5594b3b5a26f621610f6ac7c47619f11e36b743c): two test functions failed with 30 assertions — 24 in `test_both_hands_hold_the_weapon` (third-person palm-to-line) and 6 in `test_first_person_hands_reach_the_weapon` (Operative/Spacer fore-end reach). Android, Desktop and Release jobs were skipped. | GitHub Actions / Godot 4.7.2 | FAILED — UNIT TEST GATE | [Run 201](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51964747890) |
+
+
+## QA-CHAR-056 — Shared support-wrist reachable-annulus regression
+- Source fix: `presentation/characters/armored_rig.gd`, commit `947a49f054be9a1011c1ab9d3d642515a47d1081`.
+- Covers the third-person `test_both_hands_hold_the_weapon` palm-to-line failures and first-person `test_first_person_hands_reach_the_weapon` failures for Operative/Spacer on arc_launcher, rail_sniper and scatter_gun.
+- The helper now evaluates the offset wrist against both the minimum and maximum two-bone reach limits while parameterizing the palm on the weapon line. Existing thresholds remain unchanged.
+- NOT RUN after fix: Godot parser/GUT, CI, runtime, visual or device checks. Run the focused `test_weapon_grip.gd` suite once authorized; Phase 2 remains OPEN until it passes and all four core rigs receive visual acceptance.

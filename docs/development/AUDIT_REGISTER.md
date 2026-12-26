@@ -357,3 +357,15 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Read-back identified the need to preserve the incoming support target when no finger-frame metadata exists and to capture the pistol-specific support target only after its override.
 - Corrected the fallback initialization and target assignment order in presentation/characters/armored_rig.gd, commit a910008af91dec04ca09ef141c3700388e798623.
 - No test thresholds or assets changed. Godot/GUT/runtime/visual verification remains NOT VERIFIED.
+
+
+### AUD-CHAR-022 — Support wrist reach annulus and palm contact (2026-12-26T18:13:12+03:00)
+- CI run `51964747890` on tested SHA `5594b3b5a26f621610f6ac7c47619f11e36b743c` exposed 24 third-person left-palm-to-weapon-line failures across the four core characters and six long guns (0.0639–0.0668 m; required <0.030 m).
+- Static source trace: `_pose_arms()` offsets the wrist from the desired palm; the previous `_support_wrist_in_reach()` checked only the palm's maximum reach. `_reach()` subsequently clamped the wrist to the two-bone solver's minimum/maximum annulus, moving the palm off the weapon line.
+- Replaced the max-only palm clamp with a parameterized Grip-to-Support line solution that constrains the corresponding offset wrist to the reachable annulus.
+- Commit `947a49f054be9a1011c1ab9d3d642515a47d1081`; file `presentation/characters/armored_rig.gd`. Static read-back only; Godot/GUT/CI/runtime/visual validation NOT VERIFIED.
+
+### AUD-CHAR-023 — First-person fore-end reach on Operative and Spacer (2026-12-26T18:13:12+03:00)
+- CI run `51964747890` exposed six failures in `test_first_person_hands_reach_the_weapon`: Operative and Spacer, each on arc_launcher, rail_sniper and scatter_gun, with palm-to-Support distances 0.094–0.127 m (required <0.080 m).
+- The first-person route shares `_pose_arms()` and `_support_wrist_in_reach()`; its palm target was clamped without constraining the offset wrist to the solver's full reachable annulus. The same shared helper correction addresses both camera modes.
+- Commit `947a49f054be9a1011c1ab9d3d642515a47d1081`; no thresholds or character assets changed. NOT VERIFIED: no post-fix GUT/CI/runtime/visual/device checks.

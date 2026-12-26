@@ -219,3 +219,8 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 
 
 | EVT-20261226-175829-01 | E3M8KQ4 | 2026-12-26T17:58:29+03:00 | ISSUE DISCOVERY TIMESTAMP CORRECTION | DOCUMENTATION CORRECTION | The current-state row initially used an unsupported rounded discovery time. Corrected it to UNKNOWN and recorded the actual registration time 2026-12-26T17:56:03+03:00; no discovery time is inferred. |
+
+
+| EVT-20261226-181312-01 | E3M8KQ4 | 2026-12-26T18:13:12+03:00 | SUPPORT-WRIST REACHABLE-ANNULUS CORRECTION | SOURCE FIX COMMITTED — NOT VERIFIED | CI run 51964747890 on SHA 5594b3b failed 24 third-person left-palm line assertions (0.0639–0.0668 m; limit <0.030 m). Static call-path review found the shared helper constrained only the palm's maximum reach while the two-bone solver independently constrained the offset wrist to its minimum/maximum annulus. Updated ArmoredRig to solve the palm parameter along Grip-to-Support while keeping the corresponding wrist inside that annulus. Commit 947a49f054be9a1011c1ab9d3d642515a47d1081. No Godot/GUT/CI run after the source commit. |
+
+| EVT-20261226-181312-02 | E3M8KQ5 | 2026-12-26T18:13:12+03:00 | FIRST-PERSON SUPPORT-HAND REACH REGRESSION REGISTERED AND SOURCE FIXED | FIXED IN SOURCE — NOT VERIFIED | CI run 51964747890 on SHA 5594b3b failed six first-person assertions in test_first_person_hands_reach_the_weapon: Operative and Spacer with arc_launcher, rail_sniper and scatter_gun measured 0.094–0.127 m from Support (limit <0.080 m). This shares the support-wrist/palm-offset reach mismatch addressed by the same reachable-annulus helper. Source commit 947a49f054be9a1011c1ab9d3d642515a47d1081. No tests run after this fix. |

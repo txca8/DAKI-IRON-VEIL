@@ -550,3 +550,11 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Preserved the incoming support point for rigs without finger-frame metadata and moved palm-target capture after the pistol-specific support target override.
 - This keeps the palm-centre correction valid for fallback ArmoredRig and pistol paths as well as the four Meshy core characters.
 - Source commit a910008af91dec04ca09ef141c3700388e798623. Static source review only; Godot/GUT/CI and visual checks NOT VERIFIED.
+
+
+## Shared support-hand reach correction (2026-12-26T18:13:12+03:00)
+- CI run `51964747890` on SHA `5594b3b5a26f621610f6ac7c47619f11e36b743c` exposed two failing test functions (30 assertions): 24 third-person palm-to-line failures across Sentinel, Vanguard, Operative and Spacer; six first-person fore-end reach failures for Operative and Spacer on arc_launcher, rail_sniper and scatter_gun.
+- Static path trace: `WeaponModels` markers feed third-person `ArmoredRig._hold_weapon()` or first-person `FirstPersonView.update_view()`; both call `_pose_arms()`, then `_support_wrist_in_reach()`, then the shared two-bone `_reach()`. The prior helper considered only the palm's maximum radius, while `_reach()` clamps the offset wrist to both minimum and maximum reach.
+- Updated `_support_wrist_in_reach()` to parameterize the palm along the weapon line and solve for a corresponding wrist point inside the two-bone reachable annulus. Existing acceptance thresholds remain unchanged.
+- Commit: `947a49f054be9a1011c1ab9d3d642515a47d1081`; source file: `presentation/characters/armored_rig.gd`.
+- NOT VERIFIED: no Godot/GUT/CI run after the fix and no visual/runtime/device checks. The focused weapon-grip suite remains pending; Phase 2 is not complete.
