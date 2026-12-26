@@ -395,3 +395,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Root cause: reach clamping operated on the wrist target, not the palm target; the palm-centre offset was consequently lost relative to the weapon line.
 - Source fix: clamp the palm target and reconstruct the wrist from the transformed palm-to-wrist offset in `presentation/characters/armored_rig.gd`.
 - NOT RUN after the fix: Godot parser/GUT, CI, build/export, runtime or visual QA. Keep Phase 2 OPEN until the focused test passes and all four core rigs are visually checked.
+
+### QA-CHAR-055 follow-up — fallback and pistol branch coverage
+- Source read-back caught two path-order requirements: preserve the input support target when finger-frame metadata is absent, and capture the pistol's overridden palm target after selecting its pistol-specific offset.
+- Corrected both in presentation/characters/armored_rig.gd, commit a910008af91dec04ca09ef141c3700388e798623.
+- NOT RUN: Godot parser/GUT, CI, runtime or visual checks. Acceptance threshold remains unchanged.
