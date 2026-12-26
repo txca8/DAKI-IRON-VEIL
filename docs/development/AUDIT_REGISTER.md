@@ -379,3 +379,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 
 
 | E3M8KQ4 | AUD-CHAR-022 | Grip diagnostic transform parity | Test-only TP support offset now uses the orthonormalized weapon basis, matching production; commit 67bdcbb. | High | DIAGNOSTIC CORRECTION COMMITTED — NOT VERIFIED |
+
+
+| E3M8KQ8 | AUD-CHAR-026 | Generated English translation import disabled | CI #206 showed repeated formatting failures. CSV/import sidecar confirm the .translation resource is generated; clearing locale/translations disabled it. Restored the reference. | High | CONFIG RESTORED — NOT VERIFIED |
+| E3M8KQ9 | AUD-CHAR-027 | Grip diagnostic invalid chain index | CI #206 failed at test_weapon_grip.gd:90 because arm chains have indices 0–2. Corrected shoulder lookup to upper-arm index 0. | Medium | TEST FIX COMMITTED — NOT VERIFIED |
+| E3M8KQ4 | AUD-CHAR-022 | Third-person support palm contact | CI #206 aborted before the palm-distance assertion due to the diagnostic index error; no new IK measurement is available. | High | OPEN — REQUIRES POST-FIX CI |
