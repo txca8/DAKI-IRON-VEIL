@@ -446,3 +446,8 @@ Do not describe planned work as completed work.
 - Added detailed post-modifier grip diagnostics in `876edd3c12005d17d5532a52be0ffc8207922501` and corrected diagnostic world-scale conversion in `252fc41430c4e7f25858f86c53f4d7737cf2f2fa`.
 - Remaining observations from CI: stale animation-library warnings (already tracked under E7V4M2L), GUT unfreed-child/orphan warnings, one deprecated wait helper, and renderer/ObjectDB RID cleanup reports. These are recorded for triage; no unrelated cleanup changes were made without a reproducer.
 - Verification: repository read-back only for the new commits. No Godot/GUT run is available for the new HEAD; no build/export or device test was run.
+
+
+## EVT-20261226-183108-01 — Diagnostic basis correction
+- Corrected the grip diagnostic to apply `TP_SUPPORT_AT` through the orthonormalized weapon basis, matching production transform semantics. Commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`.
+- Static read-back only; no Godot/GUT execution.
