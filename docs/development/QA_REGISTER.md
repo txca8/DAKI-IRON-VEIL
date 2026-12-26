@@ -344,3 +344,11 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Code coverage found: finger parent hierarchy and Skin validation; hand-local curl axis conversion; stable parent-frame capture; curl idempotence across view changes; first-person mantle opens/restores finger rests.
 - NOT RUN: Godot test execution, neutral-pose comparison, per-finger bend preview, rifle pistol-grip/support-hand visual fit, clipping/tearing inspection, Android device validation.
 - QA status remains OPEN until visual/runtime checks pass on Sentinel, Vanguard, Operative and Spacer.
+
+
+## QA-CHAR-054 — Finger generator fail-closed guard follow-up (2026-12-26T12:39+03:00)
+- Source review confirms empty finger-height slices can no longer produce a fabricated finite joint location; the existing chain validation rejects the resulting non-finite chain before any resource save.
+- Source review confirms thumb-root fitting now aborts when fewer than three supporting vertices are found.
+- Static source acceptance: PASS.
+- NOT RUN: Godot 4.7.2 parser, generator execution for all four core characters, resource output diff, GUT/unit tests, neutral/low-ready/pistol-grip/support-wrap visual inspection, mesh clipping/tearing, Android device validation.
+- QA remains OPEN. Do not regenerate or replace existing `*_fingers_mesh.res`, `*_fingers_skin.tres`, or baked animation resources until a Godot-capable validation pass is available.
