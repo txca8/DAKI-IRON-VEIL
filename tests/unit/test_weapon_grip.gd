@@ -55,6 +55,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var l_palm_local: Vector3 = (fp[4] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
 			wrists["sample_count"] = 0
 			rig._hold.modification_processed.connect(func() -> void:
+				wrists["sample_count"] = int(wrists["sample_count"]) + 1
 				var right_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[0][2]))
 				var left_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
 				wrists[0] = sk.global_transform * right_pose.origin
