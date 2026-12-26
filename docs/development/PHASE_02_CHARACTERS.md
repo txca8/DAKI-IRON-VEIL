@@ -452,3 +452,10 @@ Phase 2 is not complete until:
 - Re-inspection showed the previous correction already invoked `_level_head()` in both far and near paths. The missing step was refreshing the head bone's cached transform after changing its local pose rotation.
 - Added `_skeleton.force_update_bone_child_transform(_b_head)` immediately after the head rotation setter. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
 - NOT VERIFIED: no CI/GUT rerun after this follow-up. Phase 2 remains open. Do not install an APK from run #132; no APK was produced.
+
+
+### Persistent far-LOD head-angle regression — 2026-12-26T10:48:00+03:00
+- CI #137 (`51914020687`) repeated the exact 9.5832745° result; 404/405 passed. Export jobs skipped; no APK.
+- The explicit head child-transform refresh did not change the test result. After two ineffective production-side attempts, no further speculative pose change is accepted.
+- Added test-only `FAR_HEAD_DIAGNOSTIC` output to expose head/rest vectors, local and global bases, parent basis, cached rest basis and aim/animation state. Commit: `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
+- NOT VERIFIED: diagnostic run pending. Keep Phase 2 open until the actual coordinate-space defect is identified, all tests pass, bake/export succeeds, and the new APK is checked on device.
