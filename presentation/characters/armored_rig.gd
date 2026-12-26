@@ -160,6 +160,7 @@ var _hold_blade: float = BLADE
 var _hold_ready: bool = false
 var _aim_down: float = -1.0
 var _spine_rests: Array[Basis] = []
+var _spine_local_rests: Array[Basis] = []
 ## The held weapon's transform in this rig's space, set by _hold_weapon.
 var _weapon_local := Transform3D()
 ## The aim blend's upper end: 1 uses the aim-up clip fully.
@@ -484,8 +485,10 @@ func _cache_bones() -> void:
 		if below >= 0:
 			_b_spine.insert(0, below)
 	_spine_rests.clear()
+	_spine_local_rests.clear()
 	for b: int in _b_spine:
 		_spine_rests.append(sk.get_bone_global_rest(b).basis.orthonormalized())
+		_spine_local_rests.append(sk.get_bone_rest(b).basis.orthonormalized())
 	_b_head = sk.find_bone("Head")
 	if _b_head < 0:
 		_b_head = sk.find_bone("head")
@@ -514,7 +517,8 @@ func _cache_bones() -> void:
 		_arm_rests.append([rests[0], rests[1], rests[2], sk.get_bone_rest(u).origin,
 				rests[0].origin.distance_to(rests[1].origin), rests[1].origin.distance_to(rests[2].origin),
 				sk.get_bone_rest(u).basis.orthonormalized(), u_axis_local,
-				sk.get_bone_rest(f).basis.orthonormalized(), f_axis_local])
+				sk.get_bone_rest(f).basis.orthonormalized(), f_axis_local,
+				sk.get_bone_rest(h).basis.orthonormalized()])
 	_weapon_arm_setup_ready = _validate_weapon_arm_setup()
 
 
@@ -537,7 +541,7 @@ func _validate_weapon_arm_setup() -> bool:
 	for arm_index in 2:
 		var bones: PackedInt32Array = _arms[arm_index]
 		var rests: Array = _arm_rests[arm_index]
-		if bones.size() < 4 or rests.size() < 10:
+		if bones.size() < 4 or rests.size() < 11:
 			return false
 		for bone_index in 4:
 			if bones[bone_index] < 0 or bones[bone_index] >= bone_count:
@@ -937,8 +941,8 @@ func _level_head() -> void:
 	# Bone pose rotation is applied relative to the bone's local rest transform.
 	# Convert the desired skeleton-space orientation through both parent pose
 	# and this bone's rest basis before assigning the pose rotation.
-	var pose_local := head_rest_local.inverse() * parent_global.inverse() * upright
-	_skeleton.set_bone_pose_rotation(_b_head, pose_local.get_rotation_quaternion())
+	_skeleton.set_bone_pose_rotation(_b_head,
+			_pose_rotation_from_global_basis(parent_global, head_rest_local, upright))
 	_skeleton.force_update_bone_child_transform(_b_head)
 
 
@@ -959,6 +963,14 @@ func _place_weapon() -> void:
 		_weapon_node.transform = _weapon_local
 
 
+## Convert an absolute skeleton-space target into the bone's rest-relative pose.
+static func _pose_rotation_from_global_basis(parent_global: Basis, rest_local: Basis,
+		target_global: Basis) -> Quaternion:
+	var pose_local := rest_local.orthonormalized().inverse() \
+			* parent_global.orthonormalized().inverse() * target_global.orthonormalized()
+	return pose_local.get_rotation_quaternion()
+
+
 ## The weapon shouldered along the aim, the right hand on its handle and the
 ## left on the fore-end. When `_ik` is off (far away), places the weapon at
 ## the right hand so it never floats detached in mid-air.
@@ -976,17 +988,19 @@ func _hold_weapon() -> void:
 			var bone := _skeleton.find_bone(bone_name)
 			if bone < 0:
 				continue
-			_skeleton.set_bone_pose_rotation(bone, _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+			_skeleton.set_bone_pose_rotation(bone, Quaternion.IDENTITY)
 			if bone_name == "Hips":
-				_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_rest(bone).origin)
+				_skeleton.set_bone_pose_position(bone, Vector3.ZERO)
 		_skeleton.force_update_bone_child_transform(_b_hips)
 		for leg: Array in [["RightUpLeg", -0.09], ["LeftUpLeg", 0.09]]:
 			var thigh := _skeleton.find_bone(leg[0])
 			if thigh < 0:
 				continue
 			var spread := Basis(Vector3.BACK, leg[1]) * _skeleton.get_bone_global_pose(thigh).basis
-			_skeleton.set_bone_pose_rotation(thigh, (_skeleton.get_bone_global_pose(
-					_skeleton.get_bone_parent(thigh)).basis.inverse() * spread).get_rotation_quaternion())
+			var thigh_parent := _skeleton.get_bone_parent(thigh)
+			_skeleton.set_bone_pose_rotation(thigh, _pose_rotation_from_global_basis(
+					_skeleton.get_bone_global_pose(thigh_parent).basis,
+					_skeleton.get_bone_rest(thigh).basis, spread))
 		var lobby_offset: Vector3 = LOBBY_HOLDS.get(str(get("character")), SHOULDER_TO_HANDLE)
 		_hold_offset = lobby_offset
 		_hold_blade = BLADE
@@ -1026,13 +1040,14 @@ func _hold_weapon() -> void:
 		var cur_b := _skeleton.get_bone_global_pose(bone).basis.orthonormalized()
 		var final_b := target_b if w >= 0.999 else cur_b.slerp(target_b, w)
 		var parent_b := _skeleton.get_bone_global_pose(parent).basis.orthonormalized()
-		_skeleton.set_bone_pose_rotation(bone, (parent_b.inverse() * final_b).get_rotation_quaternion())
+		_skeleton.set_bone_pose_rotation(bone, _pose_rotation_from_global_basis(
+				parent_b, _spine_local_rests[i], final_b))
 		# Refresh this spine branch before the next child reads its parent basis.
 		_skeleton.force_update_bone_child_transform(bone)
 	# Keep both collarbones at rest so run/shoot clips don't pull the shoulders
 	# into unnatural spikes or away from the fore-end.
-	_skeleton.set_bone_pose_rotation(_arms[0][3], _skeleton.get_bone_rest(_arms[0][3]).basis.get_rotation_quaternion())
-	_skeleton.set_bone_pose_rotation(_arms[1][3], _skeleton.get_bone_rest(_arms[1][3]).basis.get_rotation_quaternion())
+	_skeleton.set_bone_pose_rotation(_arms[0][3], Quaternion.IDENTITY)
+	_skeleton.set_bone_pose_rotation(_arms[1][3], Quaternion.IDENTITY)
 	if _b_spine.size() > 0:
 		_skeleton.force_update_bone_child_transform(_b_spine[0])
 	var shoulder := to_rig * _skeleton.get_bone_global_pose(_arms[0][0]).origin
@@ -1358,9 +1373,9 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var u := bones[0]
 	var f := bones[1]
 	var h := bones[2]
-	var rest_u: Transform3D = rests[0]
-	var rest_f: Transform3D = rests[1]
-	var rest_h: Transform3D = rests[2]
+	var rest_u_basis: Basis = rests[6]
+	var rest_f_basis: Basis = rests[8]
+	var rest_h_basis: Basis = rests[10]
 	var l1: float = rests[4]
 	var l2: float = rests[5]
 	var parent := sk.get_bone_global_pose(bones[3])
@@ -1381,13 +1396,13 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var base_u_dir := (base_u * (rests[7] as Vector3)).normalized()
 	var swing_u := Quaternion(base_u_dir, (elbow - shoulder).normalized())
 	var upper := Basis(swing_u) * base_u
-	sk.set_bone_pose_rotation(u, (parent_b.inverse() * upper).get_rotation_quaternion())
+	sk.set_bone_pose_rotation(u, _pose_rotation_from_global_basis(parent_b, rest_u_basis, upper))
 	# Forearm: from where the upper arm carried it onto the wrist.
 	var base_f := upper * (rests[8] as Basis)
 	var fore_dir := (base_f * (rests[9] as Vector3)).normalized()
 	var swing_f := Quaternion(fore_dir, (wrist - elbow).normalized())
 	var fore := Basis(swing_f) * base_f
-	sk.set_bone_pose_rotation(f, (upper.inverse() * fore).get_rotation_quaternion())
+	sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, rest_f_basis, fore))
 	if hand_basis != Basis():
 		# The forearm takes the hand's roll about its own axis (as the radius
 		# does), so the wrist only bends instead of wringing the skin.
@@ -1400,8 +1415,10 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 		if twist.get_angle() > MAX_FOREARM_TWIST:
 			twist = Quaternion(twist.get_axis(), MAX_FOREARM_TWIST)
 		fore = fore * Basis(twist)
-		sk.set_bone_pose_rotation(f, (upper.inverse() * fore).get_rotation_quaternion())
-		sk.set_bone_pose_rotation(h, (fore.inverse() * hand_basis).get_rotation_quaternion())
+		sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, rest_f_basis, fore))
+		sk.set_bone_pose_rotation(h, _pose_rotation_from_global_basis(fore, rest_h_basis, hand_basis))
+	else:
+		sk.set_bone_pose_rotation(h, Quaternion.IDENTITY)
 func make_first_person() -> bool:
 	if _model == null or _skeleton == null or _tree == null:
 		return false

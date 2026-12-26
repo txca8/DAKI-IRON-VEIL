@@ -47,9 +47,13 @@ func test_first_person_mantle_plays_on_arm_only_rig() -> void:
 	assert_true(rig._tree.active, "mantle temporarily enables the animation tree")
 	assert_eq(rig._state_name, "mantle", "first-person arms enter the mantle state")
 	assert_eq(rig._skeleton.get_bone_rest(finger), open_finger_rest, "fingers open for the vault")
+	assert_eq(rig._skeleton.get_bone_pose_rotation(finger), Quaternion.IDENTITY,
+			"open finger rest is not applied a second time as a pose offset")
 	rig.set_first_person_mantle(false)
 	assert_false(rig._tree.active, "first-person IK mode resumes after mantle")
 	assert_ne(rig._skeleton.get_bone_rest(finger), open_finger_rest, "weapon grip curls are restored after the vault")
+	assert_eq(rig._skeleton.get_bone_pose_rotation(finger), Quaternion.IDENTITY,
+			"weapon curl remains in the rest transform after the vault")
 
 
 func test_every_style_animates() -> void:
@@ -825,10 +829,13 @@ func _check_fingers(c: String) -> void:
 				assert_gt(bone, -1, "%s %s %d exists" % [side, finger, k + 1])
 				if bone >= 0:
 					var pose := sk.get_bone_pose_rotation(bone)
+					var original_rest: Transform3D = rig._finger_rest_poses[bone]
+					var curled_rest: Transform3D = sk.get_bone_rest(bone)
+					assert_eq(pose, Quaternion.IDENTITY, "%s %s %d curl is stored in its rest" % [side, finger, k + 1])
 					if side == "Right" and finger == "Index":
-						assert_eq(pose, Quaternion.IDENTITY, "%s %s %d stays extended for trigger discipline" % [side, finger, k + 1])
+						assert_eq(curled_rest, original_rest, "%s %s %d stays extended for trigger discipline" % [side, finger, k + 1])
 					else:
-						assert_ne(pose, Quaternion.IDENTITY, "%s %s %d curled" % [side, finger, k + 1])
+						assert_ne(curled_rest, original_rest, "%s %s %d curled" % [side, finger, k + 1])
 	var mesh: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
 	var skin: Skin = load(MeshyRig.finger_skin_path(c))
 	var bind_errors := MeshyRig._finger_skin_errors(sk, skin)
@@ -870,6 +877,36 @@ func test_meshy_finger_curl_is_idempotent_across_view_change() -> void:
 				"%s right-hand curl does not accumulate" % character)
 		assert_eq(_finger_rest_snapshot(rig, "Left"), left_first,
 				"%s left-hand first-person curl does not accumulate" % character)
+
+
+func test_meshy_finger_curl_preserves_authored_rest_orientation() -> void:
+	var rig := MeshyRig.new("sentinel")
+	add_child_autofree(rig)
+	rig.setup(Color.ORANGE)
+	var sk := rig._skeleton
+	var bone := sk.find_bone("RightHandIndex1")
+	for finger_bone: int in rig._finger_rest_poses:
+		sk.set_bone_rest(finger_bone, rig._finger_rest_poses[finger_bone])
+		sk.set_bone_pose_rotation(finger_bone, Quaternion.IDENTITY)
+	var original: Transform3D = rig._finger_rest_poses[bone]
+	var authored := Transform3D(Basis(Vector3.BACK, 0.37) * original.basis, original.origin)
+	sk.set_bone_rest(bone, authored)
+
+	var curl := {"Index": [35.0, 0.0, 0.0]}
+	var frame := MeshyRig._hand_frame(sk, "Right")
+	var hand := sk.find_bone("RightHand")
+	var hand_frame := sk.get_bone_global_rest(hand).basis.orthonormalized()
+	var parent := sk.get_bone_parent(bone)
+	var parent_frames := MeshyRig._finger_parent_rest_frames(sk, "Right", curl)
+	var axis_hand := frame.y.cross(frame.z).normalized()
+	var axis_parent := MeshyRig._axis_in_rest_frame(hand_frame, parent_frames[parent], axis_hand)
+	var expected := Transform3D(Basis(Quaternion(axis_parent, deg_to_rad(35.0))) * authored.basis, authored.origin)
+
+	MeshyRig._curl(sk, "Right", curl)
+	assert_true(sk.get_bone_rest(bone).is_equal_approx(expected),
+			"curl composes with rather than replaces the authored finger rest orientation")
+	assert_eq(sk.get_bone_pose_rotation(bone), Quaternion.IDENTITY,
+			"finger curl is not applied again as a pose delta")
 
 
 func _finger_rest_snapshot(rig: MeshyRig, side: String) -> Array[Transform3D]:
@@ -1064,6 +1101,26 @@ func test_skeleton_child_transform_refresh_propagates_parent_rotation() -> void:
 	var after := skeleton.get_bone_global_pose(child)
 	assert_true(before.origin.is_finite() and after.origin.is_finite(), "child global pose remains finite")
 	assert_false(before.origin.is_equal_approx(after.origin), "child global position follows the updated parent rotation")
+
+
+func test_pose_rotation_converts_global_target_through_local_rest() -> void:
+	var skeleton := Skeleton3D.new()
+	add_child_autofree(skeleton)
+	var root := skeleton.add_bone("root")
+	var child := skeleton.add_bone("child")
+	skeleton.set_bone_parent(child, root)
+	var parent_rest := Basis(Vector3.UP, 0.43) * Basis(Vector3.RIGHT, -0.27)
+	var child_rest := Basis(Vector3.BACK, 0.58) * Basis(Vector3.UP, -0.31)
+	var target := Basis(Vector3.RIGHT, 0.71) * Basis(Vector3.UP, 0.22)
+	skeleton.set_bone_rest(root, Transform3D(parent_rest, Vector3.ZERO))
+	skeleton.set_bone_rest(child, Transform3D(child_rest, Vector3.UP))
+	skeleton.reset_bone_poses()
+
+	var pose := ArmoredRig._pose_rotation_from_global_basis(parent_rest, child_rest, target)
+	skeleton.set_bone_pose_rotation(child, pose)
+	skeleton.force_update_bone_child_transform(root)
+	assert_true(skeleton.get_bone_global_pose(child).basis.orthonormalized().is_equal_approx(target.orthonormalized()),
+			"rest-relative pose reconstructs the requested skeleton-space orientation")
 
 
 func test_ik_bend_direction_handles_parallel_poles() -> void:
