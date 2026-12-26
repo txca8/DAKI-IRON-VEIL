@@ -595,3 +595,9 @@ The earlier entry saying implementation was not started is superseded: the curre
 - CI #230 `51987524987`: 411/412 tests passed; the 24 third-person support-palm assertions still fail at 0.0646–0.0685 m vs <0.030 m.
 - The first modifier-signal correction was insufficient: only wrist/palm values were captured inside the signal; hand/shoulder transforms used by the orientation and reach diagnostics were still read afterward. Updated the test to snapshot all required bone transforms during `HoldWeapon.modification_processed` and calculate the expected wrist from the requested hand frame.
 - No production IK fix is claimed. Corrected diagnostic CI and subsequent production correction remain pending; Phase 2 stays OPEN.
+
+
+## 2026-12-26 follow-up — CI #231 test file parse failure
+- CI #231 `51988358522` showed 408/408 passing but also reported that `test_weapon_grip.gd` failed parsing and was ignored by GUT. Do not count this run as a weapon-grip test pass.
+- Replaced the two invalid doubled-backslash continuations in the test diagnostics with single-line expressions. Corrected GUT collection and the target test execution remain pending.
+- No production IK fix is claimed; Phase 2 remains OPEN.

@@ -274,3 +274,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - The modifier signal change did not affect the measured palm distances. Source review found the later hand/shoulder basis reads were still performed outside the modifier callback, so the orientation diagnostics were not actually using the same final-pose sample.
 - Updated the test to snapshot hand, forearm, shoulder, and hand-local rotation inside `HoldWeapon.modification_processed`; calculate expected wrist from the requested support basis; and report local/global orientation deltas.
 - The earlier signal-only theory is rejected. No production IK change is made until these corrected measurements isolate the exact failing transform. E3M8KQ4 remains OPEN.
+
+
+## EVT-20261226-212018-01 — CI #231 false-green due to ignored grip test parse failure
+- CI #231 `51988358522`, job `160740580462`, completed with a success conclusion, but its GUT output reported 70 scripts / 408 tests and explicitly ignored `res://tests/unit/test_weapon_grip.gd` after a parse error at line 107.
+- The parse failure came from doubled backslashes at two diagnostic line continuations. Thus the 408/408 summary does not include the weapon-grip test and is not accepted as verification.
+- Replaced both continuations with single-line expressions. Await a run where GUT confirms `test_weapon_grip.gd` is loaded and `test_both_hands_hold_the_weapon` executes.
+- No production IK or threshold changes. E3M8KQ4 remains OPEN.

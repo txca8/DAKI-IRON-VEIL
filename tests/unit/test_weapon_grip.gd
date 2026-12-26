@@ -104,8 +104,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var local_support_frame: Basis = fp[3]
 			var requested_hand_basis := Basis(support_fingers.cross(support_palm_normal),
 					support_fingers, support_palm_normal) * local_support_frame.inverse()
-			var actual_hand_basis_rig := rig.global_basis.orthonormalized().inverse() \\
-					* sk.global_transform.basis.orthonormalized() * left_hand_pose.basis.orthonormalized()
+			var actual_hand_basis_rig := rig.global_basis.orthonormalized().inverse() * sk.global_transform.basis.orthonormalized() * left_hand_pose.basis.orthonormalized()
 			var to_skel := (rig.global_transform.affine_inverse() * sk.global_transform).affine_inverse()
 			var requested_hand_basis_skel := (to_skel.basis * requested_hand_basis).orthonormalized()
 			var expected_local_basis := (left_forearm_pose.basis.orthonormalized().inverse()
@@ -119,8 +118,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var expected_wrist := support_target - requested_hand_basis * l_palm_local
 			var shoulder := sk.global_transform * (left_shoulder_pose * (rig._arm_rests[1][3] as Vector3))
 			var expected_reach := shoulder.distance_to(expected_wrist)
-			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) \\
-					* sk.global_transform.basis.get_scale().x
+			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) * sk.global_transform.basis.get_scale().x
 			var diagnostic := "actual_palm=%s closest=%s support_target=%s palm_to_target=%.4f actual_wrist=%s expected_wrist=%s wrist_delta=%.4f basis_delta_deg=%.2f local_basis_delta_deg=%.2f requested_basis=%s actual_basis=%s actual_local_basis=%s expected_local_basis=%s target_reach=%.4f max_reach=%.4f" % [
 					str(left_palm), str(on_gun), str(support_target), left_palm.distance_to(support_target),
 					str(wrists[1]), str(expected_wrist), (wrists[1] as Vector3).distance_to(expected_wrist),

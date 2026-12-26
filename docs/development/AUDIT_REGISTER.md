@@ -399,3 +399,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - CI #230 `51987524987` confirmed 411/412 passing and 24 palm-contact failures at 0.0646–0.0685 m vs <0.030 m. The sampling callback now runs on `HoldWeapon.modification_processed`, but later basis and shoulder diagnostics were still fetched outside that callback.
 - Corrected the test to capture left hand, forearm, shoulder, and local hand rotation inside the signal; compute expected wrist from the requested support frame; and report local/global basis deltas.
 - Test-only instrumentation. No production solver changes or threshold relaxation. CI/GUT verification NOT RUN; E3M8KQ4 remains OPEN.
+
+
+### AUD-CHAR-031 — Weapon-grip test excluded by GDScript parse error (2026-12-26T21:20:18+03:00)
+- CI #231 `51988358522` job concluded success but GUT loaded only 70 scripts / 408 tests and ignored `test_weapon_grip.gd` due to a parse error at line 107.
+- The two diagnostic line continuations contained doubled backslashes. Replaced them with single-line expressions; source read-back only.
+- Do not accept the 408/408 result as verification of E3M8KQ4. Await CI proving the target grip test is collected and executed. Production code unchanged.

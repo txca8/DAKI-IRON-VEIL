@@ -547,3 +547,10 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Moving the callback to `HoldWeapon.modification_processed` did not change the palm distances. Review found that the diagnostic still read `left_hand_pose` and `shoulder_pose` again outside that callback, so the requested-vs-actual basis comparison remained invalid even though the palm point itself was captured inside the callback.
 - Corrected the diagnostic to snapshot the left hand, forearm, shoulder, and local hand rotation inside the modifier signal; derive the expected wrist from the requested hand frame; and report both global and local basis deltas.
 - This is diagnostic-only. The production IK root cause remains OPEN until the new measurements identify the failing transform and a production change passes CI.
+
+
+## E3M8KQ4 follow-up — CI #231 exposed ignored grip test (2026-12-26T21:20:18+03:00)
+- CI run `51988358522`, job `160740580462`, on `22b8472edcaf3ee80674941d572faa1c8575ce49`: workflow job reported success, but GUT loaded only 70 scripts / 408 tests. Godot reported a parse error in `tests/unit/test_weapon_grip.gd:107` and GUT ignored the script because it did not extend `GutTest` after parse failure.
+- Root cause: the generated diagnostic contained doubled trailing backslashes in two GDScript line continuations. The 408/408 result is therefore NOT a valid verification of the weapon-grip test.
+- Replaced both continued expressions with single-line expressions. The corrected test must appear in the next GUT run and execute `test_both_hands_hold_the_weapon` before any success is accepted.
+- Production IK and thresholds remain unchanged; E3M8KQ4 remains OPEN.

@@ -483,3 +483,9 @@ Do not describe planned work as completed work.
 - The signal-only change did not alter the palm-distance output. Static read-back found that `left_hand_pose` and `shoulder_pose` were still read after the modifier callback, invalidating the orientation/reach diagnostics.
 - Updated `tests/unit/test_weapon_grip.gd` to capture the left hand, forearm, shoulder and local hand rotation during `HoldWeapon.modification_processed`; derive expected wrist from the requested support basis; and include both local and global basis deltas.
 - No production IK, thresholds, assets, gameplay, Lobby or boot files changed. Corrected diagnostics await CI; E3M8KQ4 remains OPEN.
+
+
+## EVT-20261226-212018-01 — CI #231 parser failure in weapon-grip diagnostics
+- CI #231 `51988358522` concluded success at the job level, but its log contained a GDScript parse error at `tests/unit/test_weapon_grip.gd:107`; GUT ignored the entire script. Summary: 70 scripts, 408 tests, 408 passing. The grip test was not included.
+- Corrected two doubled-backslash line continuations in the diagnostic to single-line expressions. This is a test-only parser correction, not a production IK fix.
+- Verification: source read-back only. The next CI must confirm the grip test is loaded and the target test executes; E3M8KQ4 remains OPEN.
