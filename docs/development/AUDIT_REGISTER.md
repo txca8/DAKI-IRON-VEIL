@@ -371,3 +371,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - CI run `51964747890` exposed six failures in `test_first_person_hands_reach_the_weapon`: Operative and Spacer, each on arc_launcher, rail_sniper and scatter_gun, with palm-to-Support distances 0.094–0.127 m (required <0.080 m).
 - The first-person route shares `_pose_arms()` and `_support_wrist_in_reach()`; its palm target was clamped without constraining the offset wrist to the solver's full reachable annulus. The same shared helper correction addresses both camera modes.
 - Commit `947a49f054be9a1011c1ab9d3d642515a47d1081`; no thresholds or character assets changed. NOT VERIFIED: no post-fix GUT/CI/runtime/visual/device checks.
+
+
+| E3M8KQ6 | AUD-CHAR-024 | Core character regression test parse failure | CI #205 reported a stale three-argument call to the four-argument support-wrist helper, incompatible argument types, and uninferrable locals in `test_character_rig.gd`; GUT ignored the script. Updated the fixture to the current API and explicit types. | High | TEST FIX COMMITTED — NOT VERIFIED |
+| E3M8KQ7 | AUD-CHAR-025 | Missing English translation resource reference | CI #205 reported two failures opening `res://locale/strings.en.translation`; repository read-back confirmed no resource or source translation file exists. Cleared the stale project setting. | Medium | CONFIG FIX COMMITTED — NOT VERIFIED |
+| E3M8KQ4 | AUD-CHAR-022 | Third-person support palm contact | CI #205 still reports 24 failures at 0.0646–0.0685 m. Added test-only diagnostics to determine whether the requested wrist is outside the actual arm reach or the post-modifier pose diverges from the requested target. | High | OPEN — DIAGNOSTIC CI PENDING |
