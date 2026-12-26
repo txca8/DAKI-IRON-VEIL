@@ -290,3 +290,5 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Evidence: `docs/perf/characters-main-thread.md` documents the measured 15 m full-IK / 30 m far-animation schedule. Current `PlayerVisual.gd` had drifted to 35 m / 45 m, keeping expensive two-arm IK active on many more nearby combatants.
 - Fix: restore 15 m / 30 m thresholds and add a regression assertion. This is a workload reduction based on the project's previous benchmark, not a claim of measured FPS recovery on the user's phone.
 - Status: COMMITTED — NOT VERIFIED ON DEVICE. Rollback: revert commit 3edee0fa7df6f55badb402ee26656079632be278 and its test commit if required.
+
+- Build-tool preflight hardened in commit 0f672d099532fedb05a250f9bcab20f32bac29d3: it now checks all directional clips, the two-arm IK chain, Pulse Rifle attachment and successful first-person arm extraction before writing the baked resource.
