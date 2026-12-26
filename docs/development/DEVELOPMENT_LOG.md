@@ -356,3 +356,6 @@ Do not describe planned work as completed work.
 
 
 - CI failure follow-up (runs 51908163244 / 51908324602): test job passed (run 122); manual-dispatch run 123 failed both export jobs at `tools/bake_meshy_animations.gd` because `presentation/weapon_models.gd` referenced `Settings.video()` from an `@tool` script. That compile failure cascaded into `WeaponModels.has()` being unavailable during bake. Replaced the global reference with a guarded SceneTree lookup matching the existing `MeshyRig.current_tier()` pattern. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`. NOT VERIFIED: no CI rerun, bake completion, APK, or device test after this fix.
+
+
+- CI #128 (`51909341809`) failed only `test_far_detail_keeps_weapon_in_hand`: 404/405 passed; head-up error measured 9.583° against a <3° assertion at `tests/unit/test_character_rig.gd:991`. Investigation found `_hold_weapon()` returned early in the far-LOD branch before applying `_level_head()`, leaving the animated head uncorrected. Added head leveling after the scheduled animation in far LOD and after arm IK in near LOD. File: `presentation/characters/armored_rig.gd`; commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`. No gameplay, Lobby, boot, scenes or assets changed. NOT VERIFIED: no post-fix CI rerun, export or device test.
