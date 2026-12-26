@@ -338,3 +338,9 @@ Only record checks that were actually executed. Planned checks belong under “P
 - CI #141 (`51918461552`): 404/405 passed; far-LOD head angle remained 9.5832745° vs <3°. No Android/Desktop/Release jobs ran and no APK was produced.
 - Corrected the rest-space conversion in `ArmoredRig._level_head()` (source commit `c02d8b8c59b92be2af483961025256507041997e`). Test now samples the final pose from `modification_processed`, verifies the modifier ran, and includes numerical pose diagnostics on failure (test commit `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`).
 - Status: NOT VERIFIED. No Godot executable available locally; no CI was triggered. Required next evidence: same test passes, then bake all four core rigs and complete Android export. Device visual/performance verification remains separate.
+
+### QA-CHAR-054 status update — 2026-12-26T12:37:16+03:00
+- Structural audit: PASS (source/resource structure only). Four uploaded GLBs match repository LFS object hashes; four existing finger Skin resources each declare 54 binds and contain all 30 finger bind names.
+- Code coverage found: finger parent hierarchy and Skin validation; hand-local curl axis conversion; stable parent-frame capture; curl idempotence across view changes; first-person mantle opens/restores finger rests.
+- NOT RUN: Godot test execution, neutral-pose comparison, per-finger bend preview, rifle pistol-grip/support-hand visual fit, clipping/tearing inspection, Android device validation.
+- QA status remains OPEN until visual/runtime checks pass on Sentinel, Vanguard, Operative and Spacer.
