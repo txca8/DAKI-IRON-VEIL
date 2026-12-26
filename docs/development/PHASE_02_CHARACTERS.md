@@ -510,3 +510,9 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Commit: `e2eef339cfcd38244420e27c70a7141d07505e12` on `fix/phase-2-test-failures`.
 - No generated finger meshes, Skin resources, baked animations, GLBs, scenes, gameplay, Lobby, or boot files were changed.
 - Static source review: VERIFIED. Godot 4.7.2 parser, generator execution, resource regeneration, unit tests, visual pose/deformation, and Android validation: NOT VERIFIED. Equal-width finger-band segmentation remains heuristic and is not accepted as visually validated.
+
+
+## Weapon grip index pose and backward locomotion (2026-12-26T12:39+03:00)
+- Right index: `MeshyRig.GRIP_CURL["Index"]` is now [0°, 0°, 0°], preserving the finger's authored extended rest pose and keeping it away from the trigger. Other right-hand fingers remain curled. Source/test commits: `a74dbd7b7469e347771f585542d46b89db7b953a`, `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
+- Backward facing diagnosis: non-AIM movement rotates `body_yaw` toward `wish_dir`; AIM holds body yaw at view yaw, so only aimed backward input selects a true `Jog_Back` gait. No simulation source changed. Await user decision on whether non-AIM backward input should preserve view-facing orientation.
+- NOT VERIFIED: Godot parser/GUT, in-game index clearance, front/side pose, all-four-character weapon grip, backward gait, body/upper-body coordination, Android device appearance.
