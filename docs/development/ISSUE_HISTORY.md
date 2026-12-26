@@ -243,3 +243,12 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 ## EVT-20261226-183108-01 — Diagnostic transform parity correction
 - Static read-back compared the new test diagnostic with production `_pose_arms()`; production derives `TP_SUPPORT_AT` using the orthonormalized weapon basis. Updated the diagnostic to use the same basis and avoid a scale-induced false measurement.
 - Commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. No production behavior changed; no tests run.
+
+
+## EVT-20261226-203500-01 — CI #206 exposed a regression from translation setting edit
+- Reviewed run `51968905104`, job `160679021949`. Unit Tests: 405 passed / 412 total; seven failed functions; Android/Desktop/Release jobs skipped.
+- Six failing functions across `test_ctf.gd`, `test_match_scene.gd`, and `test_spectator.gd` emitted repeated String formatting errors in `ui/hud/hud.gd`, `ui/settings/settings_menu.gd`, and `game/match.gd`.
+- Root cause confirmed by source evidence: `locale/strings.csv` contains format placeholders and `locale/strings.csv.import` generates the ignored `strings.en.translation` resource. Clearing the project translation list disabled this import at runtime. Restored the translation reference in commit `6c18d080589be085b8fee85654780119595349c4`.
+- The seventh failure was caused by the newly added test diagnostic indexing `chains[1][3]`; the arm chain contains only indices 0–2. Corrected to `chains[1][0]` in commit `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc`.
+- No new run has verified these corrections. The Third Person grip distance assertion did not execute in this run, so the original IK defect remains open.
+- Other warnings observed: stale baked animation retarget/mantle caches for Sentinel, Operative, Spacer; renderer RID/ObjectDB/resource leaks at process shutdown. These are recorded for separate triage and were not modified.
