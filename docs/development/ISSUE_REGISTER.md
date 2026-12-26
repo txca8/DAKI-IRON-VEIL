@@ -424,3 +424,6 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Status: FIX COMMITTED — NOT VERIFIED. Keep open until CI passes and the APK is visually checked.
 
 - Follow-up evidence (run `51911709211`, CI #132): the previous fix did not resolve the regression; the same test still measured 9.583° and 404/405 tests passed. Re-diagnosis found that `_level_head()` was already called, but the head bone's child transform cache was not force-refreshed after `set_bone_pose_rotation()`. Added `force_update_bone_child_transform(_b_head)` in commit `eadb051e428d9bbb19638cafefc39dad19f6fe50`. Status remains OPEN — NOT VERIFIED until CI passes and a new APK is visually tested.
+
+
+- Follow-up CI #137 (`51914020687`) confirmed the same failure after the bone-transform refresh: 9.5832745°, 404/405 passed; no export jobs ran. Two production-side attempts have not changed the value. Keep issue open; stop speculative changes. Test-only diagnostic instrumentation added in commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0` to capture all relevant head/rest/parent basis and aim-state values. Await diagnostic output before selecting another production fix.
