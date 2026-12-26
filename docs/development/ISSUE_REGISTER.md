@@ -525,3 +525,10 @@ Existing finger-rig implementation is present in the current branch; this issue 
 ### CI #206 follow-up
 - Run `51968905104`: 405/412 tests passed; seven test functions failed. Six failures across CTF, match-scene, and spectator tests cascade from the disabled translation import; one failure is the diagnostic array-index error above.
 - The original third-person palm-distance assertions were not reached in this run because the diagnostic crashed first. The underlying third-person IK issue therefore remains OPEN and unmeasured.
+
+
+### E3M8KQ4 follow-up — CI #223 and hand-frame instrumentation (2026-12-26T20:53:37+03:00)
+- CI run `51983906882` on `7dd34258d6aa319d58539e15acdfc698558fb8a4`: 411/412 tests passed; `test_both_hands_hold_the_weapon` remains the sole failing test with 24 palm-contact assertions (0.0646–0.0685 m vs <0.030 m). Platform build/release jobs were skipped.
+- The run's wrist diagnostics show the actual wrist differs from the un-clamped expected wrist by 0.0235–0.0719 m, while the palm-to-segment error is larger. The existing diagnostic does not yet separate requested-vs-final hand orientation from reach-clamp displacement.
+- Added test-only measurements for requested versus final post-modifier support-hand basis, palm-to-target distance, actual palm and closest segment point in commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
+- No production IK behavior or acceptance thresholds changed. No post-instrumentation GUT/CI run is available yet; root cause remains OPEN and no fix is claimed.
