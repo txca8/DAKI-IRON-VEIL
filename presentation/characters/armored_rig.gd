@@ -970,7 +970,10 @@ func _hold_weapon() -> void:
 		_hold_ready = true
 	var to_rig := global_transform.affine_inverse() * _skeleton.global_transform
 	if not _ik:
-		# Far LOD: keep the weapon anchored to the right hand, pointed along aim.
+		# Far LOD skips arm IK, but the head must still follow the aim after
+		# each scheduled AnimationTree advance.
+		_level_head()
+		# Keep the weapon anchored to the right hand, pointed along aim.
 		var hand_pos := to_rig * _skeleton.get_bone_global_pose(_arms[0][2]).origin
 		var far_aim := Basis(Vector3.RIGHT, _look_pitch)
 		var far_held := far_aim.scaled_local(Vector3.ONE * _grip_scale())
@@ -1022,6 +1025,7 @@ func _hold_weapon() -> void:
 	handle += aim * RECOIL_KICK * _recoil
 	_weapon_local = Transform3D(held, handle - held * _grip_at)
 	_pose_arms(_weapon_local, handle, _weapon_local * _support_at)
+	_level_head()
 
 
 ## Fire: procedural weapon & upper-body recoil kick.
