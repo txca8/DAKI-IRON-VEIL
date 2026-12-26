@@ -436,3 +436,13 @@ Do not describe planned work as completed work.
 - Replaced the max-only clamp with a segment-parameter solution: keep the palm on the Grip-to-Support line while selecting the closest corresponding wrist point within the arm's reachable annulus.
 - Source commit: `947a49f054be9a1011c1ab9d3d642515a47d1081`. Updated the permanent issue, fix, QA, phase and audit records. No thresholds, assets, scenes, gameplay, Lobby or boot files changed.
 - VERIFIED: branch/source read-back and the 30-assertion failure classification. NOT VERIFIED: Godot parser/GUT, CI after the fix, runtime pose, visual contact or device behavior. Phase 2 remains OPEN.
+
+
+## EVT-20261226-182936-01 — CI #205 trace and secondary defects
+- Read the full failed job log for run `51966998103` / job `160672959352`.
+- Main regression: `test_both_hands_hold_the_weapon` still fails 24 times for third-person core-four long-gun grips; first-person grip test passes.
+- Secondary test integrity defect: `test_character_rig.gd` had a stale helper call and parse errors, so GUT ignored that test script. Corrected the fixture in `9d164a69106e2d0d86db65a105a4e05bcf965b37`.
+- Secondary startup defect: `project.godot` referenced an absent English translation resource. Cleared the invalid entry in `06fd9f047d4a809432bd4d7eac9a8b01214d6552`.
+- Added detailed post-modifier grip diagnostics in `876edd3c12005d17d5532a52be0ffc8207922501` and corrected diagnostic world-scale conversion in `252fc41430c4e7f25858f86c53f4d7737cf2f2fa`.
+- Remaining observations from CI: stale animation-library warnings (already tracked under E7V4M2L), GUT unfreed-child/orphan warnings, one deprecated wait helper, and renderer/ObjectDB RID cleanup reports. These are recorded for triage; no unrelated cleanup changes were made without a reproducer.
+- Verification: repository read-back only for the new commits. No Godot/GUT run is available for the new HEAD; no build/export or device test was run.
