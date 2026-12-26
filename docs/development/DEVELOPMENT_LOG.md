@@ -451,3 +451,12 @@ Do not describe planned work as completed work.
 ## EVT-20261226-183108-01 — Diagnostic basis correction
 - Corrected the grip diagnostic to apply `TP_SUPPORT_AT` through the orthonormalized weapon basis, matching production transform semantics. Commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`.
 - Static read-back only; no Godot/GUT execution.
+
+
+## EVT-20261226-203500-01 — CI #206 regression analysis and correction
+- CI run `51968905104`: 405/412 passed, seven failed functions; test job failed and platform builds were skipped.
+- Found and corrected a regression introduced by clearing `locale/translations`: the English CSV importer generates the ignored `strings.en.translation` at import time, and UI formatting depends on its placeholders. Restored the project translation reference in `6c18d080589be085b8fee85654780119595349c4`.
+- Corrected the test-only shoulder lookup from invalid chain index 3 to upper-arm index 0 in `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc`.
+- The grip test did not reach its original palm-distance assertion in this run; Third Person IK remains unverified.
+- CI also emitted stale baked animation retarget/mantle cache warnings for three core character libraries and renderer/ObjectDB/resource leaks at shutdown. Recorded for separate investigation; no assets or runtime gameplay code were changed.
+- Verification status: commits read back from GitHub; no post-fix Godot/GUT run.
