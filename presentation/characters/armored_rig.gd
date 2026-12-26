@@ -1241,6 +1241,7 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 	var hand_basis: Basis
 	var hand_pos: Vector3
 	var support_basis := Basis()  ## identity: the left hand keeps its forearm's
+	var support_palm := support
 	var fp := _fp_hand()
 	if fp.is_empty():
 		# The hand that holds `weapon`: undo the grip, keeping metres for the offset.
@@ -1274,6 +1275,7 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		var s_local: Basis = fp[3] if fp.size() > 3 else local
 		support_basis = Basis(s_fingers.cross(s_palm), s_fingers, s_palm) * s_local.inverse()
 		var support_target := support + w * (TP_SUPPORT_AT if _tree.active else FP_SUPPORT_AT)
+		support_palm = support_target
 		if tp_pistol:
 			# Wrap around the left/front of the right hand on the pistol grip.
 			support_target = handle + w * Vector3(-0.015, -0.015, -0.028)
@@ -1282,7 +1284,7 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		var l_centre: Vector3 = fp[4] if fp.size() > 4 else Vector3.ZERO
 		var support_palm_offset := support_basis * (l_centre * _hand_scale / unit)
 		support = support_target - support_palm_offset
-	var support_wrist := _support_wrist_in_reach(support, support_target, handle, to_skel)
+	var support_wrist := _support_wrist_in_reach(support, support_palm, handle, to_skel)
 	# Elbows down, out and slightly back in first person; third person keeps
 	# them aligned with the aim direction even while the legs twist to strafe.
 	var aim_turn := Basis(Vector3.UP, -_twist) if _tree.active else Basis.IDENTITY
