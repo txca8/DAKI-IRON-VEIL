@@ -502,3 +502,11 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Resources: each of Sentinel, Vanguard, Operative and Spacer has a *_fingers_mesh.res and *_fingers_skin.tres.
 - Verified structurally: uploaded source GLBs exactly match repository LFS objects; all four Skin resources have 54 binds and all 30 finger binds; tests exist for finger hierarchy/skin validation, curl axes, stable parent frames, curl idempotence and first-person mantle open/restore.
 - Not verified: executing Godot tests, actual per-finger deformation, visible hand shape, glove/weapon clipping, or Android performance. Do not regenerate or overwrite existing resources without a defect demonstrated by runtime inspection.
+
+
+## Finger generator fail-closed guard (2026-12-26T12:39+03:00)
+- Static review found two cases where missing geometry samples were silently replaced by plausible coordinates: empty finger-height slices returned `Vector3(0, y, 0)`, and an empty thumb-root sample set was divided by `maxi(n, 1)` and treated as `Vector3.ZERO`.
+- Updated `tools/rig_meshy_fingers.gd` to reject thumb-root fitting with fewer than three samples and to return a non-finite slice result when no vertices support the requested joint height. Existing chain validation rejects non-finite/degenerate segments before resource generation.
+- Commit: `e2eef339cfcd38244420e27c70a7141d07505e12` on `fix/phase-2-test-failures`.
+- No generated finger meshes, Skin resources, baked animations, GLBs, scenes, gameplay, Lobby, or boot files were changed.
+- Static source review: VERIFIED. Godot 4.7.2 parser, generator execution, resource regeneration, unit tests, visual pose/deformation, and Android validation: NOT VERIFIED. Equal-width finger-band segmentation remains heuristic and is not accepted as visually validated.
