@@ -305,3 +305,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 ## QA-CHAR-048 — Far-LOD head leveling regression
 - Source correction: `_level_head()` now runs after scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
 - NOT VERIFIED: the correction has not been run through Godot/GUT/CI. Await user-triggered CI before claiming the regression test passes. No APK was produced by run #128.
+
+## QA-CHAR-049 — Far-LOD head global-pose refresh follow-up
+- CI run `51911709211` (#132): 404/405 tests passed; `test_far_detail_keeps_weapon_in_hand` still failed at 9.583° versus <3°. Android/Desktop/Release jobs were skipped, so no APK exists from this run.
+- Follow-up source fix: `ArmoredRig._level_head()` now calls `force_update_bone_child_transform(_b_head)` after setting the head rotation, refreshing the head and descendants before global-pose consumers read them. Commit `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- Status: NOT VERIFIED. Required: user-triggered CI on the current branch; confirm the same test passes, then confirm bake and Android export complete. Do not install any APK from run #132.
