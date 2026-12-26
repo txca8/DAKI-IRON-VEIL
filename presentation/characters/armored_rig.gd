@@ -1275,10 +1275,10 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		var s_local: Basis = fp[3] if fp.size() > 3 else local
 		support_basis = Basis(s_fingers.cross(s_palm), s_fingers, s_palm) * s_local.inverse()
 		var support_target := support + w * (TP_SUPPORT_AT if _tree.active else FP_SUPPORT_AT)
-		support_palm = support_target
 		if tp_pistol:
 			# Wrap around the left/front of the right hand on the pistol grip.
 			support_target = handle + w * Vector3(-0.015, -0.015, -0.028)
+		support_palm = support_target
 		# Offset the left wrist back by the left palm centre so the palm itself
 		# sits on the fore-end rather than the wrist bone pushing the hand past it.
 		var l_centre: Vector3 = fp[4] if fp.size() > 4 else Vector3.ZERO
