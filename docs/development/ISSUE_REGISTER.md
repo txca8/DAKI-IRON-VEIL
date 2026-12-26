@@ -422,3 +422,5 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Root cause: `_hold_weapon()` returned early from the far-LOD branch before `_level_head()` could correct the head after the AnimationTree update.
 - Fix: apply `_level_head()` after scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
 - Status: FIX COMMITTED — NOT VERIFIED. Keep open until CI passes and the APK is visually checked.
+
+- Follow-up evidence (run `51911709211`, CI #132): the previous fix did not resolve the regression; the same test still measured 9.583° and 404/405 tests passed. Re-diagnosis found that `_level_head()` was already called, but the head bone's child transform cache was not force-refreshed after `set_bone_pose_rotation()`. Added `force_update_bone_child_transform(_b_head)` in commit `eadb051e428d9bbb19638cafefc39dad19f6fe50`. Status remains OPEN — NOT VERIFIED until CI passes and a new APK is visually tested.
