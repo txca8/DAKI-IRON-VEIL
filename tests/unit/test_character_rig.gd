@@ -824,7 +824,11 @@ func _check_fingers(c: String) -> void:
 				var bone := sk.find_bone("%sHand%s%d" % [side, finger, k + 1])
 				assert_gt(bone, -1, "%s %s %d exists" % [side, finger, k + 1])
 				if bone >= 0:
-					assert_ne(sk.get_bone_pose_rotation(bone), Quaternion.IDENTITY, "%s %s %d curled" % [side, finger, k + 1])
+					var pose := sk.get_bone_pose_rotation(bone)
+					if side == "Right" and finger == "Index":
+						assert_eq(pose, Quaternion.IDENTITY, "%s %s %d stays extended for trigger discipline" % [side, finger, k + 1])
+					else:
+						assert_ne(pose, Quaternion.IDENTITY, "%s %s %d curled" % [side, finger, k + 1])
 	var mesh: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
 	var skin: Skin = load(MeshyRig.finger_skin_path(c))
 	var bind_errors := MeshyRig._finger_skin_errors(sk, skin)
