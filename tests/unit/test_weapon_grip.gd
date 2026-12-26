@@ -85,7 +85,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var slack := 0.12 if ArmoredRig.HOLDS.has(id) else 0.03
 			var left_hand_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
 			var left_hand_basis := (sk.global_transform.basis * left_hand_pose.basis).orthonormalized()
-			var support_target := support + w.global_basis * ArmoredRig.TP_SUPPORT_AT
+			var support_target := support + w.global_basis.orthonormalized() * ArmoredRig.TP_SUPPORT_AT
 			var expected_wrist := support_target - left_hand_basis * l_palm_local
 			var shoulder_pose: Transform3D = sk.get_bone_global_pose(chains[1][3])
 			var shoulder := sk.global_transform * (shoulder_pose * (rig._arm_rests[1][3] as Vector3))
