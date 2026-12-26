@@ -294,3 +294,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Runtime setup validates Skin binds, adds the bones, assigns the derived mesh and Skin, then applies right grip / left support curl. Tests cover finger axis conversion, stable parent frames, idempotence, first-person mantle opening/restoration and Skin validation.
 - Structural evidence: VERIFIED. Godot execution and visual deformation: NOT VERIFIED. No source/asset changes made during this audit.
 - Review risk: the generator derives finger locations and weights heuristically from hand-space geometry; source comments assume fingers extend along +Y and use a fixed knuckle threshold. This needs runtime visual validation on all four characters before calling the finger rig production-ready.
+
+
+### AUD-CHAR-015 — Finger generator empty-sample fallback
+- Reviewed `tools/rig_meshy_fingers.gd` directly on `fix/phase-2-test-failures`.
+- Found that `_slice()` fabricated a finite point when no vertices fell within the requested height band, allowing chain fitting to continue without geometric evidence. The thumb-root centroid similarly divided by `maxi(n, 1)`, silently turning zero samples into `Vector3.ZERO`.
+- Hardened both paths to fail closed: empty slices return a non-finite vector caught by existing chain validation; thumb-root fitting requires at least three samples.
+- Source commit: `e2eef339cfcd38244420e27c70a7141d07505e12`.
+- Static source review: VERIFIED. Godot parse/tool run, generated-resource comparison, and visual deformation: NOT VERIFIED. The equal-width X-band segmentation remains a heuristic risk.
