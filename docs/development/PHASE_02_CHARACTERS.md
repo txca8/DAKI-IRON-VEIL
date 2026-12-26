@@ -565,3 +565,7 @@ The earlier entry saying implementation was not started is superseded: the curre
 - The full log also revealed `test_character_rig.gd` was excluded by parse errors from a stale helper call. The fixture was updated to the current helper signature in commit `9d164a69106e2d0d86db65a105a4e05bcf965b37`; this restoration is NOT VERIFIED until GUT runs again.
 - The missing English translation reference was cleared from `project.godot` in `06fd9f047d4a809432bd4d7eac9a8b01214d6552`; import verification is pending.
 - Added wrist-target diagnostics to the grip test; no IK production source or thresholds were changed in this diagnostic pass. The third-person source defect remains OPEN pending those measurements.
+
+
+### Grip diagnostic read-back correction
+- Test-only target offset now uses the orthonormalized weapon basis, matching `ArmoredRig._pose_arms()`; commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. The production IK issue remains open and unverified.
