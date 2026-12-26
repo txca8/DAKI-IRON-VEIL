@@ -382,3 +382,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Repair commit: 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6. Covers absolute Bone Pose conversion, finger reset-to-rest, 11-slot fixtures, palm-centre/unit calculations, core-four scope and deterministic zero-target blend-out.
 - NOT RUN: Godot 4.7.2 parser/GUT, CI, build/export, device or visual tests. No assertion thresholds changed. QA remains OPEN.
 - Next: focused test_character_rig.gd, test_first_person_arms.gd and test_weapon_grip.gd; then visual front/side/back and first/third-person checks for Sentinel, Vanguard, Operative and Spacer.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.

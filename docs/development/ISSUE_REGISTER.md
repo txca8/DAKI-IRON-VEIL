@@ -447,3 +447,8 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Additional causes: finger curl changed Bone Rest then forced identity pose; two synthetic arm fixtures omitted the 11th cached hand-rest basis; tests compared wrist origins with palm markers and multiplied palm offsets by units-per-metre instead of using hand-scale divided by units-per-metre; mantle test used the intentionally extended trigger index as its curled-finger probe; weapon tests included secondary character classes despite the core-four scope; zero-target blend lerp left residuals.
 - Source/test repair commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6 pushed to fix/phase-2-test-failures. Files: ArmoredRig, MeshyRig, test_character_rig, test_first_person_arms, test_weapon_grip.
 - Verification boundary: source write/readback and whitespace scan only. No Godot/GUT/CI/build/export/visual/device verification after this commit. Keep all findings OPEN until focused tests and four-character visual QA pass.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.

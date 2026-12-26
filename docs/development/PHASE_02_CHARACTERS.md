@@ -532,3 +532,8 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Made zero-target movement/crouch/sprint/slide blend-out deterministic while preserving eased blend-in.
 - Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6; files: presentation/characters/armored_rig.gd, presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd, tests/unit/test_first_person_arms.gd, tests/unit/test_weapon_grip.gd.
 - NOT VERIFIED: no Godot/GUT/CI/build/export/visual/device checks after commit. Phase 2 remains OPEN.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.

@@ -410,3 +410,8 @@ Do not describe planned work as completed work.
 - Implemented the source and test corrections in commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6 on fix/phase-2-test-failures.
 - No assets, scenes, gameplay, Lobby, boot.gd, or secondary character rigs changed. No assertion thresholds relaxed.
 - Verification: source read/write and whitespace scan only. Godot/GUT/CI/build/export/visual/device verification NOT RUN. Phase 2 remains OPEN.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.

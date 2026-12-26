@@ -339,3 +339,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Source cause: duplicate local-rest inverse in the absolute Bone Pose conversion; Godot 4 pose includes rest. Also identity finger pose after modifying rest, and lerp-only blend-out.
 - Test causes: incomplete 11-value synthetic arm cache, wrong wrist-vs-palm measurement and inverse unit conversion, mantle test probing trigger index, and character matrix exceeding the core-four scope.
 - Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6 updates 5 source/test files. Static write/readback and whitespace scan only; runtime and visual verification NOT VERIFIED.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.
