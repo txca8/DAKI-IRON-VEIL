@@ -913,6 +913,7 @@ func _level_head() -> void:
 		_skeleton.force_update_bone_child_transform(_b_chest)
 	var local := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized().inverse() * upright
 	_skeleton.set_bone_pose_rotation(_b_head, local.get_rotation_quaternion())
+	_skeleton.force_update_bone_child_transform(_b_head)
 
 
 ## During a mantle, keep the weapon attached to the animated right hand
