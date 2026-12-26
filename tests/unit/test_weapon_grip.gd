@@ -51,8 +51,11 @@ func test_both_hands_hold_the_weapon() -> void:
 			var chains := rig._arm_chains()
 			var fp := rig._fp_hand()
 			var units_per_metre := rig._grip_local().basis.get_scale().x / rig._grip_scale()
-			var r_palm_local: Vector3 = (fp[2] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
-			var l_palm_local: Vector3 = (fp[4] as Vector3) * rig._hand_scale / units_per_metre if fp.size() > 4 else Vector3.ZERO
+			# Bone-local offsets stay in skeleton units when transformed by a bone pose.
+			var r_palm_offset_skeleton: Vector3 = (fp[2] as Vector3) * rig._hand_scale if fp.size() > 4 else Vector3.ZERO
+			var l_palm_offset_skeleton: Vector3 = (fp[4] as Vector3) * rig._hand_scale if fp.size() > 4 else Vector3.ZERO
+			# Reach targets are in rig-space metres, so convert the palm offset separately.
+			var l_palm_offset_m: Vector3 = l_palm_offset_skeleton / units_per_metre
 			wrists["sample_count"] = 0
 			rig._hold.modification_processed.connect(func() -> void:
 				wrists["sample_count"] = int(wrists["sample_count"]) + 1
@@ -64,8 +67,8 @@ func test_both_hands_hold_the_weapon() -> void:
 				wrists["left_hand_local_basis"] = Basis(sk.get_bone_pose_rotation(sk.find_bone(chains[1][2])))
 				wrists[0] = sk.global_transform * right_pose.origin
 				wrists[1] = sk.global_transform * left_pose.origin
-				wrists["right_palm"] = sk.global_transform * (right_pose * r_palm_local)
-				wrists["left_palm"] = sk.global_transform * (left_pose * l_palm_local)
+				wrists["right_palm"] = sk.global_transform * (right_pose * r_palm_offset_skeleton)
+				wrists["left_palm"] = sk.global_transform * (left_pose * l_palm_offset_skeleton)
 				wrists["elbow"] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(chains[0][1])).origin
 				wrists["chest"] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(rig._chest_bone())).origin)
 			for i in 4:
@@ -115,7 +118,7 @@ func test_both_hands_hold_the_weapon() -> void:
 			var local_basis_delta := rad_to_deg(actual_local_basis.get_rotation_quaternion().angle_to(
 					expected_local_basis.get_rotation_quaternion()))
 			# Target wrist is calculated from the requested hand frame, not the observed one.
-			var expected_wrist := support_target - requested_hand_basis * l_palm_local
+			var expected_wrist := support_target - requested_hand_basis * l_palm_offset_m
 			var shoulder := sk.global_transform * (left_shoulder_pose * (rig._arm_rests[1][3] as Vector3))
 			var expected_reach := shoulder.distance_to(expected_wrist)
 			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) * sk.global_transform.basis.get_scale().x

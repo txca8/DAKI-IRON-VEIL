@@ -281,3 +281,11 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - The parse failure came from doubled backslashes at two diagnostic line continuations. Thus the 408/408 summary does not include the weapon-grip test and is not accepted as verification.
 - Replaced both continuations with single-line expressions. Await a run where GUT confirms `test_weapon_grip.gd` is loaded and `test_both_hands_hold_the_weapon` executes.
 - No production IK or threshold changes. E3M8KQ4 remains OPEN.
+
+
+## EVT-20261226-212611-01 — CI #232 identifies mixed units in the palm-contact assertion
+- CI #232 `51989020990`, job `160742685135`: 71 scripts, 412 tests, 411 passing; only `test_both_hands_hold_the_weapon` failed (24 assertions).
+- Valid modifier-window diagnostics show actual/requested hand basis delta <=0.04 degrees and local basis delta <=0.00 degrees. Wrist delta is zero for most cases and <=0.028 m on reach-limited heavy-weapon cases.
+- Root cause: the test used the metre-converted palm offset inside a bone-local transform. Bone pose transforms operate in skeleton units; applying the metre vector there reduced the measured palm offset by roughly the skeleton units-per-metre factor (~100). The expected wrist calculation, by contrast, is in rig-space metres.
+- Corrected the test to use raw skeleton-unit offsets for transforming the palm point and a separate metre offset for expected wrist/reach calculations. No production IK change or threshold relaxation.
+- Await CI #233. E3M8KQ4 remains OPEN until the target test passes.

@@ -405,3 +405,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - CI #231 `51988358522` job concluded success but GUT loaded only 70 scripts / 408 tests and ignored `test_weapon_grip.gd` due to a parse error at line 107.
 - The two diagnostic line continuations contained doubled backslashes. Replaced them with single-line expressions; source read-back only.
 - Do not accept the 408/408 result as verification of E3M8KQ4. Await CI proving the target grip test is collected and executed. Production code unchanged.
+
+
+### AUD-CHAR-032 — Mixed skeleton/metre units in the weapon-grip test (2026-12-26T21:26:11+03:00)
+- CI #232 `51989020990` confirms 412 tests collected and 411 passed; only the target weapon-grip function failed.
+- Modifier-window diagnostics show requested/actual hand basis <=0.04° and local basis <=0.00°. The measured palm offset was under-scaled by ~100x because the test converted it to metres before applying it to a skeleton-local bone transform.
+- Corrected the test with separate skeleton-unit and metre-unit offsets. Production IK untouched. CI #233 verification pending; E3M8KQ4 remains OPEN.

@@ -601,3 +601,9 @@ The earlier entry saying implementation was not started is superseded: the curre
 - CI #231 `51988358522` showed 408/408 passing but also reported that `test_weapon_grip.gd` failed parsing and was ignored by GUT. Do not count this run as a weapon-grip test pass.
 - Replaced the two invalid doubled-backslash continuations in the test diagnostics with single-line expressions. Corrected GUT collection and the target test execution remain pending.
 - No production IK fix is claimed; Phase 2 remains OPEN.
+
+
+## 2026-12-26 follow-up — CI #232 identifies the palm measurement unit bug
+- CI #232: 411/412 tests passed; the target grip test executed and exposed 24 palm-contact assertion failures.
+- Diagnostics prove the requested and actual hand orientation agree within 0.04° and local basis within 0.00°. The palm point was under-offset because the test applied a metre-converted vector to a skeleton-local bone transform, which expects skeleton units.
+- Corrected the test to use raw skeleton units for the actual palm point and metres for rig-space reach math. No production solver change. Phase 2 remains OPEN pending CI #233.

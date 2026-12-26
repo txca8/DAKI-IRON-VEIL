@@ -554,3 +554,11 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Root cause: the generated diagnostic contained doubled trailing backslashes in two GDScript line continuations. The 408/408 result is therefore NOT a valid verification of the weapon-grip test.
 - Replaced both continued expressions with single-line expressions. The corrected test must appear in the next GUT run and execute `test_both_hands_hold_the_weapon` before any success is accepted.
 - Production IK and thresholds remain unchanged; E3M8KQ4 remains OPEN.
+
+
+## E3M8KQ4 follow-up — CI #232 isolates a skeleton-unit mismatch in the test (2026-12-26T21:26:11+03:00)
+- CI run `51989020990`, job `160742685135`: GUT correctly loaded 71 scripts / 412 tests; 411 passed and only `test_both_hands_hold_the_weapon` failed with 24 palm-contact assertions.
+- Corrected diagnostics show requested and actual support-hand basis agree within 0.04 degrees; local hand basis agrees within 0.00 degrees. Wrist error is 0 for most cases and at most approximately 0.028 m for the reach-limited heavy-weapon cases.
+- Root cause of the repeated 0.0646–0.0685 m palm error: the test converted the palm offset from skeleton units to metres, then incorrectly applied that metre vector to `Skeleton3D.get_bone_global_pose()` (whose bone-local coordinates are skeleton units). This under-scaled the measured palm offset by the rig's units-per-metre factor (about 100), while the expected wrist calculation correctly required metres.
+- Corrected the test to maintain separate values: raw skeleton-unit offsets for `left_pose * local_offset` when measuring the rendered palm, and metre offsets for rig-space reach calculations. Production IK, assets, and the 0.030 m acceptance threshold remain unchanged.
+- Status: TEST MEASUREMENT ROOT CAUSE CORRECTED; CI #233 must confirm all 412 tests pass and the target function executes. E3M8KQ4 remains OPEN pending that run.

@@ -489,3 +489,10 @@ Do not describe planned work as completed work.
 - CI #231 `51988358522` concluded success at the job level, but its log contained a GDScript parse error at `tests/unit/test_weapon_grip.gd:107`; GUT ignored the entire script. Summary: 70 scripts, 408 tests, 408 passing. The grip test was not included.
 - Corrected two doubled-backslash line continuations in the diagnostic to single-line expressions. This is a test-only parser correction, not a production IK fix.
 - Verification: source read-back only. The next CI must confirm the grip test is loaded and the target test executes; E3M8KQ4 remains OPEN.
+
+
+## EVT-20261226-212611-01 — CI #232 and skeleton-unit correction
+- CI #232 `51989020990` / job `160742685135`: 71 scripts, 412 tests, 411 passed; 24 assertions in the single failing weapon-grip function.
+- Corrected modifier-window diagnostics showed requested/actual hand basis agreement <=0.04° and local basis agreement <=0.00°. Wrist error is 0 for most cases and <=0.028 m for reach-limited heavy weapons.
+- Root cause was a unit mismatch in the test: the metre-converted palm offset was fed into a bone-local transform that expects skeleton units, making the measured palm offset about 100x too small. Split the test variables into skeleton-space and metre-space offsets.
+- No production IK or threshold changes. Await CI #233 to verify the target test now passes; E3M8KQ4 remains OPEN.
