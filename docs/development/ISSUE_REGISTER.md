@@ -6,7 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
-| E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | 2026-12-26T17:49:00+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-175702-01 |
+| E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-175702-01 |
 | E64VX11 | Core-four finger rig and skin weights | 2026-12-26T12:34:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; VISUAL VALIDATION OPEN | EVT-20261226-1239-01 |
 | E64VX10 | Third-person rifle low-ready weapon handling and hand pose | 2026-12-26T12:24:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; VISUAL POSE OPEN | EVT-20261226-1239-02 |
 | E64VX09 | Backward-run locomotion and upper/lower-body coordination | 2026-12-26T12:24:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; ANIMATION QA OPEN | EVT-20261226-125116-01 |
