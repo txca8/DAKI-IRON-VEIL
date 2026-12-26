@@ -460,3 +460,11 @@ Do not describe planned work as completed work.
 - The grip test did not reach its original palm-distance assertion in this run; Third Person IK remains unverified.
 - CI also emitted stale baked animation retarget/mantle cache warnings for three core character libraries and renderer/ObjectDB/resource leaks at shutdown. Recorded for separate investigation; no assets or runtime gameplay code were changed.
 - Verification status: commits read back from GitHub; no post-fix Godot/GUT run.
+
+
+## EVT-20261226-205337-01 — CI #223 review and focused IK instrumentation
+- CI #223 (`51983906882`) on `7dd34258d6aa319d58539e15acdfc698558fb8a4` reports 411/412 passing tests; the sole failure remains `test_both_hands_hold_the_weapon` with 24 palm-to-segment assertions at 0.0646–0.0685 m against 0.030 m. Android/Desktop/Release were skipped.
+- Reviewed the exact production `_pose_arms()`, `_support_wrist_in_reach()` and `_reach()` paths and the complete failure diagnostics. Existing logs did not distinguish hand orientation divergence from target displacement caused by the reachable-annulus selection.
+- Added test-only measurements for requested versus final post-modifier support-hand basis, actual palm, closest segment point and support target. Commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
+- Checked Godot 4.7 SkeletonModifier3D/Skeleton3D documentation and the official Godot TPS demo. The TPS demo uses an authored `GunBone` attachment and does not provide a directly reusable dynamic two-hand IK solution. The project's custom solver remains in place.
+- No production behavior or thresholds changed. No test was run after the instrumentation commit; root cause and repair remain NOT VERIFIED. No assets, gameplay, Lobby or boot files changed.
