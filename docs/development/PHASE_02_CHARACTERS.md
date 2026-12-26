@@ -569,3 +569,10 @@ The earlier entry saying implementation was not started is superseded: the curre
 
 ### Grip diagnostic read-back correction
 - Test-only target offset now uses the orthonormalized weapon basis, matching `ArmoredRig._pose_arms()`; commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. The production IK issue remains open and unverified.
+
+
+## CI #206 follow-up — 2026-12-26
+- Run `51968905104`: 405/412 tests passed. The grip test aborted inside the added diagnostic due to invalid `chains[1][3]`; corrected to the upper-arm chain entry `chains[1][0]` in commit `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc`.
+- Six additional failures were cascading UI/match String formatting errors. Root cause was the previous edit clearing the generated English translation resource list even though `locale/strings.csv.import` creates the referenced `.translation` file. Restored the import reference in `6c18d080589be085b8fee85654780119595349c4`.
+- The Third Person palm-contact assertion did not run; the IK defect is still OPEN. No runtime character code or source assets were changed in this correction.
+- Stale baked retarget/mantle cache warnings for Sentinel, Operative and Spacer remain to investigate separately.
