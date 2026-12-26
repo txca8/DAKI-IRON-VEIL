@@ -1334,36 +1334,53 @@ func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float
 	return clampf((-b - sqrt(disc)) / 2.0, 0.0, most)
 
 
-## Keep the support palm on the weapon line when reach compensation is needed.
-## Clamp the palm target, then restore its palm-to-wrist offset; clamping the
-## wrist itself moves the palm sideways by the offset's perpendicular component.
+## Keep the support palm on the weapon line while its wrist remains inside the
+## two-bone solver's reachable annulus. The old max-only clamp ignored the
+## minimum elbow-fold distance and measured reach from the palm instead of
+## the offset wrist; _reach() then moved the wrist off the weapon line.
 func _support_wrist_in_reach(support_wrist: Vector3, support_palm: Vector3, handle: Vector3,
 		to_skel: Transform3D) -> Vector3:
-	var reachable_palm := _within_reach(1, to_skel * support_palm, to_skel * handle)
+	var rests: Array = _arm_rests[1]
+	var shoulder := _skeleton.get_bone_global_pose(_arms[1][3]) * (rests[3] as Vector3)
+	var upper_length: float = float(rests[4])
+	var forearm_length: float = float(rests[5])
+	var min_reach := absf(upper_length - forearm_length) + 0.001
+	var max_reach := minf((upper_length + forearm_length) * SUPPORT_REACH,
+			upper_length + forearm_length - 0.001)
+	# Parameterise the palm along the Grip-to-Support line. Its wrist follows
+	# the same line with the fixed, transformed palm-centre offset removed.
 	var palm_to_wrist := to_skel.basis * (support_palm - support_wrist)
-	return to_skel.affine_inverse() * (reachable_palm - palm_to_wrist)
-
-
-## The point nearest `want` along the weapon (from `handle` towards `want`)
-## that arm `arm` (0 right, 1 left) reaches (SUPPORT_REACH), skeleton space.
-func _within_reach(arm: int, want: Vector3, handle: Vector3) -> Vector3:
-	if not _weapon_arm_setup_valid() or arm < 0 or arm >= _arms.size():
-		return want
-	var rests: Array = _arm_rests[arm]
-	var shoulder := _skeleton.get_bone_global_pose(_arms[arm][3]) * (rests[3] as Vector3)
-	var reach: float = (rests[4] + rests[5]) * SUPPORT_REACH
-	if want.distance_to(shoulder) <= reach:
-		return want
-	# The far end of the weapon line within the reach sphere:
-	# |handle + t (want - handle) - shoulder| = reach.
-	var d := want - handle
-	var f := handle - shoulder
-	var a := d.length_squared()
-	var b := 2.0 * f.dot(d)
-	var disc := b * b - 4.0 * a * (f.length_squared() - reach * reach)
-	if a < 1e-8 or disc < 0.0:
-		return handle
-	return handle + d * clampf((-b + sqrt(disc)) / (2.0 * a), 0.0, 1.0)
+	var start := to_skel * handle - palm_to_wrist
+	var direction := to_skel.basis * (support_palm - handle)
+	var a := direction.length_squared()
+	if a < 1e-8:
+		return support_wrist
+	var relative := start - shoulder
+	var b := 2.0 * relative.dot(direction)
+	var c := relative.length_squared()
+	# The closest point handles the no-intersection fallback; both segment
+	# endpoints and every min/max sphere intersection are candidate limits.
+	var candidates := PackedFloat32Array([0.0, 1.0, clampf(-b / (2.0 * a), 0.0, 1.0)])
+	for radius: float in [min_reach, max_reach]:
+		var discriminant := b * b - 4.0 * a * (c - radius * radius)
+		if discriminant < 0.0:
+			continue
+		var root := sqrt(discriminant)
+		var t0 := (-b - root) / (2.0 * a)
+		var t1 := (-b + root) / (2.0 * a)
+		if t0 >= -0.0001 and t0 <= 1.0001:
+			candidates.append(clampf(t0, 0.0, 1.0))
+		if t1 >= -0.0001 and t1 <= 1.0001:
+			candidates.append(clampf(t1, 0.0, 1.0))
+	var best_t := 0.0
+	var best_error := INF
+	for t: float in candidates:
+		var distance := (start + direction * t - shoulder).length()
+		var error := maxf(min_reach - distance, 0.0) + maxf(distance - max_reach, 0.0)
+		if error < best_error - 0.00001 or (is_equal_approx(error, best_error) and t > best_t):
+			best_error = error
+			best_t = t
+	return to_skel.affine_inverse() * (start + direction * best_t)
 
 
 ## Two-bone IK in skeleton space: arm `arm`'s (0 right, 1 left) upper arm
