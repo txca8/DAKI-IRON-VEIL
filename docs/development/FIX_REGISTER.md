@@ -275,3 +275,18 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: resolve the first available mesh/material tier, explicitly show the model/mesh, mark the body ready before animation setup, and retain it in a static pose if retargeting or AnimationTree/HoldWeapon setup fails. Added regression tests for tier fallback order and body readiness without animation nodes.
 - Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Commit: 0ed2275a79d21c401bb0db780b577fdbf3c88322.
 - Status: SOURCE MITIGATION COMMITTED — NOT VERIFIED ON ANDROID. Exact device-side trigger remains open. Rollback: revert commit 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+
+
+
+## FIX-CHAR-061 — Bake current core-character animation libraries before export
+- Evidence: run 51860620000 Unit Tests logs explicitly rejected all four shipped `*_anims.res` libraries for stale retarget/mantle metadata and missing `Mantle`. Android export excludes `art/characters/ual/*`, the runtime fallback source `UAL1_Standard.glb`.
+- Root cause: the build workflow imported the project but did not rebake the core libraries. The tests can regenerate them in memory because the source GLB is present in the CI checkout; the exported APK had no equivalent guaranteed fresh baked resource.
+- Fix: new `tools/bake_meshy_animations.gd` instantiates each core rig, validates the complete AnimationLibrary + Mantle + HoldWeapon setup, then saves the current library to the existing `*_anims.res` resource. Run it after project import and before Android and desktop/web export. The source GLB remains a build-time input and stays excluded from Android runtime.
+- Related symptom path: without a valid library, MeshyRig retains a static visible body but has no AnimationTree/HoldWeapon; first-person arm extraction requires AnimationTree, explaining the missing arms and weapon hold.
+- Files: `tools/bake_meshy_animations.gd`, `.github/workflows/ci.yml`, `presentation/player_visual.gd`, `tests/unit/test_character_rig.gd`.
+- Status: COMMITTED — NOT VERIFIED until the workflow runs and a new APK is tested. Rollback: revert commits 82ec225, e9888fc, 3edee0f, 429433e in reverse order.
+
+## FIX-CHAR-062 — Restore measured mobile remote-character animation LOD distances
+- Evidence: `docs/perf/characters-main-thread.md` documents the measured 15 m full-IK / 30 m far-animation schedule. Current `PlayerVisual.gd` had drifted to 35 m / 45 m, keeping expensive two-arm IK active on many more nearby combatants.
+- Fix: restore 15 m / 30 m thresholds and add a regression assertion. This is a workload reduction based on the project's previous benchmark, not a claim of measured FPS recovery on the user's phone.
+- Status: COMMITTED — NOT VERIFIED ON DEVICE. Rollback: revert commit 3edee0fa7df6f55badb402ee26656079632be278 and its test commit if required.
