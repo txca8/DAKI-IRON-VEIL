@@ -415,3 +415,7 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 
 
 | FIX-CHAR-061 | E3M8KQ4 | 2026-12-26T18:31:08+03:00 | Align test-only TP_SUPPORT_AT diagnostic transform with production by orthonormalizing the weapon global basis before applying the marker offset. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff` | DIAGNOSTIC CORRECTION COMMITTED — NOT VERIFIED |
+
+
+| FIX-CHAR-062 | E3M8KQ8 | 2026-12-26T20:35:00+03:00 | Restore the generated English translation resource in project settings. The CSV source and import sidecar exist; the .translation file is generated/ignored. This restores localized format placeholders used by HUD, settings, and match UI. | `project.godot` | `fix/phase-2-test-failures` — `6c18d080589be085b8fee85654780119595349c4` | CONFIG RESTORED — NOT VERIFIED |
+| FIX-CHAR-063 | E3M8KQ9 | 2026-12-26T20:35:00+03:00 | Correct the test-only shoulder lookup to use the upper-arm entry at `chains[1][0]`; no production code or assertions changed. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc` | TEST DIAGNOSTIC FIX — NOT VERIFIED |
