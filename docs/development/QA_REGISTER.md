@@ -363,3 +363,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Static trace confirms non-AIM backward input rotates `body_yaw` toward movement; AIM locks body yaw to view, enabling the `Jog_Back` blend-space region.
 - No behavior changed. Waiting for the user's choice on non-AIM backpedal facing policy before editing `sim/player_movement.gd` or presentation blending.
 - Runtime animation and body/upper-body coordination remain NOT VERIFIED.
+
+
+## QA-CHAR-052 — View-facing directional locomotion (2026-12-26T12:51:16+03:00)
+- Source implementation: active directional input keeps `body_yaw` aligned to `s.yaw` with or without AIM; stationary non-AIM preserves body yaw; stationary AIM aligns it; slide remains momentum-facing.
+- Expected: backward input selects backpedal while torso/head remain view-facing; left/right input selects strafe without whole-body turn; forward input remains forward gait.
+- Regression checks required: idle free-look, AIM idle, forward/back/left/right/diagonal at walk and sprint where permitted, slide start/end, mantle entry/exit, deterministic host/client replay.
+- NOT RUN: Godot parser, unit/GUT, server/client parity, animation playback, Android device. QA remains OPEN until visual and runtime evidence exists.
