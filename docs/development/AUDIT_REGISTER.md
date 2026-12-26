@@ -281,5 +281,5 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Run 51918461552 (#141) repeated the exact 9.5832745° head-angle failure (404/405 passed). This disproved the prior assumption that the issue was only a missing helper call or stale child transform.
 - Traced the runtime path from `ArmoredRig.animate()` through manual AnimationTree advance, Skeleton3D bone pose evaluation, `HoldWeapon` modifier, `_level_head()`, and the test assertion.
 - Found that the desired head basis was converted into parent space but not into the head bone's pose space: the bone's local rest basis was missing from the `set_bone_pose_rotation()` conversion. Applied `head_rest_local.inverse() * parent_global.inverse() * upright`.
-- Added final-modifier sampling through `modification_processed` to avoid reading an intermediate pose. Commits: source `c02d8b8c59b92be2af483961025256507041997e`; test `786bc10c117d04408e23f7b79c8a02965e25f721`.
+- Added final-modifier sampling through `modification_processed` to avoid reading an intermediate pose. Commits: source `c02d8b8c59b92be2af483961025256507041997e`; test `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`.
 - NOT VERIFIED: no Godot/GUT/CI execution after changes. No APK. No unrelated files/assets/scenes/gameplay/Lobby/boot changed.
