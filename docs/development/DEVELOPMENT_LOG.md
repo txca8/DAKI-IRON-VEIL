@@ -390,3 +390,5 @@ Do not describe planned work as completed work.
 - No gameplay, Lobby, boot, scenes, original assets, or secondary character rigs changed. Phase 2 remains open.
 
 - Test capture ordering correction (49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d): connect to `modification_processed` before the 12-frame animation loop so the signal captures actual final modifier output rather than remaining at its default value. This is a test-fixture correction; still NOT VERIFIED by Godot/GUT/CI.
+
+| 2026-12-26T12:37:16+03:00 | 2 — Realistic Characters | Corrected finger-rig status after full repository audit: discovered existing generator, runtime finger-bone/curl system, four derived finger meshes, four 54-bind Skin resources and unit tests. Confirmed uploaded GLBs byte-match repository LFS objects. Structural checks pass; visual/runtime deformation still unverified. No production code/assets changed. | fix/phase-2-test-failures | Documentation commit pending | STRUCTURE VERIFIED — VISUAL QA OPEN |
