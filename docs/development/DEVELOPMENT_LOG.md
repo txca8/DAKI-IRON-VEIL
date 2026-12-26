@@ -512,3 +512,17 @@ Do not describe planned work as completed work.
 - Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
 - Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
 - Event: EVT-20261227-002336-01.
+
+
+## 2026-12-27T00:33:25+03:00 — GOVERNANCE WARNING: single-branch workflow
+- **Severity: FORMAL WARNING / PROCESS VIOLATION.** A separate branch, `fix/phase-2-hero-preview-pose-rotation`, was created even though the established Phase 2 working branch `fix/phase-2-test-failures` already existed. This caused unnecessary branch fragmentation and violated the user's single-branch instruction.
+- **Recovery:** the three commits containing the Home Hero rest-pose, touchscreen-rotation, regression-test, and documentation changes were fast-forwarded onto `fix/phase-2-test-failures`. GitHub comparison confirmed both branch refs pointed to the identical commit `fc98e965b45092732a06c1eb40aa35364f0c8c4d`. No force push, history rewrite, or `main` update was performed. The unnecessary secondary branch remains present; it was not deleted because branch deletion requires explicit approval.
+- **BINDING BRANCH POLICY — effective immediately:**
+  1. Maintain exactly one active working branch for the current phase/workstream. Continue Phase 2 on `fix/phase-2-test-failures`; do not create another branch for ordinary fixes, tests, or documentation.
+  2. Creating any additional branch is prohibited unless a genuine technical blocker makes it unavoidable **and the user explicitly approves it first**.
+  3. If approved, at most **one temporary secondary branch** may exist in addition to the active branch (maximum two branches total for this workstream). No third branch, parallel feature branch, or long-lived side branch is permitted.
+  4. Before further work proceeds, merge the temporary branch back into the active working branch, verify the resulting commit and changed-file scope, then delete the temporary branch only with the required user approval. Continue all work on the original active branch.
+  5. At phase completion, follow the user's approval gate for merging the phase branch into its target and deleting it; do not start the next phase on a newly created branch without an explicit phase-transition instruction.
+  6. Never create a branch merely for convenience, isolation, documentation, or to avoid updating the active branch. Never merge to `main`, delete branches, or rewrite history without explicit authorization.
+- **Enforcement:** before every GitHub write, verify the intended branch name and current HEAD. If the target branch is not the established active branch, stop and obtain approval instead of creating or switching branches.
+- **Current enforcement state:** active branch `fix/phase-2-test-failures`; expected HEAD `fc98e965b45092732a06c1eb40aa35364f0c8c4d`; `main` untouched. No build, export, CI run, or runtime test was initiated for this documentation entry.
