@@ -348,3 +348,12 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Commits: source `a74dbd7b7469e347771f585542d46b89db7b953a`; test `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot/GUT or visual check. Confirm trigger-guard clearance on all four core characters.
 - Rollback: revert test commit, then source commit.
+
+
+## FIX-CHAR-070 — Preserve view-facing body during directional movement
+- Root cause: outside AIM, `PlayerMovement.step()` rotated `body_yaw` toward `wish_dir`, so backward/side input turned the whole character toward travel instead of selecting backpedal/strafe gait.
+- Fix: while non-slide directional input is active, align `body_yaw` to `s.yaw` regardless of AIM. Keep stationary non-AIM free-look behavior, stationary AIM alignment, and slide momentum-facing behavior.
+- File: `sim/player_movement.gd`. Commit: `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+- Scope: shared deterministic simulation facing state. Movement velocity, acceleration, speeds, collisions, and input mapping unchanged.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Must validate Godot parser/tests, host-client replay parity, forward/back/strafe/diagonal gait, slide/mantle transitions and Android visuals.
+- Rollback: revert `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
