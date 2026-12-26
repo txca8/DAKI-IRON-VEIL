@@ -576,3 +576,9 @@ The earlier entry saying implementation was not started is superseded: the curre
 - Six additional failures were cascading UI/match String formatting errors. Root cause was the previous edit clearing the generated English translation resource list even though `locale/strings.csv.import` creates the referenced `.translation` file. Restored the import reference in `6c18d080589be085b8fee85654780119595349c4`.
 - The Third Person palm-contact assertion did not run; the IK defect is still OPEN. No runtime character code or source assets were changed in this correction.
 - Stale baked retarget/mantle cache warnings for Sentinel, Operative and Spacer remain to investigate separately.
+
+
+## 2026-12-26 follow-up — CI #223 and IK measurement refinement
+- CI run `51983906882`: 411/412 tests passed; the only failure remains 24 Third-Person support-palm contact assertions across Sentinel, Vanguard, Operative and Spacer. Measured distance remains 0.0646–0.0685 m against <0.030 m. Platform builds were skipped.
+- Existing wrist diagnostics were insufficient to identify whether final hand orientation diverges from the requested support frame or whether the wrist is displaced by reach clamping. Added test-only basis-angle and palm-vector diagnostics in commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
+- No production IK fix is claimed. No threshold was weakened. Phase 2 remains OPEN pending a verified root-cause correction and four-character visual acceptance.
