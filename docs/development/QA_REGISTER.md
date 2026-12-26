@@ -419,3 +419,6 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 
 | 2026-12-26 | Phase 2 CI #206 review | Run 51968905104 / job 160679021949: 405/412 passed, seven failed functions. Six UI/match-related failures were repeated String formatting errors caused by disabled generated English CSV translation; one grip test failed from diagnostic index 3 on a three-element arm chain. Restored translation import setting (6c18d08) and corrected test diagnostic index (4c9ca5a). Third-person palm contact assertion was not reached. | GitHub Actions / Godot 4.7.2 | FAILED — FOLLOW-UP FIXES COMMITTED, NOT VERIFIED | [Run 206](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51968905104) |
+
+
+| 2026-12-26 | Phase 2 CI #223 review | Run `51983906882` / job `160726464675`, tested SHA `7dd34258d6aa319d58539e15acdfc698558fb8a4`: 411/412 passed; one failing function with 24 third-person palm-contact assertions (0.0646–0.0685 m vs <0.030 m). Android/Desktop/Release skipped. Added test-only hand-basis and palm-vector instrumentation in `476a8ab`; no post-instrumentation run available. | GitHub Actions / Godot 4.7.2 | FAILED — E3M8KQ4 OPEN; INSTRUMENTATION NOT VERIFIED | [Run 223](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51983906882) |
