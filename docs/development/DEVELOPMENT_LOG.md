@@ -3,6 +3,8 @@
 Chronological record of engineering work in this repository.
 
 | Timestamp (Iraq, +03:00) | Phase | Work item | Branch | Commit | Status |
+
+| 2026-12-26T12:24:00+03:00 | 2 — Realistic Characters | Registered two user-reported visual defects and began source audit: backward-run upper/lower-body coordination and third-person rifle low-ready hold. Inspected current ArmoredRig locomotion BlendSpace, synthesized Jog_Back clip, weapon markers and custom arm IK. No runtime reproduction or root-cause confirmation yet; no production source changed. Added permanent issue/event/QA records. | fix/phase-2-test-failures | Documentation commits pending | DOCUMENTED — INVESTIGATION IN PROGRESS |
 | 2026-12-26T09:24:55+03:00 | 2 — Realistic Characters | Fixed the CI bake-tool compile failure: `WeaponModels` no longer references the non-tool `Settings` autoload as a compile-time global; it resolves the runtime node safely and defaults to High detail in editor/headless contexts without that node. Run 51908324602 passed Unit tests but both export jobs failed at bake; no APK was produced. | `fix/phase-2-test-failures` | `dea8e594faa761dd24f3ef10aacfb273087244a5` | SOURCE FIX COMMITTED — NOT VERIFIED; no rerun after fix |
 |---|---|---|---|---|---|
 | 2026-12-25T20:18:01+03:00 | 2 — Realistic Characters | Fixed source UAL pelvis track validator comparing source key `pelvis` to target bone `Hips`; corrected first-person arm extraction test fixtures to use valid Godot mesh array types/lengths | `fix/phase-2-test-failures` | `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`; `422b9770cfab23886c1c67952f5a6657f6c9ab2e` | SOURCE / TEST FIXES COMMITTED — NOT VERIFIED; no rerun after fixes |
