@@ -316,3 +316,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 - CI #137 (`51914020687`): 404/405 tests passed; same far-LOD head-angle result 9.5832745° (expected <3°). Android/Desktop/Release skipped; no APK.
 - The previous head transform refresh did not affect the result. Added test-only diagnostic output for pose/rest vectors, local and global bases, parent basis, cached rest, aim twist/pitch, AnimationTree active state, IK and animation delta. Assertion remains <3°.
 - Commit: `54843b4c6d5d1d46534961d861a462dc09e0c1a0`. NOT VERIFIED: diagnostics have not yet been executed. Next required evidence is the emitted `FAR_HEAD_DIAGNOSTIC` line.
+
+## QA-CHAR-051 — Verify head pose in final SkeletonModifier3D output
+- CI #141 (`51918461552`): 404/405 passed; far-LOD head angle remained 9.5832745° vs <3°. No Android/Desktop/Release jobs ran and no APK was produced.
+- Corrected the rest-space conversion in `ArmoredRig._level_head()` (source commit `c02d8b8c59b92be2af483961025256507041997e`). Test now samples the final pose from `modification_processed`, verifies the modifier ran, and includes numerical pose diagnostics on failure (test commit `786bc10c117d04408e23f7b79c8a02965e25f721`).
+- Status: NOT VERIFIED. No Godot executable available locally; no CI was triggered. Required next evidence: same test passes, then bake all four core rigs and complete Android export. Device visual/performance verification remains separate.
