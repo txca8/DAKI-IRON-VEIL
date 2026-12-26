@@ -416,3 +416,6 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 
 | 2026-12-26 | Grip diagnostic static review | Read-back aligned the test-only support target offset with production's orthonormalized weapon basis; commit 67bdcbb. This is not a runtime or test result. | Repository source read-back | STATIC REVIEW — PASS; GUT NOT RUN | `tests/unit/test_weapon_grip.gd` |
+
+
+| 2026-12-26 | Phase 2 CI #206 review | Run 51968905104 / job 160679021949: 405/412 passed, seven failed functions. Six UI/match-related failures were repeated String formatting errors caused by disabled generated English CSV translation; one grip test failed from diagnostic index 3 on a three-element arm chain. Restored translation import setting (6c18d08) and corrected test diagnostic index (4c9ca5a). Third-person palm contact assertion was not reached. | GitHub Actions / Godot 4.7.2 | FAILED — FOLLOW-UP FIXES COMMITTED, NOT VERIFIED | [Run 206](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51968905104) |
