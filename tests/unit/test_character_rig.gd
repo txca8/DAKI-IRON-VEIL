@@ -982,26 +982,23 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	var grip_world := (rig._weapon_node.get_node("Grip") as Node3D).global_position
 	assert_lt(hand_world.distance_to(grip_world), 0.12, "far LOD keeps weapon grip at the right hand")
 	var head: int = rig._b_head
+	var modifier_runs := [0]
+	var final_head_basis := [Basis.IDENTITY]
+	rig._hold.modification_processed.connect(func() -> void:
+		modifier_runs[0] += 1
+		final_head_basis[0] = sk.get_bone_global_pose(head).basis
+	)
 	var to_rig := rig.global_transform.affine_inverse() * sk.global_transform
-	var head_up_rig := (to_rig.basis * sk.get_bone_global_pose(head).basis).orthonormalized().y
-	# Compare in rig space using the imported Skeleton3D transform. The
-	# skeleton node may carry its own import rotation; assuming model PI alone
-	# produces a false angle even when the head is correctly levelled.
+	# Compare the final pose emitted by SkeletonModifier3D, not an intermediate
+	# pose read before the modifier's deferred pass has completed.
 	var rest_up_rig := (to_rig.basis * sk.get_bone_global_rest(head).basis.orthonormalized()).y
+	assert_gt(modifier_runs[0], 0, "far LOD head modifier ran after AnimationTree evaluation")
+	var head_up_rig := (to_rig.basis * final_head_basis[0]).orthonormalized().y
 	var head_angle := rad_to_deg(head_up_rig.angle_to(rest_up_rig))
-	var head_parent := sk.get_bone_parent(head)
-	print("FAR_HEAD_DIAGNOSTIC angle_deg=", head_angle,
-		" head=", head, " parent=", head_parent,
-		" head_up_rig=", head_up_rig, " rest_up_rig=", rest_up_rig,
-		" head_pose_rotation=", sk.get_bone_pose_rotation(head),
-		" head_global_basis=", sk.get_bone_global_pose(head).basis,
-		" parent_global_basis=", sk.get_bone_global_pose(head_parent).basis if head_parent >= 0 else Basis.IDENTITY,
-		" head_rest_basis=", sk.get_bone_global_rest(head).basis,
-		" _head_rest=", rig._head_rest,
-		" _twist=", rig._twist, " _look_pitch=", rig._look_pitch,
-		" tree_active=", rig._tree.active if rig._tree != null else false,
-		" ik=", rig._ik, " anim_dt=", rig._anim_dt)
-	assert_lt(head_angle, 3.0, "far LOD keeps head upright and facing aim")
+	assert_lt(head_angle, 3.0,
+			"far LOD head upright; angle=%.4f pose=%s parent=%s rest=%s twist=%.4f pitch=%.4f" % [
+				head_angle, str(final_head_basis[0]), str(sk.get_bone_global_pose(rig._b_head_parent).basis),
+				str(sk.get_bone_rest(head).basis), rig._twist, rig._look_pitch])
 
 ## The weapon modifier stays active for scheduled far LOD, but pauses when the rig is inactive.
 func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
