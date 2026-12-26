@@ -949,6 +949,17 @@ func _level_head() -> void:
 	_skeleton.force_update_bone_child_transform(_b_head)
 
 
+## Restore a display-pose bone to its authored rest transform. In Godot 4,
+## Bone Pose equals Bone Rest for the default pose; identity/zero collapses
+## non-identity rest frames and moves a root Hips bone down to the skeleton origin.
+static func _restore_bone_to_rest(sk: Skeleton3D, bone: int, restore_position: bool = false) -> void:
+	if sk == null or bone < 0 or bone >= sk.get_bone_count():
+		return
+	var rest := sk.get_bone_rest(bone)
+	sk.set_bone_pose_rotation(bone, rest.basis.get_rotation_quaternion())
+	if restore_position:
+		sk.set_bone_pose_position(bone, rest.origin)
+
 ## During a mantle, keep the weapon attached to the animated right hand
 ## while the left arm is free to brace against the obstacle.
 func _place_mantle_weapon() -> void:
@@ -989,9 +1000,7 @@ func _hold_weapon() -> void:
 			var bone := _skeleton.find_bone(bone_name)
 			if bone < 0:
 				continue
-			_skeleton.set_bone_pose_rotation(bone, Quaternion.IDENTITY)
-			if bone_name == "Hips":
-				_skeleton.set_bone_pose_position(bone, Vector3.ZERO)
+			_restore_bone_to_rest(_skeleton, bone, bone_name == "Hips")
 		_skeleton.force_update_bone_child_transform(_b_hips)
 		for leg: Array in [["RightUpLeg", -0.09], ["LeftUpLeg", 0.09]]:
 			var thigh := _skeleton.find_bone(leg[0])

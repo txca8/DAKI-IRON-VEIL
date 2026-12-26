@@ -295,3 +295,12 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - CI #233 `51989728079`, job `160744920738`, tested commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97`: 71 scripts, 412 tests, 412 passing. Log explicitly shows `res://tests/unit/test_weapon_grip.gd` and `test_both_hands_hold_the_weapon`; no parser errors or failing tests.
 - Root cause confirmed in the test: metre-converted palm offsets were being applied to a bone-local transform expressed in skeleton units. Corrected by using raw skeleton-unit offsets for actual palm transforms and separate metre offsets for rig-space reach calculations.
 - No production IK, character asset, gameplay, or threshold changes were needed. E3M8KQ4 status after event: CLOSED for automated regression; visual/runtime validation remains NOT VERIFIED.
+
+
+## 2026-12-27T00:23:36+03:00 — Main-menu hero pose and rotation regression
+- **E64VX11 / QA-CHAR-054:** the selected home-screen hero was lowered into the floor because the display-pose modifier reset listed bone rotations to `Quaternion.IDENTITY` and moved root `Hips` to `Vector3.ZERO`. Restored each bone's authored rest rotation and the Hips rest position. This reverses the damaging reset introduced in the Phase 2 rig correction. No mesh, skin, animation asset, or gameplay physics changed.
+- **E64VX12 / QA-CHAR-055:** the home hero drag handler accepted only `InputEventMouseMotion`; it now also consumes `InputEventScreenDrag`, preserving mouse rotation and enabling direct touchscreen rotation.
+- Regression test: `tests/unit/test_character_display_pose.gd` checks that a non-identity root Hips rest rotation and 0.94 m rest height survive the display-pose reset.
+- Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
+- Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
+- Event: EVT-20261227-002336-01.

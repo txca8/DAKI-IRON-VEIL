@@ -429,3 +429,12 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 | FIX-CHAR-070 | E3M8KQ4 | 2026-12-26T21:20:18+03:00 | Fix GDScript parse failure in the new grip diagnostics by replacing two doubled-backslash line continuations with single-line expressions. Prevents GUT from ignoring test_weapon_grip.gd; test-only source correction. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `2f19ebede54c7eac9fe99ec7332e6b8edfc2bdd8` | PARSER FIX VERIFIED BY CI #233 — TEST FILE LOADED |
 
 | FIX-CHAR-071 | E3M8KQ4 | 2026-12-26T21:26:11+03:00 | Fix mixed units in the grip test: transform the palm point with raw skeleton-unit offsets, but use a separate metre-converted offset for rig-space expected-wrist calculations. CI #232 diagnostics proved the hand basis was correct and exposed the approximately 100x under-scaled palm measurement. Production IK unchanged. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `bcc0301f10307ec44e4a7098af7855dbe11b7a97` | TEST ROOT-CAUSE CORRECTION VERIFIED — CI #233 412/412 |
+
+
+## 2026-12-27T00:23:36+03:00 — Main-menu hero pose and rotation regression
+- **E64VX11 / QA-CHAR-054:** the selected home-screen hero was lowered into the floor because the display-pose modifier reset listed bone rotations to `Quaternion.IDENTITY` and moved root `Hips` to `Vector3.ZERO`. Restored each bone's authored rest rotation and the Hips rest position. This reverses the damaging reset introduced in the Phase 2 rig correction. No mesh, skin, animation asset, or gameplay physics changed.
+- **E64VX12 / QA-CHAR-055:** the home hero drag handler accepted only `InputEventMouseMotion`; it now also consumes `InputEventScreenDrag`, preserving mouse rotation and enabling direct touchscreen rotation.
+- Regression test: `tests/unit/test_character_display_pose.gd` checks that a non-identity root Hips rest rotation and 0.94 m rest height survive the display-pose reset.
+- Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
+- Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
+- Event: EVT-20261227-002336-01.

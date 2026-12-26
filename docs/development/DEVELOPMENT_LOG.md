@@ -503,3 +503,12 @@ Do not describe planned work as completed work.
 - Root cause was a test coordinate-unit mismatch: bone-local palm offsets were converted to metres before being applied to `Skeleton3D.get_bone_global_pose()`. The test now uses raw skeleton units for the actual palm point and metres only for rig-space reach calculations.
 - Test correction commit: `bcc0301f10307ec44e4a7098af7855dbe11b7a97`. Diagnostic/collection corrections: `22b8472edcaf3ee80674941d572faa1c8575ce49`, `2f19ebede54c7eac9fe99ec7332e6b8edfc2bdd8`. Sampling instrumentation: `033e186845e0e40719df3b46cb6db0bb86b152b5`, `3b64a9103ab2f9bb39291cd0c9cd1851e8e77180`.
 - No production IK, assets, acceptance threshold, gameplay, Lobby, or boot code changed. E3M8KQ4 closed for automated regression. Visual/runtime inspection NOT VERIFIED; Phase 2 remains IN PROGRESS.
+
+
+## 2026-12-27T00:23:36+03:00 — Main-menu hero pose and rotation regression
+- **E64VX11 / QA-CHAR-054:** the selected home-screen hero was lowered into the floor because the display-pose modifier reset listed bone rotations to `Quaternion.IDENTITY` and moved root `Hips` to `Vector3.ZERO`. Restored each bone's authored rest rotation and the Hips rest position. This reverses the damaging reset introduced in the Phase 2 rig correction. No mesh, skin, animation asset, or gameplay physics changed.
+- **E64VX12 / QA-CHAR-055:** the home hero drag handler accepted only `InputEventMouseMotion`; it now also consumes `InputEventScreenDrag`, preserving mouse rotation and enabling direct touchscreen rotation.
+- Regression test: `tests/unit/test_character_display_pose.gd` checks that a non-identity root Hips rest rotation and 0.94 m rest height survive the display-pose reset.
+- Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
+- Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
+- Event: EVT-20261227-002336-01.
