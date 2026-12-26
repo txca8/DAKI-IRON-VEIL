@@ -7,7 +7,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
 | E3M8KQ5 | First-person support hand misses weapon fore-end on slim core rigs | UNKNOWN; registered 2026-12-26T18:13:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-181312-02 |
-| E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | SOURCE FIX UPDATED — NOT VERIFIED | EVT-20261226-181312-01 |
+| E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | CLOSED — TEST UNIT MISMATCH CORRECTED; CI #233 412/412; VISUAL QA NOT VERIFIED | EVT-20261226-213320-01 |
 | E64VX11 | Core-four finger rig and skin weights | 2026-12-26T12:34:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; VISUAL VALIDATION OPEN | EVT-20261226-1239-01 |
 | E64VX10 | Third-person rifle low-ready weapon handling and hand pose | 2026-12-26T12:24:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; VISUAL POSE OPEN | EVT-20261226-1239-02 |
 | E64VX09 | Backward-run locomotion and upper/lower-body coordination | 2026-12-26T12:24:00+03:00 | FIXED IN SOURCE — NOT VERIFIED; ANIMATION QA OPEN | EVT-20261226-125116-01 |
@@ -562,3 +562,10 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Root cause of the repeated 0.0646–0.0685 m palm error: the test converted the palm offset from skeleton units to metres, then incorrectly applied that metre vector to `Skeleton3D.get_bone_global_pose()` (whose bone-local coordinates are skeleton units). This under-scaled the measured palm offset by the rig's units-per-metre factor (about 100), while the expected wrist calculation correctly required metres.
 - Corrected the test to maintain separate values: raw skeleton-unit offsets for `left_pose * local_offset` when measuring the rendered palm, and metre offsets for rig-space reach calculations. Production IK, assets, and the 0.030 m acceptance threshold remain unchanged.
 - Status: TEST MEASUREMENT ROOT CAUSE CORRECTED; CI #233 must confirm all 412 tests pass and the target function executes. E3M8KQ4 remains OPEN pending that run.
+
+
+## E3M8KQ4 resolution — CI #233 confirms the corrected palm measurement (2026-12-26T21:33:20+03:00)
+- CI #233 `51989728079`, job `160744920738`, tested commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97`: GUT loaded 71 scripts / 412 tests; all 412 passed. The log confirms `res://tests/unit/test_weapon_grip.gd` loaded and `test_both_hands_hold_the_weapon` executed. No parse errors and no failing tests.
+- The failing assertion was a test unit-conversion bug, not a demonstrated production IK defect: a metre-converted palm offset was incorrectly applied to a skeleton-local bone transform. Godot 4.7 documents `get_bone_global_pose()` as a transform relative to the Skeleton3D frame; its final modifier-produced pose is read during `SkeletonModifier3D.modification_processed`.
+- Commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97` separates skeleton-unit offsets for bone-local palm measurement from metre offsets for rig-space reach calculations. Production IK and the `<0.030 m` threshold were not changed.
+- E3M8KQ4 is CLOSED for the automated palm-contact regression. In-game visual inspection remains NOT VERIFIED; if the weapon still appears misaligned in a live build, register a separate visual issue rather than reopening this corrected assertion without new evidence.

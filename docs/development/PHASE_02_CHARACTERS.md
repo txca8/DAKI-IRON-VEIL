@@ -1,8 +1,8 @@
 # Phase 2 — Realistic Characters
 
 **Phase status:** IN PROGRESS  
-**Last updated:** 2026-12-26T09:34:00+03:00  
-**Working branch:** `phase-2/documentation-reconciliation` (documentation-only correction based on `phase-2/first-third-person-integration`)
+**Last updated:** 2026-12-26T21:33:20+03:00  
+**Working branch:** `fix/phase-2-test-failures`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
@@ -607,3 +607,9 @@ The earlier entry saying implementation was not started is superseded: the curre
 - CI #232: 411/412 tests passed; the target grip test executed and exposed 24 palm-contact assertion failures.
 - Diagnostics prove the requested and actual hand orientation agree within 0.04° and local basis within 0.00°. The palm point was under-offset because the test applied a metre-converted vector to a skeleton-local bone transform, which expects skeleton units.
 - Corrected the test to use raw skeleton units for the actual palm point and metres for rig-space reach math. No production solver change. Phase 2 remains OPEN pending CI #233.
+
+
+## 2026-12-26 — Third-person support palm regression test closed
+- CI #233 `51989728079` / commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97`: 71 scripts / 412 tests / 412 passing. The target grip test was collected and executed.
+- Corrected the test's unit contract: skeleton-local bone transforms receive skeleton-unit offsets; rig-space reach calculations receive metre offsets. The prior assertion under-measured the palm offset by approximately the rig's units-per-metre factor.
+- No production IK or threshold changes. E3M8KQ4 closed for automated regression. Visual inspection of a live build remains NOT VERIFIED. Phase 2 remains IN PROGRESS.

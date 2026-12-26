@@ -289,3 +289,9 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Root cause: the test used the metre-converted palm offset inside a bone-local transform. Bone pose transforms operate in skeleton units; applying the metre vector there reduced the measured palm offset by roughly the skeleton units-per-metre factor (~100). The expected wrist calculation, by contrast, is in rig-space metres.
 - Corrected the test to use raw skeleton-unit offsets for transforming the palm point and a separate metre offset for expected wrist/reach calculations. No production IK change or threshold relaxation.
 - Await CI #233. E3M8KQ4 remains OPEN until the target test passes.
+
+
+## EVT-20261226-213320-01 — E3M8KQ4 closed after corrected unit-space assertion passes
+- CI #233 `51989728079`, job `160744920738`, tested commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97`: 71 scripts, 412 tests, 412 passing. Log explicitly shows `res://tests/unit/test_weapon_grip.gd` and `test_both_hands_hold_the_weapon`; no parser errors or failing tests.
+- Root cause confirmed in the test: metre-converted palm offsets were being applied to a bone-local transform expressed in skeleton units. Corrected by using raw skeleton-unit offsets for actual palm transforms and separate metre offsets for rig-space reach calculations.
+- No production IK, character asset, gameplay, or threshold changes were needed. E3M8KQ4 status after event: CLOSED for automated regression; visual/runtime validation remains NOT VERIFIED.

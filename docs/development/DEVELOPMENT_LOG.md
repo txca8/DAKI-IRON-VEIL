@@ -496,3 +496,10 @@ Do not describe planned work as completed work.
 - Corrected modifier-window diagnostics showed requested/actual hand basis agreement <=0.04° and local basis agreement <=0.00°. Wrist error is 0 for most cases and <=0.028 m for reach-limited heavy weapons.
 - Root cause was a unit mismatch in the test: the metre-converted palm offset was fed into a bone-local transform that expects skeleton units, making the measured palm offset about 100x too small. Split the test variables into skeleton-space and metre-space offsets.
 - No production IK or threshold changes. Await CI #233 to verify the target test now passes; E3M8KQ4 remains OPEN.
+
+
+## 2026-12-26T21:33:20+03:00 — Phase 2 weapon-grip regression corrected and verified
+- CI #233 `51989728079` / job `160744920738`, commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97`: 71 scripts, 412 tests, 412 passed. Confirmed the weapon-grip test file loaded and the target function executed; no parse errors.
+- Root cause was a test coordinate-unit mismatch: bone-local palm offsets were converted to metres before being applied to `Skeleton3D.get_bone_global_pose()`. The test now uses raw skeleton units for the actual palm point and metres only for rig-space reach calculations.
+- Test correction commit: `bcc0301f10307ec44e4a7098af7855dbe11b7a97`. Diagnostic/collection corrections: `22b8472edcaf3ee80674941d572faa1c8575ce49`, `2f19ebede54c7eac9fe99ec7332e6b8edfc2bdd8`. Sampling instrumentation: `033e186845e0e40719df3b46cb6db0bb86b152b5`, `3b64a9103ab2f9bb39291cd0c9cd1851e8e77180`.
+- No production IK, assets, acceptance threshold, gameplay, Lobby, or boot code changed. E3M8KQ4 closed for automated regression. Visual/runtime inspection NOT VERIFIED; Phase 2 remains IN PROGRESS.
