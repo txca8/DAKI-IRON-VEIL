@@ -349,11 +349,13 @@ func test_first_person_support_reach_uses_weapon_grip_anchor() -> void:
 	var handle := Vector3.ZERO
 	var support := Vector3(0.0, 0.0, 2.0)
 	var right_wrist := Vector3(0.5, 0.0, 0.0)
-	var expected := rig._within_reach(1, support, handle)
-	var wrong_anchor := rig._within_reach(1, support, right_wrist)
-	var actual := rig._support_wrist_in_reach(support, handle, Transform3D.IDENTITY)
-	assert_true(actual.is_equal_approx(expected), "support wrist uses the weapon Grip marker as its reach-line origin")
-	assert_false(actual.is_equal_approx(wrong_anchor), "support wrist is not clamped from the offset right wrist")
+	var expected := Vector3(0.0, 0.0, 0.768)
+	var actual: Vector3 = rig._support_wrist_in_reach(support, support, handle, Transform3D.IDENTITY)
+	var wrong_anchor: Vector3 = rig._support_wrist_in_reach(support, support, right_wrist, Transform3D.IDENTITY)
+	assert_almost_eq(actual, expected, Vector3.ONE * 0.001,
+			"support wrist clamps from the weapon Grip marker to the reachable annulus")
+	assert_false(actual.is_equal_approx(wrong_anchor),
+			"support wrist is not clamped from the offset right wrist")
 
 
 ## Every shipped weapon definition must build all three unique markers
