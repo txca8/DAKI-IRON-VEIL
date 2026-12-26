@@ -427,3 +427,9 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 
 
 - Follow-up CI #137 (`51914020687`) confirmed the same failure after the bone-transform refresh: 9.5832745°, 404/405 passed; no export jobs ran. Two production-side attempts have not changed the value. Keep issue open; stop speculative changes. Test-only diagnostic instrumentation added in commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0` to capture all relevant head/rest/parent basis and aim-state values. Await diagnostic output before selecting another production fix.
+
+### E3M8KQ3 follow-up — local rest basis omitted from head pose conversion
+- Run 51918461552 (#141) still measured 9.5832745° (404/405 passed). Prior head-call placement and explicit transform-refresh changes did not address the invariant offset.
+- New traced cause: `_level_head()` computed a parent-relative desired basis but passed it directly to `set_bone_pose_rotation()`, omitting the head bone's own local rest basis. Corrected by converting desired skeleton-space orientation through `get_bone_rest(_b_head).basis.inverse()` and the current parent global pose.
+- Source commit `c02d8b8c59b92be2af483961025256507041997e`; final-modifier regression-test commit `786bc10c117d04408e23f7b79c8a02965e25f721`.
+- Status: OPEN — FIX NOT VERIFIED. Keep open until the test passes in CI and the character animations are validated in a device APK.
