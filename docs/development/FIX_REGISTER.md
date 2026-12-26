@@ -338,3 +338,13 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Commit: `e2eef339cfcd38244420e27c70a7141d07505e12`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/tool/test/resource/visual run. Equal-width X-band finger segmentation remains a separate heuristic risk.
 - Rollback: revert `e2eef339cfcd38244420e27c70a7141d07505e12`.
+
+
+## FIX-CHAR-069 — Keep the rifle-grip right index finger off the trigger
+- Evidence: the existing right-hand `GRIP_CURL` bent Index [25°, 50°, 35°], contradicting the user's explicit trigger-safe reference.
+- Fix: set only `GRIP_CURL["Index"]` to [0°, 0°, 0°], preserving its authored extended rest pose. Middle/ring/pinky/thumb grip curls remain unchanged.
+- Regression: `test_meshy_rifle_grip_keeps_index_off_trigger` asserts the index remains straight and the middle finger still curls.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: source `a74dbd7b7469e347771f585542d46b89db7b953a`; test `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot/GUT or visual check. Confirm trigger-guard clearance on all four core characters.
+- Rollback: revert test commit, then source commit.
