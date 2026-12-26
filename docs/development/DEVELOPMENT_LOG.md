@@ -398,3 +398,6 @@ Do not describe planned work as completed work.
 
 
 | 2026-12-26T12:39+03:00 | 2 — Realistic Characters | Corrected the core-four right rifle-grip index curl to zero so the index remains in its extended rest pose, and added a focused regression assertion. Source/test commits: a74dbd7b7469e347771f585542d46b89db7b953a / 27b653a24209e61c8fa8b878d16bfa4dbae10fe7. Read-only movement trace identified that non-AIM backward input rotates body_yaw toward wish_dir; no gameplay source changed pending design approval. Godot/GUT/visual checks NOT VERIFIED. | fix/phase-2-test-failures | source + test commits recorded | SOURCE CORRECTED — VISUAL QA / MOVEMENT DECISION OPEN |
+
+
+| 2026-12-26T12:51:16+03:00 | 2 — Realistic Characters | Implemented approved view-facing directional locomotion in `sim/player_movement.gd`: active non-slide movement keeps body_yaw aligned to view yaw with or without AIM; stationary non-AIM preserves body yaw; stationary AIM aligns; slides remain momentum-facing. Movement velocity/acceleration unchanged. Commit 0515cb2f0ad55361cc9bcb861383db6d64754c05. Godot/tests/replay/visual/device checks NOT VERIFIED. | fix/phase-2-test-failures | 0515cb2f0ad55361cc9bcb861383db6d64754c05 | FIXED IN SOURCE — ANIMATION QA OPEN |
