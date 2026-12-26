@@ -352,3 +352,14 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Static source acceptance: PASS.
 - NOT RUN: Godot 4.7.2 parser, generator execution for all four core characters, resource output diff, GUT/unit tests, neutral/low-ready/pistol-grip/support-wrap visual inspection, mesh clipping/tearing, Android device validation.
 - QA remains OPEN. Do not regenerate or replace existing `*_fingers_mesh.res`, `*_fingers_skin.tres`, or baked animation resources until a Godot-capable validation pass is available.
+
+
+## QA-CHAR-053 — Trigger-safe right index pose follow-up (2026-12-26T12:39+03:00)
+- Source assertion added: `MeshyRig.GRIP_CURL["Index"] == [0, 0, 0]`; middle finger remains curled.
+- Source/test commits: `a74dbd7b7469e347771f585542d46b89db7b953a`, `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
+- NOT RUN: Godot/GUT, front/side/back screenshots, trigger-guard clearance, grip alignment and all-four-character visual review. QA remains OPEN.
+
+## QA-CHAR-052 — Backward locomotion decision follow-up (2026-12-26T12:39+03:00)
+- Static trace confirms non-AIM backward input rotates `body_yaw` toward movement; AIM locks body yaw to view, enabling the `Jog_Back` blend-space region.
+- No behavior changed. Waiting for the user's choice on non-AIM backpedal facing policy before editing `sim/player_movement.gd` or presentation blending.
+- Runtime animation and body/upper-body coordination remain NOT VERIFIED.
