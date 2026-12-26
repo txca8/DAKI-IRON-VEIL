@@ -481,3 +481,23 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Static root-cause trace: the same shared support-wrist helper clamped the palm without accounting for the palm-to-wrist offset against both minimum and maximum wrist reach. The IK solver then independently clamped the wrist, so the measured palm no longer followed the weapon marker.
 - Fix: shared reachable-annulus solution in `ArmoredRig._support_wrist_in_reach()`, preserving the palm line while keeping the offset wrist within the two-bone solver's reachable range where the weapon line permits it.
 - Source commit: 947a49f054be9a1011c1ab9d3d642515a47d1081. Static read-back only; Godot/GUT/CI after this commit NOT RUN.
+
+
+## E3M8KQ6 — Core character regression test was silently excluded
+- Evidence: CI run 51966998103 reported parse errors in `tests/unit/test_character_rig.gd`: stale three-argument call to `_support_wrist_in_reach()`, a `Transform3D` passed where `Vector3` is required, and two uninferrable local types. GUT then ignored this script because it did not extend `GutTest` after parse failure.
+- Root cause: the regression fixture was not updated when the production helper signature changed to four arguments.
+- Fix: updated the fixture to the current helper contract, explicit `Vector3` result types, and an exact reachable-annulus expectation.
+- Commit: `9d164a69106e2d0d86db65a105a4e05bcf965b37`.
+- Status: TEST SOURCE FIX COMMITTED — NOT VERIFIED by a post-fix Godot/GUT run.
+
+## E3M8KQ7 — Project references a missing English translation resource
+- Evidence: CI run 51966998103 logged `Cannot open file 'res://locale/strings.en.translation'` twice. Repository read-back returned 404 for that resource and for the expected `.po`, `.csv`, and import sidecar files.
+- Root cause: `project.godot` listed a translation resource that is not present in the repository.
+- Fix: clear only the stale translation resource entry; no translation files or other assets were created or removed.
+- Commit: `06fd9f047d4a809432bd4d7eac9a8b01214d6552`.
+- Status: CONFIG FIX COMMITTED — NOT VERIFIED by a post-fix project import.
+
+### E3M8KQ4 follow-up — latest third-person failure remains open
+- CI run 51966998103 still reports 24 assertions in `test_both_hands_hold_the_weapon`, with 0.0646–0.0685 m palm-to-line error against 0.030 m. The earlier shared reach-annulus change did not resolve third-person contact.
+- Added post-modifier wrist/palm/target reach diagnostics in `tests/unit/test_weapon_grip.gd`; commits `876edd3c12005d17d5532a52be0ffc8207922501` and `252fc41430c4e7f25858f86c53f4d7737cf2f2fa`.
+- Status: OPEN — ROOT CAUSE NOT YET CONFIRMED; diagnostics await a new CI run. First-person assertions remain passing in run 51966998103.
