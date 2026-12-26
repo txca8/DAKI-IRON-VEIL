@@ -319,5 +319,5 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## QA-CHAR-051 — Verify head pose in final SkeletonModifier3D output
 - CI #141 (`51918461552`): 404/405 passed; far-LOD head angle remained 9.5832745° vs <3°. No Android/Desktop/Release jobs ran and no APK was produced.
-- Corrected the rest-space conversion in `ArmoredRig._level_head()` (source commit `c02d8b8c59b92be2af483961025256507041997e`). Test now samples the final pose from `modification_processed`, verifies the modifier ran, and includes numerical pose diagnostics on failure (test commit `786bc10c117d04408e23f7b79c8a02965e25f721`).
+- Corrected the rest-space conversion in `ArmoredRig._level_head()` (source commit `c02d8b8c59b92be2af483961025256507041997e`). Test now samples the final pose from `modification_processed`, verifies the modifier ran, and includes numerical pose diagnostics on failure (test commit `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`).
 - Status: NOT VERIFIED. No Godot executable available locally; no CI was triggered. Required next evidence: same test passes, then bake all four core rigs and complete Android export. Device visual/performance verification remains separate.
