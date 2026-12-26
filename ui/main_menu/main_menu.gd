@@ -683,10 +683,17 @@ func _build_home_hero() -> void:
 
 
 func _on_hero_drag(event: InputEvent) -> void:
-	# Touches arrive as mouse events too (emulate_mouse_from_touch).
-	var motion := event as InputEventMouseMotion
-	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		hero_yaw = wrapf(hero_yaw + motion.relative.x * TAU * 1.5 / maxf(size.x, 1.0), -PI, PI)
+	var drag_x := 0.0
+	var screen_drag := event as InputEventScreenDrag
+	if screen_drag != null:
+		drag_x = screen_drag.screen_relative.x
+	else:
+		var motion := event as InputEventMouseMotion
+		if motion == null or (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+			return
+		drag_x = motion.relative.x
+	if not is_zero_approx(drag_x):
+		hero_yaw = wrapf(hero_yaw + drag_x * TAU * 1.5 / maxf(size.x, 1.0), -PI, PI)
 
 
 ## Lobby tint for the operator's light strips: the profile's pick, or the

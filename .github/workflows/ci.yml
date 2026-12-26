@@ -53,6 +53,11 @@ jobs:
         with:
           native: linux windows
 
+      - name: Bake core character animation libraries for exported builds
+        run: |
+          set -euo pipefail
+          timeout 600 godot --headless --path . -s tools/bake_meshy_animations.gd 2>&1 | tee bake-character-animations.log
+
       - name: EOS credentials from secrets
         env:
           EOS_PRODUCT_ID: ${{ secrets.EOS_PRODUCT_ID }}
@@ -152,6 +157,11 @@ jobs:
       - uses: ./.github/actions/godot-project
         with:
           native: linux android
+
+      - name: Bake core character animation libraries for exported builds
+        run: |
+          set -euo pipefail
+          timeout 600 godot --headless --path . -s tools/bake_meshy_animations.gd 2>&1 | tee bake-character-animations.log
 
       - name: EOS credentials from secrets
         env:

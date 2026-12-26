@@ -4,6 +4,10 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 
 | Fix ID | Issue ID | Date | Change | Files | Branch / commit | Verification |
 |---|---|---|---|---|---|---|
+| FIX-CHAR-071 | E64VX09 | 2026-12-26T12:47:00+03:00 | Use rendered/interpolated rig yaw, rather than the latest simulation body yaw, when converting velocity into locomotion BlendSpace coordinates and calculating aim twist; add eight-direction coverage across the four core rigs | `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/phase-2-test-failures` — not committed; commit action denied by workspace guard | SOURCE CHANGE MADE; `git diff --check` passed; focused Godot/GUT run denied by executable-path authorization; visual/runtime NOT VERIFIED |
+| FIX-CHAR-047 | E91QP26 | 2026-12-25T20:18:01+03:00 | Compare source animation position tracks against the source bone key `pelvis`, not the target bone name `Hips`; preserve source-key validation regression | `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/phase-2-test-failures` — `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58` | FIXED IN SOURCE — NOT VERIFIED; CI run 51819440861 exposed valid source pelvis tracks rejected; no rerun |
+| FIX-CHAR-048 | E4P9N31 | 2026-12-25T20:18:01+03:00 | Correct first-person arm extraction test fixtures: use PackedInt32Array bone indices and complete weight arrays; test invalid weight values without constructing an invalid surface | `tests/unit/test_reduced_mesh.gd` | `fix/phase-2-test-failures` — `422b9770cfab23886c1c67952f5a6657f6c9ab2e` | TEST FIX COMMITTED — NOT VERIFIED; CI run 51819440861 exposed invalid test fixtures; no rerun |
+| FIX-CHAR-046 | E6F1N92 | 2026-12-25T20:14:35+03:00 | Correct the first finger phalanx parent contract: joint 1 attaches to the existing hand bone, not a nonexistent unnumbered finger bone; add a pre-build Skin validation and hierarchy regression for Sentinel | `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/phase-2-test-failures` — `fa4ac8e0941de685b23d59161f9578726e859a37` | FIXED IN SOURCE — NOT VERIFIED; run 51819440861 exposed the validator defect; no rerun after fix |
 | FIX-CHAR-041 | E5A7N2P | 2026-12-25T18:22:06+03:00 | Clamp the first-person support wrist from the weapon Grip marker, not the offset right-wrist target; add a synthetic reach-anchor regression test | `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `phase-2/first-third-person-integration` — `bead524e715b8e26271c8ed615c7129596713ce6`, `cf610ba8afd59ff94a8400d2754b85e7fa8fcc11`, `242ea2189002a186c59d8b3c6de2366e12502a71` | FIXED IN SOURCE — NOT VERIFIED; no GUT/runtime/visual checks |
 | FIX-CHAR-039 | E5A7N2K | 2026-12-25T18:18:32+03:00 | Refresh affected Skeleton3D child transforms after spine/collarbone pose changes; remove deprecated full-skeleton refresh and duplicate far-LOD pose work; guard Hips/Spine indices required by modifier IK | `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `phase-2/first-third-person-integration` — `9c19519c5cdd0fc4b39877d9726fd8b77be2db72`, `7b4736586fa278e981123d2369e76b2a7c0b8442`, `fe58b9c1d26d2a5cfb793fad60953e35a0947c83`, `449fc7cbb008a876014c3dce1dffa43b4303625d` | FIXED IN SOURCE — NOT VERIFIED; no GUT/runtime/visual checks |
 | FIX-CHAR-040 | E5A7N2M | 2026-12-25T18:18:32+03:00 | Reset animation delta when AnimationTree is inactive, detail rate is zero, or rig dependencies are unavailable; add pause/resume backlog regression coverage | `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `phase-2/first-third-person-integration` — `050a1790b204c5a769a2c520d56d439d96cad56e`, `414fd72593e7e90f28691be2f6c28ac7b4d6cd0d`, `cdb909758bf2ac9d63dbdea83a715b395b58d595` | FIXED IN SOURCE — NOT VERIFIED; no GUT/runtime checks |
@@ -13,6 +17,8 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 | FIX-CHAR-003 | E64VX08 | 2026-12-25 (time not recorded for historical commits) | Stabilize two-bone IK bend direction and zero-length target fallback | `presentation/characters/character_rig.gd`, `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/movement-body-facing` — `5000306d2b8a1202bdc24d5092b1eb83be0ceec9`, `7be00639fcfab62cf1a312268f695f759eaeae18` | NOT VERIFIED — tests added but not run |
 | FIX-CHAR-004 | E82KM41 | 2026-12-25T13:11:19+03:00 | Validate cached and baked AnimationLibrary resources and Transform3D grip metadata; warn and skip invalid resources | `presentation/characters/meshy_rig.gd` | `fix/movement-body-facing` — `f581ad6285f02c359531b3d9c0039309b02f7037` | FIXED IN SOURCE — NOT VERIFIED; cache rebuild path not exercised |
 | FIX-CHAR-005 | E91QP26 | 2026-12-25T13:27:17+03:00 | Add fail-fast validation for mapped source/target bones, rest transforms, chain directions and pelvis height; stop retargeting safely when source data is invalid; add all-selectable regression coverage | `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd` | `fix/movement-body-facing` — `859190e20baa9a93b9a4c2d647eb719158987f29`, `f54876034b88d372c5202b08c5742353ce16a96b`, `079c80f6b257069972d10dcc33c5675faeab3c73`, `4435db9875afa4bfe259e0d947356f868508c0ac` | NOT VERIFIED — focused tests not run; actual skeleton data and visual retargeting still require runtime validation |
+
+| FIX-CHAR-057 | E3M8KQ4 / E3M8KQ5 | 2026-12-26T18:13:12+03:00 | Replace max-only palm reach clamp with a segment-parameter solution that constrains the offset wrist to the two-bone solver's minimum/maximum reachable annulus while keeping the palm on the Grip-to-Support line; addresses third-person palm drift and first-person slim-rig fore-end reach | `presentation/characters/armored_rig.gd` | `fix/phase-2-test-failures` — `947a49f054be9a1011c1ab9d3d642515a47d1081` | SOURCE FIX COMMITTED — NOT VERIFIED; repository read-back only; no Godot/GUT/CI/runtime/visual check after commit; no thresholds changed |
 
 ## Required fields for future fixes
 - Fix ID, permanent issue ID, event timestamp, and root cause/evidence.
@@ -136,3 +142,299 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 ### EVT-20261225-171436-01 — Cache arm-chain validation at skeleton setup
 - Moved the full arm topology/rest-geometry validation to the end of `_cache_bones()`. Per-frame IK entry points now read one cached boolean instead of repeatedly traversing bone parents and checking transforms/lengths. Missing upper/forearm/hand bones are recorded as an invalid chain before any rest lookup, preventing invalid-index reads.
 - Regression setup now explicitly validates its synthetic arm cache. Commits: `de0c0eb9c5a5d8a5a941efcac4a9bda3420be79a`, `7aace230bae62c88d1fb42430adf5b85c7fca061`. Not run.
+
+## FIX-CHAR-042 — Cache the hips bone used by ArmoredRig weapon IK
+- Problem: `_validate_weapon_arm_setup()`, the Lobby display-pose refresh, and immediate weapon placement referenced `_b_hips`, but the member was undeclared and `_cache_bones()` never populated it. Godot 4.7.2 therefore rejected `armored_rig.gd` at parse time, preventing `ArmoredRig` and its `MeshyRig` subclass from loading.
+- Change: declared `_b_hips`, resolve the exact `Hips` bone once in `_cache_bones()`, and retain the existing cached-index validation before any Skeleton3D refresh.
+- Regression: `test_core_characters_have_valid_weapon_ik_chains` now checks the cached Hips index for each core character; the synthetic transactional weapon test also supplies a valid cached Hips index.
+- Files: `presentation/characters/armored_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: source `b8ea98a0e852968a877b49f4c783dfcfd942f36a`; core-four cache assertion `c4895a6c914841e16815790905fffccb323c386c`; null-safe failure guard `641e21afd15e2d229c09d5544c230f26ee0ad201`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No parser/GUT/runtime check has been run after the change.
+
+## FIX-CHAR-043 — Correct the duplicate weapon-marker regression fixture
+- Problem: the failing test added a second `Grip` as a sibling of the first. Godot 4.7 requires unique names among siblings, so the fixture did not create a valid pair of same-name descendants.
+- Change: place the duplicate `Grip` under a separate `DuplicateMarkerBranch` child. Keep the existing production `WeaponModels.find_marker()` implementation, which recursively searches descendants and rejects a second exact-name match. Reverted the unnecessary production-code traversal rewrite.
+- Regression: `test_weapon_marker_contract_rejects_missing_and_duplicate_markers` now constructs two `Grip` descendants in different branches.
+- Files: `tests/unit/test_character_rig.gd`; `presentation/weapon_models.gd` restored to the existing integration-branch version.
+- Commits: reverted source rewrite `af0cfb6beec484eeb58960457abf8e7440fc4d40`; corrected test `4e255c656cf10890527e32ffe7b9f874f325279d`.
+- API basis: Godot 4.7 Node documentation requires unique sibling names and documents `find_children()` as returning all matching descendants: https://docs.godotengine.org/en/4.7/classes/class_node.html.
+- Status: TEST FIX COMMITTED — NOT VERIFIED. The corrected regression has not been rerun.
+
+## FIX-CHAR-044 — Accept one UAL root helper above the pelvis
+- Problem: `test_meshy_source_parent_topology_is_enforced` failed its hard-coded assertion that the UAL pelvis must have parent index -1. This assumption was stricter than the supported skeleton contract and was not backed by an import/runtime inspection.
+- Change: accept either a root pelvis or a pelvis directly parented to one root helper; reject deeper helper chains. Extend the regression to validate the allowed shape and reject a nested helper chain.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: source `bc4e2c7dd285467494c8b7de76a903f5b837e6dd`; test `babdc04a57a51dc09e172b563a71f7a8cf4d535d`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The UAL import topology and regression remain unverified in Godot 4.7.2.
+## FIX-CHAR-045 — Remap every malformed SafetyVault bufferView reference without changing the source asset
+- Problem: CI run 51816944105 stopped in `Prepare SafetyVault animation source` at accessor 1 (`bufferView=40668`). The earlier repair corrected only accessor 14, but static inspection of the source GLB shows that all 211 accessors store the matching bufferView byte offset instead of its array index. The 211 offsets each map uniquely to one of the 211 bufferViews.
+- Change: replace the one-accessor special case with a source-specific offset-to-index remap for all 211 accessor references. Validate the GLB header/chunks, the single embedded BIN buffer, all bufferView byte ranges, unique byte offsets, exact accessor/view counts, unique mapping for every accessor, and valid post-remap indices before writing the generated derivative. The original GLB is read-only and remains unchanged.
+- Files: `tools/prepare_ual2_safety_vault.py`; existing preparation hook remains in `.github/actions/godot-project/action.yml`. The generated output remains `art/animations/generated/ual2_safety_vault_cc0_importfix.glb` and ignored by Git.
+- Commits: initial remap `02dac3b59fa8170daa158c680157f500f2bc883e`; GLB chunk-marker/escape correction `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
+- Static verification: source GLB contains 211 accessors and 211 bufferViews; all 211 accessor references map uniquely to matching byteOffset entries; all bufferView ranges fit inside the 659276-byte embedded BIN buffer. This is structural inspection only, not execution of the Python script.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No script execution, Godot 4.7.2 import, retarget bake/save/reload, Mantle runtime playback, visual check, GUT, build, or CI rerun has been performed.
+- Rollback: revert commits `696f40c6f2f9e0ca89ce159282d243d703da5b9d` and `02dac3b59fa8170daa158c680157f500f2bc883e` to restore the previous preparation script. The original GLB is not changed.
+
+
+## FIX-CHAR-046 — First finger phalanx must use the hand as its parent
+- CI evidence: run 51819440861 passed SafetyVault derivative preparation and the Godot project import action, then failed GUT (363/401 passed, 38 failed). All four core Meshy rigs were rejected by `_finger_skin_errors()` because it looked for `RightHandThumb` / `LeftHandThumb` as target bones before `_add_finger_bones()` creates the numbered phalanges.
+- Root cause: the first joint's actual parent is the existing hand bone (`RightHand` / `LeftHand`). `_add_finger_bones()` already creates the first phalanx under that hand; the validator used a different, nonexistent unnumbered finger name.
+- Fix: changed the validator's joint-1 parent to `hand_name`. Added a focused Sentinel regression that validates the source Skin before finger creation, adds all 30 finger bones, and asserts each first phalanx is parented directly to its hand.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commit: `fa4ac8e0941de685b23d59161f9578726e859a37`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. The preceding CI run is evidence of the defect, not verification of this fix. No test/build/CI rerun has been performed.
+- Rollback: revert `fa4ac8e0941de685b23d59161f9578726e859a37`; this restores the prior validator and test source without touching character assets.
+
+
+## FIX-CHAR-047 — Source pelvis position track uses source bone naming
+- CI run 51819440861 logged valid UAL clips as having an unexpected position track `pelvis`.
+- Root cause: `_source_animation_errors()` iterates source animation track names (`BONE_MAP.keys()`) but compared the position track to `BONE_MAP["pelvis"]` (`Hips`), which is the target skeleton's bone name.
+- Fix: compare against the source key `"pelvis"` in both key-value validation and pelvis-position counting. The existing preflight regression fixture already contains `Skeleton3D:pelvis`; its assertion message now makes this contract explicit.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commit: `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No test/CI rerun after this correction.
+- Rollback: revert `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`.
+
+## FIX-CHAR-048 — Valid Godot ArrayMesh skin test fixture
+- CI run 51819440861 showed the test fixture failed inside `ArrayMesh.add_surface_from_arrays()` before `ArmoredRig._arms_only()` was reached: Godot reported `Bones array must be a PackedInt32Array`; the short-weight fixture likewise supplied an invalid array shape.
+- Fix: construct valid surfaces with `PackedInt32Array` bone indices and a complete `PackedFloat32Array` weight array. Exercise rejection using an out-of-range bone bind index and an out-of-range weight value while preserving valid array lengths. Remove the unsupported float-bone fixture claim.
+- File: `tests/unit/test_reduced_mesh.gd`.
+- Commit: `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
+- Status: TEST FIX COMMITTED — NOT VERIFIED. No GUT/CI rerun after the fixture correction.
+- Rollback: revert `422b9770cfab23886c1c67952f5a6657f6c9ab2e`.
+
+
+## FIX-CHAR-049 — Base ArmoredRig pelvis-name compatibility
+- CI run 51820940775 showed the shared arm-chain cache rejected the legacy ArmoredRig skeleton, preventing weapon attachment and causing downstream null access in weapon/head tests.
+- Root cause: _cache_bones() looked up only the Meshy target name Hips, while the base ArmoredRig skeleton uses the source-style name pelvis.
+- Fix: cache Hips first and fall back to pelvis; the head-level pass now refreshes the chest subtree before reading the head-parent basis.
+- File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.
+
+## FIX-CHAR-050 — First-person ArrayMesh surface index and weight validation
+- CI run 51820940775 showed an unindexed surface provides no usable ARRAY_INDEX value; assigning Nil directly to PackedInt32Array aborted extraction.
+- Fix: accept an absent index array and generate sequential indices for valid non-indexed triangle surfaces. Added raw weight validation before ArrayMesh normalizes or rejects malformed values, preserving finite [0,1] values and exact per-vertex influence counts.
+- File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.
+
+## FIX-CHAR-051 — Character regression fixture corrections
+- CI run 51820940775 exposed an AnimationPlayer fixture that called get_animation_library before registering the default library, and a synthetic Skin skeleton that omitted its existing helper binds head_end and headfront.
+- Fix: explicitly register an AnimationLibrary and include both helper bones in the synthetic pre-build Skin fixture. Parent-topology tests now use unparent_bone_and_rest(), assert that the mutation occurred, and restore both original parent and local rest.
+- File: tests/unit/test_character_rig.gd. Commits: 4a91951a1d62f612b4d920805a9b561a1211b1f6, 3b70faf99b0ad5b3d1469e11d5db71d21fb3a138.
+- Status: TEST FIX COMMITTED — NOT VERIFIED. Rollback: revert both test commits.
+
+## FIX-CHAR-052 — Raw influence-weight regression coverage
+- The previous invalid-weight test relied on ArrayMesh preserving an out-of-range value, but ArrayMesh construction can normalize or reject malformed surface input before _arms_only() sees it.
+- Fix: assert the production raw-weight validator directly using a PackedFloat32Array containing an out-of-range influence; keep the ArrayMesh fixture valid so the bind-index test reaches _arms_only().
+- Files: presentation/characters/armored_rig.gd, tests/unit/test_reduced_mesh.gd. Commits: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6, 4c287d727d28c23b77d597fe645d5eb6a40abf00.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert both commits.
+
+## FIX-CHAR-053 — Expected malformed weapon rejection severity
+- CI run 51820940775 recorded the deliberate malformed-weapon replacement test as an unexpected GUT error because the rejection path emitted push_error.
+- Fix: report a rejected malformed candidate with push_warning; the previous valid weapon remains attached and the replacement still returns false.
+- File: presentation/characters/armored_rig.gd. Commit: e572c30ea4c78f2c56e5eb92f481e1a1d4119fa6.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert the source commit.
+
+
+## FIX-CHAR-054 — Default animation-library preflight reads live source clips
+- CI run 51823875561 showed the preflight regression did not reliably observe a removed clip, a changed duration, a redirected track path, or a duplicate rotation track through AnimationPlayer's name lookup.
+- Fix: resolve the default AnimationLibrary once and inspect its own has_animation() / get_animation() data, returning a clear error when the default library is absent. This matches the actual UAL source contract and reads the live resource being validated.
+- File: presentation/characters/meshy_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.
+
+## FIX-CHAR-055 — Skeleton topology validation uses named parent edges
+- CI run 51823875561 showed the parent-removal regression checks were not detecting the intended edge mutations.
+- Fix: compare the actual parent bone name against the required mapped parent name in both target and UAL source validators. Regression fixtures now mutate the parent index directly to root, assert the mutation, inspect individual validation messages, and restore the original parent/rest.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.
+
+## FIX-CHAR-056 — Mapped body Skin binds are enumerated from BONE_MAP
+- CI run 51823875561 showed the finger-only Skin regression did not observe the expected missing Hips body bind.
+- Fix: enumerate every source-to-target mapping entry explicitly when validating required body binds; strengthen the regression fixture to prove it contains exactly the finger binds and no Hips bind, then inspect the validator's individual error messages.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Status: FIXED IN SOURCE — NOT VERIFIED. Rollback: revert this commit.
+
+
+## FIX-CHAR-057 — Make zero-duration source animation regression deterministic
+- Evidence: user-started CI run 51826612481 had 401/402 passing; the remaining assertion was the zero-duration source clip case.
+- Read-back showed the production validator already rejects Animation.length <= 0.0 before processing tracks. The test previously created a fully populated animation, changed its length, and registered it without asserting that the library retained the exact zero-length resource.
+- Fix: use a fresh trackless Animation with length 0.0; assert its length, successful AnimationLibrary.add_animation(), retained resource identity, and registered length before checking the validator error.
+- File: tests/unit/test_character_rig.gd. Status: FIXED IN TEST SOURCE — NOT VERIFIED. Rollback: revert commit 556c7bada16729e6d2eff53edfdfcb6ea5675c8b.
+
+
+## FIX-CHAR-058 — Correct invalid-duration source animation fixture
+- Evidence: run 51828158702 failed because setting Animation.length=0.0 yielded 0.001; the test removed Pistol_Aim_Up twice and left it absent for subsequent checks.
+- Root cause: Godot 4.7.2 ANIM_MIN_LENGTH is 0.001 and Animation::set_length() clamps lower values. The test's zero-duration premise was impossible through the public setter.
+- Fix: use INF to exercise the validator's non-finite duration guard; remove the clip only once; restore the valid source clip after the negative case; add AnimationPlayer to autofree.
+- File: tests/unit/test_character_rig.gd. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED. Rollback: revert this commit.
+
+## FIX-CHAR-059 — Correct far-LOD head orientation test coordinate space
+- Evidence: run 51828158702 failed test_far_detail_keeps_weapon_in_hand with 9.583 degrees against a 3-degree limit.
+- Root cause: expected rig-space up used only the model's 180-degree rotation and ignored the imported Skeleton3D node transform.
+- Fix: derive expected rest-up in rig space from the actual skeleton-to-rig basis multiplied by the Skeleton3D global-rest basis. No production animation/IK behavior changed.
+- File: tests/unit/test_character_rig.gd. Commit 2525f856d66a5bbd4e21cc25b9e470dd50e553d1. NOT VERIFIED. Rollback: revert this commit.
+
+
+## FIX-CHAR-060 — Keep the skinned body visible when animation setup fails
+- Evidence: user reports no menu operator and no player/bot bodies in the run-110 Android APK. CI/export logs do not include an on-device runtime session, so the exact Android failure trigger is not confirmed.
+- Code defect addressed: the core MeshyRig readiness contract required AnimationTree and HoldWeapon even after a valid body mesh/material/skin had been constructed. A later animation-stage failure called _fail_setup(), freed the model, and PlayerVisual hid the rig.
+- Fix: resolve the first available mesh/material tier, explicitly show the model/mesh, mark the body ready before animation setup, and retain it in a static pose if retargeting or AnimationTree/HoldWeapon setup fails. Added regression tests for tier fallback order and body readiness without animation nodes.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd. Commit: 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+- Status: SOURCE MITIGATION COMMITTED — NOT VERIFIED ON ANDROID. Exact device-side trigger remains open. Rollback: revert commit 0ed2275a79d21c401bb0db780b577fdbf3c88322.
+
+
+
+## FIX-CHAR-061 — Bake current core-character animation libraries before export
+- Evidence: run 51860620000 Unit Tests logs explicitly rejected all four shipped `*_anims.res` libraries for stale retarget/mantle metadata and missing `Mantle`. Android export excludes `art/characters/ual/*`, the runtime fallback source `UAL1_Standard.glb`.
+- Root cause: the build workflow imported the project but did not rebake the core libraries. The tests can regenerate them in memory because the source GLB is present in the CI checkout; the exported APK had no equivalent guaranteed fresh baked resource.
+- Fix: new `tools/bake_meshy_animations.gd` instantiates each core rig, validates the complete AnimationLibrary + Mantle + HoldWeapon setup, then saves the current library to the existing `*_anims.res` resource. Run it after project import and before Android and desktop/web export. The source GLB remains a build-time input and stays excluded from Android runtime.
+- Related symptom path: without a valid library, MeshyRig retains a static visible body but has no AnimationTree/HoldWeapon; first-person arm extraction requires AnimationTree, explaining the missing arms and weapon hold.
+- Files: `tools/bake_meshy_animations.gd`, `.github/workflows/ci.yml`, `presentation/player_visual.gd`, `tests/unit/test_character_rig.gd`.
+- Status: COMMITTED — NOT VERIFIED until the workflow runs and a new APK is tested. Rollback: revert commits 0f672d0, 429433e, 3edee0f, e9888fc, 82ec225 in reverse order.
+
+## FIX-CHAR-062 — Restore measured mobile remote-character animation LOD distances
+- Evidence: `docs/perf/characters-main-thread.md` documents the measured 15 m full-IK / 30 m far-animation schedule. Current `PlayerVisual.gd` had drifted to 35 m / 45 m, keeping expensive two-arm IK active on many more nearby combatants.
+- Fix: restore 15 m / 30 m thresholds and add a regression assertion. This is a workload reduction based on the project's previous benchmark, not a claim of measured FPS recovery on the user's phone.
+- Status: COMMITTED — NOT VERIFIED ON DEVICE. Rollback: revert commit 3edee0fa7df6f55badb402ee26656079632be278 and its test commit if required.
+
+- Build-tool preflight hardened in commit 0f672d099532fedb05a250f9bcab20f32bac29d3: it now checks all directional clips, the two-arm IK chain, Pulse Rifle attachment and successful first-person arm extraction before writing the baked resource.
+
+
+## FIX-CHAR-063 — Remove editor-incompatible Settings autoload reference from weapon model tool script
+- Evidence: GitHub Actions run 51908324602 failed both export jobs. Godot 4.7.2 reported `Identifier not found: Settings` at `presentation/weapon_models.gd`; the script is `@tool`, while `Settings` is a project autoload not available as a compile-time global in the editor/tool context. The subsequent `WeaponModels.has()` failure was cascading from the failed script compilation, not a missing API implementation.
+- Fix: resolve the `Settings` node through the active `SceneTree` at runtime, use its `video("detail")` method when available, and fall back to `high` for editor/headless contexts without the autoload. No material/LOD values changed.
+- File: `presentation/weapon_models.gd`. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+- Verification: SOURCE COMMITTED — NOT VERIFIED; no rerun after fix. Rollback: revert `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+
+
+## FIX-CHAR-064 — Apply head leveling in scheduled far-character LOD
+- Evidence: CI run `51909341809` executed 405 tests; 404 passed and `test_far_detail_keeps_weapon_in_hand` failed at line 991 because head-up error was 9.583° (expected <3°).
+- Root cause: `_hold_weapon()` returned early from the `_ik == false` far-LOD branch after hand-anchored weapon placement, before calling `_level_head()`. The helper existed but the runtime modifier path did not apply it.
+- Fix: call `_level_head()` in the far-LOD branch after each scheduled animation update, and after `_pose_arms()` in the near-IK branch so final spine/arm pose changes do not leave the head stale.
+- File: `presentation/characters/armored_rig.gd`. Commit: `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+- Verification: SOURCE FIX COMMITTED — NOT VERIFIED. No rerun after fix. Rollback: revert `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+
+## FIX-CHAR-065 — Refresh the head bone transform after leveling
+- Evidence: CI run `51911709211` (#132) repeated the same failure after FIX-CHAR-064: `test_far_detail_keeps_weapon_in_hand` measured 9.583° (expected <3°); 404/405 tests passed. Export jobs were skipped.
+- Re-diagnosis: the far-LOD path already called `_level_head()`; therefore the previous missing-call diagnosis was incomplete. `_level_head()` set the head's local pose rotation but did not force-refresh that bone's cached global transform and descendants before readback.
+- Fix: call `_skeleton.force_update_bone_child_transform(_b_head)` immediately after setting the head pose rotation.
+- File: `presentation/characters/armored_rig.gd`. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- Verification: SOURCE COMMITTED — NOT VERIFIED. No CI/GUT rerun or device validation yet. Rollback: revert `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+
+
+## FIX-CHAR-066 — Instrument persistent far-LOD head pose regression (diagnostics only)
+- CI #137 (`51914020687`) repeated the exact 9.5832745° failure after FIX-CHAR-065; 404/405 passed. Android/Desktop/Release were skipped.
+- Both production-side attempts (head-level call placement and explicit head child-transform refresh) failed to change the measured value. No further speculative production change is justified.
+- Added a diagnostic line to `test_far_detail_keeps_weapon_in_hand` capturing head/rest up vectors, local pose rotation, head/parent global bases, rest basis, cached rest basis, aim twist/pitch, tree state, IK and animation delta. The original <3° assertion remains unchanged.
+- File: `tests/unit/test_character_rig.gd`; commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
+- Status: DIAGNOSTIC INSTRUMENTATION COMMITTED — NOT VERIFIED. Rollback: revert the diagnostic commit.
+
+## FIX-CHAR-067 — Convert desired head orientation through the bone's local rest basis
+- Evidence: CI #141 (`51918461552`) still failed only `test_far_detail_keeps_weapon_in_hand`: 404/405 passed; head angle remained 9.5832745° vs <3°. Export jobs were skipped.
+- Trace: `animate()` manually advances AnimationTree -> Skeleton3D evaluates the head parent pose -> `HoldWeapon._process_modification_with_delta()` calls `_hold_weapon()` and `_level_head()` -> test samples final pose. The previous conversion used only `parent_global.inverse() * upright`, but `set_bone_pose_rotation()` writes a pose rotation relative to the bone's rest transform. The head's non-identity local rest basis was omitted.
+- Fix: `pose_local = head_rest_local.inverse() * parent_global.inverse() * upright`; retain the explicit head child-transform refresh. Source commit `c02d8b8c59b92be2af483961025256507041997e`.
+- Test hardening: capture the final pose on `modification_processed`, assert the modifier ran, and print diagnostic values in the assertion message. Test commit `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`.
+- Status: FIX COMMITTED — NOT VERIFIED. Do not weaken <3°. Rollback in reverse order: revert test commit, then source commit.
+
+
+## FIX-CHAR-068 — Reject finger joints without supporting geometry samples
+- Root cause: `tools/rig_meshy_fingers.gd` used a finite fallback coordinate when a requested finger-height slice had no vertices, and converted a zero-sample thumb-root centroid to `Vector3.ZERO`. This could allow a syntactically valid but geometry-unsupported finger chain to be generated.
+- Fix: empty slices now return a non-finite vector that the existing chain validation rejects; thumb-root fitting requires at least three supporting vertices.
+- Scope: bake tool only. No generated resources, original GLBs, gameplay, Lobby, or boot files changed.
+- Commit: `e2eef339cfcd38244420e27c70a7141d07505e12`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/tool/test/resource/visual run. Equal-width X-band finger segmentation remains a separate heuristic risk.
+- Rollback: revert `e2eef339cfcd38244420e27c70a7141d07505e12`.
+
+
+## FIX-CHAR-069 — Keep the rifle-grip right index finger off the trigger
+- Evidence: the existing right-hand `GRIP_CURL` bent Index [25°, 50°, 35°], contradicting the user's explicit trigger-safe reference.
+- Fix: set only `GRIP_CURL["Index"]` to [0°, 0°, 0°], preserving its authored extended rest pose. Middle/ring/pinky/thumb grip curls remain unchanged.
+- Regression: `test_meshy_rifle_grip_keeps_index_off_trigger` asserts the index remains straight and the middle finger still curls.
+- Files: `presentation/characters/meshy_rig.gd`, `tests/unit/test_character_rig.gd`.
+- Commits: source `a74dbd7b7469e347771f585542d46b89db7b953a`; test `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. No Godot/GUT or visual check. Confirm trigger-guard clearance on all four core characters.
+- Rollback: revert test commit, then source commit.
+
+
+## FIX-CHAR-070 — Preserve view-facing body during directional movement
+- Root cause: outside AIM, `PlayerMovement.step()` rotated `body_yaw` toward `wish_dir`, so backward/side input turned the whole character toward travel instead of selecting backpedal/strafe gait.
+- Fix: while non-slide directional input is active, align `body_yaw` to `s.yaw` regardless of AIM. Keep stationary non-AIM free-look behavior, stationary AIM alignment, and slide momentum-facing behavior.
+- File: `sim/player_movement.gd`. Commit: `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+- Scope: shared deterministic simulation facing state. Movement velocity, acceleration, speeds, collisions, and input mapping unchanged.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Must validate Godot parser/tests, host-client replay parity, forward/back/strafe/diagonal gait, slide/mantle transitions and Android visuals.
+- Rollback: revert `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+
+
+## FIX-CHAR-071 — Correct Godot 4 absolute Bone Pose conversion
+- Root cause: _pose_rotation_from_global_basis removed local Bone Rest after already converting through the current parent pose. Godot 4 Bone Pose includes Bone Rest.
+- Fix: parent-local absolute pose = inverse(parent global pose) × target global pose. Updated head, spine, leg and arm IK call sites; removed obsolete rest argument.
+- File: presentation/characters/armored_rig.gd. Regression test now uses non-identity parent/child rests and asserts the absolute target.
+- Status: SOURCE FIX COMMITTED — NOT VERIFIED. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6.
+
+## FIX-CHAR-072 — Reset finger pose to modified rest
+- Root cause: identity pose overrode the curled Bone Rest in Godot 4.
+- Fix: MeshyRig resets each curled/restored finger pose to Bone Rest. Trigger-safe right index remains straight; mantle regression now probes Middle1.
+- Files: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd.
+- Status: SOURCE FIX COMMITTED — NOT VERIFIED. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6.
+
+## FIX-CHAR-073 — Correct palm-centre QA and arm fixtures
+- Root cause: two synthetic fixtures omitted the 11th hand-rest basis; weapon tests compared wrist origins to grip/palm markers and used the inverse units conversion. Character matrix also included secondary characters.
+- Fix: completed fixtures; palm centre = hand pose × (palm offset × hand scale / units-per-metre); tests now cover MeshyRig.CORE_CHARACTERS only. Assertion thresholds unchanged.
+- Files: tests/unit/test_character_rig.gd, tests/unit/test_first_person_arms.gd, tests/unit/test_weapon_grip.gd.
+- Status: TEST SOURCE FIX COMMITTED — NOT VERIFIED. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6.
+
+## FIX-CHAR-074 — Deterministic idle blend-out
+- Root cause: lerp-only zero-target blend-out left non-zero movement, crouch and sprint values after stop.
+- Fix: move_toward for zero targets, preserving the existing eased blend-in path.
+- File: presentation/characters/armored_rig.gd. Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6. Status: SOURCE FIX COMMITTED — NOT VERIFIED.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.
+
+
+
+## E3M8KQ4 — Support palm offset lost during weapon reach clamping
+- Evidence: CI run 51963184209: 411/412 tests passed; `test_both_hands_hold_the_weapon` failed only on left-palm distance to the weapon segment (0.059–0.069 m; required <0.030 m) across the four core characters and six long guns.
+- Root cause: the support reach helper clamped the wrist onto the weapon line. The palm-centre offset was not preserved, leaving the palm displaced from the fore-end.
+- Fix: clamp the palm target instead, then derive the wrist target by subtracting the transformed palm-to-wrist vector.
+- Source file: `presentation/characters/armored_rig.gd`. Regression acceptance remains unchanged.
+- Rollback: revert the source-fix commit.
+- Verification: static source review/read-back only. Focused Godot/GUT, CI rerun, runtime and visual checks are NOT VERIFIED.
+
+## FIX-CHAR-056 — Preserve support palm target across fallback and pistol branches
+- Initialized the palm target from the incoming support point for rigs without finger-frame metadata.
+- Captured the final palm target after the pistol-specific support target override, preserving the two-handed pistol placement contract.
+- File: presentation/characters/armored_rig.gd. Commit: a910008af91dec04ca09ef141c3700388e798623.
+- Static source read-back only. Godot/GUT/CI/runtime/visual verification NOT RUN.
+
+
+
+
+| FIX-CHAR-058 | E3M8KQ6 | 2026-12-26T18:29:36+03:00 | Update the support-wrist regression fixture to the current four-argument helper contract; use explicit Vector3 types and assert the Grip-origin reachable-annulus result. Restores test-script parseability; does not change production code or thresholds. | `tests/unit/test_character_rig.gd` | `fix/phase-2-test-failures` — `9d164a69106e2d0d86db65a105a4e05bcf965b37` | TEST FIX COMMITTED — NOT VERIFIED |
+| FIX-CHAR-059 | E3M8KQ7 | 2026-12-26T18:29:36+03:00 | Clear the project translation list entry pointing to absent `res://locale/strings.en.translation`; no replacement resource was invented. | `project.godot` | `fix/phase-2-test-failures` — `06fd9f047d4a809432bd4d7eac9a8b01214d6552` | CONFIG FIX COMMITTED — NOT VERIFIED |
+| FIX-CHAR-060 | E3M8KQ4 | 2026-12-26T18:29:36+03:00 | Add post-modifier diagnostic context to the third-person grip assertion (actual/expected wrist, wrist delta, target reach and scaled maximum reach); no acceptance threshold or production behavior changed. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `876edd3c12005d17d5532a52be0ffc8207922501`, `252fc41430c4e7f25858f86c53f4d7737cf2f2fa` | DIAGNOSTIC TEST CHANGE COMMITTED — NOT VERIFIED; awaiting a new CI run |
+
+
+| FIX-CHAR-061 | E3M8KQ4 | 2026-12-26T18:31:08+03:00 | Align test-only TP_SUPPORT_AT diagnostic transform with production by orthonormalizing the weapon global basis before applying the marker offset. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff` | DIAGNOSTIC CORRECTION COMMITTED — NOT VERIFIED |
+
+
+| FIX-CHAR-062 | E3M8KQ8 | 2026-12-26T20:35:00+03:00 | Restore the generated English translation resource in project settings. The CSV source and import sidecar exist; the .translation file is generated/ignored. This restores localized format placeholders used by HUD, settings, and match UI. | `project.godot` | `fix/phase-2-test-failures` — `6c18d080589be085b8fee85654780119595349c4` | CONFIG RESTORED — NOT VERIFIED |
+| FIX-CHAR-063 | E3M8KQ9 | 2026-12-26T20:35:00+03:00 | Correct the test-only shoulder lookup to use the upper-arm entry at `chains[1][0]`; no production code or assertions changed. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc` | TEST DIAGNOSTIC FIX — NOT VERIFIED |
+
+| FIX-CHAR-064 | E3M8KQ4 | 2026-12-26T20:53:37+03:00 | Extend the failing third-person grip assertion with requested-vs-final support-hand basis angle and explicit palm, closest-point and support-target measurements. Test-only instrumentation; no production IK or threshold change. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `476a8abd5cfdfc95c01728f3954f5106e1c54ebd` | DIAGNOSTIC COMMITTED — NOT VERIFIED; root cause still open |
+
+| FIX-CHAR-065 | E3M8KQ4 | 2026-12-26T21:07:29+03:00 | Sample modifier-produced bone poses during `HoldWeapon.modification_processed` and assert that a sample was emitted. Kept as supporting test instrumentation; CI #233 executes the target test and passes all 412 tests. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `033e186845e0e40719df3b46cb6db0bb86b152b5`, `3b64a9103ab2f9bb39291cd0c9cd1851e8e77180` | VERIFIED IN CI #233 — SUPPORTING TEST INSTRUMENTATION |
+
+| FIX-CHAR-069 | E3M8KQ4 | 2026-12-26T21:14:30+03:00 | Capture left hand, forearm, shoulder, and hand-local rotation inside the HoldWeapon modifier signal; calculate expected wrist from the requested support frame and emit local/global basis deltas. CI #231 caught invalid doubled-backslash line continuations in the diagnostic expressions; corrected them to single-line expressions. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `22b8472edcaf3ee80674941d572faa1c8575ce49`, `2f19ebede54c7eac9fe99ec7332e6b8edfc2bdd8` | DIAGNOSTIC CAPTURE VERIFIED BY CI #233 — TARGET TEST EXECUTED |
+
+| FIX-CHAR-070 | E3M8KQ4 | 2026-12-26T21:20:18+03:00 | Fix GDScript parse failure in the new grip diagnostics by replacing two doubled-backslash line continuations with single-line expressions. Prevents GUT from ignoring test_weapon_grip.gd; test-only source correction. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `2f19ebede54c7eac9fe99ec7332e6b8edfc2bdd8` | PARSER FIX VERIFIED BY CI #233 — TEST FILE LOADED |
+
+| FIX-CHAR-071 | E3M8KQ4 | 2026-12-26T21:26:11+03:00 | Fix mixed units in the grip test: transform the palm point with raw skeleton-unit offsets, but use a separate metre-converted offset for rig-space expected-wrist calculations. CI #232 diagnostics proved the hand basis was correct and exposed the approximately 100x under-scaled palm measurement. Production IK unchanged. | `tests/unit/test_weapon_grip.gd` | `fix/phase-2-test-failures` — `bcc0301f10307ec44e4a7098af7855dbe11b7a97` | TEST ROOT-CAUSE CORRECTION VERIFIED — CI #233 412/412 |
+
+
+## 2026-12-27T00:23:36+03:00 — Main-menu hero pose and rotation regression
+- **E64VX11 / QA-CHAR-054:** the selected home-screen hero was lowered into the floor because the display-pose modifier reset listed bone rotations to `Quaternion.IDENTITY` and moved root `Hips` to `Vector3.ZERO`. Restored each bone's authored rest rotation and the Hips rest position. This reverses the exact regression introduced by commit `3e4fdfea0bdb43158dabb5f78bb5ea95fa15bdee`, which replaced authored rest rotations with identity and the root Hips rest position with zero. `ui/main_menu/main_menu.gd` enables `display_pose` for the home-screen hero; this is the Home preview path, not the gameplay Lobby scene. No mesh, skin, animation asset, or gameplay physics changed.
+- **E64VX12 / QA-CHAR-055:** the home hero drag handler accepted only `InputEventMouseMotion`; it now also consumes `InputEventScreenDrag`, preserving mouse rotation and enabling direct touchscreen rotation.
+- Regression test: `tests/unit/test_character_display_pose.gd` checks that a non-identity root Hips rest rotation and 0.94 m rest height survive the display-pose reset.
+- Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
+- Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
+- Event: EVT-20261227-002336-01.

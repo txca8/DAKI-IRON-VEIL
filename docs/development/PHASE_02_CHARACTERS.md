@@ -1,42 +1,44 @@
 # Phase 2 — Realistic Characters
 
 **Phase status:** IN PROGRESS  
-**Last updated:** 2026-12-25  
-**Working branch:** `phase-2/first-third-person-integration`
+**Last updated:** 2026-12-26T21:33:20+03:00  
+**Working branch:** `fix/phase-2-test-failures`
 
 ## Objective
 Improve the existing character presentation, movement-facing behavior, materials, retargeting, skeleton pose handling, and weapon-hand integration while preserving existing gameplay and assets.
 
-## Completed source changes (not runtime-verified)
-1. Added a body-facing yaw separate from view/aim yaw and connected it to character presentation and network snapshot state.
-2. Added upper-body aim alignment while the body turns.
-3. Added replication assertions for body yaw.
-4. Replaced the runtime Low-tier Meshy stylized material path with the shared PBR shader and fallback material parameters.
-5. Added focused IK robustness handling for parallel pole vectors and near-zero target vectors.
-6. Added validation for cached/baked animation library type and `grip` metadata type.
-8. Added centralized movement-state-to-AnimationTree mapping; `MANTLE` now uses the airborne pose because no dedicated mantle clip is present, avoiding the previous ground-locomotion fallback. Added state-mapping regression coverage. Source and test are NOT VERIFIED.
-7. Made Meshy finger curl idempotent across perspective changes by restoring cached original finger rests before applying the right-hand grip and perspective-specific left-hand support curl; added a core-four regression test. Source updated, NOT VERIFIED.
+## Completed source changes (source-integrated; not runtime-verified)
+The following work is present in the retained Stage 2 integration branch. "Completed" means implemented and recorded in source, not proven by Godot execution or visual QA.
 
-See [Fix Register](FIX_REGISTER.md) for exact commits and file lists.
+1. **Body facing and movement presentation:** separated body-facing yaw from view/aim yaw; added upper-body aim alignment, replicated body yaw, remote shortest-angle interpolation, slide facing from momentum, and complete directional gait-library population.
+2. **Character materials and resource loading:** moved the active Low-tier Meshy path to shared PBR shading; corrected Low/Medium material preload dependencies and included the High mesh required by first-person arm extraction.
+3. **Core-four skeleton and Skin safeguards:** added source/target mapped-bone and direct-parent topology validation, finite/non-singular rest/bind checks, mapped body-bind completeness, all 30 finger-bind checks, and setup guards. Scope is Sentinel, Vanguard, Operative, Spacer only.
+4. **Retarget and animation-library integrity:** validates required clips, animation durations, mapped track paths, duplicate tracks, key counts, key times and values, pelvis position data, grip metadata, in-memory cache reuse, and baked-library structure. Both main UAL and external Mantle retargeting use full orthonormal rest-frame correction. Current source constants are RETARGET_CACHE_VERSION=3 and MANTLE_CACHE_VERSION=2.
+5. **Dedicated Mantle animation:** added the CC0 Quaternius UAL2 SafetyVault source, integrated the Mantle clip for Sentinel, Vanguard, Operative and Spacer, aligned playback to the existing 18-tick mantle simulation, and integrated third-person weapon/arm handling plus first-person arm-only playback and finger release/recovery. This supersedes the earlier interim air-pose-only implementation. Source provenance is in ANIMATION_ASSET_SOURCES.md.
+6. **Rig lifecycle and first-person extraction:** added a core-rig readiness contract, atomic setup rollback, safe first-person arm-mesh preflight, body-mesh restoration on extraction failure, and guards for presentation callbacks after setup failure.
+7. **Weapon markers, grip and arm IK:** added recursive unique Muzzle/Grip/Support marker validation, root-local marker transforms, transactional weapon/viewmodel replacement, cached marker references, empty-hand reset, one-time IK chain validation, and parent-transform refresh during same-pass IK. Support-wrist reach now uses the actual Grip marker.
+8. **First-/third-person handoff:** centralized effective view-mode ownership after scope blending; suppresses hidden first-person posing in third person; routes local third-person recoil, muzzle flash and tracer to the visible body weapon; preserves the touch view-mode selected state.
+9. **Finger pose stability:** snapshots original finger rests, restores before curl, computes per-joint axes in parent rest frames, snapshots parent frames before mutation, and releases fingers during first-person Mantle before restoring weapon curls.
+10. **Bake-tool and diagnostics hardening:** hardened Meshy finger/animation bake and native mesh-bake preflight/failure handling; added a read-only retarget diagnostic for the UAL source, Mantle source, core rigs and baked animation libraries.
+11. **Regression source:** added/expanded unit-test source for the above contracts, including the four core characters and all seven weapon definitions. These tests are authored but have not been executed.
 
-## Open engineering work
-- Verify the new mantle-to-air fallback and decide whether a dedicated mantle clip is required for final character quality.
-- Validate bone maps and skeleton hierarchy for the four core character rigs only: Sentinel, Vanguard, Operative, and Spacer.
-- Static review confirmed the active selectable roster uses `MeshyRig` and its `ArmoredRig` first-person path; `AstronautRig`, `PartsRig`, and `SkinnedRig` are currently fallback/legacy/bench paths, not selectable first-person IK implementations. Source and target skeleton validators now enforce every mapped direct parent relationship, including intermediate spine and limb bones. The new source-topology regression test is authored but NOT RUN. Imported Godot Skeleton3D topology remains pending final QA. See `E91QP26` / `EVT-20261225-152309-01`.
-- Inspect rest-pose transforms and retarget mapping, including A-Pose/T-Pose conversion. Source/target map preflight and core-four regression coverage is now in source, but have NOT been run; actual bone/rest data and visual conversion remain unverified.
-- The open retarget user-cache versioning issue `E77DJ13` applies to the legacy Mixamo roster (`Soldier`, `Medic`, `Police`, `Hacker`) and is outside the current core-four scope; defer it without changing or deleting any cache. For the core four, validate the shipped baked animation-library acceptance path instead.
-- Review source animation import/bake scripts and failure paths. The Meshy finger-bake tool now has source-side input/geometry/weight guards and explicit animation-bake failure handling; it has NOT been executed, and no generated assets were rewritten. The native Mixamo mesh-bake tool also validates its ArrayMesh surface and skin arrays before LOD processing; that tool has NOT been run either. UAL retarget preflight now validates mapped track node paths against the resolved source Skeleton3D, duplicate mapped tracks, mapped key data, and presence of mapped rotation data before sampling. It deliberately allows clips to omit static-bone tracks. Source and tests remain NOT VERIFIED.
-- Verify first-person and third-person grip/hand poses in real scenes. A source defect that compounded finger curls during the first-person transition is fixed in source; its regression test and visual result remain unverified.
-- Check turning and locomotion animation transitions in all directions.
-- A dedicated mantle animation clip is not present in the current required clip set. The interim `air` pose avoids ground gait during mantle but is not a final climb animation; visual acceptance or an approved source clip is still required.
-- Preserve original meshes, textures, animation sources, and user assets.
+See FIX_REGISTER.md for exact fix IDs, files and source commits; ISSUE_HISTORY.md for immutable event records.
+
+## Open engineering work and validation boundary
+- **Imported Godot data remains unverified:** imported Skeleton3D parent indices/rest transforms, imported UAL/Mantle skeletons, and actual imported animation track paths have not been inspected in Godot 4.7.2.
+- **Baked resources are not regenerated:** the checked-in core-four baked AnimationLibraries have not been rebuilt and reloaded against retarget version 3 and Mantle cache version 2. The read-only diagnostic is authored but has not been executed.
+- **Tests have not run:** no Godot parser, GUT/unit test, import, retarget bake, runtime, build, export, CI, or device check was performed for this batch.
+- **Visual acceptance remains pending:** A/T-pose alignment, all-direction locomotion, body turning/aim, FP↔TP transitions, weapon grip/support-hand contact, clipping, Mantle pose/timing and respawn behavior require real-scene review.
+- **Platform QA remains deferred to Phase 11** as agreed. No performance/FPS claims are made.
+- The legacy Mixamo user-cache work tracked by E77DJ13 remains outside the core-four Stage 2 scope; do not modify or delete secondary-character caches in this phase.
+- Preserve original meshes, textures, animation sources and user assets. Do not change gameplay movement, Lobby scenes or boot flow as part of this documentation reconciliation.
 
 ## UAL Source Track Integrity Follow-up (2026-12-25)
 - Static review found that _retarget_to() resolved mapped source bones from track subnames but did not check that each mapped track targeted the actual UAL Skeleton3D node path. The read-only diagnostic had a path check, but runtime retargeting did not share it.
 - Added a shared preflight validator for mapped node paths, duplicate mapped rotations, duplicate pelvis position tracks, key counts, finite/in-range key times, valid rotation keys, finite pelvis position keys, and at least one mapped rotation track per required clip. Omitted static-bone tracks remain valid and fall back to rest pose.
 - _retarget_to() now resolves AnimationPlayer.root_node and passes the expected relative Skeleton3D path. The read-only diagnostic invokes the same validator.
 - Regression source covers valid partial tracks, no mapped rotations, wrong target path, duplicate rotations/position, missing clip, zero duration, null player, zero quaternion, non-finite pelvis position, and out-of-range key time.
-- Evidence: E91QP26, EVT-20261225-153425-01, FIX-CHAR-026, QA-CHAR-022.
+- Evidence: E91QP26, EVT-20261225-153425-01, FIX-CHAR-026, QA-CHAR-038.
 - Status: FIXED IN SOURCE — NOT VERIFIED. No Godot parser/tests/import/retarget/runtime/visual checks were run; no assets changed.
 
 ## Validation boundary
@@ -179,19 +181,19 @@ Phase 2 is not complete until:
 - Added test_meshy_source_parent_topology_is_enforced, which deliberately corrupts the UAL left-clavicle parent, verifies rejection, restores the original hierarchy, and frees the temporary source scene.
 - Source commit: e4ff2acc53b3528f6f4e60264d4bb8a7f26692af; regression-test commit: 2d0c2e99ebaca9480822eb00e6c32d7a4110d429; branch: phase-2/character-source-hardening.
 - Scope remains Sentinel, Vanguard, Operative, and Spacer. No original assets, generated resources, scenes, gameplay, Lobby, or boot files were changed.
-- NOT VERIFIED: Godot 4.7.2 parser, test execution, import, diagnostic, retarget bake, and visual checks were not run. The dedicated Mantle clip is still unavailable; the existing air fallback remains the safe source behavior until an approved animation clip exists. Weapon/hand and animation visual acceptance remains deferred to final QA.
+- NOT VERIFIED: Godot 4.7.2 parser, test execution, import, diagnostic, retarget bake, and visual checks were not run at this point in the work history. The dedicated Mantle clip was integrated later in the Core-Four Mantle Animation Integration entry below; imported-resource and visual acceptance remain deferred to Phase 11.
 
 ## Topology regression coverage update (2026-12-25T15:26:22+03:00)
 - Expanded source skeleton topology regression to exercise every mapped direct-parent edge in `MeshyRig.PARENT`, not only the left clavicle.
 - Expanded target skeleton topology regression across Sentinel, Vanguard, Operative, and Spacer for every mapped edge; each temporary unparent is restored before continuing.
-- QA reference: QA-CHAR-020; issue E91QP26; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
+- QA reference: QA-CHAR-036; issue E91QP26; commit `b6be973a5566237fe2e5ea25d19968e55325fcb7`.
 - Status: SOURCE UPDATED — NOT VERIFIED. No Godot parser/tests/import/retarget/runtime/visual checks were run. No assets or scenes changed.
 
 ## Retarget source preflight hardening (2026-12-25T15:28:11+03:00)
 - _retarget_to() now rejects UAL scenes unless they contain exactly one AnimationPlayer and one Skeleton3D; ambiguous index-zero selection is no longer allowed.
 - Added _source_animation_errors() to require every MeshyRig.CLIPS source animation and validate a non-null resource with finite positive duration before frame-count calculation or sampling. Missing clips are no longer silently skipped.
 - Added test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips for complete source library, missing required clip, zero-duration clip, and null player.
-- Issue E82KM41 / E91QP26; FIX-CHAR-025; QA-CHAR-021. Commits: 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
+- Issue E82KM41 / E91QP26; FIX-CHAR-025; QA-CHAR-037. Commits: 567b50dacd1c9ab4cdbca82a5354a67e654c2073, 9e934b372cedba24f8828327d50e016fbc52763c on phase-2/retarget-source-preflight.
 - Status: SOURCE UPDATED — NOT VERIFIED. No Godot parser/test/import/retarget/runtime/visual checks run. No assets or scenes changed.
 
 
@@ -358,3 +360,265 @@ Phase 2 is not complete until:
 - `fix/weapon-grip-ci`: not merged because its older `ArmoredRig` implementation is superseded by the retained weapon marker validation, transactional switching, and IK implementation.
 - Four unrelated branches (`audit/high-detail-realistic-direction`, `didactic-enigma`, `docs/v1-0-01-project-direction`, `integration/sentry-godot`) were preserved because they contain separate audit, UI/CI, documentation, and Sentry work.
 - Repository currently exposes 23 branches. The connected GitHub actions available in this session do not expose branch deletion. No branches were deleted, no PR was merged to `main`, and `main` remains untouched. Practical validation remains deferred to Phase 11.
+
+## CI failure triage — 2026-12-25T19:36:50+03:00
+- Reviewed GitHub Actions run [51813375695](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/51813375695), commit `522c05aa912b1ae5893e27b3417fefc2dcfb7a4a`: 344/401 tests passed, 57 failed; Android/Desktop/Release jobs were skipped.
+- Root compile failure: `ArmoredRig` referenced undeclared `_b_hips`. Added the cached Hips member and setup-time lookup; added a core-four cache assertion. FIX-CHAR-042 / E9H2P6T.
+- Weapon marker regression fixture correction: the test attempted to add duplicate same-name siblings, contrary to Godot 4.7 Node naming rules. The second Grip is now nested under a separate branch; production recursive lookup is unchanged. FIX-CHAR-043 / E8K4M2R.
+- UAL topology test over-constrained the pelvis to be a root. The source validator now permits a pelvis directly below one root helper and rejects deeper helper chains. FIX-CHAR-044 / E91QP26.
+- Mantle import source repair is now committed: `tools/prepare_ual2_safety_vault.py` validates the source and creates an ignored derivative with accessor 14 corrected to bufferView 14. A `skip` sidecar prevents Godot from importing the malformed original; the original asset remains unchanged. The CI project action prepares the derivative before import. Actual script execution, Godot import, bake and playback remain NOT VERIFIED.
+- Code commits: `b8ea98a0e852968a877b49f4c783dfcfd942f36a`, `4f989872e2ff35ab6cdaad5f220bcc169dccce94`, `bc4e2c7dd285467494c8b7de76a903f5b837e6dd`, `babdc04a57a51dc09e172b563a71f7a8cf4d535d`, `c4895a6c914841e16815790905fffccb323c386c`.
+- Status: source changes are NOT VERIFIED; no post-fix tests, imports, bake, runtime, build or CI were run. See QA-CHAR-039 and QA-CHAR-040.
+## SafetyVault non-destructive import preparation — 2026-12-25T19:41:57+03:00
+- The original `art/animations/sources/ual2_safety_vault_cc0.glb` remains unchanged. Static inspection identified accessor 14 as a 65-element MAT4 accessor whose invalid `bufferView=595224` equals the byteOffset of bufferView 14; that view is 4160 bytes, exactly the expected matrix payload.
+- Added `tools/prepare_ual2_safety_vault.py`, which checks the GLB header/chunks, the accessor contract and buffer-view bounds before generating `art/animations/generated/ual2_safety_vault_cc0_importfix.glb`. The generated directory is ignored by Git.
+- Added `ual2_safety_vault_cc0.glb.import` with `importer="skip"`, redirected `MeshyRig.MANTLE_SOURCE` to the generated copy, and added preparation to `.github/actions/godot-project/action.yml` before the editor import.
+- Local workflow: run `python3 tools/prepare_ual2_safety_vault.py` before opening Godot or invoking a manual import.
+- NOT VERIFIED: no script execution, Godot import, retarget bake, resource save/reload, runtime playback, visual check, test, build or CI run was performed.
+
+
+## SafetyVault source repair follow-up — 2026-12-25T20:05:44+03:00
+- Run 51816944105 revealed the first non-destructive repair still failed at accessor 1 because the source GLB's defect is systemic: all 211 accessor `bufferView` values are byte offsets, not indices.
+- Static inspection confirmed a one-to-one mapping for all 211 offsets to the 211 bufferViews and confirmed every bufferView range is within the embedded BIN buffer.
+- Updated the preparation script to remap all references and reject missing/ambiguous mappings or invalid view ranges before producing the derivative. The original GLB remains unchanged.
+- Commits: `02dac3b59fa8170daa158c680157f500f2bc883e`, `696f40c6f2f9e0ca89ce159282d243d703da5b9d`.
+- NOT VERIFIED: the script has not been executed; Godot import, retarget bake/save/reload, Mantle runtime/visual acceptance, GUT, build and CI remain pending.
+
+
+## CI failure follow-up — 2026-12-25T20:14:35+03:00
+- Run 51819440861 successfully prepared the SafetyVault derivative (211 references remapped), completed the Godot project import action, and passed the simulation/presentation Layer check.
+- Unit tests then failed (363/401 passed; 38 failed). The shared core-four setup blocker was an incorrect validator assumption: the first finger phalanx is parented directly to the existing hand bone, not to a nonexistent unnumbered finger bone.
+- Corrected `MeshyRig._finger_skin_errors()` and added a focused pre-build Sentinel Skin/hierarchy regression. Commit: `fa4ac8e0941de685b23d59161f9578726e859a37`.
+- NOT VERIFIED: no test or CI rerun after this source correction; runtime/visual character acceptance remains pending.
+
+
+## CI failure follow-up — 2026-12-25T20:18:01+03:00
+- In addition to the core-four finger-parent validator defect, run 51819440861 exposed a source animation validation defect: source track `pelvis` was compared with target name `Hips`. Corrected source-name comparisons in `MeshyRig._source_animation_errors()` (commit `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`).
+- The same run exposed a first-person arm extraction test fixture that Godot rejected before the target method ran. Rebuilt it with valid `PackedInt32Array` bone indices and complete weight arrays, while testing invalid values through structurally valid surfaces (commit `422b9770cfab23886c1c67952f5a6657f6c9ab2e`).
+- No secondary character assets or data were changed. No gameplay, Lobby, boot flow, or original character assets were modified.
+- NOT VERIFIED: no GUT/CI rerun after these fixes; do not mark Stage 2 complete.
+
+
+## CI follow-up — 2026-12-25T20:40:16+03:00
+- Reviewed run 51820940775 (391/402 passed, 11 failed) and committed targeted source/test corrections on the existing branch.
+- Corrected the base ArmoredRig pelvis lookup, non-indexed first-person arm mesh handling, raw weight validation, AnimationPlayer/Skin fixtures, topology test mutation/restore, malformed weapon rejection severity, and head-parent transform refresh.
+- No assets or scenes were modified. No gameplay, Lobby, boot flow, or secondary character assets were touched.
+- The changes are source/test-only and remain NOT VERIFIED pending Godot 4.7.2 GUT and runtime checks. Stage 2 remains open.
+
+
+## Four remaining validator regressions — 2026-12-25T21:01:13+03:00
+- Reviewed run 51823875561: 398/402 passed; the four failing test cases were source animation preflight, target parent topology, UAL source parent topology, and finger Skin body binds.
+- Corrected the source validator and regression fixtures without changing the four core character assets or any secondary character data.
+- Changed files: presentation/characters/meshy_rig.gd and tests/unit/test_character_rig.gd, plus the development/QA registers.
+- NOT VERIFIED: no local Godot/GUT/parser/import/runtime/visual checks and no CI/build/export were run. Stage 2 remains open.
+
+
+## Character visibility mitigation — 2026-12-26T01:52:56+03:00
+- User reports that the selected menu operator and all player/bot bodies are absent in the run-110 Android APK.
+- Source-level failure path addressed: core MeshyRig readiness previously depended on AnimationTree and HoldWeapon, and a failure in animation setup destroyed the otherwise prepared body. PlayerVisual then hid it.
+- Added mesh/material tier fallback and kept the skinned body visible/ready independently of optional animation setup; animation failure now degrades to a static body. Added regression tests.
+- Commits: 0ed2275a79d21c401bb0db780b577fdbf3c88322 (code/tests), 2ed2090aa2c0a73dac399b435d1ce66d7dad92a0 (registers).
+- NOT VERIFIED: no local Godot parser/GUT or Android device test was run. The exact device-side trigger and visible result remain unconfirmed. Phase 2 remains open.
+
+
+
+## Animation export regression — 2026-12-26T09:10:00+03:00
+- Run 51860620000 logs proved the four core baked animation libraries were stale and rejected. Android excludes the UAL source GLB that runtime fallback requires; the build jobs previously did not regenerate current `*_anims.res` files.
+- Added a pre-export build tool that reconstructs and validates all four core character animation libraries, including Mantle and HoldWeapon readiness, then saves them to the existing resource paths. The source GLB remains build-time only.
+- Restored the previously measured 15 m / 30 m remote-character IK/animation LOD thresholds and added a regression assertion.
+- Core characters covered: Sentinel, Vanguard, Operative, Spacer. Secondary character assets remain untouched.
+- Commits: 82ec225, e9888fc, 3edee0f, 429433e.
+- NOT VERIFIED: no Godot run, CI, APK export, or device test has been performed after these changes. Phase 2 remains open until the new APK confirms full locomotion, weapon hold, first-person arms, bot animation and acceptable measured FPS.
+
+- Bake preflight hardening: all directional clips, two-arm IK, Pulse Rifle attachment and first-person arm extraction are now required before a core animation library is saved. Commit: 0f672d099532fedb05a250f9bcab20f32bac29d3. NOT VERIFIED.
+
+
+### CI bake-gate regression — 2026-12-26T09:24:55+03:00
+- Run 51908163244 passed the Unit tests, but did not build Android/Desktop because it was a pull-request validation run.
+- Run 51908324602 passed Unit tests but failed both export jobs in the new animation bake step. Godot reported `Identifier not found: Settings` from `presentation/weapon_models.gd`, which is an `@tool` script. `WeaponModels.has()` then failed because the script had not compiled.
+- Replaced the compile-time autoload reference with a guarded SceneTree lookup and a High-detail fallback. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`.
+- NOT VERIFIED: no CI rerun after this correction; no libraries, APK or export have yet been produced by the updated pipeline. Phase 2 remains open.
+
+
+### Far-LOD head pose regression — 2026-12-26T09:34:00+03:00
+- CI #128 (`51909341809`) completed 405 tests: 404 passed, 1 failed. The sole failure was `test_far_detail_keeps_weapon_in_hand`, reporting 9.583° head-up error against a <3° limit.
+- Root cause found in `ArmoredRig._hold_weapon()`: the far-LOD branch returned after placing the weapon at the right hand without calling `_level_head()`.
+- Added head leveling after each scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+- NOT VERIFIED: no CI rerun, no export and no APK. Phase 2 remains open.
+
+
+### Repeated far-LOD head pose regression — 2026-12-26T10:07:23+03:00
+- CI #132 (`51911709211`) repeated the sole test failure: 404/405 passed; `test_far_detail_keeps_weapon_in_hand` measured 9.583° against the <3° limit. Android/Desktop/Release jobs were skipped; no APK was generated.
+- Re-inspection showed the previous correction already invoked `_level_head()` in both far and near paths. The missing step was refreshing the head bone's cached transform after changing its local pose rotation.
+- Added `_skeleton.force_update_bone_child_transform(_b_head)` immediately after the head rotation setter. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- NOT VERIFIED: no CI/GUT rerun after this follow-up. Phase 2 remains open. Do not install an APK from run #132; no APK was produced.
+
+
+### Persistent far-LOD head-angle regression — 2026-12-26T10:48:00+03:00
+- CI #137 (`51914020687`) repeated the exact 9.5832745° result; 404/405 passed. Export jobs skipped; no APK.
+- The explicit head child-transform refresh did not change the test result. After two ineffective production-side attempts, no further speculative pose change is accepted.
+- Added test-only `FAR_HEAD_DIAGNOSTIC` output to expose head/rest vectors, local and global bases, parent basis, cached rest basis and aim/animation state. Commit: `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
+- NOT VERIFIED: diagnostic run pending. Keep Phase 2 open until the actual coordinate-space defect is identified, all tests pass, bake/export succeeds, and the new APK is checked on device.
+
+### Far-LOD head rest-space conversion correction — 2026-12-26T11:40:16+03:00
+- Run #141 (`51918461552`) again failed only `test_far_detail_keeps_weapon_in_hand`: 404/405 passed; head error 9.5832745° vs <3°. Export jobs skipped; no APK.
+- Traced the path through AnimationTree, Skeleton3D, HoldWeapon modifier, `_level_head()`, and the test. The desired orientation was transformed into parent space but not through the head bone's local rest basis before calling `set_bone_pose_rotation()`.
+- Corrected the pose conversion in `presentation/characters/armored_rig.gd`. Commit: `c02d8b8c59b92be2af483961025256507041997e`.
+- Updated the regression test to sample the final `modification_processed` pose and include actionable values in failure output. Commit: `49f6e8b9d1f16c8e66d9ecc6c1d03e4211b0a84d`.
+- NOT VERIFIED: no Godot/GUT/CI execution after the fix. Phase 2 remains open; do not claim the angle regression is resolved until the unchanged <3° test passes. Bake/export and real-device animation/FPS checks remain outstanding.
+
+### User-reported locomotion and low-ready weapon-pose requirements — 2026-12-26T12:24:00+03:00
+
+Two additional Phase 2 issues have been registered; neither is closed and neither has a confirmed root cause yet.
+
+- **E64VX09 / QA-CHAR-052 — Backward-run locomotion:** the user reports that the upper and lower body do not turn coherently while running backward and that the overall run cycle remains awkward. CharacterRig.create() routes the four selectable core characters through MeshyRig, which extends ArmoredRig. They inherit its Jog_Back BlendSpace point and synthesized _make_gait_clip(); MeshyRig supplies the Mixamo-style Hips/leg mapping. The generator writes hips/leg tracks and copies reference upper-body tracks. This is a candidate path, not a proven cause. Required: inspect the live core-four rigs, reproduce the movement, trace root/body yaw and animation layers, then design a complete locomotion improvement.
+- **E64VX10 / QA-CHAR-053 — Low-ready rifle hold:** the supplied reference defines a diagonal rifle across the chest, stock near the right shoulder, muzzle down toward character-left, right hand on pistol grip with trigger finger straight, left palm supporting the handguard, and elbows down/out. Supplied UpperChest-relative coordinates are estimates and must be exported as tunables. Core-four MeshyRig inherits weapon Grip/Support markers, rig-space weapon placement and custom _reach() two-bone IK from ArmoredRig. MeshyRig overrides the core-four bone contract: Spine is the chest, with RightArm/RightForeArm/RightHand and LeftArm/LeftForeArm/LeftHand chains; its PARENT map records the expected hierarchy for the supplied GLBs. Evaluate the proposed BoneAttachment3D, TwoBoneIK3D and CopyTransformModifier3D pipeline against the current modifier stack before adoption; do not run a second IK solution over the existing one. Direct imported-scene verification and fit of estimates remain pending.
+- **Scope:** Sentinel, Vanguard, Operative and Spacer only. No secondary-rig work. No gameplay, Lobby, boot, original asset replacement, or weapon firing logic changes.
+- **Status:** documented and under investigation; no production files changed and no Godot/GUT/CI/build/device checks run for these reports.
+
+### Audit correction — core-four rig inheritance — 2026-12-26T12:25:00+03:00
+- CharacterRig.create() returns MeshyRig for Sentinel, Vanguard, Operative and Spacer; MeshyRig extends ArmoredRig. They inherit the locomotion BlendSpace, synthesized directional gait, weapon placement and custom IK, but override skeleton contracts to Mixamo names.
+- Core-four arm chains: RightArm / RightForeArm / RightHand and LeftArm / LeftForeArm / LeftHand. Chest bone: Spine. MeshyRig.PARENT records the expected hierarchy from the four supplied GLBs. Do not apply fallback ArmoredRig names (spine_03 / upperarm_r etc.) to the core four.
+- Documentation corrected. No production source changed. Direct imported-scene verification and runtime reproduction remain NOT VERIFIED.
+
+### Low-ready implementation architecture — 2026-12-26T12:30:35+03:00
+- User approved the more advanced architecture direction.
+- Source evidence: ArmoredRig already has a single HoldWeapon SkeletonModifier3D with custom _reach() two-bone solving, cached rest/segment lengths, reach clamping, pole-driven elbow bend, hand-basis assignment and MAX_FOREARM_TWIST limiting. MeshyRig supplies the core-four Mixamo bone chains and finger pose/curl system.
+- Decision: upgrade this existing single modifier into a data-driven low-ready rig. Expose the reference pose targets as @export tuning values; convert palm targets into wrist targets using each MeshyRig hand frame/palm centre; use separate right/left elbow poles; derive the weapon transform from the grip/stock/muzzle markers and the chest-space pose; preserve existing mantle, weapon switching, LOD, recoil, first-person and firing behavior. Right index finger must remain extended/off-trigger; left hand wraps/supports the handguard.
+- Do not run two IK solvers over the same arm chains. Do not add CopyTransformModifier3D as a second writer to the same hand bones. BoneAttachment3D is conditional, not mandatory: adopt it only if its transform ownership is compatible with the existing skeleton modifier and lifecycle paths.
+- Implementation is NOT STARTED. Imported rig GLBs/scenes are Git LFS objects and the available GitHub file reader returned pointer files, not the model bytes; actual per-character front/side fit and armor clearance therefore remain unverified. No source edits or tests in this decision event.
+
+### Finger-rig expansion — 2026-12-26T12:34:00+03:00
+- User approved adding articulated fingers to Sentinel, Vanguard, Operative and Spacer.
+- Direct binary audit of uploaded characters.zip: four original GLBs, each with 1 skin, 1 skinned mesh, 24 joints and JOINTS_0/WEIGHTS_0 attributes. All four share the same 24-joint hierarchy; no finger joints exist. Existing LeftHand/RightHand are weighted, but finger-specific geometry regions and weight distribution still need inspection.
+- Target: 15 new joints per hand (Thumb, Index, Middle, Ring, Little × 3 joints), 30 new joints per character, 54 total joints. This is a target hierarchy, not yet implemented or verified.
+- Required asset workflow: never overwrite originals; create derived GLBs, preserve source hashes, map actual finger vertex regions from topology, generate normalized skin weights and inverse bind matrices, then validate deformation in neutral, low-ready, pistol-grip, support-wrap and trigger-safe poses.
+- Current environment has no Blender or Godot executable; no production asset/code changes, no previews or tests. Finger-rig implementation remains NOT STARTED pending a reliable topology/weight pipeline.
+
+### Finger rig — repository implementation audit (2026-12-26T12:37:16+03:00)
+The earlier entry saying implementation was not started is superseded: the current branch already contains the finger-generation pipeline and runtime integration.
+- Generator: tools/rig_meshy_fingers.gd.
+- Runtime: presentation/characters/meshy_rig.gd validates the finger Skin, adds missing finger bones, applies the derived skinned mesh and runs right-hand grip / left-hand support curls.
+- Resources: each of Sentinel, Vanguard, Operative and Spacer has a *_fingers_mesh.res and *_fingers_skin.tres.
+- Verified structurally: uploaded source GLBs exactly match repository LFS objects; all four Skin resources have 54 binds and all 30 finger binds; tests exist for finger hierarchy/skin validation, curl axes, stable parent frames, curl idempotence and first-person mantle open/restore.
+- Not verified: executing Godot tests, actual per-finger deformation, visible hand shape, glove/weapon clipping, or Android performance. Do not regenerate or overwrite existing resources without a defect demonstrated by runtime inspection.
+
+
+## Finger generator fail-closed guard (2026-12-26T12:39+03:00)
+- Static review found two cases where missing geometry samples were silently replaced by plausible coordinates: empty finger-height slices returned `Vector3(0, y, 0)`, and an empty thumb-root sample set was divided by `maxi(n, 1)` and treated as `Vector3.ZERO`.
+- Updated `tools/rig_meshy_fingers.gd` to reject thumb-root fitting with fewer than three samples and to return a non-finite slice result when no vertices support the requested joint height. Existing chain validation rejects non-finite/degenerate segments before resource generation.
+- Commit: `e2eef339cfcd38244420e27c70a7141d07505e12` on `fix/phase-2-test-failures`.
+- No generated finger meshes, Skin resources, baked animations, GLBs, scenes, gameplay, Lobby, or boot files were changed.
+- Static source review: VERIFIED. Godot 4.7.2 parser, generator execution, resource regeneration, unit tests, visual pose/deformation, and Android validation: NOT VERIFIED. Equal-width finger-band segmentation remains heuristic and is not accepted as visually validated.
+
+
+## Weapon grip index pose and backward locomotion (2026-12-26T12:39+03:00)
+- Right index: `MeshyRig.GRIP_CURL["Index"]` is now [0°, 0°, 0°], preserving the finger's authored extended rest pose and keeping it away from the trigger. Other right-hand fingers remain curled. Source/test commits: `a74dbd7b7469e347771f585542d46b89db7b953a`, `27b653a24209e61c8fa8b878d16bfa4dbae10fe7`.
+- Backward facing diagnosis: non-AIM movement rotates `body_yaw` toward `wish_dir`; AIM holds body yaw at view yaw, so only aimed backward input selects a true `Jog_Back` gait. No simulation source changed. Await user decision on whether non-AIM backward input should preserve view-facing orientation.
+- NOT VERIFIED: Godot parser/GUT, in-game index clearance, front/side pose, all-four-character weapon grip, backward gait, body/upper-body coordination, Android device appearance.
+
+
+## View-facing directional locomotion (2026-12-26T12:51:16+03:00)
+- Approved behavior: while directional movement is active, body/torso facing follows view yaw in both AIM and non-AIM. Backward and lateral inputs therefore use directional gait rather than turning the full character toward travel. Stationary non-AIM retains free-look body orientation; stationary AIM aligns to view. Slides remain momentum-facing.
+- Implementation: `sim/player_movement.gd`; source commit `0515cb2f0ad55361cc9bcb861383db6d64754c05`.
+- Movement velocity, acceleration, speed caps, input mapping, collision, and slide physics were not changed.
+- Status: FIXED IN SOURCE — NOT VERIFIED. Runtime animation, server/client replay parity, Godot tests and Android visual validation remain open.
+
+
+## 2026-12-26T17:42:00+03:00 — CI #186 root-cause repair (runtime verification pending)
+- Fixed Godot 4 absolute Bone Pose conversion through parent global pose only; removed duplicate local-rest inversion across head, spine, leg and arm IK.
+- Reset curled fingers to their modified rest pose; mantle test probes the middle finger while separately preserving the straight trigger index.
+- Completed both 11-slot synthetic arm fixtures; corrected palm-centre calculations and unit conversion; restricted weapon/FP acceptance tests to the core four.
+- Made zero-target movement/crouch/sprint/slide blend-out deterministic while preserving eased blend-in.
+- Commit 537beb900d63cda45a32022dbdbeeb4dfe2a4bc6; files: presentation/characters/armored_rig.gd, presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd, tests/unit/test_first_person_arms.gd, tests/unit/test_weapon_grip.gd.
+- NOT VERIFIED: no Godot/GUT/CI/build/export/visual/device checks after commit. Phase 2 remains OPEN.
+
+
+### EVT-20261226-174328-01 — Final source read-back correction
+- Read-back of the first repair commit found one remaining forearm IK call still passing the removed local-rest parameter, one synthetic fixture still missing its final hand-rest basis, and one secondary-character loop still present in the weapon matrix. Corrected all three in commit fb98552ccd9fa9158a8b09a7c7786acccdf9b2d9.
+- Verified by repository read-back: no old helper signature/call remains; both fixtures now contain the 11th entry; both weapon test loops use MeshyRig.CORE_CHARACTERS; assertion thresholds unchanged. Whitespace scan clean. No runtime tests run.
+
+
+
+## Support-hand palm contact correction (2026-12-26T17:56:03+03:00)
+- CI run `51963184209` passed 411/412 tests. The remaining failure was the support palm being 0.059–0.069 m from the weapon line across the four core characters and six long guns.
+- Corrected `ArmoredRig._support_wrist_in_reach()`: reach clamping now acts on the palm target, then reconstructs the wrist while preserving the palm-to-wrist offset. This prevents the palm's perpendicular offset from being mistaken for a grip-position error.
+- Acceptance threshold remains <0.030 m. No character/weapon assets or unrelated systems changed.
+- Source fix: `presentation/characters/armored_rig.gd`. Status: FIXED IN SOURCE — NOT VERIFIED pending focused Godot/GUT and CI.
+
+### Support palm target branch-safety follow-up (2026-12-26T17:57:02+03:00)
+- Preserved the incoming support point for rigs without finger-frame metadata and moved palm-target capture after the pistol-specific support target override.
+- This keeps the palm-centre correction valid for fallback ArmoredRig and pistol paths as well as the four Meshy core characters.
+- Source commit a910008af91dec04ca09ef141c3700388e798623. Static source review only; Godot/GUT/CI and visual checks NOT VERIFIED.
+
+
+## Shared support-hand reach correction (2026-12-26T18:13:12+03:00)
+- CI run `51964747890` on SHA `5594b3b5a26f621610f6ac7c47619f11e36b743c` exposed two failing test functions (30 assertions): 24 third-person palm-to-line failures across Sentinel, Vanguard, Operative and Spacer; six first-person fore-end reach failures for Operative and Spacer on arc_launcher, rail_sniper and scatter_gun.
+- Static path trace: `WeaponModels` markers feed third-person `ArmoredRig._hold_weapon()` or first-person `FirstPersonView.update_view()`; both call `_pose_arms()`, then `_support_wrist_in_reach()`, then the shared two-bone `_reach()`. The prior helper considered only the palm's maximum radius, while `_reach()` clamps the offset wrist to both minimum and maximum reach.
+- Updated `_support_wrist_in_reach()` to parameterize the palm along the weapon line and solve for a corresponding wrist point inside the two-bone reachable annulus. Existing acceptance thresholds remain unchanged.
+- Commit: `947a49f054be9a1011c1ab9d3d642515a47d1081`; source file: `presentation/characters/armored_rig.gd`.
+- NOT VERIFIED: no Godot/GUT/CI run after the fix and no visual/runtime/device checks. The focused weapon-grip suite remains pending; Phase 2 is not complete.
+
+
+## 2026-12-26 follow-up — CI #205
+- Latest run `51966998103` still fails the third-person support-palm contact test: 24 assertions, 0.0646–0.0685 m against the unchanged 0.030 m threshold. First-person reach passes.
+- The full log also revealed `test_character_rig.gd` was excluded by parse errors from a stale helper call. The fixture was updated to the current helper signature in commit `9d164a69106e2d0d86db65a105a4e05bcf965b37`; this restoration is NOT VERIFIED until GUT runs again.
+- The missing English translation reference was cleared from `project.godot` in `06fd9f047d4a809432bd4d7eac9a8b01214d6552`; import verification is pending.
+- Added wrist-target diagnostics to the grip test; no IK production source or thresholds were changed in this diagnostic pass. The third-person source defect remains OPEN pending those measurements.
+
+
+### Grip diagnostic read-back correction
+- Test-only target offset now uses the orthonormalized weapon basis, matching `ArmoredRig._pose_arms()`; commit `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. The production IK issue remains open and unverified.
+
+
+## CI #206 follow-up — 2026-12-26
+- Run `51968905104`: 405/412 tests passed. The grip test aborted inside the added diagnostic due to invalid `chains[1][3]`; corrected to the upper-arm chain entry `chains[1][0]` in commit `4c9ca5abbf67a2b3c8a290f51bfde0e34f3057fc`.
+- Six additional failures were cascading UI/match String formatting errors. Root cause was the previous edit clearing the generated English translation resource list even though `locale/strings.csv.import` creates the referenced `.translation` file. Restored the import reference in `6c18d080589be085b8fee85654780119595349c4`.
+- The Third Person palm-contact assertion did not run; the IK defect is still OPEN. No runtime character code or source assets were changed in this correction.
+- Stale baked retarget/mantle cache warnings for Sentinel, Operative and Spacer remain to investigate separately.
+
+
+## 2026-12-26 follow-up — CI #223 and IK measurement refinement
+- CI run `51983906882`: 411/412 tests passed; the only failure remains 24 Third-Person support-palm contact assertions across Sentinel, Vanguard, Operative and Spacer. Measured distance remains 0.0646–0.0685 m against <0.030 m. Platform builds were skipped.
+- Existing wrist diagnostics were insufficient to identify whether final hand orientation diverges from the requested support frame or whether the wrist is displaced by reach clamping. Added test-only basis-angle and palm-vector diagnostics in commit `476a8abd5cfdfc95c01728f3954f5106e1c54ebd`.
+- No production IK fix is claimed. No threshold was weakened. Phase 2 remains OPEN pending a verified root-cause correction and four-character visual acceptance.
+
+
+## 2026-12-26 follow-up — CI #228: correct final modifier-pose sampling
+- CI #228 `51986330472` / job `160734169668`: 411/412 tests passed; the only failure remained the 24 third-person support-palm assertions in `test_both_hands_hold_the_weapon`.
+- The test's diagnostic read `get_bone_global_pose()` from `skeleton_updated`. Godot 4.7 documents `SkeletonModifier3D.modification_processed` as the signal window for reading the pose produced by a modifier. Changed the test to sample at `rig._hold.modification_processed` and assert that a sample was received.
+- This corrects the measurement contract; it is not yet evidence of a production IK fix. No production rig code or thresholds changed.
+- NOT VERIFIED: corrected GUT/CI, four-character visual grip, animation-state coverage and device behavior. Phase 2 remains OPEN.
+
+
+## 2026-12-26 follow-up — CI #230 and diagnostic capture correction
+- CI #230 `51987524987`: 411/412 tests passed; the 24 third-person support-palm assertions still fail at 0.0646–0.0685 m vs <0.030 m.
+- The first modifier-signal correction was insufficient: only wrist/palm values were captured inside the signal; hand/shoulder transforms used by the orientation and reach diagnostics were still read afterward. Updated the test to snapshot all required bone transforms during `HoldWeapon.modification_processed` and calculate the expected wrist from the requested hand frame.
+- No production IK fix is claimed. Corrected diagnostic CI and subsequent production correction remain pending; Phase 2 stays OPEN.
+
+
+## 2026-12-26 follow-up — CI #231 test file parse failure
+- CI #231 `51988358522` showed 408/408 passing but also reported that `test_weapon_grip.gd` failed parsing and was ignored by GUT. Do not count this run as a weapon-grip test pass.
+- Replaced the two invalid doubled-backslash continuations in the test diagnostics with single-line expressions. Corrected GUT collection and the target test execution remain pending.
+- No production IK fix is claimed; Phase 2 remains OPEN.
+
+
+## 2026-12-26 follow-up — CI #232 identifies the palm measurement unit bug
+- CI #232: 411/412 tests passed; the target grip test executed and exposed 24 palm-contact assertion failures.
+- Diagnostics prove the requested and actual hand orientation agree within 0.04° and local basis within 0.00°. The palm point was under-offset because the test applied a metre-converted vector to a skeleton-local bone transform, which expects skeleton units.
+- Corrected the test to use raw skeleton units for the actual palm point and metres for rig-space reach math. No production solver change. Phase 2 remains OPEN pending CI #233.
+
+
+## 2026-12-26 — Third-person support palm regression test closed
+- CI #233 `51989728079` / commit `bcc0301f10307ec44e4a7098af7855dbe11b7a97`: 71 scripts / 412 tests / 412 passing. The target grip test was collected and executed.
+- Corrected the test's unit contract: skeleton-local bone transforms receive skeleton-unit offsets; rig-space reach calculations receive metre offsets. The prior assertion under-measured the palm offset by approximately the rig's units-per-metre factor.
+- No production IK or threshold changes. E3M8KQ4 closed for automated regression. Visual inspection of a live build remains NOT VERIFIED. Phase 2 remains IN PROGRESS.
+
+
+## 2026-12-27T00:23:36+03:00 — Main-menu hero pose and rotation regression
+- **E64VX11 / QA-CHAR-054:** the selected home-screen hero was lowered into the floor because the display-pose modifier reset listed bone rotations to `Quaternion.IDENTITY` and moved root `Hips` to `Vector3.ZERO`. Restored each bone's authored rest rotation and the Hips rest position. This reverses the exact regression introduced by commit `3e4fdfea0bdb43158dabb5f78bb5ea95fa15bdee`, which replaced authored rest rotations with identity and the root Hips rest position with zero. `ui/main_menu/main_menu.gd` enables `display_pose` for the home-screen hero; this is the Home preview path, not the gameplay Lobby scene. No mesh, skin, animation asset, or gameplay physics changed.
+- **E64VX12 / QA-CHAR-055:** the home hero drag handler accepted only `InputEventMouseMotion`; it now also consumes `InputEventScreenDrag`, preserving mouse rotation and enabling direct touchscreen rotation.
+- Regression test: `tests/unit/test_character_display_pose.gd` checks that a non-identity root Hips rest rotation and 0.94 m rest height survive the display-pose reset.
+- Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
+- Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
+- Event: EVT-20261227-002336-01.

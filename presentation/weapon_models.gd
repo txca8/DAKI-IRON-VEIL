@@ -160,10 +160,24 @@ static func grenade(height: float) -> Node3D:
 	return root
 
 
+## Read the runtime detail tier without a compile-time autoload dependency.
+## @tool scripts must also compile in the editor, where project autoloads are
+## not available as global identifiers.
+static func _current_detail() -> String:
+	var main_loop := Engine.get_main_loop()
+	if not main_loop is SceneTree or Engine.is_editor_hint():
+		return "high"
+	var settings := (main_loop as SceneTree).root.get_node_or_null("Settings")
+	if settings == null:
+		return "high"
+	var detail := str(settings.call("video", "detail"))
+	return detail if FAR_RANGE_BY_DETAIL.has(detail) else "high"
+
+
 static func _load(name: String) -> Node3D:
 	var model: Node3D = (load(DIR + name + ".glb") as PackedScene).instantiate()
 	var far_mesh: Mesh = load(far_path(DIR + name + ".glb")) if ResourceLoader.exists(far_path(DIR + name + ".glb")) else null
-	var detail := str(Settings.video("detail"))
+	var detail := _current_detail()
 	var far_range := float(FAR_RANGE_BY_DETAIL.get(detail, FAR_RANGE))
 	var material_copies := {}
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
