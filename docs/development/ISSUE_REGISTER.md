@@ -501,3 +501,8 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - CI run 51966998103 still reports 24 assertions in `test_both_hands_hold_the_weapon`, with 0.0646–0.0685 m palm-to-line error against 0.030 m. The earlier shared reach-annulus change did not resolve third-person contact.
 - Added post-modifier wrist/palm/target reach diagnostics in `tests/unit/test_weapon_grip.gd`; commits `876edd3c12005d17d5532a52be0ffc8207922501` and `252fc41430c4e7f25858f86c53f4d7737cf2f2fa`.
 - Status: OPEN — ROOT CAUSE NOT YET CONFIRMED; diagnostics await a new CI run. First-person assertions remain passing in run 51966998103.
+
+
+### E3M8KQ4 diagnostic correction — weapon marker offset basis
+- Read-back found the diagnostic had multiplied `TP_SUPPORT_AT` by the weapon's scaled global basis, while production first orthonormalizes the weapon basis. Corrected the test diagnostic to use `w.global_basis.orthonormalized()`; this changes diagnostic math only, not runtime IK or acceptance thresholds.
+- Commit: `67bdcbb92aba6bb4fee1af5b8973f3d784cb24ff`. NOT VERIFIED until the diagnostic test runs.
