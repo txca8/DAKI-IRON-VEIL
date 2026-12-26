@@ -395,3 +395,6 @@ Do not describe planned work as completed work.
 
 
 | 2026-12-26T12:39+03:00 | 2 — Realistic Characters | Hardened `tools/rig_meshy_fingers.gd` against fabricated joint locations: reject thumb-root fitting with fewer than three samples and make empty height slices non-finite so existing chain validation fails before saving. Source commit `e2eef339cfcd38244420e27c70a7141d07505e12`. No generated resources or original assets changed. Static review only; Godot/tool/tests/visual checks NOT VERIFIED. | fix/phase-2-test-failures | e2eef339cfcd38244420e27c70a7141d07505e12 | FIXED IN SOURCE — NOT VERIFIED |
+
+
+| 2026-12-26T12:39+03:00 | 2 — Realistic Characters | Corrected the core-four right rifle-grip index curl to zero so the index remains in its extended rest pose, and added a focused regression assertion. Source/test commits: a74dbd7b7469e347771f585542d46b89db7b953a / 27b653a24209e61c8fa8b878d16bfa4dbae10fe7. Read-only movement trace identified that non-AIM backward input rotates body_yaw toward wish_dir; no gameplay source changed pending design approval. Godot/GUT/visual checks NOT VERIFIED. | fix/phase-2-test-failures | source + test commits recorded | SOURCE CORRECTED — VISUAL QA / MOVEMENT DECISION OPEN |
