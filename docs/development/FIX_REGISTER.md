@@ -284,7 +284,7 @@ Record each source change with its exact issue ID, timestamp, commit, and verifi
 - Fix: new `tools/bake_meshy_animations.gd` instantiates each core rig, validates the complete AnimationLibrary + Mantle + HoldWeapon setup, then saves the current library to the existing `*_anims.res` resource. Run it after project import and before Android and desktop/web export. The source GLB remains a build-time input and stays excluded from Android runtime.
 - Related symptom path: without a valid library, MeshyRig retains a static visible body but has no AnimationTree/HoldWeapon; first-person arm extraction requires AnimationTree, explaining the missing arms and weapon hold.
 - Files: `tools/bake_meshy_animations.gd`, `.github/workflows/ci.yml`, `presentation/player_visual.gd`, `tests/unit/test_character_rig.gd`.
-- Status: COMMITTED — NOT VERIFIED until the workflow runs and a new APK is tested. Rollback: revert commits 82ec225, e9888fc, 3edee0f, 429433e in reverse order.
+- Status: COMMITTED — NOT VERIFIED until the workflow runs and a new APK is tested. Rollback: revert commits 0f672d0, 429433e, 3edee0f, e9888fc, 82ec225 in reverse order.
 
 ## FIX-CHAR-062 — Restore measured mobile remote-character animation LOD distances
 - Evidence: `docs/perf/characters-main-thread.md` documents the measured 15 m full-IK / 30 m far-animation schedule. Current `PlayerVisual.gd` had drifted to 35 m / 45 m, keeping expensive two-arm IK active on many more nearby combatants.
