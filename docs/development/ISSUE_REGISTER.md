@@ -391,3 +391,17 @@ For an event where UTC is also known, record both local and UTC timestamps. Use 
 - Mitigation: preserve a valid skinned body independently of optional animation setup; select an available mesh/material tier and retain a static visible body when animation setup fails. Added regression coverage for tier fallback and readiness without animation nodes.
 - Files/commit: presentation/characters/meshy_rig.gd, tests/unit/test_character_rig.gd — 0ed2275a79d21c401bb0db780b577fdbf3c88322.
 - Status: MITIGATION COMMITTED — NOT VERIFIED ON ANDROID. The precise runtime trigger and successful device-side appearance are still unverified.
+
+
+
+## E7V4M2L — Core character animation libraries are stale in exported builds
+- Evidence: workflow run 51860620000 Unit Tests log rejected `sentinel_anims.res`, `vanguard_anims.res`, `operative_anims.res`, and `spacer_anims.res`: expected retarget cache version 3, expected mantle version 2, missing `Mantle`.
+- Export mismatch: Android excludes `art/characters/ual/*`; runtime fallback needs `res://art/characters/ual/UAL1_Standard.glb`. Build jobs imported the project but did not save freshly retargeted core libraries before export.
+- Runtime effect: `MeshyRig.setup()` returns with visible body but no AnimationTree/HoldWeapon; first-person arm extraction requires AnimationTree; weapon placement relies on the HoldWeapon modifier. This matches the user's static/odd character, missing weapon hold and absent FP arms.
+- Fix: regenerate, validate and save all four core animation libraries in a dedicated build-time tool before each export. Do not include the source GLB in Android runtime.
+- Status: FIX COMMITTED — WAITING FOR CI AND DEVICE VERIFICATION. Do not close until new APK confirms locomotion, weapon hold, first-person arms and bot animation.
+
+## E7V4M2N — Remote character IK budget drifted above measured mobile range
+- Evidence: project performance note documents full IK within 15 m and reduced animation beyond 15/30 m; current code had 35/45 m thresholds.
+- Fix: restore 15/30 m and add a unit assertion. Device FPS impact is NOT VERIFIED.
+- Status: COMMITTED — WAITING FOR CI AND DEVICE PERFORMANCE MEASUREMENT.
