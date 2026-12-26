@@ -300,3 +300,8 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Source change: replace compile-time `Settings.video("detail")` access in `presentation/weapon_models.gd` with a guarded runtime `SceneTree` lookup and High fallback. Commit `dea8e594faa761dd24f3ef10aacfb273087244a5`.
 - Required next check: rerun CI; confirm bake script compiles, validates and saves all four core animation libraries, then confirm Android/Desktop exports proceed. Do not treat the previous passing Unit tests as bake validation.
 - Status: NOT VERIFIED — no post-fix CI rerun or APK/device test.
+
+
+## QA-CHAR-048 — Far-LOD head leveling regression
+- Source correction: `_level_head()` now runs after scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
+- NOT VERIFIED: the correction has not been run through Godot/GUT/CI. Await user-triggered CI before claiming the regression test passes. No APK was produced by run #128.
