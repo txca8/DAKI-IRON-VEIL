@@ -6,6 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
+| E64VX11 | Core-four finger rig and skin weights | 2026-12-26T12:34:00+03:00 | OPEN — TOPOLOGY / WEIGHT AUDIT REQUIRED | EVT-20261226-123400-01 |
 | E64VX10 | Third-person rifle low-ready weapon handling and hand pose | 2026-12-26T12:24:00+03:00 | OPEN — ROOT CAUSE NOT YET CONFIRMED | EVT-20261226-122400-02 |
 | E64VX09 | Backward-run locomotion and upper/lower-body coordination | 2026-12-26T12:24:00+03:00 | OPEN — ROOT CAUSE NOT YET CONFIRMED | EVT-20261226-122400-01 |
 | E3M8KQ3 | Far-LOD head leveling skipped after animation | 2026-12-26T09:34:00+03:00 | FIX COMMITTED — NOT VERIFIED | EVT-20261226-093400-01 |
