@@ -459,3 +459,10 @@ Phase 2 is not complete until:
 - The explicit head child-transform refresh did not change the test result. After two ineffective production-side attempts, no further speculative pose change is accepted.
 - Added test-only `FAR_HEAD_DIAGNOSTIC` output to expose head/rest vectors, local and global bases, parent basis, cached rest basis and aim/animation state. Commit: `54843b4c6d5d1d46534961d861a462dc09e0c1a0`.
 - NOT VERIFIED: diagnostic run pending. Keep Phase 2 open until the actual coordinate-space defect is identified, all tests pass, bake/export succeeds, and the new APK is checked on device.
+
+### Far-LOD head rest-space conversion correction — 2026-12-26T11:40:16+03:00
+- Run #141 (`51918461552`) again failed only `test_far_detail_keeps_weapon_in_hand`: 404/405 passed; head error 9.5832745° vs <3°. Export jobs skipped; no APK.
+- Traced the path through AnimationTree, Skeleton3D, HoldWeapon modifier, `_level_head()`, and the test. The desired orientation was transformed into parent space but not through the head bone's local rest basis before calling `set_bone_pose_rotation()`.
+- Corrected the pose conversion in `presentation/characters/armored_rig.gd`. Commit: `c02d8b8c59b92be2af483961025256507041997e`.
+- Updated the regression test to sample the final `modification_processed` pose and include actionable values in failure output. Commit: `786bc10c117d04408e23f7b79c8a02965e25f721`.
+- NOT VERIFIED: no Godot/GUT/CI execution after the fix. Phase 2 remains open; do not claim the angle regression is resolved until the unchanged <3° test passes. Bake/export and real-device animation/FPS checks remain outstanding.
