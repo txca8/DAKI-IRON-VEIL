@@ -445,3 +445,10 @@ Phase 2 is not complete until:
 - Root cause found in `ArmoredRig._hold_weapon()`: the far-LOD branch returned after placing the weapon at the right hand without calling `_level_head()`.
 - Added head leveling after each scheduled far-LOD animation and after near-LOD arm IK. Commit `356ec08ed9c6988d92fb5664dcc6770d906b0606`.
 - NOT VERIFIED: no CI rerun, no export and no APK. Phase 2 remains open.
+
+
+### Repeated far-LOD head pose regression — 2026-12-26T10:07:23+03:00
+- CI #132 (`51911709211`) repeated the sole test failure: 404/405 passed; `test_far_detail_keeps_weapon_in_hand` measured 9.583° against the <3° limit. Android/Desktop/Release jobs were skipped; no APK was generated.
+- Re-inspection showed the previous correction already invoked `_level_head()` in both far and near paths. The missing step was refreshing the head bone's cached transform after changing its local pose rotation.
+- Added `_skeleton.force_update_bone_child_transform(_b_head)` immediately after the head rotation setter. Commit: `eadb051e428d9bbb19638cafefc39dad19f6fe50`.
+- NOT VERIFIED: no CI/GUT rerun after this follow-up. Phase 2 remains open. Do not install an APK from run #132; no APK was produced.
