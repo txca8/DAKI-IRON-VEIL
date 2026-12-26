@@ -494,3 +494,11 @@ Two additional Phase 2 issues have been registered; neither is closed and neithe
 - Target: 15 new joints per hand (Thumb, Index, Middle, Ring, Little × 3 joints), 30 new joints per character, 54 total joints. This is a target hierarchy, not yet implemented or verified.
 - Required asset workflow: never overwrite originals; create derived GLBs, preserve source hashes, map actual finger vertex regions from topology, generate normalized skin weights and inverse bind matrices, then validate deformation in neutral, low-ready, pistol-grip, support-wrap and trigger-safe poses.
 - Current environment has no Blender or Godot executable; no production asset/code changes, no previews or tests. Finger-rig implementation remains NOT STARTED pending a reliable topology/weight pipeline.
+
+### Finger rig — repository implementation audit (2026-12-26T12:37:16+03:00)
+The earlier entry saying implementation was not started is superseded: the current branch already contains the finger-generation pipeline and runtime integration.
+- Generator: tools/rig_meshy_fingers.gd.
+- Runtime: presentation/characters/meshy_rig.gd validates the finger Skin, adds missing finger bones, applies the derived skinned mesh and runs right-hand grip / left-hand support curls.
+- Resources: each of Sentinel, Vanguard, Operative and Spacer has a *_fingers_mesh.res and *_fingers_skin.tres.
+- Verified structurally: uploaded source GLBs exactly match repository LFS objects; all four Skin resources have 54 binds and all 30 finger binds; tests exist for finger hierarchy/skin validation, curl axes, stable parent frames, curl idempotence and first-person mantle open/restore.
+- Not verified: executing Godot tests, actual per-finger deformation, visible hand shape, glove/weapon clipping, or Android performance. Do not regenerate or overwrite existing resources without a defect demonstrated by runtime inspection.
