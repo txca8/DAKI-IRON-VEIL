@@ -83,7 +83,19 @@ func test_both_hands_hold_the_weapon() -> void:
 			var left_palm: Vector3 = wrists["left_palm"]
 			var on_gun := Geometry3D.get_closest_point_to_segment(left_palm, grip, support)
 			var slack := 0.12 if ArmoredRig.HOLDS.has(id) else 0.03
-			assert_lt(left_palm.distance_to(on_gun), slack, "%s %s: left palm on the weapon" % [style, id])
+			var left_hand_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
+			var left_hand_basis := (sk.global_transform.basis * left_hand_pose.basis).orthonormalized()
+			var support_target := support + w.global_basis * ArmoredRig.TP_SUPPORT_AT
+			var expected_wrist := support_target - left_hand_basis * l_palm_local
+			var shoulder_pose: Transform3D = sk.get_bone_global_pose(chains[1][3])
+			var shoulder := sk.global_transform * (shoulder_pose * (rig._arm_rests[1][3] as Vector3))
+			var expected_reach := shoulder.distance_to(expected_wrist)
+			var max_reach := float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])
+			var diagnostic := "actual_wrist=%s expected_wrist=%s wrist_delta=%.4f target_reach=%.4f max_reach=%.4f" % [
+					str(wrists[1]), str(expected_wrist), (wrists[1] as Vector3).distance_to(expected_wrist),
+					expected_reach, max_reach]
+			assert_lt(left_palm.distance_to(on_gun), slack,
+					"%s %s: left palm on the weapon; %s" % [style, id, diagnostic])
 			if ArmoredRig.HOLDS.has(id):
 				assert_lt(left_palm.distance_to(grip), 0.12,
 						"%s %s: pistol support hand wraps the grip" % [style, id])
