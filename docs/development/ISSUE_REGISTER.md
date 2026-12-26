@@ -540,3 +540,10 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Godot 4.7 `Skeleton3D.get_bone_global_pose()` explicitly directs callers who need the modifier-produced pose to read it during `SkeletonModifier3D.modification_processed`. The test instead sampled from `Skeleton3D.skeleton_updated`, which is not the documented accessor window for reading the transient modifier pose.
 - Corrected the regression test to sample at `rig._hold.modification_processed` and added a guard proving the modifier emitted a sample. This is a test-measurement correction only; no production IK, thresholds, character assets, or gameplay code changed.
 - Status: TEST HARNESS CORRECTION COMMITTED — CI VERIFICATION PENDING. E3M8KQ4 remains OPEN until the focused assertion passes; if it still fails with modifier-window measurements, continue into the production solver with those valid measurements.
+
+
+## E3M8KQ4 follow-up — CI #230 and complete modifier-window diagnostics (2026-12-26T21:14:30+03:00)
+- CI run `51987524987`, job `160737953259`, on `3b64a9103ab2f9bb39291cd0c9cd1851e8e77180`: 411/412 tests passed; the same 24 third-person palm-contact assertions failed (0.0646–0.0685 m vs <0.030 m). Import/setup and layer check passed; platform builds were skipped.
+- Moving the callback to `HoldWeapon.modification_processed` did not change the palm distances. Review found that the diagnostic still read `left_hand_pose` and `shoulder_pose` again outside that callback, so the requested-vs-actual basis comparison remained invalid even though the palm point itself was captured inside the callback.
+- Corrected the diagnostic to snapshot the left hand, forearm, shoulder, and local hand rotation inside the modifier signal; derive the expected wrist from the requested hand frame; and report both global and local basis deltas.
+- This is diagnostic-only. The production IK root cause remains OPEN until the new measurements identify the failing transform and a production change passes CI.

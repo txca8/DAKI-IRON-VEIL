@@ -393,3 +393,9 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Godot 4.7 `Skeleton3D.get_bone_global_pose()` documentation specifies that modifier-produced pose data should be read during `SkeletonModifier3D.modification_processed`. The test sampled through `Skeleton3D.skeleton_updated` instead.
 - Updated `tests/unit/test_weapon_grip.gd` to sample from `rig._hold.modification_processed` and added a sample-count guard. No production solver change or threshold relaxation.
 - Static source change only. CI/GUT and visual behavior NOT VERIFIED. If valid modifier-window measurements still fail, continue production IK investigation using those measurements.
+
+
+### AUD-CHAR-030 — Stale post-callback bone reads in weapon-grip diagnostics (2026-12-26T21:14:30+03:00)
+- CI #230 `51987524987` confirmed 411/412 passing and 24 palm-contact failures at 0.0646–0.0685 m vs <0.030 m. The sampling callback now runs on `HoldWeapon.modification_processed`, but later basis and shoulder diagnostics were still fetched outside that callback.
+- Corrected the test to capture left hand, forearm, shoulder, and local hand rotation inside the signal; compute expected wrist from the requested support frame; and report local/global basis deltas.
+- Test-only instrumentation. No production solver changes or threshold relaxation. CI/GUT verification NOT RUN; E3M8KQ4 remains OPEN.

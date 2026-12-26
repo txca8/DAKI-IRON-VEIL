@@ -589,3 +589,9 @@ The earlier entry saying implementation was not started is superseded: the curre
 - The test's diagnostic read `get_bone_global_pose()` from `skeleton_updated`. Godot 4.7 documents `SkeletonModifier3D.modification_processed` as the signal window for reading the pose produced by a modifier. Changed the test to sample at `rig._hold.modification_processed` and assert that a sample was received.
 - This corrects the measurement contract; it is not yet evidence of a production IK fix. No production rig code or thresholds changed.
 - NOT VERIFIED: corrected GUT/CI, four-character visual grip, animation-state coverage and device behavior. Phase 2 remains OPEN.
+
+
+## 2026-12-26 follow-up — CI #230 and diagnostic capture correction
+- CI #230 `51987524987`: 411/412 tests passed; the 24 third-person support-palm assertions still fail at 0.0646–0.0685 m vs <0.030 m.
+- The first modifier-signal correction was insufficient: only wrist/palm values were captured inside the signal; hand/shoulder transforms used by the orientation and reach diagnostics were still read afterward. Updated the test to snapshot all required bone transforms during `HoldWeapon.modification_processed` and calculate the expected wrist from the requested hand frame.
+- No production IK fix is claimed. Corrected diagnostic CI and subsequent production correction remain pending; Phase 2 stays OPEN.

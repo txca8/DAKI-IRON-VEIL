@@ -58,6 +58,10 @@ func test_both_hands_hold_the_weapon() -> void:
 				wrists["sample_count"] = int(wrists["sample_count"]) + 1
 				var right_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[0][2]))
 				var left_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
+				wrists["left_pose"] = left_pose
+				wrists["left_forearm_pose"] = sk.get_bone_global_pose(sk.find_bone(chains[1][1]))
+				wrists["left_shoulder_pose"] = sk.get_bone_global_pose(sk.find_bone(chains[1][0]))
+				wrists["left_hand_local_basis"] = Basis(sk.get_bone_pose_rotation(sk.find_bone(chains[1][2])))
 				wrists[0] = sk.global_transform * right_pose.origin
 				wrists[1] = sk.global_transform * left_pose.origin
 				wrists["right_palm"] = sk.global_transform * (right_pose * r_palm_local)
@@ -87,12 +91,12 @@ func test_both_hands_hold_the_weapon() -> void:
 			var left_palm: Vector3 = wrists["left_palm"]
 			var on_gun := Geometry3D.get_closest_point_to_segment(left_palm, grip, support)
 			var slack := 0.12 if ArmoredRig.HOLDS.has(id) else 0.03
-			var left_hand_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][2]))
-			var left_hand_basis := (sk.global_transform.basis * left_hand_pose.basis).orthonormalized()
+			# All bone transforms below were captured during HoldWeapon.modification_processed.
+			var left_hand_pose: Transform3D = wrists["left_pose"]
+			var left_forearm_pose: Transform3D = wrists["left_forearm_pose"]
+			var left_shoulder_pose: Transform3D = wrists["left_shoulder_pose"]
 			var support_target := support + w.global_basis.orthonormalized() * ArmoredRig.TP_SUPPORT_AT
-			var expected_wrist := support_target - left_hand_basis * l_palm_local
-			# Compare the requested weapon-space hand frame with the final
-			# post-modifier hand frame; this isolates orientation from reach error.
+			# Rebuild the requested support-hand frame in rig space.
 			var weapon_basis_rig := rig._weapon_local.basis.orthonormalized()
 			var support_fingers := (weapon_basis_rig * ArmoredRig.SUPPORT_FINGERS).normalized()
 			var support_palm_normal := weapon_basis_rig * ArmoredRig.SUPPORT_PALM
@@ -100,19 +104,28 @@ func test_both_hands_hold_the_weapon() -> void:
 			var local_support_frame: Basis = fp[3]
 			var requested_hand_basis := Basis(support_fingers.cross(support_palm_normal),
 					support_fingers, support_palm_normal) * local_support_frame.inverse()
-			var actual_hand_basis_rig := rig.global_basis.orthonormalized().inverse() \
+			var actual_hand_basis_rig := rig.global_basis.orthonormalized().inverse() \\
 					* sk.global_transform.basis.orthonormalized() * left_hand_pose.basis.orthonormalized()
+			var to_skel := (rig.global_transform.affine_inverse() * sk.global_transform).affine_inverse()
+			var requested_hand_basis_skel := (to_skel.basis * requested_hand_basis).orthonormalized()
+			var expected_local_basis := (left_forearm_pose.basis.orthonormalized().inverse()
+					* requested_hand_basis_skel).orthonormalized()
+			var actual_local_basis: Basis = wrists["left_hand_local_basis"]
 			var basis_delta := rad_to_deg(actual_hand_basis_rig.get_rotation_quaternion().angle_to(
 					requested_hand_basis.orthonormalized().get_rotation_quaternion()))
-			var shoulder_pose: Transform3D = sk.get_bone_global_pose(sk.find_bone(chains[1][0]))
-			var shoulder := sk.global_transform * (shoulder_pose * (rig._arm_rests[1][3] as Vector3))
+			var local_basis_delta := rad_to_deg(actual_local_basis.get_rotation_quaternion().angle_to(
+					expected_local_basis.get_rotation_quaternion()))
+			# Target wrist is calculated from the requested hand frame, not the observed one.
+			var expected_wrist := support_target - requested_hand_basis * l_palm_local
+			var shoulder := sk.global_transform * (left_shoulder_pose * (rig._arm_rests[1][3] as Vector3))
 			var expected_reach := shoulder.distance_to(expected_wrist)
-			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) \
+			var max_reach := (float(rig._arm_rests[1][4]) + float(rig._arm_rests[1][5])) \\
 					* sk.global_transform.basis.get_scale().x
-			var diagnostic := "actual_palm=%s closest=%s support_target=%s palm_to_target=%.4f actual_wrist=%s expected_wrist=%s wrist_delta=%.4f basis_delta_deg=%.2f requested_basis=%s actual_basis=%s target_reach=%.4f max_reach=%.4f" % [
+			var diagnostic := "actual_palm=%s closest=%s support_target=%s palm_to_target=%.4f actual_wrist=%s expected_wrist=%s wrist_delta=%.4f basis_delta_deg=%.2f local_basis_delta_deg=%.2f requested_basis=%s actual_basis=%s actual_local_basis=%s expected_local_basis=%s target_reach=%.4f max_reach=%.4f" % [
 					str(left_palm), str(on_gun), str(support_target), left_palm.distance_to(support_target),
 					str(wrists[1]), str(expected_wrist), (wrists[1] as Vector3).distance_to(expected_wrist),
-					basis_delta, str(requested_hand_basis), str(actual_hand_basis_rig), expected_reach, max_reach]
+					basis_delta, local_basis_delta, str(requested_hand_basis), str(actual_hand_basis_rig),
+					str(actual_local_basis), str(expected_local_basis), expected_reach, max_reach]
 			assert_lt(left_palm.distance_to(on_gun), slack,
 					"%s %s: left palm on the weapon; %s" % [style, id, diagnostic])
 			if ArmoredRig.HOLDS.has(id):

@@ -476,3 +476,10 @@ Do not describe planned work as completed work.
 - Changed `tests/unit/test_weapon_grip.gd` to sample during `rig._hold.modification_processed`; added a sample-count assertion so the test cannot silently inspect an uninitialized dictionary.
 - No production IK code, assets, acceptance thresholds, gameplay, Lobby scenes, or boot files changed.
 - Verification: repository source read-back after commit only. Godot/GUT/CI verification of the corrected sampling is pending; E3M8KQ4 remains OPEN.
+
+
+## EVT-20261226-211430-01 — CI #230 and corrected weapon-grip diagnostics
+- CI #230 `51987524987` / job `160737953259`: 411/412 passing; 24 third-person palm assertions remain failing at 0.0646–0.0685 m versus <0.030 m. Project setup and layer check passed; Unit Tests failed; build jobs were skipped.
+- The signal-only change did not alter the palm-distance output. Static read-back found that `left_hand_pose` and `shoulder_pose` were still read after the modifier callback, invalidating the orientation/reach diagnostics.
+- Updated `tests/unit/test_weapon_grip.gd` to capture the left hand, forearm, shoulder and local hand rotation during `HoldWeapon.modification_processed`; derive expected wrist from the requested support basis; and include both local and global basis deltas.
+- No production IK, thresholds, assets, gameplay, Lobby or boot files changed. Corrected diagnostics await CI; E3M8KQ4 remains OPEN.

@@ -267,3 +267,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Official Godot 4.7 `Skeleton3D.get_bone_global_pose()` documentation says modifier-produced pose data should be read during `SkeletonModifier3D.modification_processed`. The test sampled through `skeleton_updated`; changed it to the modifier's own completion signal and added a sample-count assertion.
 - Changed only `tests/unit/test_weapon_grip.gd` in this correction. Production IK and all acceptance thresholds remain unchanged.
 - This supersedes the earlier assumption that sampling in `skeleton_updated` was sufficient for reading the modifier-produced bone pose. CI/GUT verification is pending; no fix is claimed yet.
+
+
+## EVT-20261226-211430-01 — CI #230 disproves the signal-only hypothesis; diagnostic snapshot corrected
+- CI #230 `51987524987`, job `160737953259`, SHA `3b64a9103ab2f9bb39291cd0c9cd1851e8e77180`: 411/412 passed; the same 24 palm-contact assertions failed at 0.0646–0.0685 m versus <0.030 m.
+- The modifier signal change did not affect the measured palm distances. Source review found the later hand/shoulder basis reads were still performed outside the modifier callback, so the orientation diagnostics were not actually using the same final-pose sample.
+- Updated the test to snapshot hand, forearm, shoulder, and hand-local rotation inside `HoldWeapon.modification_processed`; calculate expected wrist from the requested support basis; and report local/global orientation deltas.
+- The earlier signal-only theory is rejected. No production IK change is made until these corrected measurements isolate the exact failing transform. E3M8KQ4 remains OPEN.
