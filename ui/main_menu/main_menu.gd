@@ -686,10 +686,10 @@ func _on_hero_drag(event: InputEvent) -> void:
 	var drag_x := 0.0
 	var screen_drag := event as InputEventScreenDrag
 	if screen_drag != null:
-		drag_x = screen_drag.relative.x
+		drag_x = screen_drag.screen_relative.x
 	else:
 		var motion := event as InputEventMouseMotion
-		if motion == null or motion.button_mask & MOUSE_BUTTON_MASK_LEFT == 0:
+		if motion == null or (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
 			return
 		drag_x = motion.relative.x
 	if not is_zero_approx(drag_x):
