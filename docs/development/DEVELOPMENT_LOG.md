@@ -3,6 +3,7 @@
 Chronological record of engineering work in this repository.
 
 | Timestamp (Iraq, +03:00) | Phase | Work item | Branch | Commit | Status |
+| 2026-12-26T09:24:55+03:00 | 2 — Realistic Characters | Fixed the CI bake-tool compile failure: `WeaponModels` no longer references the non-tool `Settings` autoload as a compile-time global; it resolves the runtime node safely and defaults to High detail in editor/headless contexts without that node. Run 51908324602 passed Unit tests but both export jobs failed at bake; no APK was produced. | `fix/phase-2-test-failures` | `dea8e594faa761dd24f3ef10aacfb273087244a5` | SOURCE FIX COMMITTED — NOT VERIFIED; no rerun after fix |
 |---|---|---|---|---|---|
 | 2026-12-25T20:18:01+03:00 | 2 — Realistic Characters | Fixed source UAL pelvis track validator comparing source key `pelvis` to target bone `Hips`; corrected first-person arm extraction test fixtures to use valid Godot mesh array types/lengths | `fix/phase-2-test-failures` | `7691213e8b8e74bbf9939b5f2f35e5c2a91f5c58`; `422b9770cfab23886c1c67952f5a6657f6c9ab2e` | SOURCE / TEST FIXES COMMITTED — NOT VERIFIED; no rerun after fixes |
 | 2026-12-25T20:14:35+03:00 | 2 — Realistic Characters | Triaged run 51819440861: SafetyVault preparation, Godot import action and Layer check passed; GUT failed 38/401 due to first finger phalanx validator expecting nonexistent unnumbered parent bones. Corrected parent contract to the hand bone and added a focused Sentinel regression; reopened E6F1N92 | `fix/phase-2-test-failures` | `fa4ac8e0941de685b23d59161f9578726e859a37` | SOURCE FIX COMMITTED — NOT VERIFIED; no rerun after fix |
@@ -352,3 +353,6 @@ Do not describe planned work as completed work.
 - No original Meshy assets, gameplay simulation, Lobby scenes, `boot.gd`, or scene files changed. No CI/GUT/build/export or Android runtime test was started in this turn. Status: SOURCE + PIPELINE FIX COMMITTED — NOT VERIFIED; FPS recovery and in-game poses remain unverified until a new APK is tested.
 
 - Build-tool hardening follow-up: pre-export validation now also requires every directional locomotion clip, a valid two-arm IK chain, successful Pulse Rifle attachment, and successful first-person arm-mesh extraction before saving a library. Commit: 0f672d099532fedb05a250f9bcab20f32bac29d3. Still NOT VERIFIED by Godot/CI.
+
+
+- CI failure follow-up (runs 51908163244 / 51908324602): test job passed (run 122); manual-dispatch run 123 failed both export jobs at `tools/bake_meshy_animations.gd` because `presentation/weapon_models.gd` referenced `Settings.video()` from an `@tool` script. That compile failure cascaded into `WeaponModels.has()` being unavailable during bake. Replaced the global reference with a guarded SceneTree lookup matching the existing `MeshyRig.current_tier()` pattern. Commit: `dea8e594faa761dd24f3ef10aacfb273087244a5`. NOT VERIFIED: no CI rerun, bake completion, APK, or device test after this fix.
