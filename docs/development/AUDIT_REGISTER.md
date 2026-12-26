@@ -276,3 +276,10 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Run `51914020687` tested `efbba330aff92caa3e185b52178608dd3b361d4a`; unit job failed only `test_far_detail_keeps_weapon_in_hand`, with 9.5832745° vs <3° (404/405 passed). Export jobs skipped.
 - The production change adding `force_update_bone_child_transform(_b_head)` had no effect on the measured angle. This rules out treating stale child-transform refresh as a sufficient root-cause fix. Combined with the prior failed call-placement change, stop speculative production edits.
 - Added test-only diagnostics to expose head/rest vectors and local/global/parent bases plus aim/animation state. Commit `54843b4c6d5d1d46534961d861a462dc09e0c1a0`. No execution after this instrumentation.
+
+## 2026-12-26T11:40:16+03:00 — Trace and correct far-LOD head rest-space conversion
+- Run 51918461552 (#141) repeated the exact 9.5832745° head-angle failure (404/405 passed). This disproved the prior assumption that the issue was only a missing helper call or stale child transform.
+- Traced the runtime path from `ArmoredRig.animate()` through manual AnimationTree advance, Skeleton3D bone pose evaluation, `HoldWeapon` modifier, `_level_head()`, and the test assertion.
+- Found that the desired head basis was converted into parent space but not into the head bone's pose space: the bone's local rest basis was missing from the `set_bone_pose_rotation()` conversion. Applied `head_rest_local.inverse() * parent_global.inverse() * upright`.
+- Added final-modifier sampling through `modification_processed` to avoid reading an intermediate pose. Commits: source `c02d8b8c59b92be2af483961025256507041997e`; test `786bc10c117d04408e23f7b79c8a02965e25f721`.
+- NOT VERIFIED: no Godot/GUT/CI execution after changes. No APK. No unrelated files/assets/scenes/gameplay/Lobby/boot changed.
