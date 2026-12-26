@@ -12,8 +12,8 @@ func _init() -> void:
 		var rig := MeshyRig.new(character)
 		root.add_child(rig)
 		rig.setup(Color.WHITE)
-		if not rig.is_setup_ready() or rig._tree == null or rig._hold == null:
-			push_error("Character animation bake failed for '%s': body, AnimationTree, or HoldWeapon was not ready." % character)
+		if not rig.is_setup_ready() or rig._tree == null or rig._hold == null or not rig._weapon_arm_setup_valid():
+			push_error("Character animation bake failed for '%s': body, AnimationTree, HoldWeapon, or two-arm IK was not ready." % character)
 			rig.free()
 			failed = true
 			break
@@ -21,8 +21,23 @@ func _init() -> void:
 		var library := MeshyRig._libraries.get(character) as AnimationLibrary
 		var skeleton_path := String(rig._model.get_path_to(rig._skeleton))
 		var errors := MeshyRig._animation_library_errors(library, skeleton_path, true)
+		for clip: String in ArmoredRig.DIRECTIONAL_CLIPS:
+			if not library.has_animation(clip):
+				errors.append("missing generated directional clip '%s'" % clip)
 		if not errors.is_empty():
 			push_error("Character animation bake validation failed for '%s': %s" % [character, "; ".join(errors)])
+			rig.free()
+			failed = true
+			break
+
+		rig.set_weapon(&"pulse_rifle")
+		if rig._weapon_node == null:
+			push_error("Character animation bake failed for '%s': pulse rifle could not attach to the validated hand rig." % character)
+			rig.free()
+			failed = true
+			break
+		if not rig.make_first_person():
+			push_error("Character animation bake failed for '%s': first-person arm extraction did not produce a valid mesh." % character)
 			rig.free()
 			failed = true
 			break
