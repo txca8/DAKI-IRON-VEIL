@@ -4,10 +4,9 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 ## Current issues
 
-| E3M8KQ2 | Weapon model tool-script autoload resolution | 2026-12-26T09:24:55+03:00 | FIX COMMITTED — NOT VERIFIED | EVT-20261226-092455-01 |
-
 | Issue ID | Area | First recorded | Current status | Latest event |
 |---|---|---|---|---|
+| E3M8KQ2 | Weapon model tool-script autoload resolution | 2026-12-26T09:24:55+03:00 | FIX COMMITTED — NOT VERIFIED | EVT-20261226-092455-01 |
 | E2P7M5Q | First-/third-person camera, body and muzzle handoff | 2026-12-25T17:21:21+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-172121-01 |
 | E77DJ13 | Animation retarget cache versioning | 2026-12-25T13:19:25+03:00 (historical discovery time unknown) | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-151333-01 |
 | E82KM41 | Invalid cached/baked/in-memory animation resources | Historical discovery time unknown; registered 2026-12-25T13:19:25+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-150156-01 |
