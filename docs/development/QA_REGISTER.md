@@ -13,6 +13,13 @@ Only record checks that were actually executed. Planned checks belong under “P
 
 ## Pending validation
 
+## QA-CHAR-054 — Finger rig and deformation validation
+- For Sentinel, Vanguard, Operative and Spacer, verify hand mesh topology and identify thumb/index/middle/ring/little vertex regions from geometry, not guessed vertex indices.
+- Add 15 joints per hand (3 per digit) in derived assets; establish parent hierarchy, inverse bind matrices, JOINTS_0/WEIGHTS_0 assignments and weight normalization.
+- Validate neutral pose, fist, rifle pistol-grip pose, support-hand wrap, trigger-finger extension, and transitions without mesh collapse, glove tearing or wrist seams.
+- Preserve original GLBs byte-for-byte; record derived asset hashes and rollback path.
+- Status: NOT RUN — GLBs structurally inspected; no Blender/Godot available and no weight/deformation preview performed.
+
 ## QA-CHAR-052 — Backward-run locomotion and body coordination
 - Reproduce backward run, backward diagonals, transitions between forward/strafe/backward, and full-speed sprint with Sentinel, Vanguard, Operative and Spacer.
 - Capture pelvis/hips, spine/chest and body-yaw behavior; verify the upper-body aim layer does not create a split-facing artifact. Compare animation tracks and runtime state before changing locomotion logic.
