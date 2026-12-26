@@ -284,3 +284,10 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Production behavior: MeshyRig now keeps the skinned model visible and ready if animation retargeting or animation/modifier initialization fails; such a body remains static rather than being hidden.
 - Source commit: 0ed2275a79d21c401bb0db780b577fdbf3c88322.
 - NOT VERIFIED: no Godot parser/GUT, Android runtime, visual test, build, export, or CI was run after this change. Device-side appearance remains pending; Phase 2 is not complete.
+
+
+
+## QA-CHAR-046 — Core animation resource bake preflight
+- New build step runs after Godot project import and before Android/desktop/web export. It must build each of Sentinel, Vanguard, Operative and Spacer; require AnimationTree and HoldWeapon; validate all runtime clips, Mantle metadata and grip; and save each library to its existing `*_anims.res` path. A failure exits non-zero and blocks export.
+- Added unit assertion locking the measured 15 m / 30 m remote-character animation LOD thresholds.
+- NOT VERIFIED: the new bake script has not been run by Godot 4.7.2; no CI/GUT/build/export or Android runtime test was run in this turn. Device FPS, locomotion, first-person arms and weapon pose remain pending.
