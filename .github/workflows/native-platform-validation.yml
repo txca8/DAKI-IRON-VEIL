@@ -17,6 +17,12 @@ on:
       - "tools/check_native_manifest.py"
       - "tools/bench/bench_sim_tick.gd"
       - "project.godot"
+      - "export_presets.cfg"
+      - "server/**"
+      - "core/boot.gd"
+      - "core/platform.gd"
+      - "maps/maps.gd"
+      - "maps/*/gameplay.*"
       - ".github/actions/godot-project/action.yml"
       - ".github/workflows/ci.yml"
       - ".github/workflows/native-platform-validation.yml"
@@ -111,6 +117,53 @@ jobs:
               "rounds=5, players=16, simulated_seconds_per_round=10"
           )
           PY
+
+  dedicated-server:
+    name: Linux dedicated-server export and smoke matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/godot-project
+        with:
+          native: linux
+
+      - name: Export dedicated server
+        run: |
+          set -euo pipefail
+          python3 tools/write_build_info.py --platform linux --arch x86_64 --config release
+          mkdir -p build/server
+          timeout 900 godot --headless --path . --export-release "Linux Dedicated Server" build/server/ionfall_server.x86_64 2>&1 | tee server-export.log
+          if grep -q "ERROR" server-export.log; then
+            echo "::error::Dedicated server export logged errors"
+            exit 1
+          fi
+          test -s build/server/ionfall_server.x86_64
+          test -s build/server/ionfall_server.pck
+          test -s build/server/libdaki_native.linux.template_release.x86_64.so
+          echo "LINUX_DEDICATED_SERVER_EXPORT_OK"
+
+      - name: Smoke-test every playable map and mode on the dedicated export
+        run: |
+          set -euo pipefail
+          for map in station spire foundry airport; do
+            for mode in ffa tdm ctf waves; do
+              timeout 60 build/server/ionfall_server.x86_64 --headless -- --server --map "$map" --mode "$mode" --no-discovery --smoke-test 2>&1 | tee server-smoke.log
+              grep -q "server smoke test OK" server-smoke.log
+              grep -q "native rewind on" server-smoke.log
+            done
+          done
+          echo "DEDICATED_SERVER_MATRIX_OK: 4 maps x 4 modes"
+
+      - name: Upload dedicated-server package
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ionfall-linux-dedicated-server
+          path: build/server/
+          retention-days: 3
+          compression-level: 0
 
   android:
     name: Android ARM64 and x86_64 native build
