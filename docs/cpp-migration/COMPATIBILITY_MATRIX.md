@@ -21,9 +21,9 @@
 | Target | Build/export evidence | Runtime evidence | Status |
 |---|---|---|---|
 | Linux x86_64 | CI #52012050087 built native library, exported desktop, ran server smoke tests | `NATIVE_PARITY OK`, 8 players / 1,800 ticks | VERIFIED for this CI scenario |
-| Windows x86_64 | Native DLL build and desktop export passed | No Windows runtime parity job in reviewed run | PARTIAL |
-| Android ARM64 | Native build, APK export and static 16 KB ELF/ZIP checks passed | No physical-device runtime parity in reviewed run | PARTIAL |
-| Android x86_64 | Build script includes arm64/x86_64 paths; reviewed CI does not establish a dedicated x86_64 APK/runtime test | No runtime evidence | PARTIAL |
+| Windows x86_64 | Historical native DLL build/export passed; dedicated PR native compile/PE validation workflow added | No Windows runtime parity job | BUILD CHECK PENDING / RUNTIME NOT VERIFIED |
+| Android ARM64 | Historical native build/APK export and static 16 KB checks passed; dedicated PR native compile/ELF alignment check added | No physical-device runtime parity | BUILD CHECK PENDING / RUNTIME NOT VERIFIED |
+| Android x86_64 | Dedicated PR native compile/ELF architecture and 16 KB alignment check added | No runtime evidence | BUILD CHECK PENDING / RUNTIME NOT VERIFIED |
 | Web / wasm32 | Web preset disables Extensions Support and excludes `native/*`; GDScript fallback exported | No native Web extension | VERIFIED for current fallback design |
 | macOS / iOS | Not current project targets; no reviewed export/runtime evidence | None | OUT OF SCOPE |
 
@@ -54,3 +54,8 @@ CI used Android NDK `29.0.14206865`; static ELF LOAD and APK ZIP alignment check
 - [Godot 4.7 — Web export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_web.html)
 - [Android Developers — 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes)
 - [MDN — crossOriginIsolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)
+
+
+## Dedicated PR platform build validation
+
+`.github/workflows/native-platform-validation.yml` compiles the native extension for Windows x86_64 and Android ARM64/x86_64 on changes to native code, hitbox history or native build configuration. It reuses the existing composite setup and pinned toolchain. The Android job checks ELF architecture and 16 KB LOAD alignment directly on the produced shared libraries. This workflow validates compilation/packaging only; it does not replace Windows runtime parity, Android device/emulator parity, APK ZIP alignment or sustained device performance tests.

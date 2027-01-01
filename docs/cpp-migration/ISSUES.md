@@ -3,7 +3,7 @@
 These are migration gates/evidence gaps, not permission to change unrelated gameplay systems.
 
 ## RISK-01 — Native parity coverage is Linux-only
-**Status:** OPEN. CI #52012050087 reports Linux `NATIVE_PARITY OK`; Windows build/export succeeds but no runtime parity job appears; Android build/export/alignment succeeds but no device parity test appears.  
+**Status:** PARTIAL. Linux native parity is verified; Windows and Android build/export evidence exists historically, but the new dedicated PR native-platform build matrix is pending. Runtime parity on Windows/Android remains unverified.  
 **Impact:** Compile success does not establish platform behavior.  
 **Gate:** Add Windows and Android runtime parity before migrating further systems.  
 **Phase 0:** Record only; do not rerun CI just to repeat this evidence.
@@ -54,3 +54,9 @@ Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platfor
 **Status:** CLOSED IN CODE AND LINUX PR CI (#53124684127). Both `HitboxHistory.sample()` and `HitboxRewindNative::sample_entry()` used Godot's relative `is_equal_approx` comparison when the older ring entry was missing. At tick 2,147,483,648, the relative tolerance can treat a difference of one full tick as approximately equal, returning the next tick's pose after the older slot was overwritten.
 **Fix:** Replaced the relative comparison in both implementations with the same absolute `1e-6` tick tolerance. Extended the regression to compare native and GDScript history at the 64-bit boundary, fractional interpolation and ring overwrite.
 **Verification:** CI #53124684127 passed the native and GDScript large-tick regression and the full 414-test GUT suite. No hitbox geometry or damage rule changed.
+
+
+## RISK-10 — Windows/Android native builds are not exercised by the pull-request test job
+**Status:** VALIDATION WORKFLOW ADDED / FIRST RUN PENDING. The main PR workflow deliberately runs only Linux tests; Windows and Android build jobs are skipped to control CI storage/time. That left cross-platform native compilation unverified for migration changes before merge.
+**Fix:** Added `.github/workflows/native-platform-validation.yml`, scoped to native/runtime parity changes. It builds Linux+Windows and Linux+Android through the existing composite action, verifies the Windows PE architecture, checks Android ARM64/x86_64 ELF architecture and validates every Android LOAD segment is 16 KB aligned. It does not export APKs or claim device runtime parity.
+**Verification gate:** First PR run must pass both Windows and Android jobs. Runtime parity remains a separate gate.

@@ -179,3 +179,25 @@ Revert this commit. The change is isolated to native tick width and its regressi
 
 ### Phase 1 status
 The manifest validator and large-tick history correctness fixes are VERIFIED on Linux. The complete cross-platform Phase 1 exit gate remains OPEN.
+
+
+## 2027-01-01 — Phase 1 cross-platform native build gate added
+
+**Work time:** 2027-01-01 13:25 +03:00 (Iraq time)  
+**Base commit:** `5bb146acf073276256021e88aa82d5a5be702ad2`  
+**Branch:** `fix/phase-2-test-failures`
+
+### Why this was added
+- The main PR CI intentionally skips `build-desktop` and `build-android` to control build time/storage.
+- Linux native compilation and GUT parity now run on PRs, but Windows and Android native libraries were not rebuilt for each migration change.
+
+### Implemented
+- Added `.github/workflows/native-platform-validation.yml`, scoped to native, hitbox-history and native-build configuration changes.
+- Windows job builds Linux+Windows through the existing composite action, validates the generated manifest and checks that the DLL is a PE x86_64 binary.
+- Android job installs the already-pinned JDK/SDK/NDK versions, builds Linux+Android ARM64/x86_64, validates the manifest, checks ELF machine types and verifies each LOAD segment has at least 16 KB alignment.
+- No new third-party project dependency, gameplay code, assets, export preset or release workflow changed.
+
+### Verification status
+- Workflow YAML/source review: VERIFIED.
+- First Windows/Android workflow execution: PENDING.
+- Runtime parity on Windows/Android and physical Android device: NOT VERIFIED.

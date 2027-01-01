@@ -1,0 +1,101 @@
+name: Native platform validation
+
+on:
+  pull_request:
+    paths:
+      - "native/**"
+      - "sim/hitbox_history.gd"
+      - "tests/unit/test_hitbox_native.gd"
+      - "project.godot"
+      - ".github/actions/godot-project/action.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/native-platform-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-platform-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_RELEASE: "4.7.2-stable"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_BUILD_TOOLS: "36.1.0"
+  ANDROID_NDK: "29.0.14206865"
+
+jobs:
+  windows:
+    name: Windows x86_64 native build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/godot-project
+        with:
+          native: linux windows
+
+      - name: Verify Windows PE binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          dll="native/bin/libdaki_native.windows.template_release.x86_64.dll"
+          test -s "$dll"
+          file "$dll"
+          x86_64-w64-mingw32-objdump -f "$dll" | grep -q "pei-x86-64"
+          echo "WINDOWS_NATIVE_BINARY_OK"
+
+  android:
+    name: Android ARM64 and x86_64 native build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;$ANDROID_PLATFORM" \
+            "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANDROID_NDK" >/dev/null
+
+      - uses: ./.github/actions/godot-project
+        with:
+          native: linux android
+
+      - name: Verify Android ELF architecture and 16 KB LOAD alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          readelf="$ANDROID_HOME/ndk/$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for arch in arm64 x86_64; do
+            so="native/bin/libdaki_native.android.template_release.$arch.so"
+            test -s "$so"
+            case "$arch" in
+              arm64) "$readelf" -hW "$so" | grep -q "Machine:.*AArch64" ;;
+              x86_64) "$readelf" -hW "$so" | grep -q "Machine:.*X86-64" ;;
+            esac
+            count=0
+            while IFS= read -r alignment; do
+              count=$((count + 1))
+              if (( alignment < 16384 )); then
+                echo "::error::$so has LOAD alignment $alignment below 16384"
+                exit 1
+              fi
+            done < <("$readelf" -lW "$so" | awk '$1 == "LOAD" { print $NF }')
+            if (( count == 0 )); then
+              echo "::error::No ELF LOAD segments found in $so"
+              exit 1
+            fi
+            echo "ANDROID_\${arch^^}_ELF_16KB_OK"
+          done
