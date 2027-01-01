@@ -1,0 +1,29 @@
+# Online Infrastructure Workstream
+
+This workstream defines the managed online architecture for IONFALL while preserving the existing Godot game and current LAN/EOS multiplayer paths.
+
+## Documents
+- [Target architecture](ARCHITECTURE.md) — current baseline, target topology, technology boundaries and acceptance criteria.
+- [Security and trust model](SECURITY_MODEL.md) — identity, tickets, DTLS, authoritative results, abuse controls and security tests.
+- [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged delivery and gates.
+
+## Status
+- Architecture specification: WRITTEN.
+- Current project baseline: INSPECTED FROM SOURCE.
+- Production backend services: NOT IMPLEMENTED.
+- Managed dedicated-server fleet: NOT DEPLOYED.
+- DTLS ticket admission: NOT IMPLEMENTED.
+- Hosting provider and budget: NOT SELECTED.
+- No new runtime dependencies or paid services added.
+
+## Public technical references
+- PUBG MOBILE / Level Infinite: https://www.levelinfinite.com/game/pubg-mobile/
+- LIGHTSPEED STUDIOS — PUBG MOBILE: https://www.lightspeed-studios.com/gamedetail/pubg-mobile.html
+- Activision — Call of Duty: Mobile uses Unity: https://investor.activision.com/node/32341
+- Tencent GCloud development services: https://intl.gcloud.tencent.com/pages/development/index.html
+- Godot 4.7 GDExtension and C++: https://docs.godotengine.org/en/4.7/getting_started/step_by_step/scripting_languages.html
+- Godot 4.7 ENetConnection DTLS: https://docs.godotengine.org/en/4.7/classes/class_enetconnection.html
+- Godot dedicated server export: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html
+- Unreal authoritative dedicated-server model (reference pattern): https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine
+
+Public sources establish only the facts they disclose. They do not expose the proprietary internal source code or complete backend topology of PUBG MOBILE or Call of Duty: Mobile.
