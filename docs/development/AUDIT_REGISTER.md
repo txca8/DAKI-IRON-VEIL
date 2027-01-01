@@ -426,3 +426,13 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
 - Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
 - Event: EVT-20261227-002336-01.
+
+## AUD-ONLINE-001 — Managed online infrastructure gap and scope re-opening (2027-01-01T14:09:00+03:00)
+- Source inspection confirms the current online implementation is EOS Connect device-ID identity, public EOS lobbies and player-hosted EOS P2P through `Transport`; LAN and headless dedicated-server code paths also exist.
+- `ServerSession` is authoritative at 60 Hz with 30 Hz snapshots; `Transport` provides a pre-admission HELLO handshake, message whitelist/ingress limits, ENet UDP, WebSocket and generic `MultiplayerPeer` adapters.
+- The project does not currently contain a managed account/backend, matchmaker, server allocator/fleet, signed match-ticket admission, trusted cloud progression/result service or production server operations stack.
+- Historical `PLAN.md` revision 5 explicitly cancelled O1–O4 hosted infrastructure. The owner instruction on 2027-01-01 supersedes that cancellation and reopens this workstream; the current EOS/LAN paths must remain until migration gates pass.
+- Public references confirm PUBG MOBILE uses UE4, Call of Duty: Mobile uses Unity, and Godot 4.7 supports GDExtension C++ and ENet DTLS. Their proprietary internal server/backend implementations are not publicly disclosed; this audit does not claim to reproduce them exactly.
+- Added `docs/online-infrastructure/{README,ARCHITECTURE,SECURITY_MODEL,IMPLEMENTATION_ROADMAP}.md`; updated `PLAN.md` and `docs/online.md` to distinguish current implementation from the approved target.
+- No runtime code, scenes, assets, branches, cloud resources or dependencies changed. No tests/build/export/CI were run. Architecture docs are NOT a deployed backend.
+- Status: ARCHITECTURE SPECIFICATION WRITTEN; implementation not started. Hosting provider, monthly budget and dependency approval remain required before provisioning or adding backend services.
