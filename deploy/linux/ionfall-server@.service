@@ -9,9 +9,11 @@ User=ionfall
 Group=ionfall
 WorkingDirectory=/opt/ionfall/server
 EnvironmentFile=-/etc/ionfall/server-%i.env
-Environment=HOME=/var/lib/ionfall
+Environment=HOME=%S/ionfall-%i
 Environment=IONFALL_SERVER_DIR=/opt/ionfall/server
-Environment=IONFALL_STOP_FILE=/run/ionfall-%i/stop
+Environment=IONFALL_STOP_FILE=%t/ionfall-%i/stop
+StateDirectory=ionfall-%i
+StateDirectoryMode=0750
 RuntimeDirectory=ionfall-%i
 RuntimeDirectoryMode=0750
 ExecStart=/usr/bin/bash /opt/ionfall/server/daki_server.sh
@@ -24,7 +26,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/ionfall /run/ionfall-%i
+ReadWritePaths=%S/ionfall-%i %t/ionfall-%i
 
 [Install]
 WantedBy=multi-user.target
