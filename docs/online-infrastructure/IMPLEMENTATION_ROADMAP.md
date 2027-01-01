@@ -28,13 +28,13 @@
 
 ## Stage 2 — Dedicated server artifact and one-node operations
 - [x] Add a separate Linux dedicated-server export preset (`Linux Dedicated Server`) in `export_presets.cfg`.
-- [x] Add a dedicated-server CI job that exports the server and smoke-tests all 4 playable maps × 4 modes; verification is pending the automatically triggered workflow run.
-- [ ] Verify headless export omits presentation-only assets where safe; preserve all gameplay scenes/resources.
+- [x] Add a dedicated-server CI job; run #22 exported the Linux server and passed all 16 map/mode smoke cases.
+- [x] Configure the dedicated export with `customized_files={"res://": "strip"}` to strip visual resource types while preserving gameplay scenes, collision shapes and navigation data; all four gameplay maps loaded in smoke tests.
 - [ ] Add explicit server CLI configuration: region, server ID, match ID, UDP port, capacity, build/protocol hash and health endpoint/heartbeat target.
 - [ ] Add process readiness, liveness, graceful drain and shutdown handling.
 - [ ] Add structured server lifecycle logs and metrics for tick p50/p95/p99, simulation time, packet bytes, peers, memory and disconnect reasons.
-- [ ] Add Linux service/container deployment and documented firewall rules.
-- [ ] Run 30-minute and 2-hour soak tests plus crash/restart and port-conflict tests.
+- [x] Add a Linux systemd instance template, validated Bash launcher, per-instance state/runtime directories and UDP firewall instructions. Host installation remains pending.
+- [ ] Run 30-minute and 2-hour soak tests plus real-process crash/restart, port-conflict and multi-instance tests.
 
 **Exit:** one Linux host can repeatedly start, advertise, accept a ticketed match, finish, report results and drain without manual scene/editor interaction.
 
