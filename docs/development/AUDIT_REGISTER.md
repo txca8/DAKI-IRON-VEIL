@@ -3,6 +3,7 @@
 This is the audit view of issues. Permanent lifecycle IDs are authoritative; see [Issue Register](ISSUE_REGISTER.md) and [Issue History](ISSUE_HISTORY.md) for current state and timestamped events.
 
 | Issue ID | Legacy audit ID | Area | Finding / evidence | Severity | Current status |
+| E7V4M2P | AUD-ONLINE-001 | Online infrastructure | Managed online services and fleet absent; Linux dedicated-server export and single-node deployment foundation now established. | High | IN PROGRESS — export verified; backend, ticket security, hosting and fleet remain open |
 |---|---|---|---|---|---|
 | E64VX11 | AUD-CHAR-013 | Core-four finger rig and skin weights | Uploaded GLB binary audit confirms all four core models share one 24-joint skin and one skinned mesh; JOINTS_0/WEIGHTS_0 exist and no finger joints are present. LeftHand/RightHand have influences, but finger-level vertex regions, topology and deform weights are not yet validated. User approved adding 15 joints per hand (30 new joints; target 54 total). Must preserve originals, create derived assets, and verify weights/deformation per character. | High | OPEN — TOPOLOGY / WEIGHT AUDIT REQUIRED |
 | E64VX09 | AUD-CHAR-011 | Backward-run locomotion | Confirmed frame mismatch: PlayerVisual interpolates the visible rig yaw between simulation ticks, but ArmoredRig.animate() derived locomotion and aim twist from the latest state.body_yaw. During turns this rotated world velocity into a stale frame and skewed backward, strafe and diagonal BlendSpace selection. ArmoredRig now uses its rendered global yaw for both calculations; a regression covers eight movement directions across Sentinel, Vanguard, Operative and Spacer. | High | FIXED IN SOURCE — NOT VERIFIED; static and visual/runtime checks remain open |
@@ -444,3 +445,19 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Fix in source: added `Linux Dedicated Server` preset with `dedicated_server=true`, separate output path and no EOS client credentials; added a CI job to export it, verify executable/PCK/native library, and smoke-test 4 maps × 4 modes.
 - Changed files: `export_presets.cfg`, `.github/workflows/native-platform-validation.yml`, `docs/online-infrastructure/IMPLEMENTATION_ROADMAP.md`.
 - Status: FIXED IN SOURCE — NOT VERIFIED. CI must confirm export, PCK, native extension loading and all 16 map/mode smoke cases. No local Godot export was run.
+
+### AUD-ONLINE-001 — Managed online infrastructure remains incomplete (2027-01-01T14:24:00+03:00)
+- Owner instruction reopens the managed online workstream previously cancelled by PLAN.md revision 5. Existing EOS P2P and LAN paths remain in service during migration.
+- Current source baseline has authoritative 60 Hz match simulation, 30 Hz snapshots, ENet/EOS transports and a headless server entry point, but no production backend, server allocator/fleet, central matchmaking, signed match tickets, DTLS admission or trusted cloud progression.
+- Target architecture, security model and staged roadmap are documented under `docs/online-infrastructure/`.
+- Status: IN PROGRESS. No external hosting or paid dependency was selected or provisioned.
+
+### AUD-ONLINE-002 — Dedicated-server-specific export artifact
+- Added the `Linux Dedicated Server` preset with `dedicated_server=true`, customized root visual stripping, separate server executable/PCK and native library.
+- Native platform validation run #22 (`53130891112`) passed server export and all 16 map/mode smoke cases; logs confirm native rewind loaded. Finding CLOSED for the Linux export/smoke scope only. Windows/Android dedicated-server exports are not claimed.
+- Initial CI attempt failed only because a broad `grep ERROR` gate treated known first-import localization diagnostics as fatal. Replaced it with Godot exit status, required output checks and runtime smoke tests. No translation assets were modified.
+
+### AUD-ONLINE-003 — Linux single-node deployment lifecycle
+- Added a Bash launcher and systemd template with validated configuration, argument-safe invocation, graceful stop-file shutdown, per-instance state/runtime directories and UDP-only firewall guidance.
+- Local checks: `bash -n`, `systemd-analyze verify`, invalid map/port rejection and a fake-process graceful-stop test; 5/5 pass.
+- Status: SOURCE AND LOCAL HARNESS VERIFIED; real Godot process, real Linux host installation, network connectivity and soak tests NOT VERIFIED.
