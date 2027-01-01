@@ -190,3 +190,12 @@ Each stage has a separate implementation review and QA gate. Do not skip stages 
 - Increasing player count or claiming global scale without measured load tests.
 - Selecting or paying a cloud vendor in this phase.
 - Removing existing EOS, LAN, GDScript fallback or offline play during initial rollout.
+
+## 10. Implementation status — 2027-01-01
+
+- Linux dedicated-server preset exists in `export_presets.cfg`, using the dedicated-server feature and root visual-resource stripping.
+- GitHub Actions run #22 (`53130891112`) exported the package, verified the executable/PCK/native library, and passed 16/16 headless smoke cases (four maps × four modes). Logs confirm `native rewind on`.
+- Windows x86_64 native build and Android ARM64/x86_64 native builds passed; Android ELF 16 KB alignment checks passed in the same run.
+- Main CI run #266 (`53130891216`) passed 414/414 GUT tests and 51,961 assertions. The run still reports 4 warnings, 1 deprecated test helper, 7 orphaned test nodes and a renderer allocator cleanup warning; these are recorded, not hidden.
+- A Linux systemd template and Bash launcher are present. Local validation covers Bash syntax, systemd unit parsing, argument validation and a fake-process graceful-stop harness (5/5). No real Godot server process was launched by this harness and no host deployment occurred.
+- Backend services, matchmaking, account service, signed tickets, DTLS provisioning, cloud progression, telemetry/LiveOps and multi-region fleet management remain NOT IMPLEMENTED.
