@@ -81,21 +81,43 @@ jobs:
           for arch in arm64 x86_64; do
             so="native/bin/libdaki_native.android.template_release.$arch.so"
             test -s "$so"
-            case "$arch" in
-              arm64) "$readelf" -hW "$so" | grep -q "Machine:.*AArch64" ;;
-              x86_64) "$readelf" -hW "$so" | grep -q "Machine:.*X86-64" ;;
-            esac
-            count=0
-            while IFS= read -r alignment; do
-              count=$((count + 1))
-              if (( alignment < 16384 )); then
-                echo "::error::$so has LOAD alignment $alignment below 16384"
-                exit 1
-              fi
-            done < <("$readelf" -lW "$so" | awk '$1 == "LOAD" { print $NF }')
-            if (( count == 0 )); then
-              echo "::error::No ELF LOAD segments found in $so"
-              exit 1
-            fi
-            echo "ANDROID_${arch^^}_ELF_16KB_OK"
+            python3 - "$readelf" "$so" "$arch" <<'PY'
+          import subprocess
+          import sys
+
+          readelf, shared_library, arch = sys.argv[1:]
+          header = subprocess.run(
+              [readelf, "-hW", shared_library],
+              check=True, capture_output=True, text=True
+          ).stdout
+          machine_line = next(
+              (line for line in header.splitlines() if "Machine:" in line), ""
+          )
+          expected_machine = "AArch64" if arch == "arm64" else "X86-64"
+          if expected_machine not in machine_line:
+              raise SystemExit(
+                  f"ELF architecture mismatch for {shared_library}: {machine_line!r}"
+              )
+
+          program_headers = subprocess.run(
+              [readelf, "-lW", shared_library],
+              check=True, capture_output=True, text=True
+          ).stdout
+          alignments = [
+              int(parts[-1], 0)
+              for line in program_headers.splitlines()
+              if (parts := line.split()) and parts[0] == "LOAD"
+          ]
+          if not alignments:
+              raise SystemExit(f"No ELF LOAD segments found in {shared_library}")
+          bad = [value for value in alignments if value < 16384]
+          if bad:
+              raise SystemExit(
+                  f"{shared_library} has LOAD alignment(s) below 16384: {bad}"
+              )
+          print(
+              f"ANDROID_{arch.upper()}_ELF_16KB_OK: "
+              f"{len(alignments)} LOAD segments, minimum alignment {min(alignments)}"
+          )
+          PY
           done
