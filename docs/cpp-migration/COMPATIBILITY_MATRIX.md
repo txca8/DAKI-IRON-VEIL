@@ -64,3 +64,11 @@ CI used Android NDK `29.0.14206865`; static ELF LOAD and APK ZIP alignment check
 ## Repeatable Linux benchmark evidence
 
 The existing native hitbox path was measured in five paired rounds in workflow #53126999460. See `PERFORMANCE_BASELINE.md` for raw protocol and median p50/p95/p99/max. The run is a Linux debug CI measurement only; it is not a Release/device performance claim.
+
+
+## Official compatibility references
+
+- [Godot 4.7 integer type](https://docs.godotengine.org/en/4.7/classes/class_int.html)
+- [Godot 4.7 approximate floating-point comparison](https://docs.godotengine.org/en/4.7/classes/class_%40globalscope.html)
+- [Godot GDExtension version compatibility](https://docs.godotengine.org/en/latest/tutorials/scripting/cpp/about_godot_cpp.html)
+- [Android 16 KB page-size support](https://developer.android.com/guide/practices/page-sizes)

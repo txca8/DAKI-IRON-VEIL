@@ -260,3 +260,11 @@ The manifest validator and large-tick history correctness fixes are VERIFIED on 
 - Phase 1 architecture/build hardening: COMPLETE.
 - Phase 2 profiling: Linux CI baseline collected for the existing native hitbox path; no additional C++ system selected.
 - Android Release/device performance, Windows runtime parity and full-match CPU attribution remain NOT VERIFIED. Do not port further systems until those measurements identify a material hotspot.
+
+
+## Official technical references used for the verified changes
+
+- Godot 4.7 `int` is a signed 64-bit integer: https://docs.godotengine.org/en/4.7/classes/class_int.html
+- Godot `is_equal_approx()` uses an epsilon that scales with magnitude; absolute tick-boundary tolerance is therefore used for absolute simulation tick comparisons: https://docs.godotengine.org/en/4.7/classes/class_%40globalscope.html
+- Godot GDExtension minor-version compatibility and floating-point precision requirements: https://docs.godotengine.org/en/latest/tutorials/scripting/cpp/about_godot_cpp.html
+- Android 16 KB page-size requirements, ELF LOAD alignment and NDK r28+ defaults: https://developer.android.com/guide/practices/page-sizes
