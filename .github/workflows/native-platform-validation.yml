@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-platform-\${{ github.event.pull_request.number || github.ref }}
+  group: native-platform-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -97,5 +97,5 @@ jobs:
               echo "::error::No ELF LOAD segments found in $so"
               exit 1
             fi
-            echo "ANDROID_\${arch^^}_ELF_16KB_OK"
+            echo "ANDROID_${arch^^}_ELF_16KB_OK"
           done
