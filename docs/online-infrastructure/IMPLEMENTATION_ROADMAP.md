@@ -1,0 +1,98 @@
+# Managed Online Infrastructure — Implementation Roadmap
+
+**Authority:** Project owner's instruction dated 2027-01-01 supersedes the previous PLAN.md revision 5 decision to drop O1–O4 hosted infrastructure.
+**Working branch:** `fix/phase-2-test-failures`
+**Rule:** one existing branch only; no production deployment or paid service without explicit cost/provider approval.
+
+## Stage 0 — Source and architecture audit
+- [x] Inspect existing simulation, server session, transport, handshake, online/EOS, diagnostics, CI server smoke path and online design records.
+- [x] Confirm the current model is authoritative forward simulation at 60 Hz with 30 Hz snapshots and local client prediction.
+- [x] Confirm existing public internet path is EOS device-ID + EOS lobby + player-hosted EOS P2P.
+- [x] Confirm the previous product plan explicitly cancelled dedicated hosted servers and O1–O4; the new owner instruction reopens this scope.
+- [x] Define the target service boundaries, security model, migration compatibility and acceptance gates.
+- [ ] Review architecture against actual repository head and record owner-approved implementation choices.
+- [ ] Decide the first deployment environment and cost ceiling before provisioning anything.
+
+**Exit:** architecture and threat model reviewed; no external service or new dependency introduced.
+
+## Stage 1 — Secure managed-server admission
+- [ ] Define versioned match-ticket schema and signature algorithm.
+- [ ] Implement server-side public-key verification; private signing keys remain backend-only.
+- [ ] Implement expiry, server/match/build binding, audience binding and one-time nonce replay prevention.
+- [ ] Add admission rejection tests for invalid signature, expired ticket, replay, wrong server, wrong build, ban and capacity.
+- [ ] Add ENet DTLS certificate provisioning, validation, rotation and fail-closed tests using Godot 4.7 APIs.
+- [ ] Keep current EOS P2P and LAN admission behavior unchanged.
+- [ ] Verify Android ARM64, Windows x86_64 and Linux x86_64 runtime connections.
+
+**Exit:** no managed public join can reach player creation without successful DTLS and ticket validation on every supported runtime platform.
+
+## Stage 2 — Dedicated server artifact and one-node operations
+- [ ] Add a dedicated-server export artifact separate from client packages.
+- [ ] Verify headless export omits presentation-only assets where safe; preserve all gameplay scenes/resources.
+- [ ] Add explicit server CLI configuration: region, server ID, match ID, UDP port, capacity, build/protocol hash and health endpoint/heartbeat target.
+- [ ] Add process readiness, liveness, graceful drain and shutdown handling.
+- [ ] Add structured server lifecycle logs and metrics for tick p50/p95/p99, simulation time, packet bytes, peers, memory and disconnect reasons.
+- [ ] Add Linux service/container deployment and documented firewall rules.
+- [ ] Run 30-minute and 2-hour soak tests plus crash/restart and port-conflict tests.
+
+**Exit:** one Linux host can repeatedly start, advertise, accept a ticketed match, finish, report results and drain without manual scene/editor interaction.
+
+## Stage 3 — Match allocation and matchmaking
+- [ ] Define backend API contracts and idempotency keys.
+- [ ] Implement server registration and leased heartbeat.
+- [ ] Implement capacity reservation with expiry and crash recovery.
+- [ ] Implement queues by region, mode, build compatibility and party size.
+- [ ] Return a short-lived signed ticket and endpoint only after allocation succeeds.
+- [ ] Handle cancellation, duplicate requests, queue timeout and unavailable region.
+- [ ] Add deterministic integration tests with fake server agents and database transactions.
+
+**Exit:** a client can request a match, be allocated to a healthy server and connect securely; every failure returns a recoverable state.
+
+## Stage 4 — Accounts, cloud profile and trusted results
+- [ ] Introduce stable internal account IDs while retaining EOS as an identity provider option.
+- [ ] Define account linking, session revocation, recovery and deletion.
+- [ ] Create cloud profile schema and migration from local profile only after explicit user consent and data policy review.
+- [ ] Implement server-authenticated result submission, signature/identity validation and idempotent result processing.
+- [ ] Separate online ranked progression from offline/LAN stats.
+- [ ] Add reconciliation and audit tests.
+
+**Exit:** clients cannot grant themselves ranked XP, stats or unlocks; duplicate result submissions never double-award.
+
+## Stage 5 — Parties, inventory, moderation and LiveOps
+- [ ] Backend party lifecycle and invitations.
+- [ ] Server-owned inventory/entitlements and unlock checks.
+- [ ] Reports, sanctions, appeals and chat moderation policy.
+- [ ] Role-based operator console/API with immutable audit.
+- [ ] Versioned feature flags, staged config and rollback.
+- [ ] Signed content manifest and staged asset-pack rollout.
+
+**Exit:** operational controls have authorization tests, audit coverage and rollback drills.
+
+## Stage 6 — Multi-region and production hardening
+- [ ] Establish measured player/server capacity using representative hardware and traffic.
+- [ ] Multi-region deployment, health-aware matchmaking and failover.
+- [ ] Fleet scaling (Agones/Kubernetes only if measured scale justifies operational complexity).
+- [ ] DDoS mitigation and network abuse response.
+- [ ] Load, soak, chaos, database restore, key rotation and incident exercises.
+- [ ] Privacy, data retention, account deletion and platform store review.
+
+**Exit:** documented SLOs, capacity model, incident runbooks, recovery objectives and cost per match.
+
+## Stage 7 — Gradual migration and legacy retirement
+- [ ] Internal staff/closed cohort first.
+- [ ] Shadow matchmaking and telemetry without changing the current player path.
+- [ ] Canary managed-server matches with server-side rollback.
+- [ ] Compare disconnects, RTT, corrections, tick health, crash rate and match completion to EOS P2P.
+- [ ] Keep LAN and EOS P2P until managed service proves stable and owner approves deprecation.
+- [ ] Remove old paths only in a separately approved change.
+
+## Cost and dependency gate
+
+This plan intentionally does not select a hosting provider or deploy infrastructure. Before Stage 1/2 production work, owner approval is required for:
+- maximum monthly hosting and bandwidth budget;
+- provider/region and data residency;
+- whether the first host is an existing owner-controlled Linux machine or a rented VPS;
+- permission to add Go, PostgreSQL, Redis, Docker and observability dependencies;
+- account identity provider and privacy/legal responsibilities.
+
+Development can use local mocks and CI integration tests without purchasing hosting. A free CI runner is not a production game-server fleet.
