@@ -315,3 +315,11 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - AUD-ONLINE-002: the CI had only smoke-tested the server role by launching the regular Linux client export with `--server`; there was no separate dedicated-server export preset.
 - Added a Linux dedicated-server preset and CI export/smoke matrix for four maps and four modes. Existing client presets and runtime code were not changed.
 - Source status: FIXED IN SOURCE — NOT VERIFIED. Await the dedicated-server workflow result before closing the finding.
+
+## EVT-20270101-142400-01 — Dedicated server and Linux deployment foundation verified
+- Issue: E7V4M2P. The owner reopened the managed online infrastructure scope; historical PLAN.md revision 5 no longer blocks this workstream.
+- CI run #22 / `53130891112`: Linux dedicated-server export passed; executable, PCK and native library checks passed; Station, Spire, Foundry and Airport each passed FFA, TDM, CTF and Waves smoke tests (16/16). Windows x86_64 and Android ARM64/x86_64 native builds passed; Android 16 KB ELF alignment checks passed.
+- CI run #266 / `53130891216`: layer check passed; six native-manifest Python tests passed; GUT passed 414/414 tests, 51,961 assertions. Reported 4 warnings, 1 deprecated helper, 7 orphans and renderer cleanup warning remain visible in QA record.
+- Linux launcher/systemd local harness passed 5/5: Bash syntax, systemd unit validation, invalid map/port rejection, argument boundary preservation and fake-process graceful stop. This is not a real Godot server or host deployment test.
+- The first export workflow attempt was a false-positive failure from broad log-text grep matching known first-import localization diagnostics. The gate was corrected to require successful Godot exit, output artifacts and runtime smoke results.
+- Current status: Linux server package foundation VERIFIED; backend, matchmaking, ticket security, DTLS, cloud progression and fleet deployment remain NOT IMPLEMENTED.
