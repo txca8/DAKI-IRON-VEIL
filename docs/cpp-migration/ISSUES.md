@@ -47,7 +47,7 @@ Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platfor
 ## RISK-08 — Native history tick narrowed GDScript's 64-bit integer
 **Status:** CLOSED IN CODE AND LINUX PR CI (#53124684127). `SimWorld.tick` and GDScript `int` use Godot's signed 64-bit integer, but `HitboxRewindNative::Entry::tick`, `record()` and `at()` used C++ `int` (typically 32-bit). A long-running authoritative process could wrap native history indexing while the GDScript fallback continued to use the full 64-bit range.
 **Fix:** Changed native tick storage and method parameters to `std::int64_t`, changed ring modulo indexing to accept 64-bit ticks, and added a regression test above INT32_MAX including fractional sampling and ring overwrite.
-**Verification:** CI #53124684127 compiled and loaded the updated Linux extension; the extended GUT suite passed 414/414 tests and 51,961 assertions, including large-tick history parity and ring overwrite. Windows/Android compilation/runtime remains a separate platform gate. Windows/Android compilation remains a separate platform gate.
+**Verification:** CI #53124684127 compiled and loaded the updated Linux extension; the extended GUT suite passed 414/414 tests and 51,961 assertions, including large-tick history parity and ring overwrite. Windows/Android compilation/runtime remains a separate platform gate.
 
 
 ## RISK-09 — Relative approximate comparison aliases adjacent large simulation ticks

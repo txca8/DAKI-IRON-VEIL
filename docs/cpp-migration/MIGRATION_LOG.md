@@ -154,7 +154,7 @@ Revert this commit. The change is isolated to native tick width and its regressi
 - Failing test reproduced in CI: VERIFIED.
 - Root cause confirmed by the native/GDScript implementation and failure output: VERIFIED.
 - Corrective patch: IMPLEMENTED.
-- Corrective CI run: PENDING.
+- Corrective CI run: PASS — CI #53124684127, 414/414 GUT tests and 51,961 assertions.
 
 
 ## 2027-01-01 — Phase 1 corrected large-tick parity verification
