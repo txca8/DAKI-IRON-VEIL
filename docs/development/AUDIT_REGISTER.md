@@ -436,3 +436,11 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added `docs/online-infrastructure/{README,ARCHITECTURE,SECURITY_MODEL,IMPLEMENTATION_ROADMAP}.md`; updated `PLAN.md` and `docs/online.md` to distinguish current implementation from the approved target.
 - No runtime code, scenes, assets, branches, cloud resources or dependencies changed. No tests/build/export/CI were run. Architecture docs are NOT a deployed backend.
 - Status: ARCHITECTURE SPECIFICATION WRITTEN; implementation not started. Hosting provider, monthly budget and dependency approval remain required before provisioning or adding backend services.
+
+## AUD-ONLINE-002 — Dedicated server had no dedicated export preset (2027-01-01T14:12:00+03:00)
+- Source evidence: `export_presets.cfg` contained only client presets, all with `dedicated_server=false`. `.github/workflows/ci.yml` ran server smoke tests by launching the regular Linux client export with `--headless --server`; the server was not exported in Godot's dedicated-server resource mode.
+- `server/server_main.gd` already provides a dedicated server entry, `--smoke-test`, graceful stop-file shutdown and status reporting. `Maps` defines four playable gameplay scenes: Station, Spire, Foundry and Airport.
+- Godot 4.7 dedicated-server documentation confirms a separate export preset and `dedicated_server` feature tag are the supported path; its Resources export mode can strip visual assets while preserving resource references. Do not claim visuals were stripped until the actual PCK is inspected.
+- Fix in source: added `Linux Dedicated Server` preset with `dedicated_server=true`, separate output path and no EOS client credentials; added a CI job to export it, verify executable/PCK/native library, and smoke-test 4 maps × 4 modes.
+- Changed files: `export_presets.cfg`, `.github/workflows/native-platform-validation.yml`, `docs/online-infrastructure/IMPLEMENTATION_ROADMAP.md`.
+- Status: FIXED IN SOURCE — NOT VERIFIED. CI must confirm export, PCK, native extension loading and all 16 map/mode smoke cases. No local Godot export was run.
