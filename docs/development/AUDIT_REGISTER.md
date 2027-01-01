@@ -461,3 +461,8 @@ Do not mark an issue resolved solely because code was edited. Every status trans
 - Added a Bash launcher and systemd template with validated configuration, argument-safe invocation, graceful stop-file shutdown, per-instance state/runtime directories and UDP-only firewall guidance.
 - Local checks: `bash -n`, `systemd-analyze verify`, invalid map/port rejection and a fake-process graceful-stop test; 5/5 pass.
 - Status: SOURCE AND LOCAL HARNESS VERIFIED; real Godot process, real Linux host installation, network connectivity and soak tests NOT VERIFIED.
+
+### AUD-ONLINE-003 follow-up — final launcher and server CI (2027-01-01T14:30:20+03:00)
+- CI #274 passed the Python tooling suite with 11/11 tests, including all five dedicated-server launcher/systemd regression tests.
+- Native Platform Validation #30 passed the Linux dedicated-server export and all 16 map/mode smoke tests; Windows x86_64 and Android ARM64/x86_64 native builds passed, including Android 16 KB alignment.
+- This closes source-level launcher and Linux dedicated-export validation. It does not close real-host deployment, public network admission, DTLS/ticket security, load/soak or multi-device runtime verification.
