@@ -10,7 +10,8 @@ extends SceneTree
 ## (docs/perf/hitbox-rewind-native.md).
 
 const ARENA := preload("res://maps/test_arena/gameplay.tscn")
-const NATIVE_PARITY_SCRIPT := preload("res://game/native_parity_check.gd")
+const MOVEMENT := preload("res://data/movement_config.tres")
+const NATIVE_PARITY_FIGHT := preload("res://game/native_parity_fight.gd")
 
 
 func _initialize() -> void:
@@ -60,11 +61,11 @@ static func run(tree: SceneTree, args: PackedStringArray) -> int:
 ## [FrameStats of step() times, shots fired, hits].
 static func _fight(tree: SceneTree, players: int, ticks: int, native: bool) -> Array:
 	var world := SimWorld.new()
-	world.configure(5, SimHarness.MOVEMENT, TestArenaLayout.spawn_points())
+	world.configure(5, MOVEMENT, TestArenaLayout.spawn_points())
 	if not native:
 		world.native_rewind = null
 	tree.root.add_child(world)
-	var inputs: Dictionary = NATIVE_PARITY_SCRIPT.start_fight(world, players)
+	var inputs: Dictionary = NATIVE_PARITY_FIGHT.start_fight(world, players)
 	if inputs.size() != players:
 		tree.root.remove_child(world)
 		world.free()
@@ -73,7 +74,7 @@ static func _fight(tree: SceneTree, players: int, ticks: int, native: bool) -> A
 	var shots := 0
 	var hits := 0
 	for t in ticks:
-		var commands: Dictionary = NATIVE_PARITY_SCRIPT.fight_commands(world, inputs, t)
+		var commands: Dictionary = NATIVE_PARITY_FIGHT.fight_commands(world, inputs, t)
 		var t0 := Time.get_ticks_usec()
 		world.step(commands)
 		st.add((Time.get_ticks_usec() - t0) / 1000.0)

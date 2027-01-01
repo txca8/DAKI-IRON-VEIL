@@ -14,7 +14,6 @@ extends Node
 
 signal finished(summary: String)
 
-const CommandScript := preload("res://game/command_script.gd")
 const PLAYERS := 8
 const TICKS := 1800
 const SEED := 5
@@ -64,12 +63,12 @@ func _fight(native: bool) -> Array:
 	if not native:
 		world.native_rewind = null
 	add_child(world)
-	var inputs := start_fight(world, PLAYERS)
+	var inputs := NativeParityFight.start_fight(world, PLAYERS)
 	var log: Array[String] = []
 	var hits := 0
 	var start := Time.get_ticks_msec()
 	for t in TICKS:
-		world.step(fight_commands(world, inputs, t))
+		world.step(NativeParityFight.fight_commands(world, inputs, t))
 		for e in world.drain_events():
 			log.append("%d %s" % [world.tick, e])
 			if e.type == "hit":
@@ -79,45 +78,3 @@ func _fight(native: bool) -> Array:
 	world.free()
 	return [log, hits, elapsed]
 
-
-## A scripted fight for SimWorld runs that must repeat exactly: `count`
-## players on `world` with every primary, lag compensation on. Returns the
-## per-player command scripts for fight_commands(). Also used by
-## tests/unit/test_hitbox_native.gd and tools/bench/bench_sim_tick.gd.
-static func start_fight(world: SimWorld, count: int) -> Dictionary:
-	world.lag_compensation = true
-	var inputs := {}
-	for i in count:
-		world.add_player(i + 1, Loadouts.make(i % Loadouts.PRIMARIES.size()), "P%d" % i, false)
-		inputs[i + 1] = CommandScript.new()
-	return inputs
-
-
-## Tick `t`'s commands: each player aims near another one's chest (changing
-## every 2 s), strafes, crouches now and then, holds and presses fire and claims a view
-## tick 3-9 ticks back, as a client would (SimWorld clamps it).
-static func fight_commands(world: SimWorld, inputs: Dictionary, t: int) -> Dictionary:
-	var commands := {}
-	var count := inputs.size()
-	for id: int in inputs:
-		var s := world.get_player(id).state
-		var input: CommandScript = inputs[id]
-		@warning_ignore("integer_division")
-		var other := world.get_player((id + t / 120) % count + 1)
-		if other == world.get_player(id):
-			other = world.get_player(id % count + 1)
-		var d := other.state.position + Vector3(0, 1.1, 0) - s.position - Vector3(0, 1.6, 0)
-		input.yaw = atan2(-d.x, -d.z) + 0.04 * sin(t * 0.07 + id)
-		input.pitch = atan2(d.y, Vector2(d.x, d.z).length())
-		var held := PlayerCommand.Held.FIRE
-		@warning_ignore("integer_division")
-		if (t / 90 + id) % 4 == 0:
-			held |= PlayerCommand.Held.CROUCH
-		# Semi-automatic guns (Scatter Gun, pistol) need a press per shot.
-		var press := [PlayerCommand.Action.FIRE] if (t + id) % 20 == 0 else []
-		if t % 150 == id:
-			press.append(PlayerCommand.Action.RELOAD)
-		var c := input.cmd(world.tick, Vector2(sin(t * 0.02 + id * 1.7), 0.0), held, press)
-		c.view_tick = world.tick - 3.0 - (id % 7) * 0.93
-		commands[id] = c
-	return commands

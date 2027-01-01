@@ -83,3 +83,8 @@ Measure before/after on the same hardware/build. Report median/p95/p99 and varia
 ## Large-tick history regression
 
 The native/GDScript parity suite now explicitly covers tick values above INT32_MAX, fractional interpolation and ring-slot overwrite. Both paths must use the same absolute tick-boundary tolerance; relative approximate equality is not acceptable for absolute simulation tick comparisons because its tolerance grows with the magnitude of the tick.
+
+
+## Benchmark harness requirements
+
+The standalone benchmark must avoid test-harness and diagnostics scripts that depend on autoload initialization. The deterministic fight scenario is shared through `game/native_parity_fight.gd`. Each benchmark run must produce five samples per path and identical shot/hit counts for each paired round before its timing summary is accepted.

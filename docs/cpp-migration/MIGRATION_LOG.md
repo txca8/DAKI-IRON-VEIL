@@ -201,3 +201,25 @@ The manifest validator and large-tick history correctness fixes are VERIFIED on 
 - Workflow YAML/source review: VERIFIED.
 - First Windows/Android workflow execution: PENDING.
 - Runtime parity on Windows/Android and physical Android device: NOT VERIFIED.
+
+
+## 2027-01-01 — Phase 2 profiling harness diagnosis and isolation
+
+**CI run:** [#53126226722](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53126226722)  
+**Commit tested:** `f373dc9d1598236c2780edf76a10adb5abf7f7be`
+
+### Failure evidence
+- Linux/Windows native build and Windows PE validation passed.
+- Android ARM64/x86_64 native build, ELF machine checks and 16 KB LOAD alignment passed.
+- Main Linux CI/GUT passed 414/414 tests and 51,961 assertions.
+- The optional five-round benchmark failed before timing because standalone `SceneTree -s` compilation pulled in `BuildInfo` through `NativeParityCheck` and `SimHarness`; no benchmark sample was produced.
+
+### Corrective change
+- Extracted the deterministic fight scenario into `game/native_parity_fight.gd`, so GUT, the parity diagnostic and the standalone benchmark use one shared implementation without pulling in autoload-bound diagnostics/test helpers.
+- Updated benchmark setup to preload `movement_config.tres` directly and load the shared helper.
+- Added a guard for an incomplete fight setup so a failed setup exits cleanly rather than causing a secondary array-index error.
+
+### Verification status
+- Root cause from the GDScript compile log: VERIFIED.
+- Helper extraction and caller updates: IMPLEMENTED.
+- Benchmark and full regression after extraction: PENDING CI.

@@ -145,11 +145,11 @@ func _scripted_match(native: bool) -> Array:
 	if not native:
 		world.native_rewind = null
 	add_child(world)
-	var inputs := NativeParityCheck.start_fight(world, 8)
+	var inputs := NativeParityFight.start_fight(world, 8)
 	var log: Array[String] = []
 	var hits := 0
 	for t in 1800:
-		world.step(NativeParityCheck.fight_commands(world, inputs, t))
+		world.step(NativeParityFight.fight_commands(world, inputs, t))
 		for e in world.drain_events():
 			log.append("%d %s" % [world.tick, e])
 			if e.type == "hit":

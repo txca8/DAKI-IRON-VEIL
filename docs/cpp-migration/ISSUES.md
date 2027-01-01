@@ -60,3 +60,9 @@ Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platfor
 **Status:** VALIDATION WORKFLOW ADDED / FIRST RUN PENDING. The main PR workflow deliberately runs only Linux tests; Windows and Android build jobs are skipped to control CI storage/time. That left cross-platform native compilation unverified for migration changes before merge.
 **Fix:** Added `.github/workflows/native-platform-validation.yml`, scoped to native/runtime parity changes. It builds Linux+Windows and Linux+Android through the existing composite action, verifies the Windows PE architecture, checks Android ARM64/x86_64 ELF architecture and validates every Android LOAD segment is 16 KB aligned. It does not export APKs or claim device runtime parity.
 **Verification gate:** First PR run must pass both Windows and Android jobs. Runtime parity remains a separate gate.
+
+
+## RISK-11 — Standalone benchmark depended on autoload-bound test/diagnostic scripts
+**Status:** FIX IMPLEMENTED / CI PENDING. The benchmark is launched as a standalone `SceneTree` script. Its prior references to `SimHarness` and `NativeParityCheck` caused their dependent scripts to compile in script mode, where the `BuildInfo` autoload identifier was not available. The benchmark then failed before measuring any simulation work.
+**Fix:** Extracted the deterministic fight setup and command generation into `game/native_parity_fight.gd`, a small shared `RefCounted` helper with no autoload dependency. The parity runner, GUT tests and benchmark now share that helper. The benchmark preloads the movement resource directly and no longer loads `SimHarness` or the diagnostic node script.
+**Verification gate:** Standalone benchmark must produce five native and five GDScript samples with matching shots/hits in every round; the full GUT and cross-platform build workflows must also pass.
