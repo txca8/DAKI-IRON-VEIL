@@ -36,3 +36,9 @@ These are migration gates/evidence gaps, not permission to change unrelated game
 ## Known non-issue — C++ standard
 
 Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platform tools invoke the common compiler flags. No separate C++ standard issue is opened.
+
+
+## RISK-07 — Generated GDExtension manifest was not statically validated before import
+**Status:** CLOSED IN CODE / CI RESULT PENDING. The native build generated `native/bin/daki_native.gdextension`, then proceeded directly to Godot import. There was no repository-owned check that every requested platform selector mapped to an existing in-project binary or that the declared minimum engine version was not newer than the project.
+**Fix:** Added `tools/check_native_manifest.py`, six fixture-based unit tests, and CI/composite-action integration before import.
+**Remaining gate:** The integrated workflow must pass on the branch. This check does not replace runtime loading/parity tests on Windows or Android.

@@ -13,7 +13,7 @@
 | Compatibility | Godot 4.7 docs describe minor-version compatibility; runtime/API/precision still require testing | DOCS VERIFIED / RUNTIME NOT VERIFIED |
 | C++ standard | Pinned godot-cpp applies C++17 flags on Linux, Windows and Android | VERIFIED |
 | Build | SCons via `native/SConstruct` and `native/build.sh` | VERIFIED |
-| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; not tracked in source | VERIFIED |
+| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; now statically checked before Godot import for schema, minimum version, selectors, safe paths, file existence and requested platform coverage | IMPLEMENTED; CI RESULT PENDING |
 | Threading | No thread-safe contract declared for project native class | MAIN-THREAD-ONLY POLICY |
 
 ## Platform matrix
@@ -26,6 +26,12 @@
 | Android x86_64 | Build script includes arm64/x86_64 paths; reviewed CI does not establish a dedicated x86_64 APK/runtime test | No runtime evidence | PARTIAL |
 | Web / wasm32 | Web preset disables Extensions Support and excludes `native/*`; GDScript fallback exported | No native Web extension | VERIFIED for current fallback design |
 | macOS / iOS | Not current project targets; no reviewed export/runtime evidence | None | OUT OF SCOPE |
+
+## Phase 1 manifest validation
+
+`tools/check_native_manifest.py` validates the generated manifest against the project's Godot feature version and the platform list passed to `native/build.sh`. It rejects missing binaries, missing required ABI selectors, unsupported selectors (including Web), duplicate library paths, path traversal and an extension minimum newer than the project engine. The check runs after native build and before project import. Six isolated Python unit tests cover valid multi-platform manifests and the rejection paths.
+
+This is a static packaging/configuration check. It does not prove that a binary loads, that its ABI is valid at runtime, or that the native class is behaviorally equivalent on Windows/Android.
 
 ## Web constraints
 

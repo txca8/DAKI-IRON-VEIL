@@ -10,7 +10,9 @@ Latest reviewed run: [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/a
 - Linux server smoke tests passed for configured maps/modes.
 - Windows and Web exports passed.
 - Android ARM64 export and static 16 KB checks passed.
-- No new build or test was run during this audit.
+- No new Godot build or gameplay test was run during Phase 0.
+- Phase 1 local Python tooling tests: 6/6 passed for manifest acceptance, missing ABI selector, missing binary, newer compatibility minimum, unsupported Web selector and path traversal. These are isolated fixture tests, not a Godot/GDExtension runtime test.
+- The new CI integration is awaiting its first completed workflow result.
 
 ## Existing regression coverage
 
@@ -25,6 +27,12 @@ Latest reviewed run: [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/a
 | Character rig | `tests/unit/test_character_rig.gd` and pose/display tests | Rig creation and presentation contracts |
 
 Native-only GUT tests may skip when the extension is absent. CI builds and loads the Linux extension before the reviewed GUT run; do not interpret a skipped native test as a pass.
+
+## Phase 1 automated checks
+
+- Run `python3 -m unittest discover -s tests/tooling -p 'test_*.py' -v`.
+- After each requested native build, validate the generated manifest with the exact platform arguments passed to `native/build.sh`.
+- The manifest check must complete before Godot's import step so malformed or incomplete native packaging fails early.
 
 ## Mandatory tests before any migration
 

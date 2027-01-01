@@ -48,3 +48,37 @@
 
 ### Next
 Phase 0 documentation handoff is recorded. Phase 1 has not started. Do not change production code or begin native migration until a separate Phase 1 task is explicitly authorized and its implementation plan is agreed.
+
+
+## 2027-01-01 — Phase 1 hardening batch: native manifest validation
+
+**Work time:** 2027-01-01 13:00 +03:00 (Iraq time)  
+**Base commit:** `b02ff736dc5caf147c499e5353a9801c32d9dff6`  
+**Branch:** `fix/phase-2-test-failures`
+
+### Evidence inspected
+- Re-read current `native/SConstruct`, `native/build.sh`, `native/src/register_types.cpp`, `native/src/hitbox_rewind.h`, `project.godot`, `.github/actions/godot-project/action.yml`, `.github/workflows/ci.yml`, toolchain documentation and all relevant migration records at the current branch head.
+- Confirmed the branch head was exactly `b02ff736dc5caf147c499e5353a9801c32d9dff6`; no concurrent branch commits were present.
+- Confirmed `native/build.sh` emits a generated manifest for each binary currently built and the composite action imported the project immediately after native compilation.
+- Checked the official Godot 4.7 documentation: GDExtensions targeting an earlier minor version are expected to work on later minor versions, subject to matching floating-point precision. SCons is the documented godot-cpp build system. The existing 4.5 binding pin was therefore retained; no evidence justified changing it.
+
+### Implemented
+- Added `tools/check_native_manifest.py`: validates required manifest sections, entry symbol, compatibility minimum against `project.godot`, supported platform selectors, unique/safe `res://native/bin/` paths, binary existence and all requested platform/ABI selectors.
+- Added `tests/tooling/test_native_manifest.py`: six isolated unit tests.
+- Wired manifest validation after `native/build.sh` and before Godot import in the composite action.
+- Wired the Python unit test suite into the PR test job.
+- Updated compatibility, test strategy, issue and master-plan records.
+
+### Local verification
+- `python3 -m unittest discover -s tests/tooling -p 'test_*.py' -v`: **6/6 PASS** using isolated temporary project fixtures.
+- The tests were run against the exact script/test content prepared for this commit.
+- Godot import, native compilation, GUT, Windows build, Android build, runtime extension loading and gameplay parity were **NOT RUN** in this environment.
+
+### Scope and rollback
+- No C++ source, GDScript gameplay, scenes, assets, renderer, godot-cpp pin, ABI, export preset, or Web fallback changed.
+- Rollback: revert this commit. The validator and test wiring are additive; the existing native build output and runtime code are unchanged.
+
+### Status
+- Phase 1 static manifest-validation slice: IMPLEMENTED / LOCAL UNIT TESTS VERIFIED.
+- Integrated CI and all-platform reproducibility: PENDING.
+- Phase 1 exit gate: OPEN.

@@ -114,6 +114,16 @@ runs:
       shell: bash
       run: bash native/build.sh ${{ inputs.native }}
 
+    - name: Validate generated native manifest
+      if: inputs.native != ''
+      shell: bash
+      env:
+        NATIVE_PLATFORMS: ${{ inputs.native }}
+      run: |
+        set -euo pipefail
+        read -r -a platforms <<< "$NATIVE_PLATFORMS"
+        python3 tools/check_native_manifest.py "${platforms[@]}"
+
     - name: Import project
       shell: bash
       run: timeout 600 godot --headless --import

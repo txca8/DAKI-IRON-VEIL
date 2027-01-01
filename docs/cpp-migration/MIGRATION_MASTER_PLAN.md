@@ -1,6 +1,6 @@
 # IONFALL C++ Migration — Master Plan
 
-**Status:** Phase 0 audit documentation approved by the user and recorded in the repository  
+**Status:** Phase 0 handoff complete; Phase 1 extension-hardening work in progress; no additional gameplay system approved for native migration  
 **Engine:** Godot 4.7.2-stable  
 **Repository:** `txca8/DAKI-IRON-VEIL`  
 **Working branch:** `fix/phase-2-test-failures`  
@@ -53,7 +53,11 @@ The extension uses SCons and pinned godot-cpp commit `e83fd0904c13356ed1d4c3d09f
 ### Phase 1 — Architecture and extension hardening
 Confirm module boundaries and C++/GDScript interfaces; retain current GDExtension/build chain unless evidence requires change; add ABI/interface and reproducibility checks only where justified; preserve Web fallback.
 
-**Exit gate:** architecture/toolchain approved, target builds reproducible, no gameplay behavior changed.
+**Phase 1 hardening batch (2027-01-01):** Added a standard-library-only Python validator for the generated `daki_native.gdextension`. It checks manifest structure, minimum engine compatibility, allowed platform selectors, safe in-project library paths, file existence and requested platform coverage. Added six isolated unit tests and wired the validator after native compilation but before Godot import; the unit tests are wired into the PR test job.
+
+**Phase 1 status:** The static validation slice is implemented and locally unit-tested. Full phase exit remains OPEN until the updated GitHub Actions run confirms the integrated Linux build/import/test path and Windows/Android build matrix. No native ABI, godot-cpp pin, gameplay behavior, assets, or Web fallback were changed.
+
+**Exit gate:** architecture/toolchain approved, target builds reproducible, no gameplay behavior changed, and all integrated platform build checks pass.
 
 ### Phase 2 — First measured native unit
 Select one isolated CPU hotspot only after profiling; implement behind existing GDScript interface; dual-run parity and edge-case tests before default enablement.
