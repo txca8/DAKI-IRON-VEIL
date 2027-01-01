@@ -11,7 +11,8 @@ This workstream defines the managed online architecture for IONFALL while preser
 - Architecture specification: WRITTEN.
 - Current project baseline: INSPECTED FROM SOURCE.
 - Linux dedicated-server export: VERIFIED in CI (4 maps × 4 modes, 16/16).
-- Linux systemd deployment template and launcher: SOURCE ADDED; local validation 5/5; NOT DEPLOYED.
+- Linux systemd deployment template and launcher: SOURCE ADDED; CI #274 launcher/systemd tests 5/5; NOT DEPLOYED.
+- Main CI #274: 414/414 GUT tests, 51,961 assertions and 11/11 Python tooling tests passed.
 - Production backend services and managed server fleet: NOT IMPLEMENTED / NOT DEPLOYED.
 - Signed match-ticket admission and DTLS provisioning: NOT IMPLEMENTED.
 - Hosting provider and budget: NOT SELECTED.
