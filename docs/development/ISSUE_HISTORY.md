@@ -310,3 +310,8 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Source audit found existing authoritative match simulation and network transport, but no managed backend, server fleet allocator, ticketed admission or trusted cloud progression service.
 - Recorded findings under `AUD-ONLINE-001`; created the online infrastructure architecture, security model and staged roadmap.
 - No production implementation or external deployment was made in this event. Hosting cost/provider and new dependency approvals remain open gates.
+
+## EVT-20270101-141200-01 — Dedicated server export implementation
+- AUD-ONLINE-002: the CI had only smoke-tested the server role by launching the regular Linux client export with `--server`; there was no separate dedicated-server export preset.
+- Added a Linux dedicated-server preset and CI export/smoke matrix for four maps and four modes. Existing client presets and runtime code were not changed.
+- Source status: FIXED IN SOURCE — NOT VERIFIED. Await the dedicated-server workflow result before closing the finding.
