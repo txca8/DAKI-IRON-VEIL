@@ -19,9 +19,11 @@ STATUS_INTERVAL="${IONFALL_STATUS_INTERVAL:-10}"
 STOP_FILE="${IONFALL_STOP_FILE:-${RUNTIME_DIRECTORY:-/run/ionfall}/stop-${PORT}}"
 
 [[ "$PORT" =~ ^[0-9]+$ ]] || fail "IONFALL_PORT must be an integer"
-(( PORT >= 1 && PORT <= 65535 )) || fail "IONFALL_PORT must be between 1 and 65535"
 [[ "$BOTS" =~ ^[0-9]+$ ]] || fail "IONFALL_BOTS must be an integer"
-(( BOTS <= 15 )) || fail "IONFALL_BOTS must not exceed 15"
+PORT_NUMBER=$((10#$PORT))
+BOT_COUNT=$((10#$BOTS))
+(( PORT_NUMBER >= 1 && PORT_NUMBER <= 65535 )) || fail "IONFALL_PORT must be between 1 and 65535"
+(( BOT_COUNT <= 15 )) || fail "IONFALL_BOTS must not exceed 15"
 [[ "$STATUS_INTERVAL" =~ ^[0-9]+([.][0-9]+)?$ ]] || fail "IONFALL_STATUS_INTERVAL must be numeric"
 
 case "$MAP" in
@@ -44,13 +46,26 @@ SERVER_PCK="${SERVER_BIN%.*}.pck"
 mkdir -p "$(dirname "$STOP_FILE")" || fail "cannot create stop-file directory"
 rm -f "$STOP_FILE" || fail "cannot remove stale stop file"
 
-printf 'IONFALL launcher: starting map=%s mode=%s port=%s bots=%s\n' "$MAP" "$MODE" "$PORT" "$BOTS" >&2
+STOP_REQUESTED=0
+SERVER_PID=""
+request_stop() {
+  if (( STOP_REQUESTED == 0 )); then
+    STOP_REQUESTED=1
+    if [[ -n "$SERVER_PID" ]]; then
+      printf 'IONFALL launcher: requesting graceful server shutdown\n' >&2
+      : > "$STOP_FILE"
+    fi
+  fi
+}
+trap request_stop TERM INT
+
+printf 'IONFALL launcher: starting map=%s mode=%s port=%s bots=%s\n' "$MAP" "$MODE" "$PORT_NUMBER" "$BOT_COUNT" >&2
 "$SERVER_BIN" --headless -- \
   --server \
-  --port "$PORT" \
+  --port "$PORT_NUMBER" \
   --map "$MAP" \
   --mode "$MODE" \
-  --bots "$BOTS" \
+  --bots "$BOT_COUNT" \
   --bot-difficulty "$BOT_DIFFICULTY" \
   --name "$SERVER_NAME" \
   --status-interval "$STATUS_INTERVAL" \
@@ -58,15 +73,11 @@ printf 'IONFALL launcher: starting map=%s mode=%s port=%s bots=%s\n' "$MAP" "$MO
   --stop-file "$STOP_FILE" &
 SERVER_PID=$!
 
-STOP_REQUESTED=0
-request_stop() {
-  if (( STOP_REQUESTED == 0 )); then
-    STOP_REQUESTED=1
-    printf 'IONFALL launcher: requesting graceful server shutdown\n' >&2
-    : > "$STOP_FILE"
-  fi
-}
-trap request_stop TERM INT
+# A signal may arrive between trap installation and child PID assignment.
+if (( STOP_REQUESTED != 0 )); then
+  printf 'IONFALL launcher: applying pending graceful shutdown\n' >&2
+  : > "$STOP_FILE"
+fi
 
 EXIT_STATUS=0
 while true; do
@@ -76,6 +87,7 @@ while true; do
   else
     EXIT_STATUS=$?
     if kill -0 "$SERVER_PID" 2>/dev/null; then
+      # wait was interrupted by a signal; let the stop-file path finish.
       sleep 0.1
       continue
     fi
