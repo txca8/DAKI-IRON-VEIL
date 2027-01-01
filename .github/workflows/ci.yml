@@ -89,8 +89,9 @@ jobs:
           test -f build/windows/libdaki_native.windows.template_release.x86_64.dll
           ! ls build/web | grep -q daki_native
 
-      # Server builds aren't released any more; the exported game runs the
-      # same server (--server), so every map and mode is still checked.
+      # The client export is still smoke-tested in server mode here. The separate
+      # Linux dedicated-server export and full map/mode matrix live in
+      # native-platform-validation.yml; that package is CI-only, not a release asset.
       - name: Smoke test the exported game as a server (every map and mode)
         run: |
           set -euo pipefail
