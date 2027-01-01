@@ -1,0 +1,71 @@
+# IONFALL — Native Migration Test Strategy
+
+## Existing evidence
+
+Latest reviewed run: [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/52012050087), commit `dbeeff0a4258d3cffc57eea12b183e4b4ceae9fd`.
+
+- 413 GUT tests / 51,951 assertions passed.
+- Layer check passed.
+- Linux native parity smoke test: `NATIVE_PARITY OK`.
+- Linux server smoke tests passed for configured maps/modes.
+- Windows and Web exports passed.
+- Android ARM64 export and static 16 KB checks passed.
+- No new build or test was run during this audit.
+
+## Existing regression coverage
+
+| Area | Tests / harness | Observed purpose |
+|---|---|---|
+| Hitbox native parity | `tests/unit/test_hitbox_native.gd`, `tests/rewind_fixture.gd` | History sampling, trace parity, capsule intersection, player removal and match parity |
+| Replay determinism | `tests/unit/test_replay_determinism.gd` | Same-seed simulation and restore/replay checks |
+| Movement | `tests/unit/test_movement.gd` | Grounding, movement modes, jump, coyote time, slide, mantle, ramps and separation |
+| Combat | `tests/unit/test_world_combat.gd` and weapon tests | Fire, hit, damage, kill, respawn, projectile/grenade and firing restrictions |
+| Grip / first person | `tests/unit/test_weapon_grip.gd`, first-person arm tests | Weapon markers, hand contact and arm reach contracts |
+| Netcode | `tests/unit/test_netcode.gd` | ENet localhost, prediction, packet loss/latency/jitter, clock recovery, handshake and malformed messages |
+| Character rig | `tests/unit/test_character_rig.gd` and pose/display tests | Rig creation and presentation contracts |
+
+Native-only GUT tests may skip when the extension is absent. CI builds and loads the Linux extension before the reviewed GUT run; do not interpret a skipped native test as a pass.
+
+## Mandatory tests before any migration
+
+### Functional parity
+- Run old GDScript and new C++ side by side from identical initial state, commands, seeds, entity IDs and ticks.
+- Compare state after every tick, not only final state.
+- Compare events, scores, damage, projectiles, action IDs and network-visible outputs.
+- Require bit-for-bit equality where current contracts require it; define tolerances before implementation elsewhere.
+
+### Determinism
+- Repeat on the same build/platform.
+- Restore snapshots and replay.
+- Run long scripted matches with per-tick state hashes.
+- Do not weaken existing Linux bit parity without evidence and approval.
+
+### Lifecycle and memory
+- Repeated create/destroy/reset cycles.
+- Player removal and entity generation changes.
+- Extension-load failure and GDScript fallback.
+- Invalid lengths, indices, enums, NaN/Inf and extreme values.
+- Leak/crash diagnostics.
+- No worker-thread use without explicit thread-safe design and stress testing.
+
+### Integration
+- Load GDExtension in editor and exported builds.
+- Verify class registration before native calls.
+- Verify fallback when library is missing/incompatible.
+- Ensure no scene/UI/Lobby/boot behavior changes.
+
+## Platform gates
+
+| Target | Required validation |
+|---|---|
+| Linux x86_64 | Build, extension load, GUT, parity, server smoke, stability |
+| Windows x86_64 | Build, extension load, runtime parity, paths and stability |
+| Android ARM64 | Build, signed APK, 16 KB ELF/ZIP checks, install/launch, device parity and sustained session |
+| Android x86_64 | Build/runtime tests if this ABI is shipped |
+| Web | GDScript fallback parity, export and browser tests; native Web only if separately approved and built for wasm32 |
+
+## Performance acceptance
+
+Measure before/after on the same hardware/build. Report median/p95/p99 and variance; separate CPU, GPU, memory, loading and thermal behavior. Reject microbenchmark wins that worsen full-match performance, battery, load time or stability.
+
+**Exit:** A migrated system is incomplete until it passes functionality, parity, integration, lifecycle/memory, platform and measured-performance gates. Do not remove GDScript fallback during initial rollout.

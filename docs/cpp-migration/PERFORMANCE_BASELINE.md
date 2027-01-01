@@ -1,0 +1,51 @@
+# IONFALL — Performance Baseline (Phase 0)
+
+**Baseline:** PARTIAL; device/gameplay performance is NOT VERIFIED.  
+**Evidence:** [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/52012050087), commit `dbeeff0a4258d3cffc57eea12b183e4b4ceae9fd`.
+
+## CI evidence
+
+- GUT: 413 tests and 51,951 assertions passed.
+- Linux native parity log:
+
+```text
+NATIVE_PARITY begin platform=Linux build=1.0.0 (dbeeff0) players=8 ticks=1800
+NATIVE_PARITY native_ms=902 gdscript_ms=964 hits=90 events=650
+NATIVE_PARITY OK
+```
+
+This is one CI timing sample for one scripted scenario. It is not a statistically sound benchmark and does not prove general performance gain or Android/Windows parity.
+
+- Two CI diagnostic samples reported 55.8 and 60.0 FPS, approximately 16.8 ms average, p95 17.07 ms, p99 18.00 ms and 186 MB process memory. The same log reported GPU/CPU 0.00 ms and draws 0; these are not representative rendered-game frame measurements and must not be used as a graphics baseline.
+- Android export passed static ELF LOAD and APK ZIP alignment checks for 16 KB pages. Runtime verification on a 16 KB environment remains separate.
+
+## Historical reference only
+
+`docs/perf/hitbox-rewind-native.md` contains earlier hitbox microbench data from a shared Xeon VM. It is host-specific and is not an Android or whole-game baseline. Older phone figures in archived notes are obsolete and are not used here.
+
+## Not measured — NOT VERIFIED
+
+- Android real-device average/worst frame time and sustained FPS.
+- CPU time split by simulation, AI, animation, render submission and networking.
+- GPU frame time, overdraw, shadow cost and shader compilation stalls on target devices.
+- RAM/RSS and peak allocation during a full match.
+- Cold/warm map loading and content-pack download/verification.
+- Thermal throttling and battery draw during a 20-minute session.
+- Native extension load time/stability across device models.
+- Windows runtime behavior/parity and Android ARM64 runtime parity.
+- 16 KB device runtime behavior.
+- Native Web performance; current Web uses GDScript fallback.
+
+## Benchmark protocol before any migration
+
+1. Freeze commit, Godot build, export template, renderer, device/OS and quality preset.
+2. Fix map, players, bots, weapons, random seed and input sequence.
+3. Warm up once; collect at least 10 repeated runs.
+4. Report median, p95, p99, worst frame and variance.
+5. Separate simulation, rendering, physics, AI, networking, loading and audio.
+6. Record memory peak, allocations and extension load failures.
+7. Measure cold and warm loading separately.
+8. Repeat on Android ARM64 and desktop; do not compare unlike hardware as a direct before/after.
+9. Require improvement beyond measurement noise without parity/stability regression.
+
+**Decision:** No new C++ migration is justified by current performance evidence. Benchmark the existing hitbox path under controlled conditions before using it to justify additional native work.

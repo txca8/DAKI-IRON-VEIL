@@ -1,0 +1,38 @@
+# IONFALL — C++ Migration Issues and Open Risks
+
+These are migration gates/evidence gaps, not permission to change unrelated gameplay systems.
+
+## RISK-01 — Native parity coverage is Linux-only
+**Status:** OPEN. CI #52012050087 reports Linux `NATIVE_PARITY OK`; Windows build/export succeeds but no runtime parity job appears; Android build/export/alignment succeeds but no device parity test appears.  
+**Impact:** Compile success does not establish platform behavior.  
+**Gate:** Add Windows and Android runtime parity before migrating further systems.  
+**Phase 0:** Record only; do not rerun CI just to repeat this evidence.
+
+## RISK-02 — Web does not load project-owned native code
+**Status:** CURRENT DESIGN. Web preset disables Extensions Support, excludes `native/*`, and keeps GDScript fallback.  
+**Gate:** Preserve fallback. Native Web, if ever requested, needs wasm32 build, COOP/COEP hosting review and browser tests.
+
+## RISK-03 — No current Android device performance baseline
+**Status:** OPEN. CI checks Android export and static 16 KB alignment, not sustained physical-device gameplay. Linux timing is not an Android baseline.  
+**Gate:** Capture repeatable device metrics before selecting a CPU hotspot.
+
+## RISK-04 — GUT shutdown reports resource/RID leaks
+**Status:** OPEN / NEEDS TRIAGE. Successful GUT job reports renderer dummy resources, RID allocations and 50 ObjectDB instances at exit after 413 tests.  
+**Impact:** Could be test cleanup or engine/harness lifetime behavior; evidence does not identify a production leak.  
+**Gate:** Isolate with focused test subsets and verbose diagnostics before attributing to game code.
+
+## RISK-05 — Ziva Agent is an existing proprietary native dependency
+**Status:** OPEN / OWNER REVIEW. `addons/ziva_agent/` includes proprietary license, v3.4.1 manifest, GDExtension manifest and platform binaries. CI logs show editor startup and duplicate-instance warning; `project.godot` does not list it in `editor_plugins`.  
+**Gate:** Confirm intentional retention/load path. Do not remove, upgrade, contact service or expand use without approval.
+
+## RISK-06 — Existing native implementation is the parity reference
+**Status:** ACTIVE CONTROL. `HitboxRewindNative` mirrors `HitboxHistory`/`Hitbox` and has GUT parity tests plus Linux match parity.  
+**Gate:** Preserve interface/tests; changes need independent regression evidence.
+
+## Known non-issue — first-import translation message
+
+`docs/toolchain.md` documents `Cannot open file 'res://locale/strings.en.translation'` as expected on a fresh checkout before CSV import generates the ignored artifact. CI shows it before first filesystem import. Do not register a defect unless it persists after import.
+
+## Known non-issue — C++ standard
+
+Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platform tools invoke the common compiler flags. No separate C++ standard issue is opened.

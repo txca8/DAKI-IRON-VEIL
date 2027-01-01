@@ -1,0 +1,50 @@
+# IONFALL — Native Compatibility Matrix
+
+**Engine:** Godot 4.7.2-stable  
+**Audited branch:** `fix/phase-2-test-failures` @ `dbeeff0a4258d3cffc57eea12b183e4b4ceae9fd`
+
+## Project-owned GDExtension
+
+| Item | Evidence | Status |
+|---|---|---|
+| Binding source | godot-cpp tag `godot-4.5-stable`, commit `e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77` | VERIFIED |
+| API minimum | Generated manifest declares `compatibility_minimum = "4.5"` | VERIFIED |
+| Engine | Godot 4.7.2 stable | VERIFIED |
+| Compatibility | Godot 4.7 docs describe minor-version compatibility; runtime/API/precision still require testing | DOCS VERIFIED / RUNTIME NOT VERIFIED |
+| C++ standard | Pinned godot-cpp applies C++17 flags on Linux, Windows and Android | VERIFIED |
+| Build | SCons via `native/SConstruct` and `native/build.sh` | VERIFIED |
+| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; not tracked in source | VERIFIED |
+| Threading | No thread-safe contract declared for project native class | MAIN-THREAD-ONLY POLICY |
+
+## Platform matrix
+
+| Target | Build/export evidence | Runtime evidence | Status |
+|---|---|---|---|
+| Linux x86_64 | CI #52012050087 built native library, exported desktop, ran server smoke tests | `NATIVE_PARITY OK`, 8 players / 1,800 ticks | VERIFIED for this CI scenario |
+| Windows x86_64 | Native DLL build and desktop export passed | No Windows runtime parity job in reviewed run | PARTIAL |
+| Android ARM64 | Native build, APK export and static 16 KB ELF/ZIP checks passed | No physical-device runtime parity in reviewed run | PARTIAL |
+| Android x86_64 | Build script includes arm64/x86_64 paths; reviewed CI does not establish a dedicated x86_64 APK/runtime test | No runtime evidence | PARTIAL |
+| Web / wasm32 | Web preset disables Extensions Support and excludes `native/*`; GDScript fallback exported | No native Web extension | VERIFIED for current fallback design |
+| macOS / iOS | Not current project targets; no reviewed export/runtime evidence | None | OUT OF SCOPE |
+
+## Web constraints
+
+Current Web export intentionally omits project-owned native code. Godot Web GDExtension requires Extensions Support and a separately compiled Web/WASM extension. Threaded Web configurations require cross-origin isolation headers. Do not enable native Web during Phase 0; any future work needs wasm32 build, hosting-header review, browser tests and a verified GDScript fallback.
+
+## Android 16 KB
+
+CI used Android NDK `29.0.14206865`; static ELF LOAD and APK ZIP alignment checks passed. This is package/alignment evidence, not device runtime verification. Android Developers document 16 KB support requirements and NDK r28+ defaults; prebuilt third-party libraries still need validation. The published Play requirement date recorded in this audit is 2027-02-01 for applicable updates targeting Android 15/API 35+ on 64-bit devices. Treat 16 KB device runtime testing as a release gate.
+
+## Third-party extensions
+
+| Extension | Evidence | Scope |
+|---|---|---|
+| EOSG 2.3.1 | Vendored addon, manifest and platform binaries | Keep existing online-service integration; no rewrite |
+| Ziva Agent 3.4.1 | Proprietary license, manifest and native binaries | Owner review only; do not remove, upgrade or expand without approval |
+
+## Official references
+
+- [Godot 4.7 — godot-cpp compatibility](https://docs.godotengine.org/en/4.7/tutorials/scripting/cpp/about_godot_cpp.html)
+- [Godot 4.7 — Web export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_web.html)
+- [Android Developers — 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes)
+- [MDN — crossOriginIsolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)
