@@ -535,3 +535,11 @@ Do not describe planned work as completed work.
 - Added `docs/online-infrastructure/README.md`, `ARCHITECTURE.md`, `SECURITY_MODEL.md`, `IMPLEMENTATION_ROADMAP.md`; updated `PLAN.md` and `docs/online.md` to record the new direction without claiming implementation.
 - No production code/assets/scenes changed; no new dependencies, hosting provider, cloud resources, branch, or CI run. No tests/build/export performed.
 - Current status: documentation and source audit complete for this batch; secure ticket admission, managed server artifact/deployment, matchmaking, cloud accounts/progression and operations remain NOT IMPLEMENTED.
+
+## 2027-01-01T14:12:00+03:00 — Dedicated server export foundation
+- Added `Linux Dedicated Server` export preset in `export_presets.cfg` with `dedicated_server=true`, separate `build/server/ionfall_server.x86_64` output and build metadata; retained existing Linux/Windows/Android/Web client presets unchanged.
+- Added `dedicated-server` job to `.github/workflows/native-platform-validation.yml`. It builds Linux GDExtension, exports the dedicated server, checks executable/PCK/native library presence, and smoke-tests Station, Spire, Foundry and Airport across FFA, TDM, CTF and Waves (16 combinations). Manual workflow dispatch uploads a 3-day server artifact.
+- Source inspection confirmed `server/server_main.gd` already has `--smoke-test`, graceful stop-file handling and status output; `core/boot.gd` routes `--server` to `server/server_main.tscn`; no new gameplay server implementation was invented.
+- Updated `docs/online-infrastructure/IMPLEMENTATION_ROADMAP.md`; added audit finding `AUD-ONLINE-002`.
+- Verification: GitHub source read-back pending; CI is expected to run from the open PR after this push. No local Godot executable/export, runtime test, deployment, or server hosting was performed. Status: FIXED IN SOURCE — NOT VERIFIED.
+- No character/gameplay behavior, Lobby scene, boot script, original assets, branch structure, paid service or runtime dependency changed.
