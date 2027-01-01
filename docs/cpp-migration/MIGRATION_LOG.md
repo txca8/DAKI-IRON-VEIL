@@ -131,3 +131,27 @@ The Linux-integrated manifest hardening slice is VERIFIED. The complete Phase 1 
 
 ### Rollback
 Revert this commit. The change is isolated to native tick width and its regression test; no saved data or network protocol changes are introduced.
+
+
+## 2027-01-01 — Phase 1 regression diagnosis: large-tick approximate comparison
+
+**CI run:** [#53124096714](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53124096714)  
+**Commit tested:** `bcb1c30d1d4abd987b1d9432964e91813c349796`  
+**Result:** FAILED — 413/414 GUT tests; 51,956/51,957 assertions.
+
+### Failure evidence
+- Linux native compilation and Godot extension import passed.
+- Manifest validation and layer check passed.
+- New `test_history_ticks_keep_godot_64_bit_integer_range` failed at the ring-overwrite assertion: native history returned the next tick's pose instead of an empty sample after the older slot had been overwritten.
+- Root cause: `Math::is_equal_approx` uses relative tolerance; at large tick magnitudes it considers a one-tick difference approximately equal. The GDScript fallback used the same comparison, so both paths shared the defect.
+
+### Corrective change
+- Replaced relative approximate equality with matching absolute `1e-6` tolerance in `HitboxHistory.sample()` and `HitboxRewindNative::sample_entry()`.
+- Expanded the regression to check native and GDScript results at large ticks, fractional interpolation and ring overwrite.
+- No hitbox shapes, damage, weapon, network protocol or scene behavior changed.
+
+### Verification status
+- Failing test reproduced in CI: VERIFIED.
+- Root cause confirmed by the native/GDScript implementation and failure output: VERIFIED.
+- Corrective patch: IMPLEMENTED.
+- Corrective CI run: PENDING.

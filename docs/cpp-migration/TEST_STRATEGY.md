@@ -78,3 +78,8 @@ Native-only GUT tests may skip when the extension is absent. CI builds and loads
 Measure before/after on the same hardware/build. Report median/p95/p99 and variance; separate CPU, GPU, memory, loading and thermal behavior. Reject microbenchmark wins that worsen full-match performance, battery, load time or stability.
 
 **Exit:** A migrated system is incomplete until it passes functionality, parity, integration, lifecycle/memory, platform and measured-performance gates. Do not remove GDScript fallback during initial rollout.
+
+
+## Large-tick history regression
+
+The native/GDScript parity suite now explicitly covers tick values above INT32_MAX, fractional interpolation and ring-slot overwrite. Both paths must use the same absolute tick-boundary tolerance; relative approximate equality is not acceptable for absolute simulation tick comparisons because its tolerance grows with the magnitude of the tick.

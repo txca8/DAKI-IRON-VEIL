@@ -45,6 +45,12 @@ Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platfor
 
 
 ## RISK-08 — Native history tick narrowed GDScript's 64-bit integer
-**Status:** CLOSED IN CODE / CI PENDING. `SimWorld.tick` and GDScript `int` use Godot's signed 64-bit integer, but `HitboxRewindNative::Entry::tick`, `record()` and `at()` used C++ `int` (typically 32-bit). A long-running authoritative process could wrap native history indexing while the GDScript fallback continued to use the full 64-bit range.
+**Status:** OPEN / NATIVE BUILD VERIFIED, REGRESSION TEST FAILED ON FIRST RUN. `SimWorld.tick` and GDScript `int` use Godot's signed 64-bit integer, but `HitboxRewindNative::Entry::tick`, `record()` and `at()` used C++ `int` (typically 32-bit). A long-running authoritative process could wrap native history indexing while the GDScript fallback continued to use the full 64-bit range.
 **Fix:** Changed native tick storage and method parameters to `std::int64_t`, changed ring modulo indexing to accept 64-bit ticks, and added a regression test above INT32_MAX including fractional sampling and ring overwrite.
-**Verification gate:** Linux GDExtension compile and GUT parity/regression test must pass. Windows/Android compilation remains a separate platform gate.
+**Verification:** CI #53124096714 compiled and loaded the updated Linux extension, but GUT failed one assertion in the new overwrite test. The failure exposed RISK-09 below. The 64-bit type change is not marked complete until the corrected parity regression passes. Windows/Android compilation remains a separate platform gate.
+
+
+## RISK-09 — Relative approximate comparison aliases adjacent large simulation ticks
+**Status:** FIX IMPLEMENTED / CI PENDING. Both `HitboxHistory.sample()` and `HitboxRewindNative::sample_entry()` used Godot's relative `is_equal_approx` comparison when the older ring entry was missing. At tick 2,147,483,648, the relative tolerance can treat a difference of one full tick as approximately equal, returning the next tick's pose after the older slot was overwritten.
+**Fix:** Replaced the relative comparison in both implementations with the same absolute `1e-6` tick tolerance. Extended the regression to compare native and GDScript history at the 64-bit boundary, fractional interpolation and ring overwrite.
+**Verification gate:** CI must pass the new native and GDScript regression plus full GUT parity suite. No separate gameplay rule or hitbox geometry changed.

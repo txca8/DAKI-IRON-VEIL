@@ -13,6 +13,7 @@ namespace daki {
 namespace {
 
 constexpr double INF_D = std::numeric_limits<double>::infinity();
+constexpr double SAMPLE_TICK_EPSILON = 1e-6;
 
 // Hitbox.SHAPES: [part, bottom height, top height, radius] per stance
 // (PlayerSimState.Stance STAND, CROUCH, SLIDE; Hitbox.Part HEAD, TORSO, LEGS).
@@ -141,7 +142,7 @@ bool HitboxRewindNative::sample_entry(int net_id, double view_tick, Entry &out) 
 	const Entry *a = at(it->second, t0);
 	const Entry *b = at(it->second, t0 + 1);
 	if (a == nullptr) {
-		if (b != nullptr && Math::is_equal_approx(view_tick, double(t0 + 1))) {
+		if (b != nullptr && std::abs(view_tick - double(t0 + 1)) <= SAMPLE_TICK_EPSILON) {
 			out = *b;
 			return true;
 		}

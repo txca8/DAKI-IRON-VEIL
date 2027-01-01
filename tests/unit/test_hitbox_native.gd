@@ -74,19 +74,39 @@ func test_history_ticks_keep_godot_64_bit_integer_range() -> void:
 	if _skipped():
 		return
 	var n: RefCounted = ClassDB.instantiate(RewindFixture.NATIVE_CLASS)
+	var gd_history := HitboxHistory.new()
+	var gd_state := PlayerSimState.new()
 	var large_tick: int = 2_147_483_648
-	n.record(42, large_tick, Vector3(1, 2, 3), Stance.STAND, true, 7, 0)
-	n.record(42, large_tick + 1, Vector3(3, 4, 5), Stance.CROUCH, true, 7, 0)
+	gd_state.position = Vector3(1, 2, 3)
+	gd_state.stance = Stance.STAND
+	gd_state.life_gen = 7
+	gd_history.record(large_tick, gd_state)
+	n.record(42, large_tick, gd_state.position, gd_state.stance, true, 7, 0)
+
+	gd_state.position = Vector3(3, 4, 5)
+	gd_state.stance = Stance.CROUCH
+	gd_history.record(large_tick + 1, gd_state)
+	n.record(42, large_tick + 1, gd_state.position, gd_state.stance, true, 7, 0)
 	assert_eq(n.sample(42, float(large_tick)), [Vector3(1, 2, 3), Stance.STAND, 7])
+	assert_eq(gd_history.sample(float(large_tick)).position, Vector3(1, 2, 3))
 	var fractional: Array = n.sample(42, float(large_tick) + 0.5)
 	assert_eq(fractional[0], Vector3(2, 3, 4))
 	assert_eq(fractional[1], Stance.CROUCH)
 	assert_eq(fractional[2], 7)
+	assert_eq(gd_history.sample(float(large_tick) + 0.5).position, Vector3(2, 3, 4))
 
-	# The ring still wraps by LENGTH at large tick values.
-	n.record(42, large_tick + HitboxHistory.LENGTH, Vector3(9, 8, 7), Stance.SLIDE, true, 8, 1)
+	# The ring still wraps by LENGTH at large tick values; a missing older
+	# entry must not be mistaken for the next tick by a relative epsilon.
+	gd_state.position = Vector3(9, 8, 7)
+	gd_state.stance = Stance.SLIDE
+	gd_state.life_gen = 8
+	gd_state.discontinuity_gen = 1
+	gd_history.record(large_tick + HitboxHistory.LENGTH, gd_state)
+	n.record(42, large_tick + HitboxHistory.LENGTH, gd_state.position, gd_state.stance, true, 8, 1)
+	assert_null(gd_history.sample(float(large_tick)))
 	assert_eq(n.sample(42, float(large_tick)), [])
 	assert_eq(n.sample(42, float(large_tick + HitboxHistory.LENGTH)), [Vector3(9, 8, 7), Stance.SLIDE, 8])
+	assert_eq(gd_history.sample(float(large_tick + HitboxHistory.LENGTH)).position, Vector3(9, 8, 7))
 
 
 func test_removed_player_has_no_pose() -> void:
