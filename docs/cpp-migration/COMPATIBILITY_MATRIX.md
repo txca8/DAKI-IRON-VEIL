@@ -13,17 +13,17 @@
 | Compatibility | Godot 4.7 docs describe minor-version compatibility; runtime/API/precision still require testing | DOCS VERIFIED / RUNTIME NOT VERIFIED |
 | C++ standard | Pinned godot-cpp applies C++17 flags on Linux, Windows and Android | VERIFIED |
 | Build | SCons via `native/SConstruct` and `native/build.sh` | VERIFIED |
-| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; statically checked before import for schema, minimum version, selectors, safe paths, file existence and requested platform coverage | LINUX CI VERIFIED (#53122810450) |
-| Tick width and sample tolerance | Native history uses signed 64-bit ticks; native and GDScript history use the same absolute 1e-6 boundary tolerance; regression covers values above INT32_MAX and ring overwrite | LINUX CI VERIFIED (#53124684127) |
+| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; statically checked before import for schema, minimum version, selectors, safe paths, file existence and requested platform coverage | LINUX/WINDOWS/ANDROID CI VERIFIED (#53126999460, #53126999468) |
+| Tick width and sample tolerance | Native history uses signed 64-bit ticks; native and GDScript history use the same absolute 1e-6 boundary tolerance; regression covers values above INT32_MAX and ring overwrite | LINUX CI VERIFIED (#53126999468) |
 
 ## Platform matrix
 
 | Target | Build/export evidence | Runtime evidence | Status |
 |---|---|---|---|
 | Linux x86_64 | CI #52012050087 built native library, exported desktop, ran server smoke tests | `NATIVE_PARITY OK`, 8 players / 1,800 ticks | VERIFIED for this CI scenario |
-| Windows x86_64 | Historical native DLL build/export passed; dedicated PR native compile/PE validation workflow added | No Windows runtime parity job | BUILD CHECK PENDING / RUNTIME NOT VERIFIED |
-| Android ARM64 | Historical native build/APK export and static 16 KB checks passed; dedicated PR native compile/ELF alignment check added | No physical-device runtime parity | BUILD CHECK PENDING / RUNTIME NOT VERIFIED |
-| Android x86_64 | Dedicated PR native compile/ELF architecture and 16 KB alignment check added | No runtime evidence | BUILD CHECK PENDING / RUNTIME NOT VERIFIED |
+| Windows x86_64 | Native DLL built; PE x86_64 verified by dedicated PR workflow #53126999460 | No Windows runtime parity job | BUILD VERIFIED / RUNTIME NOT VERIFIED |
+| Android ARM64 | Native .so built; ELF AArch64 verified; 3 LOAD segments aligned to at least 16 KB in workflow #53126999460 | No physical-device runtime parity | BUILD VERIFIED / RUNTIME NOT VERIFIED |
+| Android x86_64 | Native .so built; ELF X86-64 verified; 3 LOAD segments aligned to at least 16 KB in workflow #53126999460 | No runtime evidence | BUILD VERIFIED / RUNTIME NOT VERIFIED |
 | Web / wasm32 | Web preset disables Extensions Support and excludes `native/*`; GDScript fallback exported | No native Web extension | VERIFIED for current fallback design |
 | macOS / iOS | Not current project targets; no reviewed export/runtime evidence | None | OUT OF SCOPE |
 
@@ -59,3 +59,8 @@ CI used Android NDK `29.0.14206865`; static ELF LOAD and APK ZIP alignment check
 ## Dedicated PR platform build validation
 
 `.github/workflows/native-platform-validation.yml` compiles the native extension for Windows x86_64 and Android ARM64/x86_64 on changes to native code, hitbox history or native build configuration. It reuses the existing composite setup and pinned toolchain. The Android job checks ELF architecture and 16 KB LOAD alignment directly on the produced shared libraries. This workflow validates compilation/packaging only; it does not replace Windows runtime parity, Android device/emulator parity, APK ZIP alignment or sustained device performance tests.
+
+
+## Repeatable Linux benchmark evidence
+
+The existing native hitbox path was measured in five paired rounds in workflow #53126999460. See `PERFORMANCE_BASELINE.md` for raw protocol and median p50/p95/p99/max. The run is a Linux debug CI measurement only; it is not a Release/device performance claim.

@@ -88,3 +88,11 @@ The native/GDScript parity suite now explicitly covers tick values above INT32_M
 ## Benchmark harness requirements
 
 The standalone benchmark must avoid test-harness and diagnostics scripts that depend on autoload initialization. The deterministic fight scenario is shared through `game/native_parity_fight.gd`. Each benchmark run must produce five samples per path and identical shot/hit counts for each paired round before its timing summary is accepted.
+
+
+## Latest verified migration workflow results
+
+- CI #53126999468: 414/414 GUT tests, 51,961 assertions; native hitbox suite 6/6; manifest validator 6/6; Linux native build/import and layer check PASS.
+- Native platform workflow #53126999460: Windows x86_64 PE build PASS; Android ARM64 and x86_64 ELF builds PASS; each Android library has three LOAD segments aligned to at least 16,384 bytes.
+- Five-round Linux CI benchmark: 16 players, 10 simulated seconds per round; five native and five GDScript samples; every pair matched 425 shots/90 hits. Median p50 0.718/0.748 ms, p95 0.940/1.498 ms, p99 1.030/1.752 ms, max 1.117/2.204 ms (native/GDScript). Debug CI only; not Android Release performance.
+- Shared deterministic fight setup is in `game/native_parity_fight.gd`; the parity runner, GUT and benchmark use the same helper.

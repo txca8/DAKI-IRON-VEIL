@@ -49,3 +49,24 @@ This is one CI timing sample for one scripted scenario. It is not a statisticall
 9. Require improvement beyond measurement noise without parity/stability regression.
 
 **Decision:** No new C++ migration is justified by current performance evidence. Benchmark the existing hitbox path under controlled conditions before using it to justify additional native work.
+
+
+## Repeated Linux CI hitbox benchmark — Phase 2 profiling evidence
+
+**Run:** [Native platform validation #53126999460](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53126999460)  
+**Commit:** `c98cfb9919fb0b31140a2728c1c8785309a74e45`  
+**Environment:** Linux x86_64 GitHub-hosted runner, Godot 4.7.2 debug build.  
+**Scenario:** 16 players, 10 simulated seconds per round, 5 paired rounds, measuring `SimWorld.step()` only.
+
+All five native/GDScript pairs produced identical event counts: **425 shots and 90 hits per path per round**. The values below are medians of the five per-round statistics.
+
+| Metric | Native C++ | GDScript | Native reduction |
+|---|---:|---:|---:|
+| p50 | 0.718 ms | 0.748 ms | 4.01% |
+| p95 | 0.940 ms | 1.498 ms | 37.25% |
+| p99 | 1.030 ms | 1.752 ms | 41.21% |
+| Per-round maximum | 1.117 ms | 2.204 ms | 49.32% |
+
+**Interpretation:** The current native hitbox path shows a small median improvement and a larger tail-latency reduction in this Linux debug CI scenario. This is evidence for retaining and investigating the existing native path, not proof of whole-game or device-level gain. It is not a Release export, Windows runtime measurement, Android measurement, GPU/frame-time measurement or battery/thermal result.
+
+**Decision:** Do not port another gameplay subsystem from this result alone. Before selecting another C++ candidate, capture the same controlled benchmark in a Release build on representative Android ARM64 hardware and profile the full match to identify the actual CPU hotspot.

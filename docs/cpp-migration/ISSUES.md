@@ -3,7 +3,7 @@
 These are migration gates/evidence gaps, not permission to change unrelated gameplay systems.
 
 ## RISK-01 — Native parity coverage is Linux-only
-**Status:** PARTIAL. Linux native parity is verified; Windows and Android build/export evidence exists historically, but the new dedicated PR native-platform build matrix is pending. Runtime parity on Windows/Android remains unverified.  
+**Status:** BUILD GATE VERIFIED / RUNTIME PARITY OPEN. Linux native parity is verified; Windows x86_64 native build/PE and Android ARM64/x86_64 native builds/16 KB ELF alignment passed in CI #53126999460. Runtime parity on Windows/Android remains unverified.  
 **Impact:** Compile success does not establish platform behavior.  
 **Gate:** Add Windows and Android runtime parity before migrating further systems.  
 **Phase 0:** Record only; do not rerun CI just to repeat this evidence.
@@ -56,13 +56,13 @@ Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platfor
 **Verification:** CI #53124684127 passed the native and GDScript large-tick regression and the full 414-test GUT suite. No hitbox geometry or damage rule changed.
 
 
-## RISK-10 — Windows/Android native builds are not exercised by the pull-request test job
-**Status:** VALIDATION WORKFLOW ADDED / FIRST RUN PENDING. The main PR workflow deliberately runs only Linux tests; Windows and Android build jobs are skipped to control CI storage/time. That left cross-platform native compilation unverified for migration changes before merge.
+## RISK-10 — Windows/Android native builds are not exercised by the main pull-request test job
+**Status:** CLOSED FOR NATIVE BUILD GATE by CI #53126999460. The main PR workflow still skips desktop and Android export jobs, but the dedicated native-platform workflow now verifies the Windows DLL and Android ARM64/x86_64 libraries on native build runners.
 **Fix:** Added `.github/workflows/native-platform-validation.yml`, scoped to native/runtime parity changes. It builds Linux+Windows and Linux+Android through the existing composite action, verifies the Windows PE architecture, checks Android ARM64/x86_64 ELF architecture and validates every Android LOAD segment is 16 KB aligned. It does not export APKs or claim device runtime parity.
-**Verification gate:** First PR run must pass both Windows and Android jobs. Runtime parity remains a separate gate.
+**Verification:** CI #53126999460 passed both jobs. Windows PE x86_64 check passed; Android AArch64 and X86-64 ELF checks passed with three LOAD segments per library and minimum alignment 16,384 bytes. This closes compilation/packaging only; runtime parity remains a separate gate.
 
 
 ## RISK-11 — Standalone benchmark depended on autoload-bound test/diagnostic scripts
-**Status:** FIX IMPLEMENTED / CI PENDING. The benchmark is launched as a standalone `SceneTree` script. Its prior references to `SimHarness` and `NativeParityCheck` caused their dependent scripts to compile in script mode, where the `BuildInfo` autoload identifier was not available. The benchmark then failed before measuring any simulation work.
+**Status:** CLOSED IN CI #53126999460. The five-round benchmark now runs using the shared parity helper. The benchmark is launched as a standalone `SceneTree` script. Its prior references to `SimHarness` and `NativeParityCheck` caused their dependent scripts to compile in script mode, where the `BuildInfo` autoload identifier was not available. The benchmark then failed before measuring any simulation work.
 **Fix:** Extracted the deterministic fight setup and command generation into `game/native_parity_fight.gd`, a small shared `RefCounted` helper with no autoload dependency. The parity runner, GUT tests and benchmark now share that helper. The benchmark preloads the movement resource directly and no longer loads `SimHarness` or the diagnostic node script.
-**Verification gate:** Standalone benchmark must produce five native and five GDScript samples with matching shots/hits in every round; the full GUT and cross-platform build workflows must also pass.
+**Verification:** CI #53126999460 produced five native and five GDScript samples; every paired round matched 425 shots and 90 hits. Full GUT passed in CI #53126999468. The benchmark remains a Linux debug CI measurement, not an Android Release result.

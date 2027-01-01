@@ -223,3 +223,40 @@ The manifest validator and large-tick history correctness fixes are VERIFIED on 
 - Root cause from the GDScript compile log: VERIFIED.
 - Helper extraction and caller updates: IMPLEMENTED.
 - Benchmark and full regression after extraction: PENDING CI.
+
+
+## 2027-01-01 — Phase 1 build gate closed; Phase 2 Linux profiling baseline
+
+**Commit:** `c98cfb9919fb0b31140a2728c1c8785309a74e45`  
+**Native platform workflow:** [#53126999460](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53126999460)  
+**Main CI:** [#53126999468](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53126999468)
+
+### Platform and regression verification
+- Linux native build/import and manifest validation: PASS.
+- Windows x86_64 native DLL build and PE architecture check: PASS.
+- Android ARM64 and x86_64 native builds: PASS.
+- Android ELF machine checks: AArch64 and X86-64 PASS.
+- Android 16 KB alignment: both libraries have 3 LOAD segments; minimum alignment 16,384 bytes: PASS.
+- Manifest validator: 6/6 tests PASS.
+- GUT: 414/414 tests, 51,961 assertions PASS.
+- Native hitbox suite: 6/6 PASS, including 64-bit tick and ring overwrite parity.
+- Web GDScript fallback unchanged.
+
+### Shared deterministic benchmark helper
+- Extracted fight setup/command generation into `game/native_parity_fight.gd`.
+- `game/native_parity_check.gd`, `tests/unit/test_hitbox_native.gd` and `tools/bench/bench_sim_tick.gd` now share the same helper.
+- The benchmark no longer loads `SimHarness` or the BuildInfo-dependent diagnostic script when launched as a standalone SceneTree script.
+
+### Five-round Linux CI benchmark
+- 16 players, 10 simulated seconds per round, five paired rounds; `SimWorld.step()` only.
+- Every native/GDScript pair matched 425 shots and 90 hits.
+- Median per-round p50: native 0.718 ms vs GDScript 0.748 ms (4.01% lower).
+- Median per-round p95: native 0.940 ms vs GDScript 1.498 ms (37.25% lower).
+- Median per-round p99: native 1.030 ms vs GDScript 1.752 ms (41.21% lower).
+- Median per-round maximum: native 1.117 ms vs GDScript 2.204 ms (49.32% lower).
+- Environment: Linux x86_64 GitHub runner, Godot 4.7.2 debug build. These numbers do not represent Release, Android, Windows runtime, GPU or whole-game performance.
+
+### Decision and remaining gates
+- Phase 1 architecture/build hardening: COMPLETE.
+- Phase 2 profiling: Linux CI baseline collected for the existing native hitbox path; no additional C++ system selected.
+- Android Release/device performance, Windows runtime parity and full-match CPU attribution remain NOT VERIFIED. Do not port further systems until those measurements identify a material hotspot.

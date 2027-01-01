@@ -1,6 +1,6 @@
 # IONFALL C++ Migration — Master Plan
 
-**Status:** Phase 0 handoff complete; Phase 1 extension-hardening work in progress; no additional gameplay system approved for native migration  
+**Status:** Phase 0 handoff complete; Phase 1 architecture/build hardening COMPLETE; Phase 2 profiling evidence collected on Linux CI; no additional gameplay system approved for native migration  
 **Engine:** Godot 4.7.2-stable  
 **Repository:** `txca8/DAKI-IRON-VEIL`  
 **Working branch:** `fix/phase-2-test-failures`  
@@ -55,12 +55,14 @@ Confirm module boundaries and C++/GDScript interfaces; retain current GDExtensio
 
 **Phase 1 hardening batch (2027-01-01):** Added a standard-library-only Python validator for the generated `daki_native.gdextension`. It checks manifest structure, minimum engine compatibility, allowed platform selectors, safe in-project library paths, file existence and requested platform coverage. Added six isolated unit tests and wired the validator after native compilation but before Godot import; the unit tests are wired into the PR test job.
 
-**Phase 1 status:** The static validation slice and large-tick history correctness fixes are VERIFIED by CI #53124684127: Linux native build/import, layer check, 6/6 manifest tests and 414/414 GUT tests (51,961 assertions) passed. The native history suite passed 6/6, including 64-bit tick storage, fractional interpolation and ring overwrite parity. A dedicated PR workflow now compiles Windows and Android native targets and checks their binary formats/alignment; its first run is pending. Runtime parity on those platforms remains unverified, so the complete phase exit remains OPEN. No native ABI, godot-cpp pin, character rig, weapon behavior, assets, or Web fallback were changed.
+**Phase 1 status:** COMPLETE for architecture, manifest validation and native build reproducibility. CI #53126999468 passed Linux native build/import, layer check, 6/6 manifest validator tests and 414/414 GUT tests (51,961 assertions); the native history suite passed 6/6. Native platform workflow #53126999460 passed Windows x86_64 build/PE validation and Android ARM64/x86_64 builds, architecture checks and 16 KB LOAD alignment (3 LOAD segments per library, minimum 16,384 bytes). Web GDScript fallback remains intact. Windows/Android runtime parity and physical-device performance remain Phase 6 gates. No native ABI, godot-cpp pin, character rig, weapon behavior or assets were changed.
 
-**Exit gate:** architecture/toolchain approved, target builds reproducible, no unrelated gameplay behavior changed, and Linux/Windows/Android native build plus platform runtime checks pass.
+**Exit gate:** architecture/toolchain approved; manifest validation passes; Linux, Windows and Android native libraries compile with correct platform selectors; Web fallback remains intact; no unrelated gameplay behavior changes. Runtime parity is handled by Phase 6.
 
 ### Phase 2 — First measured native unit
 Select one isolated CPU hotspot only after profiling; implement behind existing GDScript interface; dual-run parity and edge-case tests before default enablement.
+
+**Profiling status:** The existing HitboxRewindNative path has a five-round Linux CI debug benchmark (16 players, 10 simulated seconds per round). Median p50 improved 4.01%, while p95/p99 reductions were 37.25%/41.21%; paired runs matched 425 shots and 90 hits. This is not a Release or Android device baseline. No additional subsystem has been selected. Android Release profiling and full-match CPU attribution are required before another migration.
 
 **Exit gate:** no parity regressions; load/fallback verified; repeatable gain exceeds noise and maintenance cost.
 
@@ -81,7 +83,7 @@ Do not remove GDScript fallback until platform, parity, crash/lifecycle and roll
 
 ## Current decision
 
-No additional system is approved for migration. `HitboxRewindNative` is the existing reference; candidates remain candidates only.
+No additional system is approved for migration. `HitboxRewindNative` remains the existing reference. The Linux CI result is a profiling lead only; Android Release/device measurements and full-match CPU attribution remain open.
 
 ## Rollback
 
