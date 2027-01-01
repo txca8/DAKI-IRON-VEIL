@@ -323,3 +323,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Linux launcher/systemd local harness passed 5/5: Bash syntax, systemd unit validation, invalid map/port rejection, argument boundary preservation and fake-process graceful stop. This is not a real Godot server or host deployment test.
 - The first export workflow attempt was a false-positive failure from broad log-text grep matching known first-import localization diagnostics. The gate was corrected to require successful Godot exit, output artifacts and runtime smoke results.
 - Current status: Linux server package foundation VERIFIED; backend, matchmaking, ticket security, DTLS, cloud progression and fleet deployment remain NOT IMPLEMENTED.
+
+## EVT-20270101-143020-01 — Final CI verifies server export and launcher test coverage
+- Issue: E7V4M2P. Source commit tested: `6f62771393c8f40cbcded7326e08a47f4e3ea917` on `fix/phase-2-test-failures`.
+- CI #274 (`53131714977`) passed layer checks, 11 Python tooling tests (native manifest 6/6 and server launcher/systemd 5/5), and GUT 414/414 tests with 51,961 assertions.
+- Native Platform Validation #30 (`53131714960`) passed Linux dedicated-server export and all 16 map/mode smoke cases, Windows x86_64 PE build, Android ARM64/x86_64 native builds and 16 KB ELF alignment, and Linux native/GDScript benchmark.
+- GUT cleanup warnings remain: 4 warnings, 1 deprecated helper, 7 orphan nodes, 50 ObjectDB instances and renderer RID/allocator leaks at shutdown. They did not fail the test gate and are not claimed fixed by this work.
+- Status remains IN PROGRESS: dedicated-server package and one-node launcher foundation are verified, but account/backend, matchmaking, signed tickets, DTLS, trusted progression, fleet operations, real host deployment and multi-client device tests remain open.
