@@ -1,0 +1,30 @@
+[Unit]
+Description=IONFALL dedicated game server instance %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=ionfall
+Group=ionfall
+WorkingDirectory=/opt/ionfall/server
+EnvironmentFile=-/etc/ionfall/server-%i.env
+Environment=HOME=/var/lib/ionfall
+Environment=IONFALL_SERVER_DIR=/opt/ionfall/server
+Environment=IONFALL_STOP_FILE=/run/ionfall/stop-%i
+RuntimeDirectory=ionfall
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/bash /opt/ionfall/server/daki_server.sh
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ionfall /run/ionfall
+
+[Install]
+WantedBy=multi-user.target
