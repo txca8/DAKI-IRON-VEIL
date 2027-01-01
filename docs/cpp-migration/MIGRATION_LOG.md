@@ -82,3 +82,25 @@ Phase 0 documentation handoff is recorded. Phase 1 has not started. Do not chang
 - Phase 1 static manifest-validation slice: IMPLEMENTED / LOCAL UNIT TESTS VERIFIED.
 - Integrated CI and all-platform reproducibility: PENDING.
 - Phase 1 exit gate: OPEN.
+
+
+## 2027-01-01 — Phase 1 CI verification addendum
+
+**Verification time:** 2027-01-01 13:05 +03:00 (Iraq time)  
+**Commit tested:** `b3a010ae4047415b723a3e16862deb4ad4f5ca19`  
+**GitHub Actions:** [CI #53122810450](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53122810450)
+
+### Verified results
+- Native build and generated-manifest validation completed successfully on Linux before Godot import.
+- Simulation/presentation layer check: PASS.
+- Native manifest validator unit tests: **6/6 PASS**.
+- Godot GUT: **413/413 tests PASS**, **51,951 assertions**, 72 scripts, 169.139 seconds.
+- CI job conclusion: SUCCESS.
+
+### Remaining observations
+- GUT reports 7 orphaned test children and shutdown-time renderer RID/resource/ObjectDB leaks. These match the existing RISK-04 cleanup investigation and are not treated as a new production leak diagnosis.
+- Fresh-import translation messages for `res://locale/strings.en.translation` appeared before CSV import. This remains the already documented first-import behavior, not a new regression.
+- The PR workflow skips desktop and Android build jobs. Windows/Android native build and runtime parity remain NOT VERIFIED by this run.
+
+### Phase 1 status
+The Linux-integrated manifest hardening slice is VERIFIED. The complete Phase 1 cross-platform reproducibility gate remains OPEN.
