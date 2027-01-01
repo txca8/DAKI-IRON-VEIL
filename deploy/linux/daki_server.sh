@@ -20,9 +20,11 @@ STOP_FILE="${IONFALL_STOP_FILE:-${RUNTIME_DIRECTORY:-/run/ionfall}/stop-${PORT}}
 
 [[ "$PORT" =~ ^[0-9]+$ ]] || fail "IONFALL_PORT must be an integer"
 [[ "$BOTS" =~ ^[0-9]+$ ]] || fail "IONFALL_BOTS must be an integer"
+(( ${#PORT} <= 5 )) || fail "IONFALL_PORT is too long"
+(( ${#BOTS} <= 2 )) || fail "IONFALL_BOTS is too long"
 PORT_NUMBER=$((10#$PORT))
 BOT_COUNT=$((10#$BOTS))
-(( PORT_NUMBER >= 1 && PORT_NUMBER <= 65535 )) || fail "IONFALL_PORT must be between 1 and 65535"
+(( PORT_NUMBER >= 1024 && PORT_NUMBER <= 65535 )) || fail "IONFALL_PORT must be between 1024 and 65535"
 (( BOT_COUNT <= 15 )) || fail "IONFALL_BOTS must not exceed 15"
 [[ "$STATUS_INTERVAL" =~ ^[0-9]+([.][0-9]+)?$ ]] || fail "IONFALL_STATUS_INTERVAL must be numeric"
 
