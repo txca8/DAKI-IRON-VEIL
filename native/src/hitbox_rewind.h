@@ -13,6 +13,7 @@
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
+#include <cstdint>
 #include <unordered_map>
 
 namespace daki {
@@ -25,7 +26,7 @@ public:
 	static constexpr int LENGTH = 30;
 
 	struct Entry {
-		int tick = -1;
+		std::int64_t tick = -1;
 		godot::Vector3 position;
 		int stance = 0;
 		bool alive = false;
@@ -37,7 +38,7 @@ public:
 		Entry entries[LENGTH];
 	};
 
-	void record(int net_id, int tick, const godot::Vector3 &position, int stance, bool alive, int life_gen, int discontinuity_gen);
+	void record(int net_id, std::int64_t tick, const godot::Vector3 &position, int stance, bool alive, int life_gen, int discontinuity_gen);
 	void remove(int net_id);
 	void clear();
 
@@ -63,7 +64,7 @@ protected:
 private:
 	std::unordered_map<int, Ring> rings;
 
-	const Entry *at(const Ring &ring, int tick) const;
+	const Entry *at(const Ring &ring, std::int64_t tick) const;
 	bool sample_entry(int net_id, double view_tick, Entry &out) const;
 };
 

@@ -104,3 +104,30 @@ Phase 0 documentation handoff is recorded. Phase 1 has not started. Do not chang
 
 ### Phase 1 status
 The Linux-integrated manifest hardening slice is VERIFIED. The complete Phase 1 cross-platform reproducibility gate remains OPEN.
+
+
+## 2027-01-01 — Phase 1 correctness fix: preserve 64-bit simulation ticks
+
+**Work time:** 2027-01-01 13:10 +03:00 (Iraq time)  
+**Base commit:** `e904d44eea2e6410cf9e029cc6775f3674714f04`  
+**Branch:** `fix/phase-2-test-failures`
+
+### Evidence and root cause
+- Re-read `sim/sim_world.gd`, `sim/hitbox_history.gd`, `native/src/hitbox_rewind.h`, `native/src/hitbox_rewind.cpp` and `tests/unit/test_hitbox_native.gd` at the current branch head.
+- `SimWorld.tick` and GDScript `int` are Godot signed 64-bit values. The native `Entry.tick`, `record()` and `at()` used C++ `int`, which is 32-bit on the supported toolchains. This silently narrowed the native history timeline after INT32_MAX ticks.
+- Godot 4.7's Variant documentation describes GDScript integers as 64-bit; the GDExtension API maps Variant INT to `int64_t`. See [Godot 4.7 Variant](https://docs.godotengine.org/en/4.7/classes/class_variant.html).
+
+### Implemented
+- Changed native history tick storage and method parameters to `std::int64_t`.
+- Changed ring modulo helper and sample tick conversion to preserve the 64-bit range; non-finite/out-of-range fractional ticks now fail safely instead of being converted to an out-of-range integer.
+- Added a GUT regression test using tick 2,147,483,648, fractional interpolation, and ring overwrite after `HitboxHistory.LENGTH`.
+- No GDScript simulation, hitbox shapes, gameplay rules, native class API names, assets or platform manifests changed.
+
+### Verification
+- Source/API contract review: VERIFIED.
+- Native compile and GUT regression: PENDING CI for this commit.
+- Windows/Android compile/runtime: NOT VERIFIED.
+- No local Godot CLI or native toolchain run is claimed.
+
+### Rollback
+Revert this commit. The change is isolated to native tick width and its regression test; no saved data or network protocol changes are introduced.

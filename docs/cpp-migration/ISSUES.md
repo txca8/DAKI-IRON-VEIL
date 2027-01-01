@@ -42,3 +42,9 @@ Pinned `godot-cpp` SCons scripts require C++17 and Linux/Windows/Android platfor
 **Status:** CLOSED — CODE AND LINUX PR CI VERIFIED. The native build generated `native/bin/daki_native.gdextension`, then proceeded directly to Godot import. There was no repository-owned check that every requested platform selector mapped to an existing in-project binary or that the declared minimum engine version was not newer than the project.
 **Fix:** Added `tools/check_native_manifest.py`, six fixture-based unit tests, and CI/composite-action integration before import.
 **Verification:** CI #53122810450 passed the Linux native build/import path and all 6 manifest validator tests; GUT passed 413/413 tests with 51,951 assertions. Windows/Android builds and runtime parity remain separate open gates.
+
+
+## RISK-08 — Native history tick narrowed GDScript's 64-bit integer
+**Status:** CLOSED IN CODE / CI PENDING. `SimWorld.tick` and GDScript `int` use Godot's signed 64-bit integer, but `HitboxRewindNative::Entry::tick`, `record()` and `at()` used C++ `int` (typically 32-bit). A long-running authoritative process could wrap native history indexing while the GDScript fallback continued to use the full 64-bit range.
+**Fix:** Changed native tick storage and method parameters to `std::int64_t`, changed ring modulo indexing to accept 64-bit ticks, and added a regression test above INT32_MAX including fractional sampling and ring overwrite.
+**Verification gate:** Linux GDExtension compile and GUT parity/regression test must pass. Windows/Android compilation remains a separate platform gate.

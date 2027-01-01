@@ -70,6 +70,25 @@ func test_intersect_matches_hitbox() -> void:
 			assert_eq(int(nat[1]), gd.part)
 
 
+func test_history_ticks_keep_godot_64_bit_integer_range() -> void:
+	if _skipped():
+		return
+	var n: RefCounted = ClassDB.instantiate(RewindFixture.NATIVE_CLASS)
+	var large_tick: int = 2_147_483_648
+	n.record(42, large_tick, Vector3(1, 2, 3), Stance.STAND, true, 7, 0)
+	n.record(42, large_tick + 1, Vector3(3, 4, 5), Stance.CROUCH, true, 7, 0)
+	assert_eq(n.sample(42, float(large_tick)), [Vector3(1, 2, 3), Stance.STAND, 7])
+	var fractional: Array = n.sample(42, float(large_tick) + 0.5)
+	assert_eq(fractional[0], Vector3(2, 3, 4))
+	assert_eq(fractional[1], Stance.CROUCH)
+	assert_eq(fractional[2], 7)
+
+	# The ring still wraps by LENGTH at large tick values.
+	n.record(42, large_tick + HitboxHistory.LENGTH, Vector3(9, 8, 7), Stance.SLIDE, true, 8, 1)
+	assert_eq(n.sample(42, float(large_tick)), [])
+	assert_eq(n.sample(42, float(large_tick + HitboxHistory.LENGTH)), [Vector3(9, 8, 7), Stance.SLIDE, 8])
+
+
 func test_removed_player_has_no_pose() -> void:
 	if _skipped():
 		return

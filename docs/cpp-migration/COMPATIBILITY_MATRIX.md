@@ -13,8 +13,8 @@
 | Compatibility | Godot 4.7 docs describe minor-version compatibility; runtime/API/precision still require testing | DOCS VERIFIED / RUNTIME NOT VERIFIED |
 | C++ standard | Pinned godot-cpp applies C++17 flags on Linux, Windows and Android | VERIFIED |
 | Build | SCons via `native/SConstruct` and `native/build.sh` | VERIFIED |
-| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; now statically checked before Godot import for schema, minimum version, selectors, safe paths, file existence and requested platform coverage | IMPLEMENTED; CI RESULT PENDING |
-| Threading | No thread-safe contract declared for project native class | MAIN-THREAD-ONLY POLICY |
+| Manifest | Generated under `native/bin/daki_native.gdextension` after native build; statically checked before import for schema, minimum version, selectors, safe paths, file existence and requested platform coverage | LINUX CI VERIFIED (#53122810450) |
+| Tick width | Native history uses signed 64-bit ticks to match Godot Variant/GDScript `int`; regression test covers values above INT32_MAX | CODE UPDATED; CI PENDING |
 
 ## Platform matrix
 
