@@ -27,7 +27,8 @@
 **Exit:** no managed public join can reach player creation without successful DTLS and ticket validation on every supported runtime platform.
 
 ## Stage 2 — Dedicated server artifact and one-node operations
-- [ ] Add a dedicated-server export artifact separate from client packages.
+- [x] Add a separate Linux dedicated-server export preset (`Linux Dedicated Server`) in `export_presets.cfg`.
+- [x] Add a dedicated-server CI job that exports the server and smoke-tests all 4 playable maps × 4 modes; verification is pending the automatically triggered workflow run.
 - [ ] Verify headless export omits presentation-only assets where safe; preserve all gameplay scenes/resources.
 - [ ] Add explicit server CLI configuration: region, server ID, match ID, UDP port, capacity, build/protocol hash and health endpoint/heartbeat target.
 - [ ] Add process readiness, liveness, graceful drain and shutdown handling.
