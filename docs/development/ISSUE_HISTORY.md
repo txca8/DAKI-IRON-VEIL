@@ -304,3 +304,9 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
 - Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
 - Event: EVT-20261227-002336-01.
+
+## EVT-20270101-140900-01 — Managed online infrastructure scope
+- Owner's 2027-01-01 instruction supersedes the historical revision 5 decision to drop O1–O4 hosted infrastructure.
+- Source audit found existing authoritative match simulation and network transport, but no managed backend, server fleet allocator, ticketed admission or trusted cloud progression service.
+- Recorded findings under `AUD-ONLINE-001`; created the online infrastructure architecture, security model and staged roadmap.
+- No production implementation or external deployment was made in this event. Hosting cost/provider and new dependency approvals remain open gates.
