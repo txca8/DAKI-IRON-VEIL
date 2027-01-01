@@ -268,3 +268,22 @@ The manifest validator and large-tick history correctness fixes are VERIFIED on 
 - Godot `is_equal_approx()` uses an epsilon that scales with magnitude; absolute tick-boundary tolerance is therefore used for absolute simulation tick comparisons: https://docs.godotengine.org/en/4.7/classes/class_%40globalscope.html
 - Godot GDExtension minor-version compatibility and floating-point precision requirements: https://docs.godotengine.org/en/latest/tutorials/scripting/cpp/about_godot_cpp.html
 - Android 16 KB page-size requirements, ELF LOAD alignment and NDK r28+ defaults: https://developer.android.com/guide/practices/page-sizes
+
+## 2027-01-01 — Native platform validation #30 and refreshed hitbox benchmark
+
+**Source commit tested:** `6f62771393c8f40cbcded7326e08a47f4e3ea917`  
+**Native platform workflow:** [#30 / 53131714960](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53131714960)  
+**Main CI:** [#274 / 53131714977](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53131714977)
+
+### Verified
+- Linux dedicated-server export and 16/16 map/mode headless smoke cases passed; native rewind loaded.
+- Windows x86_64 native DLL build and PE architecture validation passed.
+- Android ARM64 and x86_64 native builds passed; both ELF libraries have three LOAD segments with minimum alignment 16,384 bytes.
+- Main CI passed 414/414 GUT tests and 51,961 assertions; Python tooling tests passed 11/11, including five launcher/systemd tests.
+- Five-round Linux hitbox benchmark: native p50/p95/p99/max medians 0.866/1.151/1.267/1.338 ms; GDScript 0.897/1.853/2.200/2.770 ms. Each pair matched 425 shots and 90 hits.
+
+### Limitations
+- Benchmark is Linux x86_64 debug CI and measures `SimWorld.step()` only; it is not Android Release, Windows runtime, full-match or GPU performance.
+- Android/Windows native library build checks do not establish gameplay runtime parity on those platforms.
+- GUT shutdown still reports 7 orphan nodes, 50 ObjectDB instances and renderer RID/resource cleanup warnings; these remain open observations.
+- No additional gameplay system was selected for C++ migration from this benchmark. Android device profiling and full-match CPU attribution remain required.
