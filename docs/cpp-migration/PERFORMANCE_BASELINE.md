@@ -70,3 +70,23 @@ All five native/GDScript pairs produced identical event counts: **425 shots and 
 **Interpretation:** The current native hitbox path shows a small median improvement and a larger tail-latency reduction in this Linux debug CI scenario. This is evidence for retaining and investigating the existing native path, not proof of whole-game or device-level gain. It is not a Release export, Windows runtime measurement, Android measurement, GPU/frame-time measurement or battery/thermal result.
 
 **Decision:** Do not port another gameplay subsystem from this result alone. Before selecting another C++ candidate, capture the same controlled benchmark in a Release build on representative Android ARM64 hardware and profile the full match to identify the actual CPU hotspot.
+
+## Repeated Linux CI hitbox benchmark — Native Platform Validation #30
+
+**Run:** [Native platform validation #30](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53131714960)  
+**Tested source commit:** `6f62771393c8f40cbcded7326e08a47f4e3ea917`  
+**Environment:** Ubuntu 24.04 GitHub-hosted runner, Linux x86_64, Godot 4.7.2 debug build.  
+**Scenario:** 16 players, 10 simulated seconds per round, five paired rounds, measuring `SimWorld.step()` only.
+
+All five Native/GDScript pairs produced identical event counts: **425 shots and 90 hits per path per round**. Values below are medians of the five per-round statistics.
+
+| Metric | Native C++ | GDScript | Native reduction |
+|---|---:|---:|---:|
+| p50 | 0.866 ms | 0.897 ms | 3.46% |
+| p95 | 1.151 ms | 1.853 ms | 37.88% |
+| p99 | 1.267 ms | 2.200 ms | 42.41% |
+| Per-round maximum | 1.338 ms | 2.770 ms | 51.70% |
+
+**Interpretation:** This independent five-round run again shows a small median improvement and a larger tail-latency reduction for the existing native hitbox path. The values differ from the previous CI run and should not be averaged across different runner sessions. This remains a Linux debug microbenchmark, not an Android/Windows runtime result, Release measurement, GPU/frame-time measurement or whole-game performance claim.
+
+**Decision:** Retain the current native hitbox path. Do not port another gameplay system from these CI measurements alone; Android ARM64 Release profiling and full-match CPU attribution are still required.
