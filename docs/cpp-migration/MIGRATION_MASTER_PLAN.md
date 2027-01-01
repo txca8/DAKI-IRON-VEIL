@@ -55,9 +55,9 @@ Confirm module boundaries and C++/GDScript interfaces; retain current GDExtensio
 
 **Phase 1 hardening batch (2027-01-01):** Added a standard-library-only Python validator for the generated `daki_native.gdextension`. It checks manifest structure, minimum engine compatibility, allowed platform selectors, safe in-project library paths, file existence and requested platform coverage. Added six isolated unit tests and wired the validator after native compilation but before Godot import; the unit tests are wired into the PR test job.
 
-**Phase 1 status:** The static validation slice is implemented and VERIFIED by CI #53122810450: Linux native build/import, layer check, 6/6 manifest tests and 413/413 GUT tests passed. Full phase exit remains OPEN because this PR workflow skips Windows and Android build jobs, and no runtime parity has been established on those platforms. No native ABI, godot-cpp pin, gameplay behavior, assets, or Web fallback were changed.
+**Phase 1 status:** The static validation slice and large-tick history correctness fixes are VERIFIED by CI #53124684127: Linux native build/import, layer check, 6/6 manifest tests and 414/414 GUT tests (51,961 assertions) passed. The native history suite passed 6/6, including 64-bit tick storage, fractional interpolation and ring overwrite parity. Full phase exit remains OPEN because this PR workflow skips Windows and Android build jobs, and no runtime parity has been established on those platforms. No native ABI, godot-cpp pin, character rig, weapon behavior, assets, or Web fallback were changed.
 
-**Exit gate:** architecture/toolchain approved, target builds reproducible, no gameplay behavior changed, and all integrated platform build checks pass.
+**Exit gate:** architecture/toolchain approved, target builds reproducible, no unrelated gameplay behavior changed, and Linux/Windows/Android native build plus platform runtime checks pass.
 
 ### Phase 2 — First measured native unit
 Select one isolated CPU hotspot only after profiling; implement behind existing GDScript interface; dual-run parity and edge-case tests before default enablement.

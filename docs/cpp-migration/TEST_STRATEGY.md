@@ -12,8 +12,8 @@ Latest reviewed run: [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/a
 - Android ARM64 export and static 16 KB checks passed.
 - No new Godot build or gameplay test was run during Phase 0.
 - Phase 1 local Python tooling tests: 6/6 passed for manifest acceptance, missing ABI selector, missing binary, newer compatibility minimum, unsupported Web selector and path traversal. These are isolated fixture tests, not a Godot/GDExtension runtime test.
-- CI #53122810450 completed successfully: Linux native build/import, manifest validation, layer check and GUT all passed. The five native hitbox tests executed (not skipped); GUT reported 413 tests / 51,951 assertions in 169.139 seconds. The PR workflow skipped desktop and Android build jobs.
-- A new native 64-bit tick regression test is added after that run and awaits the next CI result.
+- CI #53122810450 completed successfully: Linux native build/import, manifest validation, layer check and GUT all passed. GUT reported 413 tests / 51,951 assertions in 169.139 seconds. The PR workflow skipped desktop and Android build jobs.
+- CI #53124684127 completed successfully after the 64-bit tick and absolute-tolerance fixes: Linux native build/import, manifest validation, layer check, 6/6 Python manifest tests and 414/414 GUT tests / 51,961 assertions passed. The native hitbox suite passed 6/6. Windows/Android build jobs remained skipped.
 
 ## Existing regression coverage
 

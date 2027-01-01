@@ -155,3 +155,27 @@ Revert this commit. The change is isolated to native tick width and its regressi
 - Root cause confirmed by the native/GDScript implementation and failure output: VERIFIED.
 - Corrective patch: IMPLEMENTED.
 - Corrective CI run: PENDING.
+
+
+## 2027-01-01 — Phase 1 corrected large-tick parity verification
+
+**Verification time:** 2027-01-01 13:22:40 +03:00 (Iraq time)  
+**Commit tested:** `0e5e4d3cb08e9be5d084ec1abd3cf3999598e268`  
+**GitHub Actions:** [CI #53124684127](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53124684127)
+
+### Verified results
+- Linux native C++ build and GDExtension import: PASS.
+- Generated manifest validation: PASS.
+- Simulation/presentation layer check: PASS.
+- Native manifest validator unit tests: 6/6 PASS.
+- GUT: **414/414 tests PASS**, **51,961 assertions**, 72 scripts, 161.137 seconds.
+- `test_hitbox_native.gd`: **6/6 PASS**, including 64-bit tick storage, fractional sampling, GDScript/native parity and ring overwrite after a large tick.
+- CI test job conclusion: SUCCESS.
+
+### Remaining observations
+- CI #53124684127 still skips desktop and Android build jobs by workflow design. Windows/Android native compilation and runtime parity remain NOT VERIFIED by this run.
+- GUT still reports 7 orphaned test children and shutdown-time renderer RID/resource/ObjectDB leaks. These remain under RISK-04 and are not attributed to the tick fix.
+- Fresh-import translation messages and Ziva duplicate-instance warning remain existing observations; no unrelated plugin, localization or asset changes were made.
+
+### Phase 1 status
+The manifest validator and large-tick history correctness fixes are VERIFIED on Linux. The complete cross-platform Phase 1 exit gate remains OPEN.
