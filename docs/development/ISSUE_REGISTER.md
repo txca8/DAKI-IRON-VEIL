@@ -5,6 +5,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 ## Current issues
 
 | Issue ID | Area | First recorded | Current status | Latest event |
+| E7V4M2P | Managed online infrastructure and competitive server backend | 2027-01-01T14:24:00+03:00 | IN PROGRESS — Linux dedicated export verified; backend/security/fleet open | EVT-20270101-142400-01 |
 |---|---|---|---|---|
 | E3M8KQ5 | First-person support hand misses weapon fore-end on slim core rigs | UNKNOWN; registered 2026-12-26T18:13:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-181312-02 |
 | E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | CLOSED — TEST UNIT MISMATCH CORRECTED; CI #233 412/412; VISUAL QA NOT VERIFIED | EVT-20261226-213320-01 |
@@ -578,3 +579,11 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
 - Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
 - Event: EVT-20261227-002336-01.
+
+## E7V4M2P — Managed online infrastructure and competitive server backend
+- Owner direction: build a managed, authoritative online architecture using public production patterns comparable to large mobile FPS games; preserve Godot and existing EOS/LAN compatibility.
+- Current verified foundation: Linux dedicated-server export and 16/16 map/mode CI smoke matrix; Windows/Android native build checks; Linux systemd deployment template and local launcher tests.
+- Still required: backend API, identity/account model, party/matchmaking, server registration/leases/allocation, signed match tickets, replay protection, ENet DTLS certificate lifecycle, trusted match results/progression, telemetry/LiveOps/admin, load/soak tests and real deployment.
+- Security gate: the current HELLO path is not sufficient for public competitive dedicated servers. Do not expose the current server to public matchmaking before signed-ticket and DTLS implementation and verification.
+- External gate: provider, region, monthly budget and approval for Go/PostgreSQL/Redis/Docker/observability dependencies remain undecided. No paid service or new runtime dependency is authorized yet.
+- Compatibility: keep EOS P2P and LAN until managed matches pass Android, Windows and Linux runtime parity and the owner approves migration.
