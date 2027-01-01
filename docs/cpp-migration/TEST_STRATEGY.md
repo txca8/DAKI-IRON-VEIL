@@ -2,7 +2,7 @@
 
 ## Existing evidence
 
-Latest reviewed run: [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/52012050087), commit `dbeeff0a4258d3cffc57eea12b183e4b4ceae9fd`.
+Latest reviewed CI: [#53126999468](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53126999468), commit `c98cfb9919fb0b31140a2728c1c8785309a74e45`. Cross-platform native build evidence: [#53126999460](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/53126999460).
 
 - 413 GUT tests / 51,951 assertions passed.
 - Layer check passed.
@@ -13,7 +13,9 @@ Latest reviewed run: [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/a
 - No new Godot build or gameplay test was run during Phase 0.
 - Phase 1 local Python tooling tests: 6/6 passed for manifest acceptance, missing ABI selector, missing binary, newer compatibility minimum, unsupported Web selector and path traversal. These are isolated fixture tests, not a Godot/GDExtension runtime test.
 - CI #53122810450 completed successfully: Linux native build/import, manifest validation, layer check and GUT all passed. GUT reported 413 tests / 51,951 assertions in 169.139 seconds. The PR workflow skipped desktop and Android build jobs.
-- CI #53124684127 completed successfully after the 64-bit tick and absolute-tolerance fixes: Linux native build/import, manifest validation, layer check, 6/6 Python manifest tests and 414/414 GUT tests / 51,961 assertions passed. The native hitbox suite passed 6/6. Windows/Android build jobs remained skipped.
+- CI #53126999468 completed successfully: Linux native build/import, manifest validation, layer check, 6/6 Python manifest tests and 414/414 GUT tests / 51,961 assertions passed. The native hitbox suite passed 6/6.
+- Native platform workflow #53126999460 passed Windows x86_64 PE validation and Android ARM64/x86_64 ELF architecture/16 KB LOAD alignment checks.
+- Five-round Linux CI benchmark in #53126999460: identical 425 shots/90 hits per path per round; median p50 0.718/0.748 ms, p95 0.940/1.498 ms, p99 1.030/1.752 ms, max 1.117/2.204 ms (native/GDScript). Debug CI only; not Android Release performance.
 
 ## Existing regression coverage
 

@@ -1,4 +1,4 @@
-# IONFALL — Performance Baseline (Phase 0)
+# IONFALL — Performance Baseline and Profiling Evidence
 
 **Baseline:** PARTIAL; device/gameplay performance is NOT VERIFIED.  
 **Evidence:** [CI #52012050087](https://github.com/txca8/DAKI-IRON-VEIL/actions/runs/52012050087), commit `dbeeff0a4258d3cffc57eea12b183e4b4ceae9fd`.
