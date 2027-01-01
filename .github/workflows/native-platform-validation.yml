@@ -5,7 +5,12 @@ on:
     paths:
       - "native/**"
       - "sim/hitbox_history.gd"
+      - "sim/sim_world.gd"
+      - "tests/rewind_fixture.gd"
       - "tests/unit/test_hitbox_native.gd"
+      - "tests/tooling/test_native_manifest.py"
+      - "tools/check_native_manifest.py"
+      - "tools/bench/bench_sim_tick.gd"
       - "project.godot"
       - ".github/actions/godot-project/action.yml"
       - ".github/workflows/ci.yml"
@@ -47,6 +52,60 @@ jobs:
           file "$dll"
           x86_64-w64-mingw32-objdump -f "$dll" | grep -q "pei-x86-64"
           echo "WINDOWS_NATIVE_BINARY_OK"
+
+      - name: Benchmark Linux native and GDScript hitbox paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 300 godot --headless --path . -s tools/bench/bench_sim_tick.gd -- --players 16 --seconds 10 --rounds 5 2>&1 | tee native-benchmark.log
+          python3 - <<'PY'
+          import re
+          import statistics
+
+          pattern = re.compile(
+              r"^\s*(native|GDScript)\s+p50\s+([0-9.]+)\s+"
+              r"p95\s+([0-9.]+)\s+p99\s+([0-9.]+)\s+"
+              r"max\s+([0-9.]+)\s+\((\d+) shots, (\d+) hits\)$"
+          )
+          results = {"native": [], "GDScript": []}
+          with open("native-benchmark.log", encoding="utf-8", errors="replace") as log:
+              for line in log:
+                  match = pattern.match(line.strip())
+                  if match:
+                      label, p50, p95, p99, maximum, shots, hits = match.groups()
+                      results[label].append({
+                          "p50": float(p50),
+                          "p95": float(p95),
+                          "p99": float(p99),
+                          "max": float(maximum),
+                          "shots": int(shots),
+                          "hits": int(hits),
+                      })
+
+          for label, samples in results.items():
+              if len(samples) != 5:
+                  raise SystemExit(f"Expected 5 {label} benchmark rounds, got {len(samples)}")
+
+          for index, (native, gdscript) in enumerate(
+              zip(results["native"], results["GDScript"]), start=1
+          ):
+              if (native["shots"], native["hits"]) != (gdscript["shots"], gdscript["hits"]):
+                  raise SystemExit(f"Round {index} event parity mismatch: {native} vs {gdscript}")
+
+          native_p50 = statistics.median(item["p50"] for item in results["native"])
+          gdscript_p50 = statistics.median(item["p50"] for item in results["GDScript"])
+          improvement = (
+              (gdscript_p50 - native_p50) / gdscript_p50 * 100.0
+              if gdscript_p50 > 0 else 0.0
+          )
+          print(
+              "LINUX_CI_BENCHMARK: "
+              f"native_p50_median={native_p50:.3f}ms, "
+              f"gdscript_p50_median={gdscript_p50:.3f}ms, "
+              f"native_improvement={improvement:.2f}%, "
+              "rounds=5, players=16, simulated_seconds_per_round=10"
+          )
+          PY
 
   android:
     name: Android ARM64 and x86_64 native build
