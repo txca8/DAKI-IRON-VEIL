@@ -526,3 +526,12 @@ Do not describe planned work as completed work.
   6. Never create a branch merely for convenience, isolation, documentation, or to avoid updating the active branch. Never merge to `main`, delete branches, or rewrite history without explicit authorization.
 - **Enforcement:** before every GitHub write, verify the intended branch name and current HEAD. If the target branch is not the established active branch, stop and obtain approval instead of creating or switching branches.
 - **Current enforcement state:** active branch `fix/phase-2-test-failures`; expected HEAD `fc98e965b45092732a06c1eb40aa35364f0c8c4d`; `main` untouched. No build, export, CI run, or runtime test was initiated for this documentation entry.
+
+## 2027-01-01T14:09:00+03:00 — Managed online infrastructure direction
+- Owner instruction reopened managed online infrastructure and hosted dedicated servers, superseding historical `PLAN.md` revision 5 cancellation of O1–O4.
+- Inspected current `ServerSession`, `Transport`, EOS backend, online docs, project plan, CI server smoke path, diagnostics and current native boundary.
+- Confirmed current architecture: authoritative 60 Hz `ServerSession`, 30 Hz snapshots, client-side local prediction, ENet/WebSocket/EOS peer adapters, HELLO admission and ingress limits; current public internet play remains player-hosted EOS P2P.
+- Public research: PUBG MOBILE is publicly identified as UE4; Activision identifies COD Mobile as Unity; Godot 4.7 documents GDExtension C++ and ENet DTLS; official Unreal docs describe authoritative dedicated-server patterns. No proprietary internal backend source or topology is publicly established by these references.
+- Added `docs/online-infrastructure/README.md`, `ARCHITECTURE.md`, `SECURITY_MODEL.md`, `IMPLEMENTATION_ROADMAP.md`; updated `PLAN.md` and `docs/online.md` to record the new direction without claiming implementation.
+- No production code/assets/scenes changed; no new dependencies, hosting provider, cloud resources, branch, or CI run. No tests/build/export performed.
+- Current status: documentation and source audit complete for this batch; secure ticket admission, managed server artifact/deployment, matchmaking, cloud accounts/progression and operations remain NOT IMPLEMENTED.
