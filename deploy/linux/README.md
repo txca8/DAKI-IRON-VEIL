@@ -15,7 +15,7 @@ Place the CI-produced server artifact contents in `/opt/ionfall/server/`:
 
 Install `daki_server.sh` at `/opt/ionfall/server/daki_server.sh` and the service template at `/etc/systemd/system/ionfall-server@.service`.
 
-The launcher validates map, mode, port, bot count, executable and PCK before starting. It uses argument arrays (no `eval`), starts the existing `server/server_main.gd` runtime headlessly, disables LAN discovery, and translates SIGTERM/SIGINT into the existing `--stop-file` graceful-shutdown mechanism.
+The launcher validates map, mode, port, bot count, executable and PCK before starting. It uses argument arrays (no `eval`), starts the existing `server/server_main.gd` runtime headlessly, disables LAN discovery, and translates SIGTERM/SIGINT into the existing `--stop-file` graceful-shutdown mechanism. Each systemd instance receives isolated state and runtime directories (`/var/lib/ionfall-<instance>` and `/run/ionfall-<instance>`).
 
 ## One-time host setup
 
@@ -33,7 +33,7 @@ sudo chmod 0644 /opt/ionfall/server/ionfall_server.pck
 sudo chmod 0644 /opt/ionfall/server/libdaki_native.linux.template_release.x86_64.so
 ```
 
-Copy the exported artifact files into the server directory before enabling the service. The GDExtension manifest and all exported files must retain their relative paths.
+Copy the exported artifact files into the server directory before enabling the service. The GDExtension manifest and all exported files must retain their relative paths. systemd creates an isolated writable state directory for each instance; Godot's `user://` data is therefore not shared between ports.
 
 ## Instance configuration
 
@@ -45,7 +45,7 @@ IONFALL_MAP=station
 IONFALL_MODE=ffa
 IONFALL_BOTS=0
 IONFALL_BOT_DIFFICULTY=normal
-IONFALL_SERVER_NAME=IONFALL EU West 01
+IONFALL_SERVER_NAME="IONFALL EU West 01"
 IONFALL_STATUS_INTERVAL=10
 ```
 
