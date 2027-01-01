@@ -1,8 +1,10 @@
-# Online play (Epic Online Services P2P)
+# Current online play — Epic Online Services P2P
 
-Decision: [0005](decisions/0005-internet-play-eos.md). Player-hosted matches
-over the internet, no game server of ours. Linux, Windows and Android; not
-web or dedicated servers.
+**Current implementation:** player-hosted internet matches through EOS P2P, plus LAN. There is no managed backend or production dedicated-server fleet in this implementation.
+
+**Target migration:** the owner reopened managed dedicated servers, backend matchmaking and trusted online progression on 2027-01-01. See [online infrastructure architecture](online-infrastructure/ARCHITECTURE.md), [security model](online-infrastructure/SECURITY_MODEL.md) and [implementation roadmap](online-infrastructure/IMPLEMENTATION_ROADMAP.md). This target is not yet implemented. EOS P2P and LAN remain supported during migration; do not remove or silently redirect them.
+
+Decision: [0005](decisions/0005-internet-play-eos.md) remains the record of the earlier EOS P2P choice. Its historical scope does not cancel the new managed-server direction.
 
 ## Playing
 
