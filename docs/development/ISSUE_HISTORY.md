@@ -429,3 +429,13 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Source read-back confirms the password remains masked, is cleared after submit and close, and is not written to disk. No CloudAccount API/security grants were changed.
 - NOT VERIFIED: Godot 4.7.2 parser/runtime, GUT, live Auth, UI/device and platform checks. No CI/build/export run.
 - Event timestamp (Iraq): 2027-01-02T15:34:06+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
+
+
+## EVT-20270102-153543-01 — GitHub Actions Supabase client credential injection source
+- Inspected the current .github/workflows/ci.yml, export_presets.cfg, tools/ci_eos_credentials.sh and .gitignore. Confirmed client presets already include ignored supabase_credentials.cfg and the file is excluded from Git.
+- Added tools/ci_supabase_credentials.py to validate the sb_publishable_ key and write the ignored config with mode 0600 using JSON-safe string serialization. The script never prints the key.
+- Added tests/tooling/test_ci_supabase_credentials.py and wired credential generation into desktop/Web and Android export jobs. Jobs fail closed if SUPABASE_PUBLISHABLE_KEY is missing or malformed. Dedicated-server export is unchanged and receives no client key.
+- Updated online infrastructure and QA documentation. The project URL is a public fixed value; only the publishable key is supplied through the repository Actions secret.
+- LIMITATION: this session cannot create or inspect GitHub repository secrets. The owner must add SUPABASE_PUBLISHABLE_KEY in Repository Settings → Secrets and variables → Actions before manual/release client exports. The publishable key is intentionally embedded in client binaries; it is not a service-role secret and RLS remains the authorization boundary.
+- NOT RUN: Python tooling test, GitHub Actions, Godot export, runtime or device checks. No CI was triggered and no secret value was retrieved, logged or committed.
+- Event timestamp (Iraq): 2027-01-02T15:35:43+03:00. Issue: E9K4V2U. Branch: fix/phase-2-test-failures.
