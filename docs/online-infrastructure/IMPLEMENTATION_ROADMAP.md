@@ -55,7 +55,8 @@
 - [x] Provision profile/progression/wallet rows automatically from an Auth user insert through a private-schema trigger; verify rollback-only SQL behavior and own-row RLS isolation.
 - [ ] Introduce stable DAKI account IDs and provider-link records while retaining EOS as an identity provider option.
 - [ ] Define account linking, session revocation, recovery and deletion.
-- [ ] Implement Godot Auth signup/sign-in/refresh/logout and safe refresh-token persistence.
+- [x] Add the Godot CloudAccount Auth/snapshot service source using the Supabase publishable key and RLS-scoped Data API.
+- [ ] Integrate account UI, secure refresh-token persistence, email-confirmation callback and export-time credentials injection.
 - [ ] Create migration from local profile only after explicit user consent and data policy review.
 - [ ] Implement server-authenticated result submission, signature/identity validation and idempotent result processing using a trusted match-server identity.
 - [ ] Separate online ranked progression from offline/LAN stats.
@@ -109,3 +110,10 @@ Development can use local mocks and CI integration tests without purchasing host
 - Auth user bootstrap trigger deployed and individually verified with rollback-only SQL checks.
 - No real account signup or Godot client integration yet. Do not treat this stage as a completed login system.
 - The managed server ticket/DTLS and trusted result stages remain separate gates; clients cannot write competitive data.
+
+
+### Godot client source milestone — 2027-01-02
+- `CloudAccount` autoload source added for signup/sign-in/refresh/local sign-out, cloud snapshot reads and display-name update.
+- Publishable key is loaded from ignored `supabase_credentials.cfg`; no service-role key is shipped.
+- Tokens remain memory-only; no login UI, durable cache or account migration yet.
+- Godot parser/GUT and all platform runtime checks remain NOT RUN.
