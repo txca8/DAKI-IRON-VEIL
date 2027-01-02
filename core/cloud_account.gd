@@ -169,6 +169,8 @@ func refresh_session() -> Dictionary:
 ## Local-scope logout preserves sessions on the player's other devices.
 ## The local session is cleared even if the network request fails.
 func sign_out() -> Dictionary:
+	while _refresh_in_progress:
+		await get_tree().process_frame
 	var result := {"ok": true, "status": 204}
 	if has_session():
 		result = await _request_json(
