@@ -491,7 +491,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Verify missing credentials show a clear unavailable state and disable account actions without affecting offline/LAN play.
 - Verify signup with email confirmation enabled and disabled; confirmation-required signup must return to sign-in without assuming an authenticated session.
 - Verify sign-in, cloud snapshot display, display-name update and local-scope sign-out.
-- Verify passwords are masked and cleared after submission; no password or session token is written to disk or logs.
+- Verify passwords are masked and cleared after submission, panel close and mode changes; inputs are locked during requests; no password or session token is written to disk or logs.
 - Verify cloud snapshot rows remain scoped to the authenticated user and the client cannot modify XP, ranked rating, wallet, inventory or match results.
 - Verify Android ARM64 touch/keyboard/safe-area behavior, Windows/Linux desktop input and Web HTTPS/CORS behavior.
 - Verify process restart requires re-authentication while secure cross-platform token storage is not implemented; verify offline/LAN remains usable when the provider is unavailable.
