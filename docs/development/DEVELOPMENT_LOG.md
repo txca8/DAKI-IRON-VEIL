@@ -602,3 +602,13 @@ Do not describe planned work as completed work.
 - Added and executed the separate database privilege catalog query. It confirmed no anon reads, authenticated own-profile read/name update only, no authoritative client writes, and no access to the private trigger schema/function.
 - No Godot runtime, parser, GUT, CI, build, export or device test was run.
 - Event: EVT-20270102-152456-01.
+
+
+## 2027-01-02T15:29:50+03:00 — Main-menu cloud account interface
+- Inspected the latest main-menu, profile-panel, shared UI style, localization and CloudAccount source before editing.
+- Added a dedicated account overlay for email/password sign-in, account creation, email confirmation notice, cloud player snapshot, display-name update and local-scope sign-out.
+- Added an Account entry to the main-menu top utility bar; wired close/Escape handling without touching Lobby or `boot.gd`.
+- Added English translation keys. Password input is masked and cleared after submission; the UI does not store passwords or session tokens.
+- Static source review only. Godot parser/import/GUT, live Supabase Auth, UI runtime, Android/Windows/Linux/Web exports and device tests NOT RUN. No CI/build/export triggered.
+- No gameplay, Lobby, boot flow, local profile, EOS, original assets, Supabase schema or credentials changed.
+- Event: EVT-20270102-152950-01.
