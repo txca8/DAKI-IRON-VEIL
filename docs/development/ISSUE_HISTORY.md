@@ -406,3 +406,11 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Verified by GitHub source read-back: account panel contains email/password virtual-keyboard types, masked password, password clearing, back-input handler, cloud snapshot call and sign-out call; main menu contains the preloaded panel, Account utility button, close-focus callback and Escape guard. CSV localization contains no duplicate keys.
 - NOT VERIFIED: Godot 4.7.2 parsing/import, GUT, UI runtime, actual Auth requests, cloud RLS snapshot, platform exports and Android device behavior. No CI/build/export run.
 - Event timestamp (Iraq): 2027-01-02T15:32:00+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
+
+
+## EVT-20270102-153300-01 — Account form asynchronous submission and label visibility
+- Corrected the LineEdit submit callbacks to await the asynchronous account operations; replaced a conditional expression with explicit focus branches.
+- Added explicit references for the email, password and display-name labels so sign-in mode hides the display-name label with its field, and signed-in mode hides email/password labels with their fields.
+- Source read-back confirms the form now awaits submit/update operations and switches both fields and their labels by authentication state.
+- NOT VERIFIED: Godot 4.7.2 parser/import, GUT, live Auth, cloud data and runtime/platform tests. No CI/build/export run.
+- Event timestamp (Iraq): 2027-01-02T15:32:51.047+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
