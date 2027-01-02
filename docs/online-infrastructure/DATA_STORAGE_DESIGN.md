@@ -142,3 +142,29 @@ USD 0 mandatory spend cannot guarantee always-on public API availability, unlimi
 ## 10. Rollback
 
 No local save, EOS P2P, LAN path, gameplay system or asset is removed by this design. Cloud account data is additive and versioned. If the cloud API is unavailable, disable cloud-only operations and preserve offline play. No production data migration occurs without a verified backup, checksum/row-count reconciliation and an owner-approved cutover.
+
+
+## Supabase project inspection and initial schema deployment
+
+**Project:** \`vfihcububjccjuqlkoci\` in organization \`IONFALL\`, region \`eu-west-1\`, PostgreSQL 17.12, status \`ACTIVE_HEALTHY\`, organization plan \`Free\`.
+**Before migration:** 11 MB database, zero public application tables, no project migrations and no Edge Functions.
+**Applied migrations:** \`20270102120704_ionfall_player_data_v1\` and \`20270102120714_secure_rls_event_trigger_function\`.
+**Tables created:** \`player_profiles\`, \`player_progression\`, \`player_wallets\`, \`wallet_ledger\`, \`player_inventory\`, \`match_results\`.
+**Access policy:** RLS enabled on all six tables. Authenticated clients can select only rows with their own \`auth.uid()\`. Clients may create their own profile and update only \`display_name\`. Clients have no direct INSERT/UPDATE/DELETE grants on progression, wallet, ledger, inventory or match results. Trusted server-side service role is required for authoritative writes and must never be exposed to clients.
+**Verification:** Supabase reports six public tables, six RLS-enabled tables, eight policies and zero authenticated INSERT/UPDATE/DELETE grants. The existing \`ensure_rls\` event trigger remains enabled. Two SECURITY DEFINER execution warnings for \`public.rls_auto_enable()\` cleared after revoking execute from \`PUBLIC\`, \`anon\` and \`authenticated\`. Three unused-index notices remain expected before query traffic.
+**No player accounts or sample player data were inserted.** Registration/bootstrap, Edge Functions, match-server result authentication, economy transaction functions and game-client integration are not implemented.
+
+### Supabase Free plan operational constraints checked on 2027-01-02
+
+- 500 MB database-size quota per project; the Free project disk is 2 GB (a separate metric including WAL/system usage).
+- 50,000 monthly active users, 5 GB egress, 1 GB Storage, 500,000 Edge Function invocations, 2 million Realtime messages and 200 peak Realtime connections.
+- Free projects may be paused after seven days of low activity; the documented restore window is one year.
+- Free plan does not include automatic database backups; independent logical exports/backups are required.
+- Some usage quotas aggregate across projects at organization level. Additional projects do not multiply every allowance.
+- Current database size reported 11 MB. This single value does not establish exact remaining quota for every usage dimension.
+
+Official references:
+- https://supabase.com/docs/guides/platform/billing-on-supabase
+- https://supabase.com/docs/guides/platform/free-project-pausing
+- https://supabase.com/docs/guides/platform/database-size
+- https://supabase.com/docs/guides/platform/backups
