@@ -1,6 +1,6 @@
 # IONFALL Data Storage Design
 
-**Status:** Design specification only. No IONFALL cloud database, API Worker or external storage has been provisioned.
+**Status:** Hybrid storage design documented; existing IONFALL Supabase Free project and six-table player schema provisioned; Auth-trigger bootstrap deployed. Backend API, trusted match-result ingestion, Godot client integration and external object storage remain unimplemented.
 **Date:** 2027-01-02
 **Working branch:** \`fix/phase-2-test-failures\`
 **Budget:** USD 0 mandatory monthly spend.
@@ -132,9 +132,9 @@ USD 0 mandatory spend cannot guarantee always-on public API availability, unlimi
 |---|---|---|
 | D0 | Inspect local profile and online identity boundary | VERIFIED by source inspection |
 | D1 | Define ownership, transaction boundaries and quota behavior | DOCUMENTED |
-| D2 | Select IONFALL provider and confirm free-plan terms | BLOCKED |
-| D3 | Provision a dedicated IONFALL database isolated from other DAKI projects | NOT STARTED |
-| D4 | Implement API, migrations, authentication, authorization and outbox | NOT IMPLEMENTED |
+| D2 | Select IONFALL provider and confirm free-plan terms | VERIFIED — existing IONFALL Supabase Free project reused; no paid upgrade |
+| D3 | Provision a dedicated IONFALL database isolated from other DAKI projects | VERIFIED — existing IONFALL project reused; player schema deployed |
+| D4 | Implement API, migrations, authentication, authorization and outbox | PARTIAL — migrations, Auth bootstrap trigger and RLS authorization deployed; API/outbox pending |
 | D5 | Add client profile read/cache and settings sync without changing offline behavior | NOT IMPLEMENTED |
 | D6 | Integrate trusted server-result submission and idempotent rewards | NOT IMPLEMENTED |
 | D7 | Verify quota exhaustion, restore, export, deletion and platform runtime | NOT RUN |
@@ -168,3 +168,21 @@ Official references:
 - https://supabase.com/docs/guides/platform/free-project-pausing
 - https://supabase.com/docs/guides/platform/database-size
 - https://supabase.com/docs/guides/platform/backups
+
+
+## 11. Supabase Auth bootstrap deployment and verification
+
+**Event:** EVT-20270102-151630-01  
+**Issue:** E9K4V2T  
+**Migrations:** `20270102121438_ionfall_auth_user_bootstrap`; `20270102121539_ionfall_profile_bootstrap_comments`.
+
+- Added a private-schema `SECURITY DEFINER` trigger function with an empty search path. It creates the profile, progression and wallet rows in the same transaction as an `auth.users` insert.
+- The cosmetic display name is read from user metadata only; values outside 2–24 characters fall back to `Operator`. User metadata is not used for authorization.
+- Revoked client access to the `private` schema and direct execution of the trigger function. Removed direct authenticated profile INSERT permission/policy; the Auth trigger owns profile creation.
+- Added a profile timestamp trigger for display-name updates.
+- Backfill statements are idempotent. The project had zero Auth users at deployment, so no existing accounts were changed.
+- Verified with rollback-only SQL transactions using two synthetic Auth identities: bootstrap created all three rows per identity; valid display name was preserved; invalid short name fell back to `Operator`; each identity saw exactly its own profile/progression/wallet rows; own display-name update succeeded.
+- A separate catalog query verified authenticated can update only `display_name`, cannot update `avatar_key` or `user_id`, cannot insert a profile, cannot update progression/wallet, cannot execute the bootstrap function, and has no `private` schema usage.
+- All synthetic test rows were rolled back. Final Auth user and player table counts remain zero.
+- The combined regression SQL file is committed but its first execution failed inside a PL/pgSQL test block while resolving a private-schema privilege signature. The test script was adjusted; the adjusted file has NOT been rerun. The independent SQL checks above returned successful results.
+- Real Supabase Auth REST signup/confirmation, client sessions, Godot integration, and platform runtime remain NOT VERIFIED.
