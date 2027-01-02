@@ -10,7 +10,8 @@
 2. Set the existing project URL and the project's \`sb_publishable_...\` key under the \`[supabase]\` section.
 3. Do not use a Supabase secret key, legacy \`service_role\` key, password, or database connection string in this file.
 4. \`supabase_credentials.cfg\` is ignored by Git. Client export presets include it only when the local file exists. The dedicated-server export deliberately excludes it.
-5. GitHub Actions does not yet generate this file. A release artifact built without it will have cloud account functions disabled while offline/LAN play remains unchanged.
+5. GitHub Actions client export jobs generate this file from the repository Actions secret `SUPABASE_PUBLISHABLE_KEY`. Add that secret under GitHub → Repository Settings → Secrets and variables → Actions. The project URL is already fixed in `tools/ci_supabase_credentials.py`.
+6. The CI export jobs fail closed if the publishable-key secret is missing or malformed. The generated config is ignored by Git and packaged only into client exports; the dedicated-server export does not include it.
 
 The publishable key is designed for mobile/desktop/browser client distribution; RLS and the user's Auth JWT provide data authorization. It is not a secret key.
 
