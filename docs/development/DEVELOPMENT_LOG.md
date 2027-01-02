@@ -571,3 +571,15 @@ Do not describe planned work as completed work.
 - No player data inserted, no secrets retrieved or exposed, no paid services enabled. No runtime/client integration or CI executed.
 - Free plan limits and inactivity pause documented in `docs/online-infrastructure/DATA_STORAGE_DESIGN.md`.
 - Event: EVT-20270102-152000-01.
+
+
+## 2027-01-02T15:16:30+03:00 — Supabase Auth player bootstrap
+- Re-read project context, engineering, workflow and QA standards; inspected current branch source, existing player schema, Auth user table, triggers, RLS policies and grants before implementation.
+- Applied `20270102121438_ionfall_auth_user_bootstrap`: private-schema Auth trigger provisions player profile, progression and wallet rows in the Auth transaction. Client profile INSERT was removed; only own display_name update remains permitted.
+- Applied `20270102121539_ionfall_profile_bootstrap_comments` to align database comments with the new ownership model.
+- Added both migrations and `supabase/tests/ionfall_auth_bootstrap.sql` to the repository. Adjusted the regression test script after a private-schema privilege lookup failed inside a PL/pgSQL DO block; adjusted full script NOT rerun.
+- Separate rollback-only SQL checks verified two-account bootstrap, fallback display name, own-row RLS isolation, own display-name update and restricted client grants. All synthetic rows rolled back; no persistent test users remain.
+- Supabase Security Advisor reports complete checks with no security findings; three unused-index notices remain expected before real query traffic.
+- Real Auth REST flow, Godot integration, secure refresh-token storage, Edge Functions, trusted result ingestion, CI/build/export and device runtime remain NOT VERIFIED/NOT IMPLEMENTED.
+- No gameplay, Lobby, boot.gd, local profile, EOS, assets, paid services or new runtime dependencies changed.
+- Event: EVT-20270102-151630-01.
