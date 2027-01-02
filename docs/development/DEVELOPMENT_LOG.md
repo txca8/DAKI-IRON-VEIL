@@ -583,3 +583,13 @@ Do not describe planned work as completed work.
 - Real Auth REST flow, Godot integration, secure refresh-token storage, Edge Functions, trusted result ingestion, CI/build/export and device runtime remain NOT VERIFIED/NOT IMPLEMENTED.
 - No gameplay, Lobby, boot.gd, local profile, EOS, assets, paid services or new runtime dependencies changed.
 - Event: EVT-20270102-151630-01.
+
+
+## 2027-01-02T15:20:44+03:00 — Godot Supabase client source
+- Added typed `core/cloud_account.gd` and registered `CloudAccount` as an autoload. Auth requests use Godot 4.7 `HTTPRequest`; client operations use only the Supabase publishable key and caller JWT.
+- Implemented signup/sign-in/refresh/local-scope sign-out, authenticated player snapshot reads and display-name update. The client has no write API for competitive progression, currency, inventory or match results.
+- Added ignored local credential config path and an example template. Client export presets include the real config only when supplied; dedicated-server preset excludes it.
+- Session tokens are memory-only; secure persistence is deferred rather than writing bearer credentials to a plain file.
+- Added validation tests, but Godot CLI/parser/GUT are unavailable; no tests/builds/exports/CI/runtime checks were run.
+- Login UI, account recovery, email callback, cloud cache, local progression migration and trusted server result API remain pending.
+- Event: EVT-20270102-152044-01.
