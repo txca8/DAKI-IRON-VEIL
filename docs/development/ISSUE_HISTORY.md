@@ -414,3 +414,11 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Source read-back confirms the form now awaits submit/update operations and switches both fields and their labels by authentication state.
 - NOT VERIFIED: Godot 4.7.2 parser/import, GUT, live Auth, cloud data and runtime/platform tests. No CI/build/export run.
 - Event timestamp (Iraq): 2027-01-02T15:32:51.047+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
+
+
+## EVT-20270102-153312-01 — Account form flow ordering and final source review
+- Reordered the signup fields to email → display name → password while retaining email → password for sign-in; Enter/Next focus now follows the active form mode. The password submit callback awaits the async Auth request.
+- Sign-in mode hides the display-name label and field; signed-in mode hides email/password labels and fields. The form callbacks await asynchronous submit and display-name update operations.
+- Source read-back confirms the main-menu Account action, panel close/back handling, localized strings, field focus routing, masked/cleared password and cloud account operations. Localization key scan reports no duplicates.
+- NOT VERIFIED: Godot 4.7.2 parser/import, GUT, live Supabase Auth, cloud snapshot/RLS, UI runtime, Android keyboard/back behavior, desktop/Web runtime and exports. No CI/build/export was run.
+- Event timestamp (Iraq): 2027-01-02T15:33:12+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
