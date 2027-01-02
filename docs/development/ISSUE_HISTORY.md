@@ -422,3 +422,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Source read-back confirms the main-menu Account action, panel close/back handling, localized strings, field focus routing, masked/cleared password and cloud account operations. Localization key scan reports no duplicates.
 - NOT VERIFIED: Godot 4.7.2 parser/import, GUT, live Supabase Auth, cloud snapshot/RLS, UI runtime, Android keyboard/back behavior, desktop/Web runtime and exports. No CI/build/export was run.
 - Event timestamp (Iraq): 2027-01-02T15:33:12+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
+
+
+## EVT-20270102-153406-01 — Account credential lifetime and busy-state hardening
+- The account panel now clears the password field when it closes or when the user switches between sign-in and registration. Email/password/display-name inputs are read-only while an account request is in progress.
+- Source read-back confirms the password remains masked, is cleared after submit and close, and is not written to disk. No CloudAccount API/security grants were changed.
+- NOT VERIFIED: Godot 4.7.2 parser/runtime, GUT, live Auth, UI/device and platform checks. No CI/build/export run.
+- Event timestamp (Iraq): 2027-01-02T15:34:06+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
