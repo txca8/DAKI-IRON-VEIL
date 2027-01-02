@@ -23,7 +23,8 @@ This workstream defines the managed online architecture for IONFALL while preser
 - Data ownership and multi-database policy: DOCUMENTED.
 - Supabase Free project: VERIFIED; six-table player schema and RLS deployed.
 - Supabase Auth bootstrap: VERIFIED by rollback-only SQL checks; profile, progression and wallet rows are provisioned on Auth user creation.
-- Godot CloudAccount Auth REST client and main-menu login/register UI source: ADDED but NOT VERIFIED; real Auth REST/runtime tests, credentials injection and UI/device checks remain pending.
+- Godot CloudAccount Auth REST client and main-menu login/register UI source: ADDED but NOT VERIFIED; real Auth REST/runtime and UI/device checks remain pending.
+- GitHub Actions client credential injection: SOURCE ADDED; repository secret setup and export verification remain pending.
 - Backend API, trusted match-result ingestion and cloud cache/sync: NOT IMPLEMENTED.
 - No new runtime dependencies or paid services added.
 
