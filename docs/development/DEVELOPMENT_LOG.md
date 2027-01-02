@@ -619,3 +619,10 @@ Do not describe planned work as completed work.
 - Cleared cloud snapshot visibility before refresh and after sign-out to avoid stale account data during transitions.
 - GitHub source read-back and localization duplicate-key check passed. Godot parser/runtime, GUT, live Auth, platform exports and device tests remain NOT RUN.
 - Event: EVT-20270102-153200-01.
+
+
+## 2027-01-02T15:32:51.047+03:00 — Account form submission and visibility correction
+- Ensured email/password/display-name Enter handlers await the asynchronous account operations.
+- Matched each form label's visibility to its field so sign-in and signed-in views do not show irrelevant labels.
+- Source read-back only; Godot parser/runtime, GUT, live Auth and platform checks NOT RUN.
+- Event: EVT-20270102-153300-01.
