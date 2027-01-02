@@ -387,3 +387,14 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Added a standalone SQL catalog-check file for anonymous/authenticated grants; the equivalent query was executed and returned the expected privilege matrix.
 - Reviewed Godot 4.7 official `HTTPRequest`, `HTTPClient` and `LineEdit` API references. The project already has Android INTERNET permission enabled.
 - No Godot CLI/parser/GUT available; client code and tests remain NOT VERIFIED. No CI/build/export/runtime run.
+
+
+## EVT-20270102-152950-01 — Main-menu Supabase account interface
+- Inspected the current `main_menu.gd`, `profile_panel.gd`, `UiStyle`, `strings.csv` and `CloudAccount` source at branch HEAD before editing. Confirmed the account service was implemented but the main menu had no account entry point.
+- Added `ui/main_menu/account_panel.gd`: email/password sign-in, registration with email-confirmation handling, signed-in cloud snapshot display (profile, progression, wallet and inventory count), display-name update, and local-scope sign-out.
+- Connected the panel to the main-menu top utility bar and Android/Escape overlay handling. Added English translation keys to `locale/strings.csv`.
+- UI does not persist passwords or session tokens. It does not write authoritative XP, ranked rating, currency, inventory or match results. Existing offline/LAN systems remain outside this change.
+- Source review caught and removed an unsupported LineEdit property assignment before finalizing the panel; snapshot visibility is restricted to an active session with loaded rows.
+- Verification: GitHub source read-back only. Godot 4.7.2 parser/import, GUT, UI runtime, registration/sign-in against Auth, snapshot, platform exports and device checks NOT RUN. No CI/build/export was initiated.
+- Files changed: `ui/main_menu/account_panel.gd`, `ui/main_menu/main_menu.gd`, `locale/strings.csv`, `docs/development/ISSUE_REGISTER.md`, `docs/development/ISSUE_HISTORY.md`, `docs/development/DEVELOPMENT_LOG.md`, `docs/development/QA_REGISTER.md`.
+- Event timestamp (Iraq): 2027-01-02T15:29:50+03:00. Branch: `fix/phase-2-test-failures`.
