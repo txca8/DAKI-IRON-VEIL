@@ -53,7 +53,8 @@ func _init() -> void:
 	_password.secret = true
 	_password.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 	_password.placeholder_text = "••••••••"
-	_password.text_submitted.connect(func(_value: String) -> void: _submit())
+	_password.text_submitted.connect(func(_value: String) -> void:
+		await _submit())
 	form.add_child(_password)
 
 	form.add_child(UiStyle.label("ACCOUNT_DISPLAY_NAME", &"DimLabel"))
@@ -61,9 +62,9 @@ func _init() -> void:
 	_display_name.placeholder_text = tr("ACCOUNT_NAME_PLACEHOLDER")
 	_display_name.text_submitted.connect(func(_value: String) -> void:
 		if CloudAccount.has_session():
-			_save_display_name()
+			await _save_display_name()
 		else:
-			_submit())
+			await _submit())
 	form.add_child(_display_name)
 
 	_submit_button = UiStyle.menu_button("ACCOUNT_SIGN_IN", &"PrimaryButton")
@@ -126,7 +127,10 @@ func _toggle_mode() -> void:
 	_creating_account = not _creating_account
 	_refresh_form()
 	_set_status("ACCOUNT_SIGNUP_HINT" if _creating_account else "ACCOUNT_SIGNIN_HINT")
-	_display_name.grab_focus() if _creating_account else _email.grab_focus()
+	if _creating_account:
+		_display_name.grab_focus()
+	else:
+		_email.grab_focus()
 
 
 
