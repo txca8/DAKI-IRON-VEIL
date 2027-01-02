@@ -59,7 +59,9 @@
 - [x] Add main-menu account UI source for sign-up/sign-in, cloud snapshot, display-name update and local sign-out (runtime NOT VERIFIED).
 - [ ] Implement secure refresh-token persistence using an approved cross-platform secure-storage adapter.
 - [ ] Implement email-confirmation callback/deep-link handling.
-- [ ] Inject the ignored client credentials file into approved GitHub Actions client exports without exposing it in logs/artifacts.
+- [x] Add a CI helper that writes the ignored client credentials file from `SUPABASE_PUBLISHABLE_KEY` without printing the key.
+- [x] Wire the helper into desktop/Web and Android client export jobs; fail closed when the key is absent or malformed.
+- [ ] Add the `SUPABASE_PUBLISHABLE_KEY` repository Actions secret and verify exported artifacts contain the client config without leaking it in logs.
 - [ ] Create migration from local profile only after explicit user consent and data policy review.
 - [ ] Implement server-authenticated result submission, signature/identity validation and idempotent result processing using a trusted match-server identity.
 - [ ] Separate online ranked progression from offline/LAN stats.
@@ -127,3 +129,9 @@ Development can use local mocks and CI integration tests without purchasing host
 - Supports email/password sign-in, signup confirmation notice, cloud profile/progression/wallet/inventory summary, display-name update and local-scope sign-out.
 - UI source and localization are committed. Godot parser/runtime and all platform tests remain NOT RUN.
 - Account recovery, email deep-link callback, secure token persistence and Actions credentials injection remain open.
+
+
+### CI client-credential injection source milestone — 2027-01-02T15:35:43.873+03:00
+- Added `tools/ci_supabase_credentials.py` and unit coverage in `tests/tooling/test_ci_supabase_credentials.py`.
+- Desktop/Web and Android export jobs now generate ignored `supabase_credentials.cfg` from the `SUPABASE_PUBLISHABLE_KEY` Actions secret. The script writes mode `0600`, never prints the key, and rejects missing/malformed input.
+- The secret itself has NOT been configured through this session. Manual/workflow-dispatch client exports will fail until the owner adds it in repository Actions secrets. No workflow was run.
