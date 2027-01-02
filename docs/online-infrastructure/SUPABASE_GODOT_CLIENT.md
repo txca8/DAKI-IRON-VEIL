@@ -1,8 +1,8 @@
 # Godot Supabase Client Integration
 
-**Status:** Client service source added; NOT VERIFIED in Godot runtime.  
-**Event:** EVT-20270102-152044-01  
-**Issue:** E9K4V2U
+**Status:** CloudAccount service, main-menu account UI and CI credential injection source added; NOT VERIFIED in Godot runtime/export.  
+**Events:** EVT-20270102-152044-01, EVT-20270102-153543-01  
+**Issues:** E9K4V2U, E9K4V2V
 
 ## Configuration
 
