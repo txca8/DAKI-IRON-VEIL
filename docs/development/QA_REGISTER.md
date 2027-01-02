@@ -472,3 +472,15 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Verify Auth user deletion cascades only that user's player data.
 - Verify account export/deletion, backup restore, quota exhaustion, pause/restore and Android/Windows/Linux client flows.
 - Status: PARTIALLY VERIFIED — two synthetic Auth identities in rollback-only SQL transactions verified bootstrap, display-name fallback, two-account RLS isolation, own-name update and privilege boundaries. The committed combined regression script was adjusted after a private-schema lookup error but has NOT been rerun. No real Auth REST signup or Godot client integration test.
+
+
+## QA-SUPABASE-CLIENT-001 — Godot Auth and cloud profile client
+- Verify configuration loads only a valid HTTPS project URL and an `sb_publishable_...` key.
+- Verify signup with email confirmation enabled and disabled; invalid/duplicate email and weak password errors are surfaced without logging credentials.
+- Verify sign-in, refresh-token rotation, local-scope logout and expired/invalid refresh behavior.
+- Verify player snapshot returns only the signed-in account's profile, progression, wallet, inventory, match summaries and ledger.
+- Verify profile display-name update succeeds while avatar_key, user_id, XP, rating, currency, inventory and match-result writes remain impossible from the client.
+- Verify missing credentials disable cloud functions without affecting offline/LAN gameplay.
+- Verify Android ARM64, Windows x86_64, Linux x86_64 and Web CORS/HTTPS behavior.
+- Verify process restart requires sign-in until secure token storage is implemented.
+- Status: NOT RUN — source added only; Godot parser/GUT and platform runtime unavailable in this session.
