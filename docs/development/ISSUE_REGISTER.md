@@ -590,3 +590,5 @@ Existing finger-rig implementation is present in the current branch; this issue 
 - Security gate: the current HELLO path is not sufficient for public competitive dedicated servers. Do not expose the current server to public matchmaking before signed-ticket and DTLS implementation and verification.
 - External gate: provider, region, monthly budget and approval for Go/PostgreSQL/Redis/Docker/observability dependencies remain undecided. No paid service or new runtime dependency is authorized yet.
 - Compatibility: keep EOS P2P and LAN until managed matches pass Android, Windows and Linux runtime parity and the owner approves migration.
+
+| E9K4V2U | Godot Supabase Auth and cloud profile client | 2027-01-02T15:20:44+03:00 | SOURCE ADDED — CloudAccount autoload and validation tests; config injection, UI, secure session persistence and Godot/platform verification pending | EVT-20270102-152044-01 |
