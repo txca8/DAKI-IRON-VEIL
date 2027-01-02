@@ -593,3 +593,12 @@ Do not describe planned work as completed work.
 - Added validation tests, but Godot CLI/parser/GUT are unavailable; no tests/builds/exports/CI/runtime checks were run.
 - Login UI, account recovery, email callback, cloud cache, local progression migration and trusted server result API remain pending.
 - Event: EVT-20270102-152044-01.
+
+
+## 2027-01-02T15:24:56+03:00 — CloudAccount hardening
+- Corrected signup confirmation detection so an existing session cannot make a new unconfirmed signup appear authenticated; signup is rejected while a session is already active.
+- Refresh handling now clears malformed sessions and propagates the shared result to concurrent waiters; sign-out waits for token refresh completion.
+- Excluded the example credentials template from exports. The actual ignored config remains client-export-only and is not committed.
+- Added and executed the separate database privilege catalog query. It confirmed no anon reads, authenticated own-profile read/name update only, no authoritative client writes, and no access to the private trigger schema/function.
+- No Godot runtime, parser, GUT, CI, build, export or device test was run.
+- Event: EVT-20270102-152456-01.
