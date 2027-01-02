@@ -6,6 +6,8 @@ This workstream defines the managed online architecture for IONFALL while preser
 - [Target architecture](ARCHITECTURE.md) — current baseline, target topology, technology boundaries and acceptance criteria.
 - [Security and trust model](SECURITY_MODEL.md) — identity, tickets, DTLS, authoritative results, abuse controls and security tests.
 - [Data storage design](DATA_STORAGE_DESIGN.md) — local/cloud ownership, multi-database boundaries, synchronization and verified free-tier limits.
+- [Supabase deployment record](SUPABASE_DEPLOYMENT_RECORD.md) — database migrations, RLS, Auth bootstrap and SQL verification.
+- [Godot Supabase client](SUPABASE_GODOT_CLIENT.md) — client configuration, Auth API and session-storage limitations.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged delivery and gates.
 
 ## Status
@@ -21,6 +23,7 @@ This workstream defines the managed online architecture for IONFALL while preser
 - Data ownership and multi-database policy: DOCUMENTED.
 - Supabase Free project: VERIFIED; six-table player schema and RLS deployed.
 - Supabase Auth bootstrap: VERIFIED by rollback-only SQL checks; profile, progression and wallet rows are provisioned on Auth user creation.
+- Godot CloudAccount autoload: SOURCE ADDED — Auth and RLS-scoped player reads/writes; runtime NOT VERIFIED. Credentials file and login UI are not integrated.
 - Auth REST integration, backend API, trusted match-result ingestion and Godot client integration: NOT IMPLEMENTED.
 - No new runtime dependencies or paid services added.
 
