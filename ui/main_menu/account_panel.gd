@@ -46,7 +46,6 @@ func _init() -> void:
 	form.add_child(UiStyle.label("ACCOUNT_EMAIL", &"DimLabel"))
 	_email.placeholder_text = "operator@example.com"
 	_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
-	_email.autocorrection_enabled = false
 	_email.text_submitted.connect(func(_value: String) -> void: _password.grab_focus())
 	form.add_child(_email)
 
@@ -91,6 +90,7 @@ func _init() -> void:
 	column.add_child(_status)
 
 	_snapshot.add_theme_constant_override("separation", 5)
+	_snapshot.visible = false
 	column.add_child(_snapshot)
 	visible = false
 
@@ -110,8 +110,6 @@ func open() -> void:
 
 
 func close() -> void:
-	if _busy:
-		return
 	visible = false
 	closed.emit()
 
@@ -125,8 +123,10 @@ func _toggle_mode() -> void:
 	_display_name.grab_focus() if _creating_account else _email.grab_focus()
 
 
+
 func _refresh_form() -> void:
 	var signed_in := CloudAccount.has_session()
+	_snapshot.visible = signed_in and not _snapshot.get_children().is_empty()
 	_email.visible = not signed_in
 	_password.visible = not signed_in
 	_display_name.visible = signed_in or _creating_account
