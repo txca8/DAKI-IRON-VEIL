@@ -653,3 +653,9 @@ Do not describe planned work as completed work.
 - Simplified the credential serialization test assertion and aligned the Supabase client integration document with current UI/CI source status and Android preset inclusion.
 - GitHub source read-back only. Python tests, workflow, Godot export/runtime and device tests remain NOT RUN.
 - Event: EVT-20270102-153706-01.
+
+
+## 2027-01-02T15:37:52+03:00 — Supabase CI helper isolated unit verification
+- Ran the credential helper and matching test suite in a temporary isolated Python environment; 4/4 tests passed.
+- GitHub Actions, repository-wide tooling suite, Godot export/runtime and device checks remain NOT RUN. The Actions secret still requires owner setup.
+- Event: EVT-20270102-153752-01.
