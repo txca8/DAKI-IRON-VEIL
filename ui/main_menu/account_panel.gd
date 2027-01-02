@@ -5,6 +5,9 @@ extends Control
 
 signal closed
 
+var _email_label: Label
+var _password_label: Label
+var _display_name_label: Label
 var _email := LineEdit.new()
 var _password := LineEdit.new()
 var _display_name := LineEdit.new()
@@ -43,13 +46,15 @@ func _init() -> void:
 	form.add_theme_constant_override("separation", 8)
 	column.add_child(form)
 
-	form.add_child(UiStyle.label("ACCOUNT_EMAIL", &"DimLabel"))
+	_email_label = UiStyle.label("ACCOUNT_EMAIL", &"DimLabel")
+	form.add_child(_email_label)
 	_email.placeholder_text = tr("ACCOUNT_EMAIL_PLACEHOLDER")
 	_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
 	_email.text_submitted.connect(func(_value: String) -> void: _password.grab_focus())
 	form.add_child(_email)
 
-	form.add_child(UiStyle.label("ACCOUNT_PASSWORD", &"DimLabel"))
+	_password_label = UiStyle.label("ACCOUNT_PASSWORD", &"DimLabel")
+	form.add_child(_password_label)
 	_password.secret = true
 	_password.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 	_password.placeholder_text = "••••••••"
@@ -57,7 +62,8 @@ func _init() -> void:
 		await _submit())
 	form.add_child(_password)
 
-	form.add_child(UiStyle.label("ACCOUNT_DISPLAY_NAME", &"DimLabel"))
+	_display_name_label = UiStyle.label("ACCOUNT_DISPLAY_NAME", &"DimLabel")
+	form.add_child(_display_name_label)
 	_display_name.max_length = 24
 	_display_name.placeholder_text = tr("ACCOUNT_NAME_PLACEHOLDER")
 	_display_name.text_submitted.connect(func(_value: String) -> void:
@@ -137,8 +143,11 @@ func _toggle_mode() -> void:
 func _refresh_form() -> void:
 	var signed_in := CloudAccount.has_session()
 	_email.visible = not signed_in
+	_email_label.visible = not signed_in
 	_password.visible = not signed_in
+	_password_label.visible = not signed_in
 	_display_name.visible = signed_in or _creating_account
+	_display_name_label.visible = _display_name.visible
 	_submit_button.visible = not signed_in
 	_mode_button.visible = not signed_in
 	_save_name_button.visible = signed_in
