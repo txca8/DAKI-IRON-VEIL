@@ -56,11 +56,24 @@ The project had zero Auth users before deployment, so no pre-existing player acc
 ## Not yet implemented or verified
 
 - Real Auth REST signup, email confirmation, login, refresh and logout flows.
-- Godot client integration and safe refresh-token persistence.
+- Godot client runtime verification and safe refresh-token persistence.
 - Trusted Dedicated Server result submission and idempotent reward/economy transactions.
 - Backend API/Edge Functions and outbox.
 - Account export/deletion and independent backup/restore automation.
 - Android ARM64, Windows and Linux runtime tests.
-- No CI, Godot build, export or game runtime test was run for this database batch.
+- No CI, Godot build, export or game runtime test was run for this database/client batch.
 
 No player accounts or persistent sample player data were created. No service-role key was retrieved or exposed. No paid plan/add-on or payment method was enabled.
+
+
+## Godot client source added (not runtime verified)
+
+- Added `core/cloud_account.gd` as the `CloudAccount` autoload. The service source implements signup, sign-in, refresh, local-scope sign-out, RLS-scoped player snapshot reads and display-name updates.
+- Added `supabase_credentials.example.cfg`; the real `supabase_credentials.cfg` is ignored by Git and included in client exports only when supplied. No API secret or service-role key is present in the client.
+- Access and refresh tokens are memory-only. There is no persistent token storage until a secure cross-platform solution is approved.
+- Android Internet permission was already enabled in both client Android presets. No permission change was needed.
+- Added `tests/unit/test_cloud_account.gd` for local input validation; NOT RUN because Godot CLI/GUT were unavailable.
+- Added `supabase/tests/ionfall_auth_privileges.sql`; its catalog query was executed separately and confirmed anon read privileges false, authenticated profile SELECT and display_name UPDATE true, all authoritative client writes false, private schema access false and bootstrap function execution false.
+- Added `supabase/tests/ionfall_auth_bootstrap.sql`; its first combined run hit a test-harness private-schema resolution error. The script was adjusted but not rerun. Equivalent bootstrap/RLS/update checks were executed separately and passed.
+- No login UI, account recovery, email-confirmation deep link, cloud cache, local-profile migration or trusted match-result API has been added.
+- CI export workflows do not yet generate the ignored credentials file; exported builds without it keep cloud functions disabled.
