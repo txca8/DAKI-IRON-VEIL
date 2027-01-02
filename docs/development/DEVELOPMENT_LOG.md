@@ -647,3 +647,9 @@ Do not describe planned work as completed work.
 - The dedicated-server export remains unchanged. The repository secret SUPABASE_PUBLISHABLE_KEY still needs to be added manually; this session has no GitHub secret-management access.
 - No Python tests, CI, Godot export, build or runtime test was run.
 - Event: EVT-20270102-153543-01.
+
+
+## 2027-01-02T15:37:06+03:00 — CI credential test and integration record finalization
+- Simplified the credential serialization test assertion and aligned the Supabase client integration document with current UI/CI source status and Android preset inclusion.
+- GitHub source read-back only. Python tests, workflow, Godot export/runtime and device tests remain NOT RUN.
+- Event: EVT-20270102-153706-01.
