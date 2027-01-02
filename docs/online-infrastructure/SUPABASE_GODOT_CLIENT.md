@@ -1,0 +1,53 @@
+# Godot Supabase Client Integration
+
+**Status:** Client service source added; NOT VERIFIED in Godot runtime.  
+**Event:** EVT-20270102-152044-01  
+**Issue:** E9K4V2U
+
+## Configuration
+
+1. Copy \`supabase_credentials.example.cfg\` to \`supabase_credentials.cfg\`.
+2. Set the existing project URL and the project's \`sb_publishable_...\` key under the \`[supabase]\` section.
+3. Do not use a Supabase secret key, legacy \`service_role\` key, password, or database connection string in this file.
+4. \`supabase_credentials.cfg\` is ignored by Git. Client export presets include it only when the local file exists. The dedicated-server export deliberately excludes it.
+5. GitHub Actions does not yet generate this file. A release artifact built without it will have cloud account functions disabled while offline/LAN play remains unchanged.
+
+The publishable key is designed for mobile/desktop/browser client distribution; RLS and the user's Auth JWT provide data authorization. It is not a secret key.
+
+## Available autoload API
+
+The \`CloudAccount\` autoload exposes:
+- \`sign_up(email, password, display_name)\`
+- \`sign_in(email, password)\`
+- \`refresh_session()\`
+- \`sign_out()\` (local session only; other devices remain signed in)
+- \`get_player_snapshot()\` (profile, progression, wallet, inventory, recent matches and wallet ledger)
+- \`update_display_name(display_name)\`
+- \`has_session()\`, \`current_user_id()\`, \`is_configured()\`
+
+Auth requests use HTTPS through Godot 4.7 \`HTTPRequest\`. The service never writes XP, ranked rating, wallet balances, inventory ownership or match results. Player reads and profile-name updates remain restricted by the deployed RLS policies and grants.
+
+## Session storage limitation
+
+Access and refresh tokens exist only in memory. They are not written to \`user://\`, settings, logs or the repository. Closing the process clears the session; the player must sign in again on the next launch.
+
+This is deliberate until an approved cross-platform secure-storage adapter exists. Persisting a bearer refresh token in a plain config/save file would expose the account session. No new native plugin or third-party dependency was added.
+
+## Not yet integrated
+
+- No login/register UI or account-recovery UI.
+- No email-confirmation deep-link callback. If Supabase requires email confirmation, the user must complete it and then sign in.
+- No automatic cloud snapshot cache or conflict policy.
+- No import/merge of local offline progression into online progression.
+- No Edge Function or trusted Dedicated Server result submission.
+- No Godot parser/GUT, Android, Windows, Linux or Web runtime verification.
+
+## Platform notes
+
+- Both existing Android export presets already have \`permissions/internet=true\`; no permission change was needed.
+- Windows/Linux/Web client presets include \`supabase_credentials.cfg\` when present. Web CORS and real browser requests still need runtime verification.
+- The dedicated-server export does not package the client publishable key.
+
+## Rollback
+
+Remove the \`CloudAccount\` autoload entry and \`core/cloud_account.gd\`, remove \`supabase_credentials.cfg\` from local build inputs, and remove the corresponding client export include-filter entry. The local profile, EOS P2P and LAN paths are independent and remain untouched.
