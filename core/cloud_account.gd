@@ -77,6 +77,8 @@ func sign_up(email: String, password: String, display_name: String) -> Dictionar
 		return {"ok": false, "error": "Password cannot be empty.", "status": 0}
 	if not is_valid_display_name(display_name):
 		return {"ok": false, "error": "Display name must contain 2–24 characters.", "status": 0}
+	if has_session():
+		return {"ok": false, "error": "Sign out before creating another account.", "status": 0}
 
 	var result: Dictionary = await _request_json(
 		"auth/v1/signup",
@@ -93,8 +95,11 @@ func sign_up(email: String, password: String, display_name: String) -> Dictionar
 	var response_data: Variant = result.data
 	if not response_data is Dictionary:
 		return {"ok": false, "error": "Auth returned an invalid signup response.", "status": result.status}
-	if response_data.has("access_token") and not _apply_session(response_data):
-		return {"ok": false, "error": "Auth returned an incomplete session.", "status": result.status}
+	var session_created := false
+	if response_data.has("access_token"):
+		if not _apply_session(response_data):
+			return {"ok": false, "error": "Auth returned an incomplete session.", "status": result.status}
+		session_created = true
 
 	var user_data: Variant = response_data.get("user", response_data)
 	if not user_data is Dictionary:
@@ -104,7 +109,7 @@ func sign_up(email: String, password: String, display_name: String) -> Dictionar
 		return {"ok": false, "error": "Auth did not return a user ID.", "status": result.status}
 	return {
 		"ok": true,
-		"confirmation_required": not has_session(),
+		"confirmation_required": not session_created,
 		"user_id": created_user_id,
 		"status": result.status,
 	}
