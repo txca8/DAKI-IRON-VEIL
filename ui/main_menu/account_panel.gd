@@ -121,6 +121,7 @@ func open() -> void:
 
 
 func close() -> void:
+	_password.clear()
 	visible = false
 	closed.emit()
 
@@ -135,6 +136,7 @@ func _toggle_mode() -> void:
 	if _busy or CloudAccount.has_session():
 		return
 	_creating_account = not _creating_account
+	_password.clear()
 	_refresh_form()
 	_set_status("ACCOUNT_SIGNUP_HINT" if _creating_account else "ACCOUNT_SIGNIN_HINT")
 	if _creating_account:
@@ -165,9 +167,9 @@ func _refresh_form() -> void:
 		_submit_button.disabled = true
 		_mode_button.disabled = true
 	else:
-		_email.editable = not signed_in
-		_password.editable = not signed_in
-		_display_name.editable = true
+		_email.editable = not signed_in and not _busy
+		_password.editable = not signed_in and not _busy
+		_display_name.editable = not _busy
 		_submit_button.disabled = _busy
 		_mode_button.disabled = _busy
 	_save_name_button.disabled = _busy
