@@ -354,3 +354,15 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - No user records/sample player data inserted. No paid plan/add-on enabled. No service-role key retrieved or exposed.
 - NOT IMPLEMENTED: Auth onboarding/bootstrap, Backend API/Edge Functions, trusted Dedicated Server result submission, economy transaction functions, client integration, backup/export automation and runtime tests.
 - No Godot code, gameplay, Lobby, boot.gd or assets changed. No CI/build/export run.
+
+
+## EVT-20270102-151630-01 — Supabase Auth account bootstrap
+- Inspected the Auth user table columns and confirmed there were zero Auth users and no pre-existing non-internal triggers on `auth.users`.
+- Applied `20270102121438_ionfall_auth_user_bootstrap`: a private-schema SECURITY DEFINER trigger function with an empty search path creates profile, progression and wallet rows atomically after Auth inserts a user.
+- Revoked private schema access and direct function execution for client roles; removed direct authenticated profile INSERT policy/grant. Added automatic profile updated_at handling.
+- Applied `20270102121539_ionfall_profile_bootstrap_comments` to correct schema documentation comments.
+- Verified using rollback-only SQL transactions with two synthetic identities: profile/progression/wallet bootstrap, invalid display-name fallback, own-row isolation for both identities, own display-name update, and field/table/function/schema privilege checks. All test rows rolled back; final Auth/player table counts remain zero.
+- The combined SQL regression script's first execution failed in its PL/pgSQL test harness while resolving a private-schema privilege signature. The script was adjusted, but the adjusted full script was not rerun. Individual equivalent checks were executed separately and succeeded.
+- No actual Auth REST signup, email confirmation, Godot client, refresh-token persistence, Edge Function, trusted match server or runtime platform test.
+- No local profile/EOS/gameplay/Lobby/boot.gd/assets changed. No CI/build/export run. No paid service or key exposure.
+- Supabase changelog reviewed; latest relevant breaking changes found concerned HTTP extension install schema, storage signed URL expiry, Kotlin SDK package move and Supabase CLI v3 local-first behavior. None applies to the SQL trigger migration or introduces a dependency.
