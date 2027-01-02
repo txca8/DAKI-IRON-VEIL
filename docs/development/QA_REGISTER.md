@@ -471,7 +471,7 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Verify duplicate idempotency keys cannot double-grant currency/rewards.
 - Verify Auth user deletion cascades only that user's player data.
 - Verify account export/deletion, backup restore, quota exhaustion, pause/restore and Android/Windows/Linux client flows.
-- Status: PARTIALLY VERIFIED — two synthetic Auth identities in rollback-only SQL transactions verified bootstrap, display-name fallback, two-account RLS isolation, own-name update and privilege boundaries. The committed combined regression script was adjusted after a private-schema lookup error but has NOT been rerun. No real Auth REST signup or Godot client integration test.
+- Status: PARTIALLY VERIFIED — two synthetic Auth identities in rollback-only SQL transactions verified bootstrap, display-name fallback, two-account RLS isolation, own-name update and privilege boundaries. The committed combined bootstrap regression script was adjusted after a private-schema lookup error but has NOT been rerun. The separate `supabase/tests/ionfall_auth_privileges.sql` catalog query was executed and its expected privilege matrix was confirmed. No real Auth REST signup or Godot client integration test.
 
 
 ## QA-SUPABASE-CLIENT-001 — Godot Auth and cloud profile client
