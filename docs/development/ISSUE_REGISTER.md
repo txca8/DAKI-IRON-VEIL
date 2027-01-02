@@ -10,7 +10,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E9K4V2S | IONFALL player database security and initial schema | 2027-01-02T15:20:00+03:00 | PARTIALLY RESOLVED — six RLS tables, seven policies and restricted client grants deployed; trusted server writes and API remain pending | EVT-20270102-152000-01 |
 | E9K4V2T | IONFALL Supabase Auth player bootstrap | 2027-01-02T15:16:30+03:00 | PARTIALLY RESOLVED — Auth trigger provisions profile/progression/wallet; rollback-only SQL checks and two-identity RLS verified; real Auth REST and client flow pending | EVT-20270102-151630-01 |
 | E9K4V2U | Godot Supabase Auth and cloud profile client | 2027-01-02T15:20:44+03:00 | SOURCE ADDED — CloudAccount autoload and validation tests; config injection, UI, secure session persistence and Godot/platform verification pending | EVT-20270102-152456-01 |
-| E9K4V2V | Main-menu cloud account interface and player account flow | 2027-01-02T15:29:50+03:00 | SOURCE ADDED — NOT VERIFIED; Godot UI/runtime acceptance pending | EVT-20270102-152950-01 |
+| E9K4V2V | Main-menu cloud account interface and player account flow | 2027-01-02T15:29:50+03:00 | SOURCE ADDED — NOT VERIFIED; Godot UI/runtime acceptance pending | EVT-20270102-153200-01 |
 |---|---|---|---|---|
 | E3M8KQ5 | First-person support hand misses weapon fore-end on slim core rigs | UNKNOWN; registered 2026-12-26T18:13:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-181312-02 |
 | E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | CLOSED — TEST UNIT MISMATCH CORRECTED; CI #233 412/412; VISUAL QA NOT VERIFIED | EVT-20261226-213320-01 |
