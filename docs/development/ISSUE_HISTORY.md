@@ -378,3 +378,12 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - No login UI, password recovery, email deep-link callback, local snapshot cache, account linking, local-profile migration, CI credentials injection or trusted match-server API implemented.
 - No Godot runtime, Android/Windows/Linux/Web build or CI was run. Offline profile, EOS P2P, LAN, gameplay, Lobby, boot.gd and assets remain unchanged.
 - Event: EVT-20270102-152044-01.
+
+
+## EVT-20270102-152456-01 — CloudAccount source hardening and export hygiene
+- Hardened signup to reject account creation while another session is active, validate the Auth user response and determine email-confirmation state from the session returned by this signup rather than any previous session.
+- Hardened refresh handling: malformed successful refresh responses clear the unusable session; concurrent refresh waiters receive the actual shared refresh result; local sign-out waits for an in-flight refresh.
+- Excluded `supabase_credentials.example.cfg` from all exports while preserving the include-filter for the ignored real `supabase_credentials.cfg` on client presets only.
+- Added a standalone SQL catalog-check file for anonymous/authenticated grants; the equivalent query was executed and returned the expected privilege matrix.
+- Reviewed Godot 4.7 official `HTTPRequest`, `HTTPClient` and `LineEdit` API references. The project already has Android INTERNET permission enabled.
+- No Godot CLI/parser/GUT available; client code and tests remain NOT VERIFIED. No CI/build/export/runtime run.
