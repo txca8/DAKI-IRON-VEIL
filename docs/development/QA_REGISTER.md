@@ -504,4 +504,4 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Verify desktop/Linux, Windows, Web and Android export jobs generate the config from `${{ secrets.SUPABASE_PUBLISHABLE_KEY }}` only; dedicated-server export must remain credential-free.
 - Verify logs and uploaded artifacts do not contain a standalone secret/config file; the publishable key is expected to be embedded in client exports by design.
 - Verify builds fail closed when the repository secret is absent or malformed.
-- Status: SOURCE ADDED — NOT RUN. Repository secret not yet configured; no CI/build/export was triggered.
+- Status: PARTIALLY VERIFIED — 4/4 helper unit tests passed in an isolated local run of the current source/test contents. GitHub Actions workflow/export remains NOT RUN; repository secret is not yet configured.
