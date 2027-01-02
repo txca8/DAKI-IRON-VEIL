@@ -10,6 +10,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E9K4V2S | IONFALL player database security and initial schema | 2027-01-02T15:20:00+03:00 | PARTIALLY RESOLVED — six RLS tables, seven policies and restricted client grants deployed; trusted server writes and API remain pending | EVT-20270102-152000-01 |
 | E9K4V2T | IONFALL Supabase Auth player bootstrap | 2027-01-02T15:16:30+03:00 | PARTIALLY RESOLVED — Auth trigger provisions profile/progression/wallet; rollback-only SQL checks and two-identity RLS verified; real Auth REST and client flow pending | EVT-20270102-151630-01 |
 | E9K4V2U | Godot Supabase Auth and cloud profile client | 2027-01-02T15:20:44+03:00 | SOURCE ADDED — CloudAccount autoload and validation tests; config injection, UI, secure session persistence and Godot/platform verification pending | EVT-20270102-152456-01 |
+| E9K4V2V | Main-menu cloud account interface and player account flow | 2027-01-02T15:29:50+03:00 | SOURCE ADDED — NOT VERIFIED; Godot UI/runtime acceptance pending | EVT-20270102-152950-01 |
 |---|---|---|---|---|
 | E3M8KQ5 | First-person support hand misses weapon fore-end on slim core rigs | UNKNOWN; registered 2026-12-26T18:13:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-181312-02 |
 | E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | CLOSED — TEST UNIT MISMATCH CORRECTED; CI #233 412/412; VISUAL QA NOT VERIFIED | EVT-20261226-213320-01 |
@@ -42,6 +43,16 @@ This is the current-state index. Every issue receives one permanent ID that is n
 | E5A7N2K | Same-pass arm IK reads stale parent transforms | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-01 |
 | E5A7N2M | Animation delta backlog after paused/inactive detail | 2026-12-25T18:18:32+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-181832-02 |
 | E5A7N2P | First-person support wrist reach uses wrist offset instead of Grip marker | 2026-12-25T18:22:06+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261225-182206-01 |
+
+## E9K4V2V — Main-menu cloud account interface
+- Discovered at: 2027-01-02T15:29:50+03:00; recorded at: 2027-01-02T15:29:50+03:00.
+- Severity: MEDIUM — the Supabase Auth/data client had no player-facing entry point, preventing normal players from registering or signing in through the game.
+- Evidence: the main menu exposed settings/profile controls but no account flow; `core/cloud_account.gd` already provided signup, sign-in, snapshot reads, display-name updates and local-scope sign-out.
+- Source change: added `ui/main_menu/account_panel.gd` and connected it to the main-menu utility bar. The panel supports email/password sign-in, email-confirmation-aware registration, cloud profile/progression/wallet/inventory summary, display-name update and sign-out. Added translation keys in `locale/strings.csv`.
+- Security boundary: password is a secret LineEdit field and is cleared after submit; this UI does not persist credentials or tokens and does not add client write access to authoritative progression/economy.
+- Acceptance: Godot 4.7.2 parser/import; open/close and Android back; missing-config disabled state; signup with confirmation on/off; sign-in; snapshot and RLS isolation; display-name update; local-scope sign-out; process restart re-authentication; Android ARM64, Windows, Linux and Web; offline/LAN regression.
+- Verification: source read-back only. Godot parser/GUT, runtime, export and device checks NOT RUN. Status: SOURCE ADDED — NOT VERIFIED.
+- Rollback: revert commits `67607554df51a9d2084ecf604331b6dafa1222a3`, `c241b95b0228c77f8698e38d0054668ccdd4e58a`, `1e3c76d1f2e9bfe6f8c90d76f528cfa51b9c3300` and `c7220ff3e813b04b9aa9e23c7009294cef2a1d79` in reverse order.
 
 ## E77DJ13 — Animation retarget cache versioning
 - Severity: MEDIUM (stale animation/grip data can survive algorithm changes while remaining structurally valid).
