@@ -17,8 +17,11 @@ This workstream defines the managed online architecture for IONFALL while preser
 - Production backend services and managed server fleet: NOT IMPLEMENTED / NOT DEPLOYED.
 - Signed match-ticket admission and DTLS provisioning: NOT IMPLEMENTED.
 - Hosting provider and budget: NOT SELECTED.
-- Cloudflare account: authenticated; one unrelated D1 database inspected read-only; no IONFALL database/Worker provisioned; R2 not enabled.
-- Data ownership and multi-database policy: DOCUMENTED; provider selection and backend remain NOT IMPLEMENTED.
+- Cloudflare account: authenticated; one unrelated D1 database inspected read-only; left untouched. IONFALL player data uses the existing Supabase project.
+- Data ownership and multi-database policy: DOCUMENTED.
+- Supabase Free project: VERIFIED; six-table player schema and RLS deployed.
+- Supabase Auth bootstrap: VERIFIED by rollback-only SQL checks; profile, progression and wallet rows are provisioned on Auth user creation.
+- Auth REST integration, backend API, trusted match-result ingestion and Godot client integration: NOT IMPLEMENTED.
 - No new runtime dependencies or paid services added.
 
 ## Public technical references
