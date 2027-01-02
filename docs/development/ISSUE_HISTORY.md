@@ -439,3 +439,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - LIMITATION: this session cannot create or inspect GitHub repository secrets. The owner must add SUPABASE_PUBLISHABLE_KEY in Repository Settings → Secrets and variables → Actions before manual/release client exports. The publishable key is intentionally embedded in client binaries; it is not a service-role secret and RLS remains the authorization boundary.
 - NOT RUN: Python tooling test, GitHub Actions, Godot export, runtime or device checks. No CI was triggered and no secret value was retrieved, logged or committed.
 - Event timestamp (Iraq): 2027-01-02T15:35:43+03:00. Issue: E9K4V2U. Branch: fix/phase-2-test-failures.
+
+
+## EVT-20270102-153706-01 — CI credential test and client integration record finalization
+- Simplified the publishable-key serialization assertion to compare the exact generated ConfigFile value; aligned the Godot client integration record with the account UI and CI injection source status and corrected the platform list to include Android.
+- Read-back confirms the CI helper and its four test cases are present, and both client export jobs call the helper. The Python tests and workflow were NOT RUN.
+- Repository Actions secret setup remains an owner action. No key value was retrieved, committed or printed.
+- Event timestamp (Iraq): 2027-01-02T15:37:06+03:00. Issue: E9K4V2U. Branch: fix/phase-2-test-failures.
