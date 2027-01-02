@@ -421,3 +421,33 @@ PROFILE_HS_RATE,Headshot rate
 PROFILE_ASSISTS,Assists
 PROFILE_MATCHES,Matches
 PROFILE_TOTAL_XP,Total XP
+ACCOUNT_OPEN,Account
+ACCOUNT_TITLE,DAKI ACCOUNT
+ACCOUNT_SUBTITLE,Sign in to access your cloud player profile across devices.
+ACCOUNT_EMAIL,Email address
+ACCOUNT_PASSWORD,Password
+ACCOUNT_DISPLAY_NAME,Display name
+ACCOUNT_SIGN_IN,Sign in
+ACCOUNT_CREATE,Create account
+ACCOUNT_SWITCH_TO_SIGNUP,Create a new account
+ACCOUNT_SWITCH_TO_SIGNIN,Back to sign in
+ACCOUNT_CLOSE,Close
+ACCOUNT_SIGN_OUT,Sign out
+ACCOUNT_LOADING,Contacting account service…
+ACCOUNT_NOT_CONFIGURED,Cloud accounts are unavailable in this build. Configure the local Supabase credentials before exporting the client.
+ACCOUNT_SIGNED_OUT,No account is currently signed in. Offline and LAN play remain available.
+ACCOUNT_CONFIRM_EMAIL,Account created. Check your email to confirm the address, then sign in.
+ACCOUNT_SIGNED_IN,Cloud account connected.
+ACCOUNT_PROFILE,PLAYER
+ACCOUNT_LEVEL_XP,LEVEL · TOTAL XP
+ACCOUNT_RATING,RANKED RATING
+ACCOUNT_SOFT_CURRENCY,SOFT CURRENCY
+ACCOUNT_PREMIUM_CURRENCY,PREMIUM CURRENCY
+ACCOUNT_INVENTORY_COUNT,INVENTORY ITEMS
+ACCOUNT_SAVE_NAME,Save display name
+ACCOUNT_NAME_SAVED,Display name updated.
+ACCOUNT_SIGNUP_HINT,Choose a display name between 2 and 24 characters.
+ACCOUNT_SIGNIN_HINT,Enter your registered email and password.
+ACCOUNT_ERROR,Account request failed: %s
+ACCOUNT_EMAIL_PLACEHOLDER,operator@example.com
+ACCOUNT_NAME_PLACEHOLDER,2–24 characters

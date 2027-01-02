@@ -5,6 +5,13 @@ const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
 ## animates through all movement states without errors.
 
 
+func _validation_errors_contain(errors: PackedStringArray, fragment: String) -> bool:
+	for error: String in errors:
+		if error.contains(fragment):
+			return true
+	return false
+
+
 func _state(move: PlayerSimState.Move, velocity: Vector3, yaw: float = 0.0) -> PlayerSimState:
 	var s := PlayerSimState.new()
 	s.move_state = move
@@ -33,16 +40,24 @@ func test_first_person_mantle_plays_on_arm_only_rig() -> void:
 	rig.setup(Color.ORANGE)
 	assert_true(rig.make_first_person(), "core-four rig builds its first-person arm mesh")
 	assert_true(rig.has_first_person_mantle(), "first-person rig exposes its dedicated mantle clip")
-	var finger := rig._skeleton.find_bone("RightHandIndex1")
+	var finger := rig._skeleton.find_bone("RightHandMiddle1")
+	var trigger_finger := rig._skeleton.find_bone("RightHandIndex1")
 	var open_finger_rest: Transform3D = rig._finger_rest_poses[finger]
+	var trigger_rest: Transform3D = rig._finger_rest_poses[trigger_finger]
 	rig.set_first_person_mantle(true)
 	rig.animate(_state(PlayerSimState.Move.MANTLE, Vector3.ZERO), 1.0 / 60.0, 1.8)
 	assert_true(rig._tree.active, "mantle temporarily enables the animation tree")
 	assert_eq(rig._state_name, "mantle", "first-person arms enter the mantle state")
 	assert_eq(rig._skeleton.get_bone_rest(finger), open_finger_rest, "fingers open for the vault")
+	assert_true(rig._skeleton.get_bone_pose_rotation(finger).is_equal_approx(open_finger_rest.basis.get_rotation_quaternion()),
+			"open finger pose matches its restored authored rest")
 	rig.set_first_person_mantle(false)
 	assert_false(rig._tree.active, "first-person IK mode resumes after mantle")
-	assert_ne(rig._skeleton.get_bone_rest(finger), open_finger_rest, "weapon grip curls are restored after the vault")
+	var curled_rest: Transform3D = rig._skeleton.get_bone_rest(finger)
+	assert_ne(curled_rest, open_finger_rest, "weapon grip curls are restored after the vault")
+	assert_true(rig._skeleton.get_bone_pose_rotation(finger).is_equal_approx(curled_rest.basis.get_rotation_quaternion()),
+			"weapon curl pose matches the curled rest")
+	assert_eq(rig._skeleton.get_bone_rest(trigger_finger), trigger_rest, "right index remains extended for trigger discipline")
 
 
 func test_every_style_animates() -> void:
@@ -78,6 +93,34 @@ func test_skinned_clips() -> void:
 
 ## An uninitialized core rig must refuse first-person conversion without
 ## dereferencing its model, skeleton, or AnimationTree.
+func test_meshy_tier_fallback_order_keeps_a_valid_quality_path() -> void:
+	assert_eq(MeshyRig._tier_fallback_order("low"), PackedStringArray(["low", "medium", "high"]))
+	assert_eq(MeshyRig._tier_fallback_order("medium"), PackedStringArray(["medium", "high", "low"]))
+	assert_eq(MeshyRig._tier_fallback_order("high"), PackedStringArray(["high", "medium", "low"]))
+	assert_eq(MeshyRig._tier_fallback_order("unknown"), PackedStringArray(["medium", "high", "low"]))
+
+
+## A complete skinned body remains renderable when its optional animation
+## graph/modifier is unavailable on a target device.
+func test_meshy_body_readiness_does_not_require_animation_tree() -> void:
+	var rig := MeshyRig.new("sentinel")
+	add_child_autofree(rig)
+	var model := Node3D.new()
+	rig.add_child(model)
+	var skeleton := Skeleton3D.new()
+	model.add_child(skeleton)
+	var body := MeshInstance3D.new()
+	body.mesh = BoxMesh.new()
+	body.skin = Skin.new()
+	model.add_child(body)
+	rig._model = model
+	rig._skeleton = skeleton
+	rig._setup_ready = true
+	assert_null(rig._tree, "fixture has no AnimationTree")
+	assert_null(rig._hold, "fixture has no HoldWeapon modifier")
+	assert_true(rig.is_setup_ready(), "the valid visible body is not hidden by optional animation setup")
+
+
 func test_meshy_uninitialized_rig_rejects_first_person_safely() -> void:
 	for character: String in CORE_CHARACTERS:
 		var rig := MeshyRig.new(character)
@@ -148,6 +191,14 @@ func test_meshy_finger_curl_axis_uses_parent_rest_frame() -> void:
 	skeleton.free()
 
 
+## The rifle grip keeps the right index finger extended and away from the trigger.
+func test_meshy_rifle_grip_keeps_index_off_trigger() -> void:
+	assert_eq(MeshyRig.GRIP_CURL["Index"], [0.0, 0.0, 0.0],
+			"the right index finger stays in its authored extended rest pose")
+	assert_gt(MeshyRig.GRIP_CURL["Middle"][0], 0.0,
+			"the remaining right fingers still curl around the pistol grip")
+
+
 ## Curl axes for distal phalanges must use the parent frames captured
 ## before proximal phalanges are modified during the same curl operation.
 func test_meshy_finger_curl_parent_frames_are_stable_during_mutation() -> void:
@@ -212,12 +263,15 @@ func test_weapon_marker_contract_rejects_missing_and_duplicate_markers() -> void
 		weapon.add_child(marker)
 	add_child_autofree(weapon)
 	var errors := WeaponModels.marker_errors(weapon)
-	assert_true(str(errors).contains("Support"), "missing Support marker is reported")
+	assert_true(_validation_errors_contain(errors, "Support"), "missing Support marker is reported")
+	var duplicate_branch := Node3D.new()
+	duplicate_branch.name = "DuplicateMarkerBranch"
+	weapon.add_child(duplicate_branch)
 	var duplicate := Node3D.new()
 	duplicate.name = "Grip"
-	weapon.add_child(duplicate)
+	duplicate_branch.add_child(duplicate)
 	errors = WeaponModels.marker_errors(weapon)
-	assert_true(str(errors).contains("Grip"), "duplicate Grip marker is rejected as ambiguous")
+	assert_true(_validation_errors_contain(errors, "Grip"), "duplicate Grip marker is rejected as ambiguous")
 	assert_true(WeaponModels.find_marker(weapon, "Grip") == null, "ambiguous marker lookup returns null")
 
 
@@ -238,7 +292,7 @@ func test_armored_rig_rejects_weapon_replacement_transactionally() -> void:
 		skeleton.set_bone_parent(hand, fore)
 		rig._arms.append(PackedInt32Array([upper, fore, hand, root_bone]))
 		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
-				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY])
 	rig._b_hips = root_bone
 	rig._b_spine = PackedInt32Array([root_bone])
 	rig._weapon_arm_setup_ready = rig._validate_weapon_arm_setup()
@@ -286,7 +340,7 @@ func test_first_person_support_reach_uses_weapon_grip_anchor() -> void:
 		skeleton.set_bone_parent(hand, fore)
 		rig._arms.append(PackedInt32Array([upper, fore, hand, hips]))
 		rig._arm_rests.append([Transform3D.IDENTITY, Transform3D.IDENTITY, Transform3D.IDENTITY,
-				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT])
+				Vector3.ZERO, 0.4, 0.4, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY, Vector3.RIGHT, Basis.IDENTITY])
 	rig._b_hips = hips
 	rig._b_spine = PackedInt32Array([spine])
 	skeleton.force_update_bone_child_transform(hips)
@@ -295,11 +349,13 @@ func test_first_person_support_reach_uses_weapon_grip_anchor() -> void:
 	var handle := Vector3.ZERO
 	var support := Vector3(0.0, 0.0, 2.0)
 	var right_wrist := Vector3(0.5, 0.0, 0.0)
-	var expected := rig._within_reach(1, support, handle)
-	var wrong_anchor := rig._within_reach(1, support, right_wrist)
-	var actual := rig._support_wrist_in_reach(support, handle, Transform3D.IDENTITY)
-	assert_true(actual.is_equal_approx(expected), "support wrist uses the weapon Grip marker as its reach-line origin")
-	assert_false(actual.is_equal_approx(wrong_anchor), "support wrist is not clamped from the offset right wrist")
+	var expected := Vector3(0.0, 0.0, 0.768)
+	var actual: Vector3 = rig._support_wrist_in_reach(support, support, handle, Transform3D.IDENTITY)
+	var wrong_anchor: Vector3 = rig._support_wrist_in_reach(support, support, right_wrist, Transform3D.IDENTITY)
+	assert_almost_eq(actual, expected, Vector3.ONE * 0.001,
+			"support wrist clamps from the weapon Grip marker to the reachable annulus")
+	assert_false(actual.is_equal_approx(wrong_anchor),
+			"support wrist is not clamped from the offset right wrist")
 
 
 ## Every shipped weapon definition must build all three unique markers
@@ -331,6 +387,11 @@ func test_core_characters_have_valid_weapon_ik_chains() -> void:
 		add_child_autofree(rig)
 		rig.setup(Color.ORANGE)
 		assert_true(rig.is_setup_ready(), "%s rig setup succeeds" % character)
+		if rig._skeleton == null:
+			assert_true(false, "%s has a target skeleton for Hips cache validation" % character)
+			continue
+		assert_true(rig._b_hips >= 0, "%s caches a valid Hips bone index" % character)
+		assert_eq(rig._b_hips, rig._skeleton.find_bone("Hips"), "%s caches the Hips bone used by IK refresh" % character)
 		assert_true(rig._weapon_arm_setup_valid(), "%s has two complete weapon IK chains" % character)
 
 
@@ -347,6 +408,13 @@ func test_meshy_retarget() -> void:
 	var mantle := lib.get_animation(ArmoredRig.MANTLE_CLIP)
 	assert_almost_eq(mantle.length, 22.0 / 30.0, 0.02, "vault source duration is preserved")
 	assert_eq(mantle.loop_mode, Animation.LOOP_NONE, "vault clip is one-shot")
+	var walk_back := lib.get_animation("Walk_Back")
+	var jog_back := lib.get_animation("Jog_Back")
+	assert_not_null(walk_back, "standing backward movement has a dedicated walking clip")
+	assert_not_null(jog_back, "standing backward movement retains a dedicated running clip")
+	if walk_back != null and jog_back != null:
+		assert_gt(walk_back.length, jog_back.length,
+				"backward walk uses a longer, slower cycle than backward jog")
 	var idle := lib.get_animation("Idle")
 	assert_eq(idle.get_track_count(), MeshyRig.BONE_MAP.size() + 1, "a rotation per mapped bone plus hips position")
 	var hips: Vector3 = idle.track_get_key_value(idle.get_track_count() - 1, 0)
@@ -364,7 +432,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 		if clip != "Pistol_Aim_Up":
 			missing_clip.add_animation(clip, _valid_meshy_animation())
 	var errors := MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("Pistol_Aim_Up"), "missing runtime clip is rejected")
+	assert_true(_validation_errors_contain(errors, "Pistol_Aim_Up"), "missing runtime clip is rejected")
 
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	assert_true(MeshyRig._animation_library_errors(missing_clip).is_empty(),
@@ -385,7 +453,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", empty_clip)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("missing rotation track"),
+	assert_true(_validation_errors_contain(errors, "missing rotation track"),
 			"an empty animation cannot pass by name alone")
 
 	var invalid_rotation := _valid_meshy_animation()
@@ -396,7 +464,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", invalid_rotation)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("invalid rotation key"),
+	assert_true(_validation_errors_contain(errors, "invalid rotation key"),
 			"zero-length quaternion keys are rejected")
 
 	var invalid_position := _valid_meshy_animation()
@@ -407,7 +475,7 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", invalid_position)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("non-finite key"),
+	assert_true(_validation_errors_contain(errors, "non-finite key"),
 			"non-finite pelvis position keys are rejected")
 
 	var invalid_time := _valid_meshy_animation()
@@ -415,14 +483,14 @@ func test_meshy_animation_library_validation_rejects_incomplete_resources() -> v
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", invalid_time)
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("invalid key time"),
+	assert_true(_validation_errors_contain(errors, "invalid key time"),
 			"key times beyond the clip duration are rejected")
 
 	missing_clip.remove_animation("Pistol_Aim_Up")
 	missing_clip.add_animation("Pistol_Aim_Up", _valid_meshy_animation())
 	missing_clip.set_meta("grip", Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
 	errors = MeshyRig._animation_library_errors(missing_clip)
-	assert_true(str(errors).contains("singular"), "singular weapon grip is rejected")
+	assert_true(_validation_errors_contain(errors, "singular"), "singular weapon grip is rejected")
 
 	missing_clip.set_meta("grip", Transform3D.IDENTITY)
 	assert_true(MeshyRig._animation_library_errors(null).size() > 0, "non-library resources are rejected")
@@ -466,23 +534,37 @@ func test_meshy_in_memory_animation_cache_revalidates_skeleton_path() -> void:
 
 func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -> void:
 	var player := AnimationPlayer.new()
-	var library := player.get_animation_library("")
+	add_child_autofree(player)
+	var library := AnimationLibrary.new()
+	assert_eq(player.add_animation_library("", library), OK, "default AnimationLibrary registers")
+	assert_eq(player.get_animation_library(""), library, "AnimationPlayer retains the test library")
 	for clip: String in ArmoredRig.CLIPS:
 		library.add_animation(clip, _valid_meshy_source_animation())
 	assert_true(MeshyRig._source_animation_errors(player, "Skeleton3D").is_empty(),
-			"mapped source tracks with valid keys and target paths are accepted")
+			"mapped rotations and the source-key pelvis position track are accepted")
 
 	library.remove_animation("Pistol_Aim_Up")
 	var errors := MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("missing required source animation 'Pistol_Aim_Up'"),
+	assert_true(_validation_errors_contain(errors, "missing required source animation 'Pistol_Aim_Up'"),
 			"missing required source clips are rejected before retarget sampling")
 
-	var invalid_duration := _valid_meshy_source_animation()
-	invalid_duration.length = 0.0
-	library.add_animation("Pistol_Aim_Up", invalid_duration)
+	# Godot enforces ANIM_MIN_LENGTH (0.001) in Animation.set_length().
+	# Use a non-finite duration to exercise the validator's invalid-duration path.
+	var invalid_duration := Animation.new()
+	invalid_duration.length = INF
+	assert_true(not is_finite(invalid_duration.length), "fixture retains a non-finite duration")
+	assert_eq(library.add_animation("Pistol_Aim_Up", invalid_duration), OK,
+			"invalid-duration source clip registers in the default library")
+	var registered_invalid_duration := library.get_animation("Pistol_Aim_Up")
+	assert_eq(registered_invalid_duration, invalid_duration, "default library retains the invalid-duration fixture")
+	assert_true(not is_finite(registered_invalid_duration.length), "registered source clip remains non-finite")
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("invalid duration"),
-			"zero-duration source clips are rejected before frame-count calculation")
+	assert_true(_validation_errors_contain(errors, "invalid duration"),
+			"non-finite source clip durations are rejected before frame-count calculation")
+
+	library.remove_animation("Pistol_Aim_Up")
+	assert_eq(library.add_animation("Pistol_Aim_Up", _valid_meshy_source_animation()), OK,
+			"restore the valid source clip before subsequent validation cases")
 
 	var partial_tracks := _valid_meshy_source_animation()
 	for track_index in range(partial_tracks.get_track_count() - 1, -1, -1):
@@ -502,7 +584,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", no_mapped_rotations)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("has no mapped source rotation tracks"),
+	assert_true(_validation_errors_contain(errors, "has no mapped source rotation tracks"),
 			"a source clip with no mapped rotation data is rejected")
 
 	var wrong_path := _valid_meshy_source_animation()
@@ -514,7 +596,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", wrong_path)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("targets 'Armature/Skeleton3D'"),
+	assert_true(_validation_errors_contain(errors, "targets 'Armature/Skeleton3D'"),
 			"a mapped source track targeting another node path is rejected")
 
 	var duplicate_rotation := _valid_meshy_source_animation()
@@ -524,7 +606,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", duplicate_rotation)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("duplicate rotation track 'Head'"),
+	assert_true(_validation_errors_contain(errors, "duplicate rotation track 'Head'"),
 			"duplicate mapped source rotation tracks are rejected")
 
 	var duplicate_pelvis := _valid_meshy_source_animation()
@@ -534,7 +616,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", duplicate_pelvis)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("duplicate pelvis position tracks"),
+	assert_true(_validation_errors_contain(errors, "duplicate pelvis position tracks"),
 			"duplicate pelvis position tracks are rejected")
 
 	var invalid_rotation := _valid_meshy_source_animation()
@@ -545,7 +627,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", invalid_rotation)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("invalid rotation key"),
+	assert_true(_validation_errors_contain(errors, "invalid rotation key"),
 			"zero-length source rotation keys are rejected")
 
 	var invalid_position := _valid_meshy_source_animation()
@@ -556,7 +638,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", invalid_position)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("pelvis position track has an invalid key"),
+	assert_true(_validation_errors_contain(errors, "pelvis position track has an invalid key"),
 			"non-finite source pelvis positions are rejected")
 
 	var invalid_time := _valid_meshy_source_animation()
@@ -564,7 +646,7 @@ func test_meshy_source_animation_preflight_rejects_missing_and_invalid_clips() -
 	library.remove_animation("Idle")
 	library.add_animation("Idle", invalid_time)
 	errors = MeshyRig._source_animation_errors(player, "Skeleton3D")
-	assert_true(str(errors).contains("invalid key time"),
+	assert_true(_validation_errors_contain(errors, "invalid key time"),
 			"source keys beyond the clip duration are rejected")
 
 	assert_true(str(MeshyRig._source_animation_errors(null)).contains("source AnimationPlayer is null"),
@@ -669,13 +751,16 @@ func test_meshy_target_parent_topology_is_enforced() -> void:
 			if bone < 0 or expected_parent < 0:
 				continue
 			var original_parent := sk.get_bone_parent(bone)
+			var original_rest := sk.get_bone_rest(bone)
 			assert_eq(original_parent, expected_parent,
 					"%s: %s has its expected direct parent" % [character, target_name])
 			sk.set_bone_parent(bone, -1)
+			assert_eq(sk.get_bone_parent(bone), -1, "%s: test mutation removes parent of %s" % [character, target_name])
 			var errors := MeshyRig._target_skeleton_errors(sk)
-			assert_true(str(errors).contains("target bone '%s' has parent" % target_name),
-					"%s: removing the parent of %s is rejected" % [character, target_name])
+			assert_true(_validation_errors_contain(errors, "target bone '%s' has parent" % target_name),
+					"%s: removing the parent of %s is rejected; errors=%s" % [character, target_name, str(errors)])
 			sk.set_bone_parent(bone, original_parent)
+			sk.set_bone_rest(bone, original_rest)
 
 
 ## The source animation skeleton must preserve the same direct mapped parent
@@ -692,8 +777,23 @@ func test_meshy_source_parent_topology_is_enforced() -> void:
 		source_model.free()
 		return
 	var skeleton := skeletons[0] as Skeleton3D
-	assert_eq(skeleton.get_bone_parent(skeleton.find_bone("pelvis")), -1,
-			"source pelvis is a root bone")
+	var pelvis := skeleton.find_bone("pelvis")
+	assert_gte(pelvis, 0, "source pelvis exists")
+	if pelvis < 0:
+		source_model.free()
+		return
+	var original_pelvis_parent := skeleton.get_bone_parent(pelvis)
+	assert_true(original_pelvis_parent < 0 or skeleton.get_bone_parent(original_pelvis_parent) == -1,
+			"source pelvis is a root bone or direct child of a root helper")
+	var nested_root := skeleton.add_bone("ValidationNestedRoot")
+	var invalid_parent := skeleton.add_bone("ValidationPelvisParent")
+	skeleton.set_bone_parent(invalid_parent, nested_root)
+	skeleton.set_bone_parent(pelvis, invalid_parent)
+	var pelvis_errors := MeshyRig._source_skeleton_errors(skeleton)
+	assert_true(str(pelvis_errors).contains("source pelvis"),
+			"a nested helper chain above pelvis is rejected")
+	skeleton.set_bone_parent(pelvis, original_pelvis_parent)
+	skeleton.set_bone_parent(invalid_parent, -1)
 	for source_name: String in MeshyRig.PARENT:
 		var parent_name: String = MeshyRig.PARENT[source_name]
 		var bone := skeleton.find_bone(source_name)
@@ -703,13 +803,16 @@ func test_meshy_source_parent_topology_is_enforced() -> void:
 		if bone < 0 or expected_parent < 0:
 			continue
 		var original_parent := skeleton.get_bone_parent(bone)
+		var original_rest := skeleton.get_bone_rest(bone)
 		assert_eq(original_parent, expected_parent,
 				"source bone %s has its expected direct parent" % source_name)
 		skeleton.set_bone_parent(bone, -1)
+		assert_eq(skeleton.get_bone_parent(bone), -1, "test mutation removes parent of source bone %s" % source_name)
 		var errors := MeshyRig._source_skeleton_errors(skeleton)
-		assert_true(str(errors).contains("source bone '%s' has parent" % source_name),
-				"removing the parent of %s is rejected" % source_name)
+		assert_true(_validation_errors_contain(errors, "source bone '%s' has parent" % source_name),
+				"removing the parent of %s is rejected; errors=%s" % [source_name, str(errors)])
 		skeleton.set_bone_parent(bone, original_parent)
+		skeleton.set_bone_rest(bone, original_rest)
 	source_model.free()
 
 
@@ -731,7 +834,15 @@ func _check_fingers(c: String) -> void:
 				var bone := sk.find_bone("%sHand%s%d" % [side, finger, k + 1])
 				assert_gt(bone, -1, "%s %s %d exists" % [side, finger, k + 1])
 				if bone >= 0:
-					assert_ne(sk.get_bone_pose_rotation(bone), Quaternion.IDENTITY, "%s %s %d curled" % [side, finger, k + 1])
+					var pose := sk.get_bone_pose_rotation(bone)
+					var original_rest: Transform3D = rig._finger_rest_poses[bone]
+					var curled_rest: Transform3D = sk.get_bone_rest(bone)
+					assert_true(pose.is_equal_approx(curled_rest.basis.get_rotation_quaternion()),
+							"%s %s %d pose matches its curled rest" % [side, finger, k + 1])
+					if side == "Right" and finger == "Index":
+						assert_eq(curled_rest, original_rest, "%s %s %d stays extended for trigger discipline" % [side, finger, k + 1])
+					else:
+						assert_ne(curled_rest, original_rest, "%s %s %d curled" % [side, finger, k + 1])
 	var mesh: ArrayMesh = load(MeshyRig.finger_mesh_path(c))
 	var skin: Skin = load(MeshyRig.finger_skin_path(c))
 	var bind_errors := MeshyRig._finger_skin_errors(sk, skin)
@@ -773,6 +884,36 @@ func test_meshy_finger_curl_is_idempotent_across_view_change() -> void:
 				"%s right-hand curl does not accumulate" % character)
 		assert_eq(_finger_rest_snapshot(rig, "Left"), left_first,
 				"%s left-hand first-person curl does not accumulate" % character)
+
+
+func test_meshy_finger_curl_preserves_authored_rest_orientation() -> void:
+	var rig := MeshyRig.new("sentinel")
+	add_child_autofree(rig)
+	rig.setup(Color.ORANGE)
+	var sk := rig._skeleton
+	var bone := sk.find_bone("RightHandIndex1")
+	for finger_bone: int in rig._finger_rest_poses:
+		sk.set_bone_rest(finger_bone, rig._finger_rest_poses[finger_bone])
+		sk.set_bone_pose_rotation(finger_bone, Quaternion.IDENTITY)
+	var original: Transform3D = rig._finger_rest_poses[bone]
+	var authored := Transform3D(Basis(Vector3.BACK, 0.37) * original.basis, original.origin)
+	sk.set_bone_rest(bone, authored)
+
+	var curl := {"Index": [35.0, 0.0, 0.0]}
+	var frame := MeshyRig._hand_frame(sk, "Right")
+	var hand := sk.find_bone("RightHand")
+	var hand_frame := sk.get_bone_global_rest(hand).basis.orthonormalized()
+	var parent := sk.get_bone_parent(bone)
+	var parent_frames := MeshyRig._finger_parent_rest_frames(sk, "Right", curl)
+	var axis_hand := frame.y.cross(frame.z).normalized()
+	var axis_parent := MeshyRig._axis_in_rest_frame(hand_frame, parent_frames[parent], axis_hand)
+	var expected := Transform3D(Basis(Quaternion(axis_parent, deg_to_rad(35.0))) * authored.basis, authored.origin)
+
+	MeshyRig._curl(sk, "Right", curl)
+	assert_true(sk.get_bone_rest(bone).is_equal_approx(expected),
+			"curl composes with rather than replaces the authored finger rest orientation")
+	assert_true(sk.get_bone_pose_rotation(bone).is_equal_approx(expected.basis.get_rotation_quaternion()),
+			"finger pose matches the authored-plus-curl rest without a second delta")
 
 
 func _finger_rest_snapshot(rig: MeshyRig, side: String) -> Array[Transform3D]:
@@ -896,18 +1037,34 @@ func test_far_detail_keeps_weapon_in_hand() -> void:
 	rig.set_weapon(&"pulse_rifle")
 	rig.set_detail(false, 2, 0)
 	var s := _state(PlayerSimState.Move.GROUND, Vector3(-5.0, 0.0, 0.0))
+	var sk := rig._skeleton
+	var head: int = rig._b_head
+	var modifier_runs := [0]
+	var final_head_basis := [Basis.IDENTITY]
+	assert_not_null(rig._hold, "far LOD rig owns its head/weapon modifier")
+	if rig._hold == null:
+		return
+	rig._hold.modification_processed.connect(func() -> void:
+		modifier_runs[0] += 1
+		final_head_basis[0] = sk.get_bone_global_pose(head).basis
+	)
 	for i in 12:
 		rig.animate(s, 1.0 / 60.0, 1.8)
 		await wait_process_frames(1)
-	var sk := rig._skeleton
 	var hand_world := sk.global_transform * sk.get_bone_global_pose(rig._arms[0][2]).origin
 	var grip_world := (rig._weapon_node.get_node("Grip") as Node3D).global_position
 	assert_lt(hand_world.distance_to(grip_world), 0.12, "far LOD keeps weapon grip at the right hand")
-	var head: int = rig._b_head
 	var to_rig := rig.global_transform.affine_inverse() * sk.global_transform
-	var head_up_rig := (to_rig.basis * sk.get_bone_global_pose(head).basis).orthonormalized().y
-	var rest_up_rig := (Basis(Vector3.UP, PI) * sk.get_bone_global_rest(head).basis.orthonormalized()).y
-	assert_lt(rad_to_deg(head_up_rig.angle_to(rest_up_rig)), 3.0, "far LOD keeps head upright and facing aim")
+	# Compare the final pose emitted by SkeletonModifier3D, not an intermediate
+	# pose read before the modifier's deferred pass has completed.
+	var rest_up_rig := (to_rig.basis * sk.get_bone_global_rest(head).basis.orthonormalized()).y
+	assert_gt(modifier_runs[0], 0, "far LOD head modifier ran after AnimationTree evaluation")
+	var head_up_rig: Vector3 = (to_rig.basis * final_head_basis[0]).orthonormalized().y
+	var head_angle := rad_to_deg(head_up_rig.angle_to(rest_up_rig))
+	assert_lt(head_angle, 3.0,
+			"far LOD head upright; angle=%.4f pose=%s parent=%s rest=%s twist=%.4f pitch=%.4f" % [
+				head_angle, str(final_head_basis[0]), str(sk.get_bone_global_pose(rig._b_head_parent).basis),
+				str(sk.get_bone_rest(head).basis), rig._twist, rig._look_pitch])
 
 ## The weapon modifier stays active for scheduled far LOD, but pauses when the rig is inactive.
 func test_weapon_modifier_pauses_at_zero_animation_detail_and_resumes() -> void:
@@ -953,6 +1110,26 @@ func test_skeleton_child_transform_refresh_propagates_parent_rotation() -> void:
 	assert_false(before.origin.is_equal_approx(after.origin), "child global position follows the updated parent rotation")
 
 
+func test_pose_rotation_converts_absolute_target_through_parent_pose() -> void:
+	var skeleton := Skeleton3D.new()
+	add_child_autofree(skeleton)
+	var root := skeleton.add_bone("root")
+	var child := skeleton.add_bone("child")
+	skeleton.set_bone_parent(child, root)
+	var parent_rest := Basis(Vector3.UP, 0.43) * Basis(Vector3.RIGHT, -0.27)
+	var child_rest := Basis(Vector3.BACK, 0.58) * Basis(Vector3.UP, -0.31)
+	var target := Basis(Vector3.RIGHT, 0.71) * Basis(Vector3.UP, 0.22)
+	skeleton.set_bone_rest(root, Transform3D(parent_rest, Vector3.ZERO))
+	skeleton.set_bone_rest(child, Transform3D(child_rest, Vector3.UP))
+	skeleton.reset_bone_poses()
+
+	var pose := ArmoredRig._pose_rotation_from_global_basis(parent_rest, target)
+	skeleton.set_bone_pose_rotation(child, pose)
+	skeleton.force_update_bone_child_transform(root)
+	assert_true(skeleton.get_bone_global_pose(child).basis.orthonormalized().is_equal_approx(target.orthonormalized()),
+			"Godot 4 absolute local Bone Pose reconstructs the requested skeleton-space orientation")
+
+
 func test_ik_bend_direction_handles_parallel_poles() -> void:
 	for direction: Vector3 in [Vector3.FORWARD, Vector3.UP, Vector3(1.0, 2.0, 3.0).normalized()]:
 		for pole: Vector3 in [direction, -direction, direction * 4.0]:
@@ -987,6 +1164,38 @@ func test_directional_clip_validation_detects_partial_libraries() -> void:
 
 
 ## The full Meshy body mesh must retain every mapped body bind, not only finger binds.
+## The first phalanx of each finger is parented directly to the hand bone.
+## Validate the source Skin before adding the finger bones, then confirm the
+## generated hierarchy matches that contract for the core-four source data.
+func test_meshy_finger_skin_first_joint_uses_hand_parent() -> void:
+	var skeleton := Skeleton3D.new()
+	for body_bone: String in MeshyRig.BONE_MAP.values():
+		if skeleton.find_bone(body_bone) < 0:
+			skeleton.add_bone(body_bone)
+	for helper_bone: String in ["head_end", "headfront"]:
+		skeleton.add_bone(helper_bone)
+	var skin := load(MeshyRig.finger_skin_path("sentinel")) as Skin
+	assert_not_null(skin, "Sentinel finger Skin loads")
+	if skin == null:
+		skeleton.free()
+		return
+	var errors := MeshyRig._finger_skin_errors(skeleton, skin)
+	assert_true(errors.is_empty(), "source Skin validates before finger bones are added: %s" % "; ".join(errors))
+	if not errors.is_empty():
+		skeleton.free()
+		return
+	assert_true(MeshyRig._add_finger_bones(skeleton, skin), "all 30 finger bones are added from the validated Skin")
+	for side: String in ["Right", "Left"]:
+		var hand := skeleton.find_bone(side + "Hand")
+		for finger: String in MeshyRig.GRIP_CURL:
+			var first_joint := skeleton.find_bone("%sHand%s1" % [side, finger])
+			assert_gt(first_joint, -1, "%s %s first joint exists" % [side, finger])
+			if first_joint >= 0:
+				assert_eq(skeleton.get_bone_parent(first_joint), hand,
+						"%s %s first joint is parented directly to the hand" % [side, finger])
+	skeleton.free()
+
+
 func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
 	var rig := MeshyRig.new("sentinel")
 	add_child_autofree(rig)
@@ -1009,5 +1218,139 @@ func test_meshy_finger_skin_validation_requires_mapped_body_binds() -> void:
 		if expected_fingers.has(bind_name):
 			finger_only_skin.add_named_bind(bind_name, source_skin.get_bind_pose(bind_index))
 	var errors := MeshyRig._finger_skin_errors(rig._skeleton, finger_only_skin)
-	assert_true(str(errors).contains("missing mapped body skin bind 'Hips'"),
-			"a Skin with all finger binds but no body binds is rejected")
+	assert_eq(finger_only_skin.get_bind_count(), expected_fingers.size(),
+			"fixture contains only the 30 finger binds")
+	for bind_index in finger_only_skin.get_bind_count():
+		assert_ne(String(finger_only_skin.get_bind_name(bind_index)), "Hips",
+				"finger-only fixture does not contain the Hips body bind")
+	assert_true(_validation_errors_contain(errors, "missing mapped body skin bind 'Hips'"),
+			"a Skin with all finger binds but no body binds is rejected; errors=%s" % str(errors))
+
+
+## Keep mobile remote-character animation LOD aligned with the measured budget.
+func test_player_visual_animation_lod_matches_measured_ranges() -> void:
+	assert_eq(PlayerVisual.IK_RANGE, 15.0, "full arm IK is limited to the near 15 m")
+	assert_eq(PlayerVisual.FAR_RANGE, 30.0, "mid-distance animation uses reduced update rate after 15 m")
+
+
+## Directional blend input must use the rendered/interpolated body frame, not
+## the latest simulation yaw, or rapid yaw changes skew all directional gaits.
+func test_core_locomotion_blend_uses_rendered_body_yaw() -> void:
+	var rendered_yaw := 0.6
+	var view_yaw := rendered_yaw + 0.3
+	var directions := [
+		Vector2(0.0, 1.0), Vector2(0.0, -1.0),
+		Vector2(-1.0, 0.0), Vector2(1.0, 0.0),
+		Vector2(-0.7071068, 0.7071068), Vector2(0.7071068, 0.7071068),
+		Vector2(-0.7071068, -0.7071068), Vector2(0.7071068, -0.7071068),
+	]
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		rig.rotation.y = rendered_yaw
+		for direction: Vector2 in directions:
+			var local_velocity := Vector3(direction.x, 0.0, -direction.y) * 5.2
+			var state := _state(PlayerSimState.Move.GROUND,
+					local_velocity.rotated(Vector3.UP, rendered_yaw), 0.0)
+			state.yaw = view_yaw
+			rig._move_blend = Vector2.ZERO
+			rig.animate(state, 0.05, 1.8)
+			assert_gt(rig._move_blend.normalized().dot(direction.normalized()), 0.999,
+					"%s preserves the requested directional gait %s" % [character, str(direction)])
+			assert_almost_eq(rig._twist, -0.3, 0.0001,
+					"%s upper-body aim twist uses the rendered body yaw" % character)
+
+
+func test_local_locomotion_blend_and_stop_threshold() -> void:
+	var rendered_yaw := 0.6
+	var directions := [
+		Vector2(0.0, 1.0), Vector2(0.0, -1.0),
+		Vector2(-1.0, 0.0), Vector2(1.0, 0.0),
+		Vector2(-0.7071068, 0.7071068), Vector2(0.7071068, 0.7071068),
+		Vector2(-0.7071068, -0.7071068), Vector2(0.7071068, -0.7071068),
+	]
+	for direction: Vector2 in directions:
+		var local := Vector3(direction.x, 0.0, -direction.y) * 5.2
+		var world_velocity := local.rotated(Vector3.UP, rendered_yaw)
+		var actual := ArmoredRig._local_locomotion_blend(world_velocity, rendered_yaw, false)
+		assert_gt(actual.normalized().dot(direction.normalized()), 0.999,
+				"rendered yaw maps requested direction %s" % str(direction))
+	assert_eq(ArmoredRig._local_locomotion_blend(Vector3.ZERO, rendered_yaw, false), Vector2.ZERO,
+			"zero velocity selects idle")
+	assert_eq(ArmoredRig._local_locomotion_blend(Vector3(0.2, 0.0, 0.0), rendered_yaw, false), Vector2.ZERO,
+			"tiny residual velocity is treated as stopped")
+	assert_eq(ArmoredRig._local_locomotion_blend(Vector3(5.0, 0.0, -5.0), rendered_yaw, true), Vector2.ZERO,
+			"sliding force does not feed the ground locomotion blend")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(0.0, false), 1.0, 0.0001,
+			"stopped standing movement does not retain a speed scale")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(5.2, false), 1.0, 0.0001,
+			"reference standing jog keeps normal playback")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(8.5, false), 1.25, 0.0001,
+			"sprint playback is capped consistently")
+	assert_almost_eq(ArmoredRig._locomotion_playback_rate(3.0, true), 1.0, 0.0001,
+			"crouch movement uses crouch reference speed")
+
+
+func test_core_locomotion_stopping_decays_to_idle() -> void:
+	for character: String in CORE_CHARACTERS:
+		var rig := MeshyRig.new(character)
+		add_child_autofree(rig)
+		rig.setup(Color.ORANGE)
+		rig._move_blend = Vector2(0.0, -5.0)
+		rig._sprint_blend = 1.0
+		rig._crouch_blend = 1.0
+		var state := _state(PlayerSimState.Move.GROUND, Vector3.ZERO)
+		state.stance = PlayerSimState.Stance.STAND
+		state.sprinting = false
+		for i in 20:
+			rig.animate(state, 1.0 / 60.0, 1.8)
+		assert_lt(rig._move_blend.length(), 0.05,
+				"%s blend decays to idle instead of continuing backward" % character)
+		assert_almost_eq(rig._sprint_blend, 0.0, 0.0001,
+				"%s sprint lean settles on stop" % character)
+		assert_almost_eq(rig._crouch_blend, 0.0, 0.0001,
+				"%s stance blend settles to standing" % character)
+
+
+func test_directional_gait_resamples_upper_body_reference() -> void:
+	var skeleton := Skeleton3D.new()
+	add_child_autofree(skeleton)
+	var pelvis := skeleton.add_bone("pelvis")
+	var spine := skeleton.add_bone("spine")
+	skeleton.set_bone_parent(spine, pelvis)
+	skeleton.set_bone_rest(pelvis, Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 0.0)))
+	skeleton.set_bone_rest(spine, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.5, 0.0)))
+	var leg_bones := []
+	for side: String in ["l", "r"]:
+		var previous := pelvis
+		var names := ["thigh_" + side, "calf_" + side, "foot_" + side, "toe_" + side]
+		for index in names.size():
+			var bone := skeleton.add_bone(names[index])
+			skeleton.set_bone_parent(bone, previous)
+			skeleton.set_bone_rest(bone, Transform3D(Basis.IDENTITY,
+					Vector3(0.15 if side == "l" else -0.15, 0.7 - index * 0.23, 0.0)))
+			previous = bone
+		leg_bones.append(names)
+	var reference := Animation.new()
+	reference.length = 1.0
+	var track := reference.add_track(Animation.TYPE_ROTATION_3D)
+	reference.track_set_path(track, NodePath("Skeleton3D:spine"))
+	reference.rotation_track_insert_key(track, 0.0, Quaternion.IDENTITY)
+	reference.rotation_track_insert_key(track, 1.0, Quaternion(Vector3.UP, deg_to_rad(30.0)))
+	var generated := ArmoredRig._make_gait_clip(skeleton, "Skeleton3D", "pelvis",
+			leg_bones, reference, 0.0, true, false)
+	var upper_track := -1
+	for track_index in generated.get_track_count():
+		if String(generated.track_get_path(track_index).get_concatenated_subnames()) == "spine":
+			upper_track = track_index
+			break
+	assert_gte(upper_track, 0, "generated back clip retains an upper-body spine track")
+	if upper_track >= 0:
+		assert_gt(generated.track_get_key_count(upper_track), 2,
+				"upper-body reference is resampled through the gait cycle")
+		var first: Quaternion = generated.track_get_key_value(upper_track, 0)
+		var middle: Quaternion = generated.track_get_key_value(
+				upper_track, generated.track_get_key_count(upper_track) / 2)
+		assert_false(first.is_equal_approx(middle),
+				"upper-body pose changes between generated gait keyframes")

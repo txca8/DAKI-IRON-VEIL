@@ -13,6 +13,7 @@ namespace daki {
 namespace {
 
 constexpr double INF_D = std::numeric_limits<double>::infinity();
+constexpr double SAMPLE_TICK_EPSILON = 1e-6;
 
 // Hitbox.SHAPES: [part, bottom height, top height, radius] per stance
 // (PlayerSimState.Stance STAND, CROUCH, SLIDE; Hitbox.Part HEAD, TORSO, LEGS).
@@ -94,14 +95,14 @@ bool intersect_pose(const Vector3 &feet, int stance, const Vector3 &from, const 
 	return found;
 }
 
-int posmod(int a, int b) {
-	const int m = a % b;
-	return m < 0 ? m + b : m;
+int posmod(std::int64_t a, int b) {
+	const std::int64_t m = a % b;
+	return static_cast<int>(m < 0 ? m + b : m);
 }
 
 } // namespace
 
-void HitboxRewindNative::record(int net_id, int tick, const Vector3 &position, int stance, bool alive, int life_gen, int discontinuity_gen) {
+void HitboxRewindNative::record(int net_id, std::int64_t tick, const Vector3 &position, int stance, bool alive, int life_gen, int discontinuity_gen) {
 	Entry &e = rings[net_id].entries[posmod(tick, LENGTH)];
 	e.tick = tick;
 	e.position = position;
@@ -119,7 +120,7 @@ void HitboxRewindNative::clear() {
 	rings.clear();
 }
 
-const HitboxRewindNative::Entry *HitboxRewindNative::at(const Ring &ring, int tick) const {
+const HitboxRewindNative::Entry *HitboxRewindNative::at(const Ring &ring, std::int64_t tick) const {
 	const Entry &e = ring.entries[posmod(tick, LENGTH)];
 	return e.tick == tick ? &e : nullptr;
 }
@@ -130,11 +131,18 @@ bool HitboxRewindNative::sample_entry(int net_id, double view_tick, Entry &out) 
 	if (it == rings.end()) {
 		return false;
 	}
-	const int t0 = int(std::floor(view_tick));
+	// GDScript int and Godot's Variant INT are signed 64-bit. Reject values
+	// outside that range before converting the fractional view tick.
+	constexpr double MIN_TICK = static_cast<double>(std::numeric_limits<std::int64_t>::min());
+	constexpr double MAX_TICK_EXCLUSIVE = -MIN_TICK;
+	if (!std::isfinite(view_tick) || view_tick < MIN_TICK || view_tick >= MAX_TICK_EXCLUSIVE) {
+		return false;
+	}
+	const std::int64_t t0 = static_cast<std::int64_t>(std::floor(view_tick));
 	const Entry *a = at(it->second, t0);
 	const Entry *b = at(it->second, t0 + 1);
 	if (a == nullptr) {
-		if (b != nullptr && Math::is_equal_approx(view_tick, double(t0 + 1))) {
+		if (b != nullptr && std::abs(view_tick - double(t0 + 1)) <= SAMPLE_TICK_EPSILON) {
 			out = *b;
 			return true;
 		}

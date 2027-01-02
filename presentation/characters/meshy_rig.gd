@@ -13,7 +13,7 @@ extends ArmoredRig
 
 const DIR := "res://art/characters/meshy/"
 const CORE_CHARACTERS := ["sentinel", "vanguard", "operative", "spacer"]
-const MANTLE_SOURCE := "res://art/animations/sources/ual2_safety_vault_cc0.glb"
+const MANTLE_SOURCE := "res://art/animations/generated/ual2_safety_vault_cc0_importfix.glb"
 const MANTLE_SOURCE_CLIP := "SafetyVault"
 const MANTLE_CACHE_VERSION := 2
 const SHADER := preload("res://presentation/characters/meshy_character.gdshader")
@@ -65,7 +65,7 @@ const RETARGET_CACHE_VERSION := 3
 ## Finger curl in degrees per joint (base, middle, tip), towards the palm:
 ## the right hand closes around the grip (the index finger less, on the
 ## trigger), the left cups the fore-end.
-const GRIP_CURL := {"Thumb": [15.0, 30.0, 25.0], "Index": [25.0, 50.0, 35.0], "Middle": [70.0, 80.0, 50.0],
+const GRIP_CURL := {"Thumb": [15.0, 30.0, 25.0], "Index": [0.0, 0.0, 0.0], "Middle": [70.0, 80.0, 50.0],
 		"Ring": [75.0, 80.0, 50.0], "Pinky": [80.0, 80.0, 50.0]}
 const SUPPORT_CURL := {"Thumb": [16.0, 28.0, 20.0], "Index": [48.0, 56.0, 36.0], "Middle": [56.0, 62.0, 42.0],
 		"Ring": [45.0, 45.0, 30.0], "Pinky": [50.0, 45.0, 30.0]}
@@ -161,6 +161,14 @@ static func rig_scene_path(c: String) -> String:
 
 static func tier_mesh_path(c: String, t: String) -> String:
 	return DIR + c + "/" + c + "_mesh_" + t + ".res"
+
+## Preferred tier first, then progressively safer available tiers.
+static func _tier_fallback_order(preferred: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for candidate: String in [preferred, "medium", "high", "low"]:
+		if TIERS.has(candidate) and not out.has(candidate):
+			out.append(candidate)
+	return out
 
 
 ## Builds that leave the 2K textures out (the Android presets) have no
@@ -277,34 +285,52 @@ func setup(color: Color) -> void:
 		_fail_setup("expected exactly one skinned MeshInstance3D for '%s', found %d" % [character, meshes.size()])
 		return
 	var mesh_instance := meshes[0] as MeshInstance3D
-	var mesh_path := tier_mesh_path(character, tier)
-	var tier_mesh := load(mesh_path) as Mesh
-	if tier_mesh == null:
-		_fail_setup("missing or invalid tier mesh '%s'" % mesh_path)
-		return
-	_mat = make_tier_material(character, tier, color)
-	if _mat == null:
-		_fail_setup("could not construct PBR material for '%s' tier '%s'" % [character, tier])
-		return
-	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
-	if library == null:
-		_fail_setup("retargeting did not produce a valid AnimationLibrary for '%s'" % character)
+	# A device may not contain the preferred quality tier (for example, an
+	# Android export can omit the High material). Select the first complete
+	# mesh/material pair instead of discarding the entire character.
+	var tier_mesh: Mesh
+	for candidate_tier: String in _tier_fallback_order(tier):
+		var candidate_mesh_path := tier_mesh_path(character, candidate_tier)
+		var candidate_appearance_path := tier_appearance_preload_path(character, candidate_tier)
+		if not ResourceLoader.exists(candidate_mesh_path) or not ResourceLoader.exists(candidate_appearance_path):
+			continue
+		var candidate_mesh := load(candidate_mesh_path) as Mesh
+		if candidate_mesh == null:
+			continue
+		var candidate_material := make_tier_material(character, candidate_tier, color)
+		if candidate_material == null:
+			continue
+		tier = candidate_tier
+		tier_mesh = candidate_mesh
+		_mat = candidate_material
+		break
+	if tier_mesh == null or _mat == null:
+		_fail_setup("no complete mesh/material tier is available for '%s' (requested '%s')" % [character, tier])
 		return
 	mesh_instance.mesh = tier_mesh
 	mesh_instance.skin = skin
 	mesh_instance.material_override = _mat
+	mesh_instance.visible = true
 	if tier == "high":
 		mesh_instance.lod_bias = HIGH_LOD_BIAS
 	_model.rotation.y = PI
+	_model.visible = true
 	add_child(_model)
+	# The body is a valid visual independently of animation. Commit it before
+	# loading/building animation so an animation-resource failure cannot hide
+	# every player and bot on the device.
+	_setup_ready = true
 	_curl_hands()
 	for animation_player: AnimationPlayer in _model.find_children("*", "AnimationPlayer", true, false):
 		animation_player.queue_free()
+	var library := _retarget_to(character, _skeleton, String(_model.get_path_to(_skeleton)))
+	if library == null:
+		push_warning("MeshyRig: animation setup unavailable for '%s'; keeping its visible static body." % character)
+		return
 	_build_tree(library, MESHY_UPPER)
 	if _tree == null or _hold == null or not is_instance_valid(_tree) or not is_instance_valid(_hold):
-		_fail_setup("AnimationTree or HoldWeapon modifier failed to initialize for '%s'" % character)
+		push_warning("MeshyRig: animation/weapon modifier unavailable for '%s'; keeping its visible body." % character)
 		return
-	_setup_ready = true
 
 
 ## Roll back the incomplete, unattached character model and retain a readable
@@ -330,8 +356,12 @@ func _fail_setup(reason: String) -> void:
 ## their previous setup contract and remain outside this phase's audit scope.
 func is_setup_ready() -> bool:
 	if CORE_CHARACTERS.has(character):
-		return _setup_ready and is_instance_valid(_model) and is_instance_valid(_skeleton) \
-				and is_instance_valid(_tree) and is_instance_valid(_hold)
+		if not _setup_ready or not is_instance_valid(_model) or not is_instance_valid(_skeleton):
+			return false
+		for mesh_instance: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+			if mesh_instance.visible and mesh_instance.mesh != null and mesh_instance.skin != null:
+				return true
+		return false
 	return MIXAMO.has(character)
 
 
@@ -378,7 +408,7 @@ func set_first_person_mantle(active: bool) -> void:
 		for bone: int in _finger_rest_poses:
 			var rest: Transform3D = _finger_rest_poses[bone]
 			_skeleton.set_bone_rest(bone, rest)
-			_skeleton.set_bone_pose_rotation(bone, rest.basis.get_rotation_quaternion())
+			_skeleton.reset_bone_pose(bone)
 	else:
 		_curl_hands()
 
@@ -503,8 +533,8 @@ static func _curl(sk: Skeleton3D, side: String, curl: Dictionary) -> void:
 				continue
 			var q := Quaternion(axis_parent, deg_to_rad(curl[finger][k]))
 			var rest := sk.get_bone_rest(bone)
-			sk.set_bone_rest(bone, Transform3D(Basis(q).scaled_local(rest.basis.get_scale()), rest.origin))
-			sk.set_bone_pose_rotation(bone, q)
+			sk.set_bone_rest(bone, Transform3D(Basis(q) * rest.basis, rest.origin))
+			sk.reset_bone_pose(bone)
 
 
 ## First person: the arms are cut from the full mesh (the camera is
@@ -574,7 +604,7 @@ static func _finger_skin_errors(sk: Skeleton3D, skin: Skin) -> PackedStringArray
 				if not bind_indices.has(name):
 					errors.append("missing finger skin bind '%s'" % name)
 					continue
-				var parent := "%sHand%s" % [side, finger] if joint == 0 else "%sHand%s%d" % [side, finger, joint]
+				var parent := hand_name if joint == 0 else "%sHand%s%d" % [side, finger, joint]
 				if joint == 0:
 					if sk.find_bone(parent) < 0:
 						errors.append("finger bind '%s' has no target parent '%s'" % [name, parent])
@@ -585,9 +615,10 @@ static func _finger_skin_errors(sk: Skeleton3D, skin: Skin) -> PackedStringArray
 	# This Skin is assigned to the full character mesh, not only the added fingers.
 	# Missing a mapped body bind can leave body vertices unweighted or deformed
 	# against an incomplete skeleton even when all 30 finger binds are present.
-	for target_name: String in BONE_MAP.values():
+	for source_name: String in BONE_MAP:
+		var target_name: String = BONE_MAP[source_name]
 		if not bind_indices.has(target_name):
-			errors.append("missing mapped body skin bind '%s'" % target_name)
+			errors.append("missing mapped body skin bind '%s' (source '%s')" % [target_name, source_name])
 	for bind_name: String in bind_indices:
 		if sk.find_bone(bind_name) < 0 and not expected_fingers.has(bind_name):
 			errors.append("unexpected non-finger skin bind '%s'" % bind_name)
@@ -944,12 +975,16 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 	if source_player == null:
 		errors.append("source AnimationPlayer is null")
 		return errors
+	var source_library := source_player.get_animation_library("")
+	if source_library == null:
+		errors.append("source AnimationPlayer is missing its default AnimationLibrary")
+		return errors
 	var expected_bones: Array = BONE_MAP.keys()
 	for clip: String in clip_names:
-		if not source_player.has_animation(clip):
+		if not source_library.has_animation(clip):
 			errors.append("missing required source animation '%s'" % clip)
 			continue
-		var animation := source_player.get_animation(clip)
+		var animation := source_library.get_animation(clip)
 		if animation == null:
 			errors.append("source animation '%s' is null" % clip)
 			continue
@@ -990,7 +1025,7 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 						var rotation: Quaternion = key_value
 						if not rotation.is_finite() or rotation.length_squared() < 1e-8 or absf(rotation.length_squared() - 1.0) > 0.01:
 							errors.append("source animation '%s' rotation track '%s' has an invalid rotation key" % [clip, bone_name])
-				elif bone_name == BONE_MAP["pelvis"]:
+				elif bone_name == "pelvis":
 					if typeof(key_value) != TYPE_VECTOR3:
 						errors.append("source animation '%s' pelvis position track has an invalid key" % clip)
 					else:
@@ -1003,7 +1038,7 @@ static func _source_animation_errors(source_player: AnimationPlayer, expected_sk
 				else:
 					rotations[bone_name] = true
 				mapped_rotation_count += 1
-			elif bone_name == BONE_MAP["pelvis"]:
+			elif bone_name == "pelvis":
 				pelvis_positions += 1
 			else:
 				errors.append("source animation '%s' has an unexpected position track '%s'" % [clip, bone_name])
@@ -1123,14 +1158,12 @@ static func _target_skeleton_errors(target: Skeleton3D) -> PackedStringArray:
 		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
 			errors.append("invalid global rest transform for target bone '%s'" % target_name)
 		var actual_parent := target.get_bone_parent(bone)
+		var actual_parent_name := target.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>"
 		if PARENT.has(source_name):
 			var expected_parent_name: String = BONE_MAP[PARENT[source_name]]
 			var expected_parent := target.find_bone(expected_parent_name)
-			if expected_parent < 0 or actual_parent != expected_parent:
-				errors.append("target bone '%s' has parent '%s'; expected '%s'" % [
-						target_name,
-						target.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
-						expected_parent_name])
+			if expected_parent < 0 or actual_parent_name != expected_parent_name:
+				errors.append("target bone '%s' has parent '%s'; expected '%s'" % [target_name, actual_parent_name, expected_parent_name])
 		elif source_name == "pelvis" and actual_parent >= 0:
 			errors.append("target pelvis '%s' must be a root bone" % target_name)
 		if CHAIN.has(source_name):
@@ -1165,16 +1198,17 @@ static func _source_skeleton_errors(source: Skeleton3D) -> PackedStringArray:
 		if not rest.origin.is_finite() or not rest.basis.is_finite() or absf(rest.basis.determinant()) < 1e-8:
 			errors.append("invalid global rest transform for source bone '%s'" % source_name)
 		var actual_parent := source.get_bone_parent(bone)
+		var actual_parent_name := source.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>"
 		if PARENT.has(source_name):
 			var expected_parent_name: String = PARENT[source_name]
 			var expected_parent := source.find_bone(expected_parent_name)
-			if expected_parent < 0 or actual_parent != expected_parent:
-				errors.append("source bone '%s' has parent '%s'; expected '%s'" % [
-						source_name,
-						source.get_bone_name(actual_parent) if actual_parent >= 0 else "<root>",
-						expected_parent_name])
+			if expected_parent < 0 or actual_parent_name != expected_parent_name:
+				errors.append("source bone '%s' has parent '%s'; expected '%s'" % [source_name, actual_parent_name, expected_parent_name])
 		elif source_name == "pelvis" and actual_parent >= 0:
-			errors.append("source pelvis '%s' must be a root bone" % source_name)
+			# Some valid UAL exports place pelvis directly below one root helper.
+			# Reject deeper helper chains, but do not require pelvis itself to be root.
+			if source.get_bone_parent(actual_parent) >= 0:
+				errors.append("source pelvis '%s' must be a root bone or direct child of a root helper" % source_name)
 		if CHAIN.has(source_name):
 			var child_name: String = CHAIN[source_name]
 			var child := source.find_bone(child_name)

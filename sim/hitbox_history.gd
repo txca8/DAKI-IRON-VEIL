@@ -7,6 +7,8 @@ extends RefCounted
 const LENGTH := 30
 ## Maximum total rewind (15 ticks = 250 ms).
 const MAX_REWIND_TICKS := 15
+## Absolute tolerance for fractional view ticks near the next integer.
+const SAMPLE_TICK_EPSILON := 0.000001
 
 
 class Entry:
@@ -50,7 +52,7 @@ func sample(view_tick: float) -> Entry:
 	var a := at(t0)
 	var b := at(t0 + 1)
 	if a == null:
-		return b if b != null and is_equal_approx(view_tick, float(t0 + 1)) else null
+		return b if b != null and absf(view_tick - float(t0 + 1)) <= SAMPLE_TICK_EPSILON else null
 	if not a.alive:
 		return null
 	var frac := view_tick - t0

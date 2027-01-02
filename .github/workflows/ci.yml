@@ -36,6 +36,9 @@ jobs:
       - name: Layer check (simulation/presentation split)
         run: python3 tools/check_layers.py
 
+      - name: Native manifest validator tests
+        run: python3 -m unittest discover -s tests/tooling -p 'test_*.py' -v
+
       - name: Unit tests
         run: |
           set -o pipefail
@@ -53,6 +56,11 @@ jobs:
         with:
           native: linux windows
 
+      - name: Bake core character animation libraries for exported builds
+        run: |
+          set -euo pipefail
+          timeout 600 godot --headless --path . -s tools/bake_meshy_animations.gd 2>&1 | tee bake-character-animations.log
+
       - name: EOS credentials from secrets
         env:
           EOS_PRODUCT_ID: ${{ secrets.EOS_PRODUCT_ID }}
@@ -61,6 +69,11 @@ jobs:
           EOS_CLIENT_ID: ${{ secrets.EOS_CLIENT_ID }}
           EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
         run: bash tools/ci_eos_credentials.sh
+
+      - name: Supabase client credentials from Actions secret
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 tools/ci_supabase_credentials.py
 
       - name: Export desktop and web builds
         env:
@@ -81,8 +94,9 @@ jobs:
           test -f build/windows/libdaki_native.windows.template_release.x86_64.dll
           ! ls build/web | grep -q daki_native
 
-      # Server builds aren't released any more; the exported game runs the
-      # same server (--server), so every map and mode is still checked.
+      # The client export is still smoke-tested in server mode here. The separate
+      # Linux dedicated-server export and full map/mode matrix live in
+      # native-platform-validation.yml; that package is CI-only, not a release asset.
       - name: Smoke test the exported game as a server (every map and mode)
         run: |
           set -euo pipefail
@@ -153,6 +167,11 @@ jobs:
         with:
           native: linux android
 
+      - name: Bake core character animation libraries for exported builds
+        run: |
+          set -euo pipefail
+          timeout 600 godot --headless --path . -s tools/bake_meshy_animations.gd 2>&1 | tee bake-character-animations.log
+
       - name: EOS credentials from secrets
         env:
           EOS_PRODUCT_ID: ${{ secrets.EOS_PRODUCT_ID }}
@@ -161,6 +180,11 @@ jobs:
           EOS_CLIENT_ID: ${{ secrets.EOS_CLIENT_ID }}
           EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
         run: bash tools/ci_eos_credentials.sh
+
+      - name: Supabase client credentials from Actions secret
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 tools/ci_supabase_credentials.py
 
       # Release tags are signed with the DAKI Studios upload key. Other builds
       # are debug-signed.

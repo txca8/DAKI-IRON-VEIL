@@ -18,7 +18,7 @@ const CLIPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd"
 const MANTLE_CLIP := "Mantle"
 ## SafetyVault is 0.7333 s; the simulation mantle lasts 18 ticks at 60 Hz.
 const MANTLE_PLAYBACK_SCALE := 2.444444
-const DIRECTIONAL_CLIPS := ["Strafe_Left", "Strafe_Right", "Jog_Back", "Crouch_Left", "Crouch_Right", "Crouch_Back"]
+const DIRECTIONAL_CLIPS := ["Strafe_Left", "Strafe_Right", "Walk_Back", "Jog_Back", "Crouch_Left", "Crouch_Right", "Crouch_Back"]
 const UPPER_BONES := ["spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
 		"clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 const LOOPING := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd", "Jump", "Pistol_Idle",
@@ -160,6 +160,7 @@ var _hold_blade: float = BLADE
 var _hold_ready: bool = false
 var _aim_down: float = -1.0
 var _spine_rests: Array[Basis] = []
+var _spine_local_rests: Array[Basis] = []
 ## The held weapon's transform in this rig's space, set by _hold_weapon.
 var _weapon_local := Transform3D()
 ## The aim blend's upper end: 1 uses the aim-up clip fully.
@@ -172,6 +173,7 @@ var _support_at := Vector3.ZERO
 ## forearm, hand, upper arm's parent].
 var _b_chest := -1
 var _b_chest_parent := -1
+var _b_hips := -1
 var _b_spine := PackedInt32Array()  ## the chest and the two spine bones below it, lowest first
 var _b_head := -1
 var _b_head_parent := -1
@@ -387,6 +389,7 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 		["Sprint", Vector2(0.0, 8.0)],
 		["Strafe_Left", Vector2(-5.2, 0.0)],
 		["Strafe_Right", Vector2(5.2, 0.0)],
+		["Walk_Back", Vector2(0.0, -2.0)],
 		["Jog_Back", Vector2(0.0, -5.0)],
 	]:
 		loco.add_blend_point(_clip(pt[0]), pt[1], -1, pt[0])
@@ -471,6 +474,9 @@ func _build_tree(library: AnimationLibrary, upper_bones: Array) -> void:
 func _cache_bones() -> void:
 	_weapon_arm_setup_ready = false
 	var sk := _skeleton
+	_b_hips = sk.find_bone("Hips")
+	if _b_hips < 0:
+		_b_hips = sk.find_bone("pelvis")
 	_b_chest = sk.find_bone(_chest_bone())
 	_b_chest_parent = sk.get_bone_parent(_b_chest)
 	_b_spine = PackedInt32Array([_b_chest])
@@ -479,8 +485,10 @@ func _cache_bones() -> void:
 		if below >= 0:
 			_b_spine.insert(0, below)
 	_spine_rests.clear()
+	_spine_local_rests.clear()
 	for b: int in _b_spine:
 		_spine_rests.append(sk.get_bone_global_rest(b).basis.orthonormalized())
+		_spine_local_rests.append(sk.get_bone_rest(b).basis.orthonormalized())
 	_b_head = sk.find_bone("Head")
 	if _b_head < 0:
 		_b_head = sk.find_bone("head")
@@ -509,7 +517,8 @@ func _cache_bones() -> void:
 		_arm_rests.append([rests[0], rests[1], rests[2], sk.get_bone_rest(u).origin,
 				rests[0].origin.distance_to(rests[1].origin), rests[1].origin.distance_to(rests[2].origin),
 				sk.get_bone_rest(u).basis.orthonormalized(), u_axis_local,
-				sk.get_bone_rest(f).basis.orthonormalized(), f_axis_local])
+				sk.get_bone_rest(f).basis.orthonormalized(), f_axis_local,
+				sk.get_bone_rest(h).basis.orthonormalized()])
 	_weapon_arm_setup_ready = _validate_weapon_arm_setup()
 
 
@@ -532,7 +541,7 @@ func _validate_weapon_arm_setup() -> bool:
 	for arm_index in 2:
 		var bones: PackedInt32Array = _arms[arm_index]
 		var rests: Array = _arm_rests[arm_index]
-		if bones.size() < 4 or rests.size() < 10:
+		if bones.size() < 4 or rests.size() < 11:
 			return false
 		for bone_index in 4:
 			if bones[bone_index] < 0 or bones[bone_index] >= bone_count:
@@ -647,12 +656,13 @@ func _ensure_directional_clips(library: AnimationLibrary) -> void:
 	if hips_b < 0:
 		push_error("ArmoredRig: cannot generate directional gait clips; missing hips bone '%s'." % hips_name)
 		return
-	var idle_ref: Animation = library.get_animation("Idle") if library.has_animation("Idle") else null
-	var crouch_ref: Animation = library.get_animation("Crouch_Idle") if library.has_animation("Crouch_Idle") else idle_ref
+	var standing_ref: Animation = library.get_animation("Jog_Fwd") if library.has_animation("Jog_Fwd") else null
+	var crouch_ref: Animation = library.get_animation("Crouch_Fwd") if library.has_animation("Crouch_Fwd") else null
 	var generated := {
-		"Strafe_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 1.0, false, false),
-		"Strafe_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, -1.0, false, false),
-		"Jog_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], idle_ref, 0.0, true, false),
+		"Strafe_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, 1.0, false, false),
+		"Strafe_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, -1.0, false, false),
+		"Walk_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, 0.0, true, false, true),
+		"Jog_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], standing_ref, 0.0, true, false),
 		"Crouch_Left": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 1.0, false, true),
 		"Crouch_Right": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, -1.0, false, true),
 		"Crouch_Back": _make_gait_clip(sk, skel_path, hips_name, spec["legs"], crouch_ref, 0.0, true, true),
@@ -677,8 +687,8 @@ static func _missing_directional_clips(library: AnimationLibrary) -> PackedStrin
 ## Synthesizes one looping gait clip in skeleton space (model faces +Z, model
 ## left is +X): `strafe_dir` = +1 left / -1 right, or `back` = true for backpedal.
 static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String, legs: Array,
-		ref_anim: Animation, strafe_dir: float, back: bool, crouched: bool) -> Animation:
-	var length := 1.05 if crouched else (0.78 if back else 0.64)
+		ref_anim: Animation, strafe_dir: float, back: bool, crouched: bool, walk: bool = false) -> Animation:
+	var length := 1.05 if crouched else (0.95 if walk else (0.78 if back else 0.64))
 	var frames := 24
 	var out := Animation.new()
 	out.length = length
@@ -733,9 +743,11 @@ static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String
 			if ref_anim.track_get_type(t) == Animation.TYPE_ROTATION_3D:
 				var nt := out.add_track(Animation.TYPE_ROTATION_3D)
 				out.track_set_path(nt, path)
-				var q := ref_anim.rotation_track_interpolate(t, 0.0)
-				out.rotation_track_insert_key(nt, 0.0, q)
-				out.rotation_track_insert_key(nt, length, q)
+				for k in frames + 1:
+					var frac := float(k) / float(frames)
+					var ref_time := minf(ref_anim.length * frac, ref_anim.length)
+					var q: Quaternion = ref_anim.rotation_track_interpolate(t, ref_time)
+					out.rotation_track_insert_key(nt, length * frac, q)
 
 	var hips_pos_tr := out.add_track(Animation.TYPE_POSITION_3D)
 	out.track_set_path(hips_pos_tr, NodePath(skel_path + ":" + hips_name))
@@ -753,7 +765,7 @@ static func _make_gait_clip(sk: Skeleton3D, skel_path: String, hips_name: String
 				trs.append(-1)
 		leg_tracks.append(trs)
 
-	var stride_scale := 0.65 if crouched else 1.0
+	var stride_scale := 0.65 if crouched else (0.75 if walk else 1.0)
 	for k in frames + 1:
 		var frac := float(k) / float(frames)
 		var time := length * frac
@@ -841,13 +853,30 @@ static func _animation_state_for(move_state: PlayerSimState.Move, stance: Player
 			return "crouch" if stance != PlayerSimState.Stance.STAND else "ground"
 
 
+static func _local_locomotion_blend(flat: Vector3, rendered_yaw: float, sliding: bool) -> Vector2:
+	var speed := Vector2(flat.x, flat.z).length()
+	if sliding or speed <= 0.35:
+		return Vector2.ZERO
+	var local := flat.rotated(Vector3.UP, -rendered_yaw)
+	return Vector2(local.x, -local.z)
+
+
+static func _locomotion_playback_rate(speed: float, crouched: bool) -> float:
+	if speed <= 1.2:
+		return 1.0
+	var reference := 3.0 if crouched else 5.2
+	return clampf(speed / reference, 0.9, 1.25)
+
+
 func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	if _tree == null or _skeleton == null or _model == null:
 		return
 	var dt := minf(delta, 0.05)
 	var flat := Vector3(state.velocity.x, 0.0, state.velocity.z)
 	var speed := flat.length()
-	var local := flat.rotated(Vector3.UP, -state.body_yaw)
+	# PlayerVisual interpolates its root yaw between simulation ticks. Use the
+	# rig's rendered global yaw so locomotion matches the visible body frame.
+	var rendered_yaw := global_rotation.y
 	var sliding := state.move_state == PlayerSimState.Move.SLIDE
 	var target := _animation_state_for(state.move_state, state.stance)
 	if target == "mantle" and not _has_mantle:
@@ -858,22 +887,27 @@ func animate(state: PlayerSimState, delta: float, _height: float) -> void:
 	_tree.set("parameters/upper/blend_amount", 0.0 if target == "mantle" else 1.0)
 	# Smooth 2D local velocity (x = right, y = forward) drives the 2D BlendSpaces
 	# directly so strafing left/right and diagonals step cleanly in any direction.
-	var want_move := Vector2.ZERO if sliding else Vector2(local.x, -local.z)
-	_move_blend = _move_blend.lerp(want_move, minf(dt * 12.0, 1.0))
+	var want_move := _local_locomotion_blend(flat, rendered_yaw, sliding)
+	if want_move == Vector2.ZERO:
+		_move_blend = _move_blend.move_toward(Vector2.ZERO, dt * 20.0)
+	else:
+		_move_blend = _move_blend.lerp(want_move, minf(dt * 12.0, 1.0))
 	_tree.set("parameters/loco/blend_position", _move_blend)
-	var rate := clampf(speed / 5.2, 0.9, 1.25) if speed > 1.2 else 1.0
+	var rate := _locomotion_playback_rate(speed, state.stance == PlayerSimState.Stance.CROUCH)
 	_tree.set("parameters/loco_ts/scale", rate)
 	_tree.set("parameters/crouch/blend_position", Vector2.ZERO if sliding else _move_blend)
 	_tree.set("parameters/aim/blend_position", clampf(state.pitch / 1.2, _aim_down, _aim_up))
 	_look_pitch = state.pitch
 	# Keep the upper body and weapon aimed at the view while the lower body
 	# turns independently towards movement.
-	var aim_delta := wrapf(state.yaw - state.body_yaw + PI, 0.0, TAU) - PI
+	var aim_delta := wrapf(state.yaw - rendered_yaw + PI, 0.0, TAU) - PI
 	_twist = -clampf(aim_delta, -MAX_AIM_TWIST, MAX_AIM_TWIST)
-	_crouch_blend = lerpf(_crouch_blend, 1.0 if state.stance != PlayerSimState.Stance.STAND else 0.0, minf(dt * 12.0, 1.0))
-	_sprint_blend = lerpf(_sprint_blend, 1.0 if (state.sprinting and state.move_state == PlayerSimState.Move.GROUND) else 0.0,
-			minf(dt * 10.0, 1.0))
-	_slide_blend = lerpf(_slide_blend, 1.0 if sliding else 0.0, minf(dt * 14.0, 1.0))
+	var crouch_target := 1.0 if state.stance != PlayerSimState.Stance.STAND else 0.0
+	var sprint_target := 1.0 if (state.sprinting and state.move_state == PlayerSimState.Move.GROUND) else 0.0
+	var slide_target := 1.0 if sliding else 0.0
+	_crouch_blend = move_toward(_crouch_blend, 0.0, dt * 10.0) if crouch_target == 0.0 else lerpf(_crouch_blend, crouch_target, minf(dt * 12.0, 1.0))
+	_sprint_blend = move_toward(_sprint_blend, 0.0, dt * 10.0) if sprint_target == 0.0 else lerpf(_sprint_blend, sprint_target, minf(dt * 10.0, 1.0))
+	_slide_blend = move_toward(_slide_blend, 0.0, dt * 14.0) if slide_target == 0.0 else lerpf(_slide_blend, slide_target, minf(dt * 14.0, 1.0))
 	_model.rotation.y = PI
 	# Subtle tactical lean back into a slide, keeping the boots above the floor.
 	_model.rotation.x = -deg_to_rad(14.0) * _slide_blend
@@ -905,9 +939,26 @@ func _level_head() -> void:
 	# The skeleton faces +Z (the model is turned to face -Z by PI + _twist), so
 	# right in the aim frame is LEFT turned by -_twist.
 	var upright := Basis(Vector3.UP, -_twist) * Basis(Vector3.LEFT, _look_pitch * HEAD_PITCH) * _head_rest
-	var local := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized().inverse() * upright
-	_skeleton.set_bone_pose_rotation(_b_head, local.get_rotation_quaternion())
+	if _b_chest >= 0:
+		_skeleton.force_update_bone_child_transform(_b_chest)
+	var parent_global := _skeleton.get_bone_global_pose(_b_head_parent).basis.orthonormalized()
+	# Godot 4 Bone Pose includes Bone Rest. Convert an absolute target only
+	# through the current parent pose; removing local rest again adds error.
+	_skeleton.set_bone_pose_rotation(_b_head,
+			_pose_rotation_from_global_basis(parent_global, upright))
+	_skeleton.force_update_bone_child_transform(_b_head)
 
+
+## Restore a display-pose bone to its authored rest transform. In Godot 4,
+## Bone Pose equals Bone Rest for the default pose; identity/zero collapses
+## non-identity rest frames and moves a root Hips bone down to the skeleton origin.
+static func _restore_bone_to_rest(sk: Skeleton3D, bone: int, restore_position: bool = false) -> void:
+	if sk == null or bone < 0 or bone >= sk.get_bone_count():
+		return
+	var rest := sk.get_bone_rest(bone)
+	sk.set_bone_pose_rotation(bone, rest.basis.get_rotation_quaternion())
+	if restore_position:
+		sk.set_bone_pose_position(bone, rest.origin)
 
 ## During a mantle, keep the weapon attached to the animated right hand
 ## while the left arm is free to brace against the obstacle.
@@ -924,6 +975,12 @@ func _place_mantle_weapon() -> void:
 func _place_weapon() -> void:
 	if _weapon_node != null and is_inside_tree():  # the skeleton updates once more while leaving
 		_weapon_node.transform = _weapon_local
+
+
+## Convert an absolute skeleton-space target into the bone's rest-relative pose.
+static func _pose_rotation_from_global_basis(parent_global: Basis, target_global: Basis) -> Quaternion:
+	# Godot 4 Bone Pose is the absolute local transform, including Bone Rest.
+	return (parent_global.orthonormalized().inverse() * target_global.orthonormalized()).get_rotation_quaternion()
 
 
 ## The weapon shouldered along the aim, the right hand on its handle and the
@@ -943,17 +1000,16 @@ func _hold_weapon() -> void:
 			var bone := _skeleton.find_bone(bone_name)
 			if bone < 0:
 				continue
-			_skeleton.set_bone_pose_rotation(bone, _skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
-			if bone_name == "Hips":
-				_skeleton.set_bone_pose_position(bone, _skeleton.get_bone_rest(bone).origin)
+			_restore_bone_to_rest(_skeleton, bone, bone_name == "Hips")
 		_skeleton.force_update_bone_child_transform(_b_hips)
 		for leg: Array in [["RightUpLeg", -0.09], ["LeftUpLeg", 0.09]]:
 			var thigh := _skeleton.find_bone(leg[0])
 			if thigh < 0:
 				continue
 			var spread := Basis(Vector3.BACK, leg[1]) * _skeleton.get_bone_global_pose(thigh).basis
-			_skeleton.set_bone_pose_rotation(thigh, (_skeleton.get_bone_global_pose(
-					_skeleton.get_bone_parent(thigh)).basis.inverse() * spread).get_rotation_quaternion())
+			var thigh_parent := _skeleton.get_bone_parent(thigh)
+			_skeleton.set_bone_pose_rotation(thigh, _pose_rotation_from_global_basis(
+					_skeleton.get_bone_global_pose(thigh_parent).basis, spread))
 		var lobby_offset: Vector3 = LOBBY_HOLDS.get(str(get("character")), SHOULDER_TO_HANDLE)
 		_hold_offset = lobby_offset
 		_hold_blade = BLADE
@@ -964,7 +1020,10 @@ func _hold_weapon() -> void:
 		_hold_ready = true
 	var to_rig := global_transform.affine_inverse() * _skeleton.global_transform
 	if not _ik:
-		# Far LOD: keep the weapon anchored to the right hand, pointed along aim.
+		# Far LOD skips arm IK, but the head must still follow the aim after
+		# each scheduled AnimationTree advance.
+		_level_head()
+		# Keep the weapon anchored to the right hand, pointed along aim.
 		var hand_pos := to_rig * _skeleton.get_bone_global_pose(_arms[0][2]).origin
 		var far_aim := Basis(Vector3.RIGHT, _look_pitch)
 		var far_held := far_aim.scaled_local(Vector3.ONE * _grip_scale())
@@ -990,13 +1049,13 @@ func _hold_weapon() -> void:
 		var cur_b := _skeleton.get_bone_global_pose(bone).basis.orthonormalized()
 		var final_b := target_b if w >= 0.999 else cur_b.slerp(target_b, w)
 		var parent_b := _skeleton.get_bone_global_pose(parent).basis.orthonormalized()
-		_skeleton.set_bone_pose_rotation(bone, (parent_b.inverse() * final_b).get_rotation_quaternion())
+		_skeleton.set_bone_pose_rotation(bone, _pose_rotation_from_global_basis(parent_b, final_b))
 		# Refresh this spine branch before the next child reads its parent basis.
 		_skeleton.force_update_bone_child_transform(bone)
 	# Keep both collarbones at rest so run/shoot clips don't pull the shoulders
 	# into unnatural spikes or away from the fore-end.
-	_skeleton.set_bone_pose_rotation(_arms[0][3], _skeleton.get_bone_rest(_arms[0][3]).basis.get_rotation_quaternion())
-	_skeleton.set_bone_pose_rotation(_arms[1][3], _skeleton.get_bone_rest(_arms[1][3]).basis.get_rotation_quaternion())
+	_skeleton.set_bone_pose_rotation(_arms[0][3], Quaternion.IDENTITY)
+	_skeleton.set_bone_pose_rotation(_arms[1][3], Quaternion.IDENTITY)
 	if _b_spine.size() > 0:
 		_skeleton.force_update_bone_child_transform(_b_spine[0])
 	var shoulder := to_rig * _skeleton.get_bone_global_pose(_arms[0][0]).origin
@@ -1016,6 +1075,7 @@ func _hold_weapon() -> void:
 	handle += aim * RECOIL_KICK * _recoil
 	_weapon_local = Transform3D(held, handle - held * _grip_at)
 	_pose_arms(_weapon_local, handle, _weapon_local * _support_at)
+	_level_head()
 
 
 ## Fire: procedural weapon & upper-body recoil kick.
@@ -1075,7 +1135,7 @@ func hold_model(w: Node3D) -> bool:
 		return false
 	var marker_errors := WeaponModels.marker_errors(w)
 	if not marker_errors.is_empty():
-		push_error("ArmoredRig: refusing malformed weapon model: %s" % "; ".join(marker_errors))
+		push_warning("ArmoredRig: refusing malformed weapon model: %s" % "; ".join(marker_errors))
 		return false
 	var muzzle_marker := WeaponModels.find_marker(w, "Muzzle")
 	var grip_marker := WeaponModels.find_marker(w, "Grip")
@@ -1190,6 +1250,7 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 	var hand_basis: Basis
 	var hand_pos: Vector3
 	var support_basis := Basis()  ## identity: the left hand keeps its forearm's
+	var support_palm := support
 	var fp := _fp_hand()
 	if fp.is_empty():
 		# The hand that holds `weapon`: undo the grip, keeping metres for the offset.
@@ -1226,11 +1287,13 @@ func _pose_arms(weapon: Transform3D, handle: Vector3, support: Vector3) -> void:
 		if tp_pistol:
 			# Wrap around the left/front of the right hand on the pistol grip.
 			support_target = handle + w * Vector3(-0.015, -0.015, -0.028)
+		support_palm = support_target
 		# Offset the left wrist back by the left palm centre so the palm itself
 		# sits on the fore-end rather than the wrist bone pushing the hand past it.
 		var l_centre: Vector3 = fp[4] if fp.size() > 4 else Vector3.ZERO
-		support = support_target - support_basis * (l_centre * _hand_scale / unit)
-	var support_wrist := _support_wrist_in_reach(support, handle, to_skel)
+		var support_palm_offset := support_basis * (l_centre * _hand_scale / unit)
+		support = support_target - support_palm_offset
+	var support_wrist := _support_wrist_in_reach(support, support_palm, handle, to_skel)
 	# Elbows down, out and slightly back in first person; third person keeps
 	# them aligned with the aim direction even while the legs twist to strafe.
 	var aim_turn := Basis(Vector3.UP, -_twist) if _tree.active else Basis.IDENTITY
@@ -1280,33 +1343,53 @@ func _pull_back(handle: Vector3, support: Vector3, forward: Vector3, most: float
 	return clampf((-b - sqrt(disc)) / 2.0, 0.0, most)
 
 
-## Clamp the support wrist to the weapon line that starts at the actual
-## Grip marker. The right wrist is offset from that marker by the palm/grip
-## transform and must not become the line origin for the support arm.
-func _support_wrist_in_reach(support: Vector3, handle: Vector3, to_skel: Transform3D) -> Vector3:
-	return to_skel.affine_inverse() * _within_reach(1, to_skel * support, to_skel * handle)
-
-
-## The point nearest `want` along the weapon (from `handle` towards `want`)
-## that arm `arm` (0 right, 1 left) reaches (SUPPORT_REACH), skeleton space.
-func _within_reach(arm: int, want: Vector3, handle: Vector3) -> Vector3:
-	if not _weapon_arm_setup_valid() or arm < 0 or arm >= _arms.size():
-		return want
-	var rests: Array = _arm_rests[arm]
-	var shoulder := _skeleton.get_bone_global_pose(_arms[arm][3]) * (rests[3] as Vector3)
-	var reach: float = (rests[4] + rests[5]) * SUPPORT_REACH
-	if want.distance_to(shoulder) <= reach:
-		return want
-	# The far end of the weapon line within the reach sphere:
-	# |handle + t (want - handle) - shoulder| = reach.
-	var d := want - handle
-	var f := handle - shoulder
-	var a := d.length_squared()
-	var b := 2.0 * f.dot(d)
-	var disc := b * b - 4.0 * a * (f.length_squared() - reach * reach)
-	if a < 1e-8 or disc < 0.0:
-		return handle
-	return handle + d * clampf((-b + sqrt(disc)) / (2.0 * a), 0.0, 1.0)
+## Keep the support palm on the weapon line while its wrist remains inside the
+## two-bone solver's reachable annulus. The old max-only clamp ignored the
+## minimum elbow-fold distance and measured reach from the palm instead of
+## the offset wrist; _reach() then moved the wrist off the weapon line.
+func _support_wrist_in_reach(support_wrist: Vector3, support_palm: Vector3, handle: Vector3,
+		to_skel: Transform3D) -> Vector3:
+	var rests: Array = _arm_rests[1]
+	var shoulder := _skeleton.get_bone_global_pose(_arms[1][3]) * (rests[3] as Vector3)
+	var upper_length: float = float(rests[4])
+	var forearm_length: float = float(rests[5])
+	var min_reach := absf(upper_length - forearm_length) + 0.001
+	var max_reach := minf((upper_length + forearm_length) * SUPPORT_REACH,
+			upper_length + forearm_length - 0.001)
+	# Parameterise the palm along the Grip-to-Support line. Its wrist follows
+	# the same line with the fixed, transformed palm-centre offset removed.
+	var palm_to_wrist := to_skel.basis * (support_palm - support_wrist)
+	var start := to_skel * handle - palm_to_wrist
+	var direction := to_skel.basis * (support_palm - handle)
+	var a := direction.length_squared()
+	if a < 1e-8:
+		return support_wrist
+	var relative := start - shoulder
+	var b := 2.0 * relative.dot(direction)
+	var c := relative.length_squared()
+	# The closest point handles the no-intersection fallback; both segment
+	# endpoints and every min/max sphere intersection are candidate limits.
+	var candidates := PackedFloat32Array([0.0, 1.0, clampf(-b / (2.0 * a), 0.0, 1.0)])
+	for radius: float in [min_reach, max_reach]:
+		var discriminant := b * b - 4.0 * a * (c - radius * radius)
+		if discriminant < 0.0:
+			continue
+		var root := sqrt(discriminant)
+		var t0 := (-b - root) / (2.0 * a)
+		var t1 := (-b + root) / (2.0 * a)
+		if t0 >= -0.0001 and t0 <= 1.0001:
+			candidates.append(clampf(t0, 0.0, 1.0))
+		if t1 >= -0.0001 and t1 <= 1.0001:
+			candidates.append(clampf(t1, 0.0, 1.0))
+	var best_t := 0.0
+	var best_error := INF
+	for t: float in candidates:
+		var distance := (start + direction * t - shoulder).length()
+		var error := maxf(min_reach - distance, 0.0) + maxf(distance - max_reach, 0.0)
+		if error < best_error - 0.00001 or (is_equal_approx(error, best_error) and t > best_t):
+			best_error = error
+			best_t = t
+	return to_skel.affine_inverse() * (start + direction * best_t)
 
 
 ## Two-bone IK in skeleton space: arm `arm`'s (0 right, 1 left) upper arm
@@ -1321,9 +1404,6 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var u := bones[0]
 	var f := bones[1]
 	var h := bones[2]
-	var rest_u: Transform3D = rests[0]
-	var rest_f: Transform3D = rests[1]
-	var rest_h: Transform3D = rests[2]
 	var l1: float = rests[4]
 	var l2: float = rests[5]
 	var parent := sk.get_bone_global_pose(bones[3])
@@ -1344,13 +1424,13 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 	var base_u_dir := (base_u * (rests[7] as Vector3)).normalized()
 	var swing_u := Quaternion(base_u_dir, (elbow - shoulder).normalized())
 	var upper := Basis(swing_u) * base_u
-	sk.set_bone_pose_rotation(u, (parent_b.inverse() * upper).get_rotation_quaternion())
+	sk.set_bone_pose_rotation(u, _pose_rotation_from_global_basis(parent_b, upper))
 	# Forearm: from where the upper arm carried it onto the wrist.
 	var base_f := upper * (rests[8] as Basis)
 	var fore_dir := (base_f * (rests[9] as Vector3)).normalized()
 	var swing_f := Quaternion(fore_dir, (wrist - elbow).normalized())
 	var fore := Basis(swing_f) * base_f
-	sk.set_bone_pose_rotation(f, (upper.inverse() * fore).get_rotation_quaternion())
+	sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, fore))
 	if hand_basis != Basis():
 		# The forearm takes the hand's roll about its own axis (as the radius
 		# does), so the wrist only bends instead of wringing the skin.
@@ -1363,8 +1443,10 @@ func _reach(arm: int, target: Vector3, hand_basis: Basis, pole: Vector3) -> void
 		if twist.get_angle() > MAX_FOREARM_TWIST:
 			twist = Quaternion(twist.get_axis(), MAX_FOREARM_TWIST)
 		fore = fore * Basis(twist)
-		sk.set_bone_pose_rotation(f, (upper.inverse() * fore).get_rotation_quaternion())
-		sk.set_bone_pose_rotation(h, (fore.inverse() * hand_basis).get_rotation_quaternion())
+		sk.set_bone_pose_rotation(f, _pose_rotation_from_global_basis(upper, fore))
+		sk.set_bone_pose_rotation(h, _pose_rotation_from_global_basis(fore, hand_basis))
+	else:
+		sk.set_bone_pose_rotation(h, Quaternion.IDENTITY)
 func make_first_person() -> bool:
 	if _model == null or _skeleton == null or _tree == null:
 		return false
@@ -1480,6 +1562,8 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 				bones.append(int(value))
 		else:
 			return ArrayMesh.new()
+		if not _valid_arm_weights(raw_weights, verts.size(), 8 if (mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0 else 4):
+			return ArrayMesh.new()
 		var weights := PackedFloat32Array()
 		if raw_weights is PackedFloat32Array:
 			weights = raw_weights
@@ -1496,7 +1580,12 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 		for i in bones.size():
 			if bones[i] < 0 or bones[i] >= kept_bind.size() or not is_finite(weights[i]) or weights[i] < 0.0 or weights[i] > 1.0:
 				return ArrayMesh.new()
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var raw_indices: Variant = arrays[Mesh.ARRAY_INDEX]
+		var indices := PackedInt32Array()
+		if raw_indices is PackedInt32Array:
+			indices = raw_indices
+		elif raw_indices != null:
+			return ArrayMesh.new()
 		if indices.is_empty():
 			if verts.size() % 3 != 0:
 				return ArrayMesh.new()
@@ -1547,6 +1636,28 @@ static func _arms_only(mesh: Mesh, skin: Skin, sk: Skeleton3D, keep: Dictionary,
 				mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
 	return out
+
+
+## Validate raw skin weights before ArrayMesh normalizes or rejects malformed input.
+static func _valid_arm_weights(raw_weights: Variant, vertex_count: int, influences_per_vertex: int) -> bool:
+	if vertex_count <= 0 or influences_per_vertex not in [4, 8]:
+		return false
+	var expected_size := vertex_count * influences_per_vertex
+	if raw_weights is PackedFloat32Array:
+		if raw_weights.size() != expected_size:
+			return false
+		for weight: float in raw_weights:
+			if not is_finite(weight) or weight < 0.0 or weight > 1.0:
+				return false
+		return true
+	if raw_weights is PackedFloat64Array:
+		if raw_weights.size() != expected_size:
+			return false
+		for weight: float in raw_weights:
+			if not is_finite(weight) or weight < 0.0 or weight > 1.0:
+				return false
+		return true
+	return false
 
 
 ## Whether bind-space point `v` is in the top FP_SHOULDER_CUT of one of the

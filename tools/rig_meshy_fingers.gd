@@ -235,7 +235,9 @@ func _chains(pts: PackedVector3Array) -> Dictionary:
 		if p.x * sign > edge and p.y > 4.0 and p.y < 11.0:
 			ball += p
 			n += 1
-	ball /= maxi(n, 1)
+	if n < 3:
+		return {}  ## Insufficient thumb-root samples; do not fabricate a chain.
+	ball /= n
 	var base := Vector3(ball.x * 0.45, 3.0, ball.z)
 	var tip: Vector3 = thumb[0]
 	for p: Vector3 in thumb:
@@ -261,7 +263,7 @@ func _slice(pts: Array, y: float) -> Vector3:
 		if absf(p.y - y) < 0.8:
 			c += p
 			n += 1
-	return c / n if n > 0 else Vector3(0.0, y, 0.0)
+	return c / n if n > 0 else Vector3(NAN, NAN, NAN)
 
 
 func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:

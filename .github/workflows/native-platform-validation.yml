@@ -1,0 +1,238 @@
+name: Native platform validation
+
+on:
+  pull_request:
+    paths:
+      - "native/**"
+      - "sim/hitbox_history.gd"
+      - "sim/sim_world.gd"
+      - "game/native_parity_fight.gd"
+      - "game/native_parity_check.gd"
+      - "game/command_script.gd"
+      - "data/movement_config.tres"
+      - "maps/test_arena/**"
+      - "tests/rewind_fixture.gd"
+      - "tests/unit/test_hitbox_native.gd"
+      - "tests/tooling/test_native_manifest.py"
+      - "tools/check_native_manifest.py"
+      - "tools/bench/bench_sim_tick.gd"
+      - "project.godot"
+      - "export_presets.cfg"
+      - "server/**"
+      - "core/boot.gd"
+      - "core/platform.gd"
+      - "maps/maps.gd"
+      - "maps/*/gameplay.*"
+      - ".github/actions/godot-project/action.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/native-platform-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-platform-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_RELEASE: "4.7.2-stable"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_BUILD_TOOLS: "36.1.0"
+  ANDROID_NDK: "29.0.14206865"
+
+jobs:
+  windows:
+    name: Windows x86_64 native build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/godot-project
+        with:
+          native: linux windows
+
+      - name: Verify Windows PE binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          dll="native/bin/libdaki_native.windows.template_release.x86_64.dll"
+          test -s "$dll"
+          file "$dll"
+          x86_64-w64-mingw32-objdump -f "$dll" | grep -q "pei-x86-64"
+          echo "WINDOWS_NATIVE_BINARY_OK"
+
+      - name: Benchmark Linux native and GDScript hitbox paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 300 godot --headless --path . -s tools/bench/bench_sim_tick.gd -- --players 16 --seconds 10 --rounds 5 2>&1 | tee native-benchmark.log
+          python3 - <<'PY'
+          import re
+          import statistics
+
+          pattern = re.compile(
+              r"^\s*(native|GDScript)\s+p50\s+([0-9.]+)\s+"
+              r"p95\s+([0-9.]+)\s+p99\s+([0-9.]+)\s+"
+              r"max\s+([0-9.]+)\s+\((\d+) shots, (\d+) hits\)$"
+          )
+          results = {"native": [], "GDScript": []}
+          with open("native-benchmark.log", encoding="utf-8", errors="replace") as log:
+              for line in log:
+                  match = pattern.match(line.strip())
+                  if match:
+                      label, p50, p95, p99, maximum, shots, hits = match.groups()
+                      results[label].append({
+                          "p50": float(p50),
+                          "p95": float(p95),
+                          "p99": float(p99),
+                          "max": float(maximum),
+                          "shots": int(shots),
+                          "hits": int(hits),
+                      })
+
+          for label, samples in results.items():
+              if len(samples) != 5:
+                  raise SystemExit(f"Expected 5 {label} benchmark rounds, got {len(samples)}")
+
+          for index, (native, gdscript) in enumerate(
+              zip(results["native"], results["GDScript"]), start=1
+          ):
+              if (native["shots"], native["hits"]) != (gdscript["shots"], gdscript["hits"]):
+                  raise SystemExit(f"Round {index} event parity mismatch: {native} vs {gdscript}")
+
+          native_p50 = statistics.median(item["p50"] for item in results["native"])
+          gdscript_p50 = statistics.median(item["p50"] for item in results["GDScript"])
+          improvement = (
+              (gdscript_p50 - native_p50) / gdscript_p50 * 100.0
+              if gdscript_p50 > 0 else 0.0
+          )
+          print(
+              "LINUX_CI_BENCHMARK: "
+              f"native_p50_median={native_p50:.3f}ms, "
+              f"gdscript_p50_median={gdscript_p50:.3f}ms, "
+              f"native_improvement={improvement:.2f}%, "
+              "rounds=5, players=16, simulated_seconds_per_round=10"
+          )
+          PY
+
+  dedicated-server:
+    name: Linux dedicated-server export and smoke matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/godot-project
+        with:
+          native: linux
+
+      - name: Export dedicated server
+        run: |
+          set -euo pipefail
+          python3 tools/write_build_info.py --platform linux --arch x86_64 --config release
+          mkdir -p build/server
+          # Godot emits known first-import localization diagnostics in a fresh checkout.
+          # The exporter exit code, required package files and real server smoke matrix are the authoritative gates.
+          timeout 900 godot --headless --path . --export-release "Linux Dedicated Server" build/server/ionfall_server.x86_64 2>&1 | tee server-export.log
+          test -s build/server/ionfall_server.x86_64
+          test -s build/server/ionfall_server.pck
+          test -s build/server/libdaki_native.linux.template_release.x86_64.so
+          echo "LINUX_DEDICATED_SERVER_EXPORT_OK"
+
+      - name: Smoke-test every playable map and mode on the dedicated export
+        run: |
+          set -euo pipefail
+          for map in station spire foundry airport; do
+            for mode in ffa tdm ctf waves; do
+              timeout 60 build/server/ionfall_server.x86_64 --headless -- --server --map "$map" --mode "$mode" --no-discovery --smoke-test 2>&1 | tee server-smoke.log
+              grep -q "server smoke test OK" server-smoke.log
+              grep -q "native rewind on" server-smoke.log
+            done
+          done
+          echo "DEDICATED_SERVER_MATRIX_OK: 4 maps x 4 modes"
+
+      - name: Upload dedicated-server package
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ionfall-linux-dedicated-server
+          path: build/server/
+          retention-days: 3
+          compression-level: 0
+
+  android:
+    name: Android ARM64 and x86_64 native build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;$ANDROID_PLATFORM" \
+            "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANDROID_NDK" >/dev/null
+
+      - uses: ./.github/actions/godot-project
+        with:
+          native: linux android
+
+      - name: Verify Android ELF architecture and 16 KB LOAD alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          readelf="$ANDROID_HOME/ndk/$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for arch in arm64 x86_64; do
+            so="native/bin/libdaki_native.android.template_release.$arch.so"
+            test -s "$so"
+            python3 - "$readelf" "$so" "$arch" <<'PY'
+          import subprocess
+          import sys
+
+          readelf, shared_library, arch = sys.argv[1:]
+          header = subprocess.run(
+              [readelf, "-hW", shared_library],
+              check=True, capture_output=True, text=True
+          ).stdout
+          machine_line = next(
+              (line for line in header.splitlines() if "Machine:" in line), ""
+          )
+          expected_machine = "AArch64" if arch == "arm64" else "X86-64"
+          if expected_machine not in machine_line:
+              raise SystemExit(
+                  f"ELF architecture mismatch for {shared_library}: {machine_line!r}"
+              )
+
+          program_headers = subprocess.run(
+              [readelf, "-lW", shared_library],
+              check=True, capture_output=True, text=True
+          ).stdout
+          alignments = [
+              int(parts[-1], 0)
+              for line in program_headers.splitlines()
+              if (parts := line.split()) and parts[0] == "LOAD"
+          ]
+          if not alignments:
+              raise SystemExit(f"No ELF LOAD segments found in {shared_library}")
+          bad = [value for value in alignments if value < 16384]
+          if bad:
+              raise SystemExit(
+                  f"{shared_library} has LOAD alignment(s) below 16384: {bad}"
+              )
+          print(
+              f"ANDROID_{arch.upper()}_ELF_16KB_OK: "
+              f"{len(alignments)} LOAD segments, minimum alignment {min(alignments)}"
+          )
+          PY
+          done

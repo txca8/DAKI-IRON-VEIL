@@ -31,6 +31,12 @@ runs:
       shell: bash
       run: git lfs pull
 
+    # The source GLB is preserved and skipped by Godot; prepare a corrected
+    # derivative before the editor scans and imports project resources.
+    - name: Prepare SafetyVault animation source
+      shell: bash
+      run: python3 tools/prepare_ual2_safety_vault.py
+
     - name: Version
       shell: bash
       run: bash tools/ci_version.sh
@@ -107,6 +113,16 @@ runs:
       if: inputs.native != ''
       shell: bash
       run: bash native/build.sh ${{ inputs.native }}
+
+    - name: Validate generated native manifest
+      if: inputs.native != ''
+      shell: bash
+      env:
+        NATIVE_PLATFORMS: ${{ inputs.native }}
+      run: |
+        set -euo pipefail
+        read -r -a platforms <<< "$NATIVE_PLATFORMS"
+        python3 tools/check_native_manifest.py "${platforms[@]}"
 
     - name: Import project
       shell: bash
