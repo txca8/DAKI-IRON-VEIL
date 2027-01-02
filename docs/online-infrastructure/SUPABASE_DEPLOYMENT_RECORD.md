@@ -55,8 +55,8 @@ The project had zero Auth users before deployment, so no pre-existing player acc
 
 ## Not yet implemented or verified
 
-- Real Auth REST signup, email confirmation, login, refresh and logout flows.
-- Godot client runtime verification and safe refresh-token persistence.
+- Real Auth REST signup, email confirmation, login, refresh and logout requests have not been exercised. Source methods are present in CloudAccount.
+- Godot client runtime verification and safe refresh-token persistence. Source service exists; tokens remain memory-only.
 - Trusted Dedicated Server result submission and idempotent reward/economy transactions.
 - Backend API/Edge Functions and outbox.
 - Account export/deletion and independent backup/restore automation.
