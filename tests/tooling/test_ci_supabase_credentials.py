@@ -17,7 +17,7 @@ class SupabaseCredentialsTests(unittest.TestCase):
         key = "sb_publishable_test-key_123"
         rendered = ci_supabase_credentials.render_config(key)
         self.assertIn('url="https://vfihcububjccjuqlkoci.supabase.co"', rendered)
-        self.assertIn(f"publishable_key={key!r}".replace("'", '"'), rendered)
+        self.assertIn('publishable_key="sb_publishable_test-key_123"', rendered)
         self.assertNotIn("service_role", rendered)
 
     def test_rejects_missing_or_wrong_prefix(self) -> None:
