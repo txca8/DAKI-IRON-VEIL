@@ -17,6 +17,7 @@ var _refresh_token: String = ""
 var _user_id: String = ""
 var _expires_at_unix: int = 0
 var _refresh_in_progress: bool = false
+var _last_refresh_result: Dictionary = {}
 
 
 func _ready() -> void:
@@ -144,7 +145,7 @@ func refresh_session() -> Dictionary:
 	if _refresh_in_progress:
 		while _refresh_in_progress:
 			await get_tree().process_frame
-		return {"ok": has_session(), "user_id": _user_id, "status": 200 if has_session() else 0}
+		return _last_refresh_result.duplicate(true)
 
 	_refresh_in_progress = true
 	var result: Dictionary = await _request_json(
@@ -161,6 +162,7 @@ func refresh_session() -> Dictionary:
 	_refresh_in_progress = false
 	if result.ok:
 		result["user_id"] = _user_id
+	_last_refresh_result = result.duplicate(true)
 	return result
 
 
@@ -394,6 +396,7 @@ func _apply_session(response_data: Dictionary) -> bool:
 	_access_token = access
 	_refresh_token = refresh
 	_user_id = user_id
+	_last_refresh_result = {}
 	var expires_in := maxi(int(response_data.get("expires_in", 3600)), 1)
 	_expires_at_unix = int(response_data.get(
 		"expires_at",
