@@ -126,7 +126,6 @@ func _toggle_mode() -> void:
 
 func _refresh_form() -> void:
 	var signed_in := CloudAccount.has_session()
-	_snapshot.visible = signed_in and not _snapshot.get_children().is_empty()
 	_email.visible = not signed_in
 	_password.visible = not signed_in
 	_display_name.visible = signed_in or _creating_account
@@ -185,6 +184,7 @@ func _load_snapshot() -> void:
 	if not CloudAccount.has_session():
 		_refresh_form()
 		return
+	_snapshot.visible = false
 	_set_busy(true)
 	var result: Dictionary = await CloudAccount.get_player_snapshot()
 	_set_busy(false)
@@ -254,6 +254,7 @@ func _sign_out() -> void:
 	_creating_account = false
 	_display_name.clear()
 	_clear_snapshot()
+	_snapshot.visible = false
 	_refresh_form()
 	if bool(result.get("ok", false)):
 		_set_status("ACCOUNT_SIGNED_OUT")
