@@ -496,3 +496,12 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Verify Android ARM64 touch/keyboard/safe-area behavior, Windows/Linux desktop input and Web HTTPS/CORS behavior.
 - Verify process restart requires re-authentication while secure cross-platform token storage is not implemented; verify offline/LAN remains usable when the provider is unavailable.
 - Status: NOT RUN — source added and read back; Godot parser/import, GUT, live Auth, runtime and platform/device validation pending.
+
+
+## QA-SUPABASE-CI-001 — Client credential generation and export injection
+- Verify the helper rejects a missing key, wrong prefix, whitespace and control characters without printing the supplied value.
+- Verify the generated config contains only the fixed HTTPS project URL and the `sb_publishable_` key, is written with mode `0600`, and is not tracked by Git.
+- Verify desktop/Linux, Windows, Web and Android export jobs generate the config from `${{ secrets.SUPABASE_PUBLISHABLE_KEY }}` only; dedicated-server export must remain credential-free.
+- Verify logs and uploaded artifacts do not contain a standalone secret/config file; the publishable key is expected to be embedded in client exports by design.
+- Verify builds fail closed when the repository secret is absent or malformed.
+- Status: SOURCE ADDED — NOT RUN. Repository secret not yet configured; no CI/build/export was triggered.
