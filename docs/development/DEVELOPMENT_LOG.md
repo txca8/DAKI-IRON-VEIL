@@ -626,3 +626,10 @@ Do not describe planned work as completed work.
 - Matched each form label's visibility to its field so sign-in and signed-in views do not show irrelevant labels.
 - Source read-back only; Godot parser/runtime, GUT, live Auth and platform checks NOT RUN.
 - Event: EVT-20270102-153300-01.
+
+
+## 2027-01-02T15:33:12+03:00 — Account form flow ordering and final source review
+- Reordered the signup keyboard flow to email → display name → password; sign-in remains email → password.
+- Added explicit label visibility by auth state and awaited asynchronous text-submit handlers.
+- Read back the updated panel and main-menu integration; duplicate localization key scan clean. Godot parser/runtime, GUT, live Auth and all platform checks remain NOT RUN.
+- Event: EVT-20270102-153312-01.
