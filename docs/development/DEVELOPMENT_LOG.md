@@ -633,3 +633,9 @@ Do not describe planned work as completed work.
 - Added explicit label visibility by auth state and awaited asynchronous text-submit handlers.
 - Read back the updated panel and main-menu integration; duplicate localization key scan clean. Godot parser/runtime, GUT, live Auth and all platform checks remain NOT RUN.
 - Event: EVT-20270102-153312-01.
+
+
+## 2027-01-02T15:34:06+03:00 — Account credential lifetime hardening
+- Clear the password field when closing the account panel or switching modes; disable editable inputs while network operations are pending.
+- Source review only. Godot parser/runtime, GUT, live Auth and platform tests remain NOT RUN.
+- Event: EVT-20270102-153406-01.
