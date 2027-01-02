@@ -612,3 +612,10 @@ Do not describe planned work as completed work.
 - Static source review only. Godot parser/import/GUT, live Supabase Auth, UI runtime, Android/Windows/Linux/Web exports and device tests NOT RUN. No CI/build/export triggered.
 - No gameplay, Lobby, boot flow, local profile, EOS, original assets, Supabase schema or credentials changed.
 - Event: EVT-20270102-152950-01.
+
+
+## 2027-01-02T15:32:00+03:00 — Account panel input and stale-snapshot follow-up
+- Added account-panel Escape/Android Back handling and localized the email/display-name placeholders.
+- Cleared cloud snapshot visibility before refresh and after sign-out to avoid stale account data during transitions.
+- GitHub source read-back and localization duplicate-key check passed. Godot parser/runtime, GUT, live Auth, platform exports and device tests remain NOT RUN.
+- Event: EVT-20270102-153200-01.
