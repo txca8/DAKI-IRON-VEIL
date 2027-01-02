@@ -50,10 +50,14 @@
 **Exit:** a client can request a match, be allocated to a healthy server and connect securely; every failure returns a recoverable state.
 
 ## Stage 4 — Accounts, cloud profile and trusted results
-- [ ] Introduce stable internal account IDs while retaining EOS as an identity provider option.
+- [x] Select and inspect the existing IONFALL Supabase Free project; preserve the zero-mandatory-monthly-spend constraint.
+- [x] Create the initial player schema for profile, progression, wallet, ledger, inventory and match summaries with RLS.
+- [x] Provision profile/progression/wallet rows automatically from an Auth user insert through a private-schema trigger; verify rollback-only SQL behavior and own-row RLS isolation.
+- [ ] Introduce stable DAKI account IDs and provider-link records while retaining EOS as an identity provider option.
 - [ ] Define account linking, session revocation, recovery and deletion.
-- [ ] Create cloud profile schema and migration from local profile only after explicit user consent and data policy review.
-- [ ] Implement server-authenticated result submission, signature/identity validation and idempotent result processing.
+- [ ] Implement Godot Auth signup/sign-in/refresh/logout and safe refresh-token persistence.
+- [ ] Create migration from local profile only after explicit user consent and data policy review.
+- [ ] Implement server-authenticated result submission, signature/identity validation and idempotent result processing using a trusted match-server identity.
 - [ ] Separate online ranked progression from offline/LAN stats.
 - [ ] Add reconciliation and audit tests.
 
@@ -97,3 +101,11 @@ This plan intentionally does not select a hosting provider or deploy infrastruct
 - account identity provider and privacy/legal responsibilities.
 
 Development can use local mocks and CI integration tests without purchasing hosting. A free CI runner is not a production game-server fleet.
+
+
+## Supabase account-data foundation — 2027-01-02
+- Existing IONFALL Free project reused; no paid service or new project provisioned.
+- Initial six-table player schema and RLS deployed.
+- Auth user bootstrap trigger deployed and individually verified with rollback-only SQL checks.
+- No real account signup or Godot client integration yet. Do not treat this stage as a completed login system.
+- The managed server ticket/DTLS and trusted result stages remain separate gates; clients cannot write competitive data.
