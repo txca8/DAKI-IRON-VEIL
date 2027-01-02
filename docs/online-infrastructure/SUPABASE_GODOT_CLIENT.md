@@ -35,12 +35,13 @@ This is deliberate until an approved cross-platform secure-storage adapter exist
 
 ## Not yet integrated
 
-- No login/register UI or account-recovery UI.
+- Account login/register UI source is integrated into the main-menu utility bar (`ui/main_menu/account_panel.gd`); it is NOT VERIFIED in Godot runtime.
+- No account-recovery UI.
 - No email-confirmation deep-link callback. If Supabase requires email confirmation, the user must complete it and then sign in.
 - No automatic cloud snapshot cache or conflict policy.
 - No import/merge of local offline progression into online progression.
 - No Edge Function or trusted Dedicated Server result submission.
-- No Godot parser/GUT, Android, Windows, Linux or Web runtime verification.
+- Godot parser/GUT, Android, Windows, Linux and Web runtime verification remain NOT RUN.
 
 ## Platform notes
 
