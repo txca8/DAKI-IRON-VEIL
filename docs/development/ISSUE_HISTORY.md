@@ -398,3 +398,11 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Verification: GitHub source read-back only. Godot 4.7.2 parser/import, GUT, UI runtime, registration/sign-in against Auth, snapshot, platform exports and device checks NOT RUN. No CI/build/export was initiated.
 - Files changed: `ui/main_menu/account_panel.gd`, `ui/main_menu/main_menu.gd`, `locale/strings.csv`, `docs/development/ISSUE_REGISTER.md`, `docs/development/ISSUE_HISTORY.md`, `docs/development/DEVELOPMENT_LOG.md`, `docs/development/QA_REGISTER.md`.
 - Event timestamp (Iraq): 2027-01-02T15:29:50+03:00. Branch: `fix/phase-2-test-failures`.
+
+
+## EVT-20270102-153200-01 — Account panel input and stale-snapshot follow-up
+- Follow-up source review added explicit `ui_cancel` handling inside the account overlay so Escape/Android Back closes the panel instead of being swallowed by the main-menu overlay guard.
+- Localized the email and display-name field placeholders. Snapshot visibility is now cleared before a new cloud fetch and on sign-out to avoid showing stale account data during transitions.
+- Verified by GitHub source read-back: account panel contains email/password virtual-keyboard types, masked password, password clearing, back-input handler, cloud snapshot call and sign-out call; main menu contains the preloaded panel, Account utility button, close-focus callback and Escape guard. CSV localization contains no duplicate keys.
+- NOT VERIFIED: Godot 4.7.2 parsing/import, GUT, UI runtime, actual Auth requests, cloud RLS snapshot, platform exports and Android device behavior. No CI/build/export run.
+- Event timestamp (Iraq): 2027-01-02T15:32:00+03:00. Issue: E9K4V2V. Branch: `fix/phase-2-test-failures`.
