@@ -6,6 +6,7 @@ This is the current-state index. Every issue receives one permanent ID that is n
 
 | Issue ID | Area | First recorded | Current status | Latest event |
 | E7V4M2P | Managed online infrastructure and competitive server backend | 2027-01-01T14:24:00+03:00 | IN PROGRESS — Linux server export + launcher CI verified; backend/security/fleet open | EVT-20270101-143020-01 |
+| E9K4V2R | IONFALL cloud data provider and isolated database provisioning | 2027-01-02T14:51:00+03:00 | BLOCKED — connected D1 database is unrelated DAKI project data; no IONFALL provider/database/Worker selected | EVT-20270102-145100-01 |
 |---|---|---|---|---|
 | E3M8KQ5 | First-person support hand misses weapon fore-end on slim core rigs | UNKNOWN; registered 2026-12-26T18:13:12+03:00 | FIXED IN SOURCE — NOT VERIFIED | EVT-20261226-181312-02 |
 | E3M8KQ4 | Support palm contact drifts off weapon fore-end during reach clamping | UNKNOWN; registered 2026-12-26T17:56:03+03:00 | CLOSED — TEST UNIT MISMATCH CORRECTED; CI #233 412/412; VISUAL QA NOT VERIFIED | EVT-20261226-213320-01 |

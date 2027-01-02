@@ -330,3 +330,15 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Native Platform Validation #30 (`53131714960`) passed Linux dedicated-server export and all 16 map/mode smoke cases, Windows x86_64 PE build, Android ARM64/x86_64 native builds and 16 KB ELF alignment, and Linux native/GDScript benchmark.
 - GUT cleanup warnings remain: 4 warnings, 1 deprecated helper, 7 orphan nodes, 50 ObjectDB instances and renderer RID/allocator leaks at shutdown. They did not fail the test gate and are not claimed fixed by this work.
 - Status remains IN PROGRESS: dedicated-server package and one-node launcher foundation are verified, but account/backend, matchmaking, signed tickets, DTLS, trusted progression, fleet operations, real host deployment and multi-client device tests remain open.
+ 
+
+## EVT-20270102-145100-01 — IONFALL data storage and connected database inventory
+- Issue: E9K4V2R; related workstream: E7V4M2P.
+- Inspected current branch source: `core/profile.gd`, `core/profile_data.gd`, `core/atomic_file.gd`, `core/online.gd` and `net/online/eos_backend.gd`.
+- Confirmed local profile persistence uses `user://profile.save`, atomic backup fallback and profile schema v1. The checksum detects corruption only. Current EOS identity is device-ID based; no durable cross-device account or cloud-profile API exists in the inspected source.
+- Authenticated Cloudflare read-only inventory succeeded. The account contains one D1 database, `daki-studios-db`, with project/task automation tables and 172,032 reported bytes; it is not an IONFALL player database. No Worker scripts were listed. R2 bucket listing returned error 10042 because R2 is not enabled.
+- Official D1 Free limits checked: 10 databases/account, 500 MB/database, 5 GB total account storage, 5 million rows read/day and 100,000 rows written/day. Exceeding daily row quotas makes queries fail until reset; data remains stored. Multiple databases do not remove account-wide limits.
+- Added `docs/online-infrastructure/DATA_STORAGE_DESIGN.md` defining local/cloud ownership, transaction boundaries, secondary analytics storage, sync, quota failure behavior, security and implementation gates.
+- No D1 writes, database creation, Worker deployment, R2 enablement, paid-plan change or other cloud mutation was performed.
+- No game runtime code, local profile format, EOS path, gameplay, Lobby, boot flow or assets changed. No tests/builds/CI were run for this documentation-only batch.
+- Status: storage design DOCUMENTED; provider selection, IONFALL database provisioning, backend API and runtime integration remain NOT IMPLEMENTED/BLOCKED.

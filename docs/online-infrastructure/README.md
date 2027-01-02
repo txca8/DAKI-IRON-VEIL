@@ -5,6 +5,7 @@ This workstream defines the managed online architecture for IONFALL while preser
 ## Documents
 - [Target architecture](ARCHITECTURE.md) — current baseline, target topology, technology boundaries and acceptance criteria.
 - [Security and trust model](SECURITY_MODEL.md) — identity, tickets, DTLS, authoritative results, abuse controls and security tests.
+- [Data storage design](DATA_STORAGE_DESIGN.md) — local/cloud ownership, multi-database boundaries, synchronization and verified free-tier limits.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged delivery and gates.
 
 ## Status
@@ -16,6 +17,8 @@ This workstream defines the managed online architecture for IONFALL while preser
 - Production backend services and managed server fleet: NOT IMPLEMENTED / NOT DEPLOYED.
 - Signed match-ticket admission and DTLS provisioning: NOT IMPLEMENTED.
 - Hosting provider and budget: NOT SELECTED.
+- Cloudflare account: authenticated; one unrelated D1 database inspected read-only; no IONFALL database/Worker provisioned; R2 not enabled.
+- Data ownership and multi-database policy: DOCUMENTED; provider selection and backend remain NOT IMPLEMENTED.
 - No new runtime dependencies or paid services added.
 
 ## Public technical references

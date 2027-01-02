@@ -1,0 +1,144 @@
+# IONFALL Data Storage Design
+
+**Status:** Design specification only. No IONFALL cloud database, API Worker or external storage has been provisioned.
+**Date:** 2027-01-02
+**Working branch:** \`fix/phase-2-test-failures\`
+**Budget:** USD 0 mandatory monthly spend.
+
+## 1. Existing source baseline
+
+- \`core/profile.gd\` loads and saves \`user://profile.save\` through \`AtomicFile\`.
+- \`core/atomic_file.gd\` writes a temporary file, keeps a backup and falls back to that backup when the primary save is unreadable.
+- \`core/profile_data.gd\` currently uses profile schema v1 and stores local XP, statistics, applied result IDs and unconfirmed-result count.
+- The checksum detects accidental corruption only. It is not authentication or anti-cheat.
+- \`Profile.apply_results()\` applies results locally. This is suitable for offline/LAN progression, but cannot be the authority for ranked online rewards.
+- \`core/online.gd\` and \`net/online/eos_backend.gd\` currently use EOS device-ID identity, EOS lobbies and EOS P2P. No durable cross-device DAKI account or cloud-profile API was found in the inspected source.
+
+## 2. Data ownership
+
+| Data | Device-local | Primary cloud DB | Dedicated server | Secondary store |
+|---|---:|---:|---:|---:|
+| Maps, meshes, textures, audio, shaders | Installed/cache | No | Server build only | Content origin later |
+| Graphics, audio, input, HUD settings | Authoritative | Optional sync | No | No |
+| Shader/resource/download cache | Yes | No | No | No |
+| Offline/LAN progression | Authoritative | No | Match-local only | No |
+| Account identity and provider links | Display cache | Authoritative | Validated identity snapshot | No |
+| Online XP, level, ranked stats | Display cache | Authoritative | Validated match result source | Analytics copy |
+| Inventory, entitlements, currency | Display cache | Authoritative | Loadout snapshot/checks | Analytics copy |
+| Live position, health, ammo, score | Temporary display | No | Authoritative during match | No |
+| Match result | Pending display only | Authoritative after validation | Trusted source | Append-only copy |
+| Telemetry and aggregate analytics | Optional buffer | Not in player transaction DB | Bounded events | Analytics DB |
+| Replays and large binary files | Optional local cache | No | Temporary capture | Object storage later |
+
+Client copies of XP, inventory, currency, ranked rating and match results are display caches only. Clients must never write these values directly to a database or decide rewards.
+
+## 3. Multi-database boundaries
+
+Multiple databases are allowed, but split them by consistency boundary, not arbitrarily.
+
+### Primary player database
+Keep records that must change atomically for one player together:
+- internal account and identity links;
+- player profile and progression;
+- currency wallet and immutable ledger;
+- inventory and entitlements;
+- ranked profile and sanctions;
+- accepted match-result idempotency records.
+
+Wallet, item grants and progression updates must commit in one transaction. Do not split wallet and inventory across unrelated free databases.
+
+### Secondary event/analytics database
+Use a separate database for append-oriented telemetry, aggregate counters, match analytics and delayed audit projections. The primary transaction writes an outbox event in the same transaction as the authoritative change. A worker forwards it using an idempotency key. Analytics failure must never roll back a valid reward.
+
+### Optional history/archive
+Add only when measured growth justifies it. Keep a compact authoritative match summary in the primary DB; move verbose timelines, replay metadata and old analytics to an archive with explicit retention. Do not store game assets, video or replay binaries in relational player tables.
+
+### Sharding
+If a primary database reaches its per-database limit, shard by stable internal account ID so one player's authoritative aggregate remains in one shard. Keep a protected account-directory mapping. Cross-shard workflows need explicit saga/outbox handling; separate databases do not share ACID transactions.
+
+Adding databases does not necessarily increase account-wide quotas. Some providers aggregate storage, reads, writes or compute across every database in the account. Never create accounts/databases to evade provider terms.
+
+## 4. Synchronization contract
+
+1. Local settings and cache remain usable offline.
+2. Offline/LAN progression remains in the existing local profile and is explicitly labelled local/offline.
+3. Online profile data is fetched from the authenticated API and cached with a server revision.
+4. The client may request changes only for user-editable settings. It cannot submit XP, currency, inventory ownership, ranked stats or authoritative results.
+5. A successful cloud mutation returns the new server revision; update the cache only after that response.
+6. Retries use idempotency keys; repeating a request cannot grant an item or reward twice.
+7. Settings conflicts use an explicit version policy. Competitive data is never resolved by client last-write-wins.
+8. If a cloud write fails or a quota is reached, preserve the last confirmed cache and do not display an unconfirmed reward as permanently earned.
+9. Never queue client-originated currency, inventory, XP or ranked-stat mutations for blind replay.
+10. A match server may retry its authenticated result submission with the same result ID until it receives a durable acknowledgement.
+
+## 5. Connected Cloudflare account — read-only inventory
+
+Inventory performed on 2027-01-02:
+- Cloudflare authentication succeeded.
+- One D1 database was listed: \`daki-studios-db\`.
+- Read-only schema inspection found project/task automation tables (\`projects\`, \`tasks\`, \`task_events\`, \`task_reports\`, \`users\`, \`integrations\`, \`approvals\`, \`audit_logs\` and related tables). This is not an IONFALL player database and was not modified.
+- The database reported 172,032 bytes and 12 application tables.
+- No Worker scripts were listed.
+- R2 bucket listing returned error 10042 because R2 must first be enabled in the dashboard. No bucket was created.
+- No IONFALL database or Worker was created. No cloud writes were made.
+
+## 6. Cloudflare D1 Free limits checked on 2027-01-02
+
+Official D1 documentation states:
+- 10 databases per Free account;
+- 500 MB maximum per database;
+- 5 GB total D1 storage per account;
+- 5 million rows read per day;
+- 100,000 rows written per day;
+- daily row limits reset at 00:00 UTC;
+- queries fail after daily read/write limits are exceeded until reset, while stored data remains;
+- each individual D1 database processes queries single-threaded.
+
+Multiple D1 databases provide separate per-database capacity boundaries, but do not remove the 5 GB account-wide storage ceiling or shared daily read/write quotas. D1 is a possible prototype option, not an unlimited production backend.
+
+Official references:
+- https://developers.cloudflare.com/d1/platform/pricing/
+- https://developers.cloudflare.com/d1/platform/limits/
+- https://developers.cloudflare.com/d1/reference/faq/
+- https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/
+
+No IONFALL provider is selected yet. The connected D1 resource belongs to another DAKI data domain. Any PostgreSQL provider (including Supabase or Neon) must be checked against its current official limits, inactivity policy, export/restore support and account-wide quotas before selection.
+
+## 7. Zero-budget policy
+
+- Do not enable a paid plan/add-on, paid storage class or paid compute.
+- Do not attach a payment method or accept an upgrade prompt on the owner's behalf.
+- Alert before 70% and 85% of known quotas where metrics are available.
+- At 90% of a hard storage limit, stop nonessential telemetry/archive writes and preserve authoritative player data.
+- On daily quota failure, stop retry storms; keep the last confirmed cache and expose cloud-service unavailability.
+- Keep exportable migrations and independent logical backups. Provider Time Travel is not a substitute for an independent backup.
+- If a free service cannot meet demand, reduce nonessential data/traffic, migrate to another independently approved free provider, or pause cloud-dependent features. Never silently incur charges.
+
+USD 0 mandatory spend cannot guarantee always-on public API availability, unlimited database throughput/storage or a persistent dedicated-server fleet. Local gameplay and offline/LAN profile storage must remain available when cloud services are unavailable.
+
+## 8. Security requirements
+
+- Database credentials and privileged keys exist only in backend secrets, never in the client export or repository.
+- The game client calls a narrow authenticated API; it never connects with a database-owner key.
+- Use a reviewed authentication implementation; do not invent password hashing or cryptography.
+- Enforce server-side authorization and per-account ownership checks.
+- Use transactional ledger entries for currency and item grants; never trust client balances.
+- Redact tokens and personal data from logs.
+- Define account export, deletion, retention and recovery before public account rollout.
+
+## 9. Implementation gates
+
+| Gate | Deliverable | Status |
+|---|---|---|
+| D0 | Inspect local profile and online identity boundary | VERIFIED by source inspection |
+| D1 | Define ownership, transaction boundaries and quota behavior | DOCUMENTED |
+| D2 | Select IONFALL provider and confirm free-plan terms | BLOCKED |
+| D3 | Provision a dedicated IONFALL database isolated from other DAKI projects | NOT STARTED |
+| D4 | Implement API, migrations, authentication, authorization and outbox | NOT IMPLEMENTED |
+| D5 | Add client profile read/cache and settings sync without changing offline behavior | NOT IMPLEMENTED |
+| D6 | Integrate trusted server-result submission and idempotent rewards | NOT IMPLEMENTED |
+| D7 | Verify quota exhaustion, restore, export, deletion and platform runtime | NOT RUN |
+
+## 10. Rollback
+
+No local save, EOS P2P, LAN path, gameplay system or asset is removed by this design. Cloud account data is additive and versioned. If the cloud API is unavailable, disable cloud-only operations and preserve offline play. No production data migration occurs without a verified backup, checksum/row-count reconciliation and an owner-approved cutover.

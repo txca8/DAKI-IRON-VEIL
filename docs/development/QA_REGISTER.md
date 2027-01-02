@@ -447,3 +447,15 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Source status: STATIC SOURCE FIX COMMITTED; Godot parser/GUT, Android touch runtime, and rendered front/side/back visual verification remain NOT VERIFIED. Do not close either issue until runtime review.
 - Scope: home-screen hero preview only; no Lobby scene, boot flow, match movement, original assets, or character source assets changed.
 - Event: EVT-20261227-002336-01.
+
+
+## QA-ONLINE-DATA-001 — Hybrid local/cloud persistence acceptance
+- Verify local profile load/save, backup recovery, corruption handling and existing offline/LAN progression remain unchanged.
+- Verify account registration/linking and cloud profile fetch on Android ARM64, Windows x86_64 and Linux x86_64.
+- Verify a second device restores cloud-owned inventory, currency, XP and ranked profile without trusting local cache values.
+- Verify unauthorized client writes to XP, currency, inventory and ranked statistics are rejected.
+- Verify match results are accepted only from a registered dedicated server and remain idempotent under retries/replay.
+- Verify primary-database transaction atomicity for wallet + inventory + progression; analytics outbox retries must not duplicate rewards.
+- Simulate provider unavailability and quota boundaries. Confirm local/offline play remains available, cloud-only actions fail safely and unconfirmed rewards are not shown as permanent.
+- Verify database export, backup restore, migration rollback, account export/deletion and provider migration.
+- Status: NOT RUN — architecture documentation only; no IONFALL database, backend API or client integration exists.
