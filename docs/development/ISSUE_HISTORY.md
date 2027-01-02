@@ -342,3 +342,15 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - No D1 writes, database creation, Worker deployment, R2 enablement, paid-plan change or other cloud mutation was performed.
 - No game runtime code, local profile format, EOS path, gameplay, Lobby, boot flow or assets changed. No tests/builds/CI were run for this documentation-only batch.
 - Status: storage design DOCUMENTED; provider selection, IONFALL database provisioning, backend API and runtime integration remain NOT IMPLEMENTED/BLOCKED.
+
+
+## EVT-20270102-152000-01 — Supabase project audit and IONFALL player schema
+- Supabase access confirmed. Existing organization `IONFALL` uses Free plan; existing project `vfihcububjccjuqlkoci`, region `eu-west-1`, PostgreSQL 17.12, ACTIVE_HEALTHY.
+- Before migration: 11 MB database, zero public application tables, no migration history and no Edge Functions.
+- Applied `20270102120704_ionfall_player_data_v1`: six tables for profiles, progression, wallets, wallet ledger, inventory and match summaries.
+- Applied `20270102120714_secure_rls_event_trigger_function`: revoked EXECUTE on the pre-existing public SECURITY DEFINER RLS event-trigger function from PUBLIC, anon and authenticated; event trigger remains enabled.
+- RLS is enabled on all six tables. Authenticated users can read only their own rows, create their own profile and update display_name only. No direct authenticated write grants exist for progression, wallets, ledger, inventory or match results.
+- Post-migration verification: six public tables; six RLS-enabled tables; eight policies; zero authenticated INSERT/UPDATE/DELETE grants; database remains 11 MB. Two SECURITY DEFINER execution warnings cleared. Three unused-index notices remain expected before production traffic.
+- No user records/sample player data inserted. No paid plan/add-on enabled. No service-role key retrieved or exposed.
+- NOT IMPLEMENTED: Auth onboarding/bootstrap, Backend API/Edge Functions, trusted Dedicated Server result submission, economy transaction functions, client integration, backup/export automation and runtime tests.
+- No Godot code, gameplay, Lobby, boot.gd or assets changed. No CI/build/export run.
