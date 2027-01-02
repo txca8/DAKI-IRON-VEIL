@@ -135,7 +135,7 @@ USD 0 mandatory spend cannot guarantee always-on public API availability, unlimi
 | D2 | Select IONFALL provider and confirm free-plan terms | VERIFIED — existing IONFALL Supabase Free project reused; no paid upgrade |
 | D3 | Provision a dedicated IONFALL database isolated from other DAKI projects | VERIFIED — existing IONFALL project reused; player schema deployed |
 | D4 | Implement API, migrations, authentication, authorization and outbox | PARTIAL — migrations, Auth bootstrap trigger and RLS authorization deployed; API/outbox pending |
-| D5 | Add client profile read/cache and settings sync without changing offline behavior | NOT IMPLEMENTED |
+| D5 | Add client profile read/cache and settings sync without changing offline behavior | PARTIAL — CloudAccount Auth/snapshot service source added; no UI, cache, settings sync or runtime verification |
 | D6 | Integrate trusted server-result submission and idempotent rewards | NOT IMPLEMENTED |
 | D7 | Verify quota exhaustion, restore, export, deletion and platform runtime | NOT RUN |
 
@@ -186,3 +186,13 @@ Official references:
 - All synthetic test rows were rolled back. Final Auth user and player table counts remain zero.
 - The combined regression SQL file is committed but its first execution failed inside a PL/pgSQL test block while resolving a private-schema privilege signature. The test script was adjusted; the adjusted file has NOT been rerun. The independent SQL checks above returned successful results.
 - Real Supabase Auth REST signup/confirmation, client sessions, Godot integration, and platform runtime remain NOT VERIFIED.
+
+
+## 12. Godot client service source
+
+- Added `core/cloud_account.gd` as the `CloudAccount` autoload. It supports Supabase email/password signup and sign-in, rotating refresh tokens, local-scope logout, RLS-scoped snapshot reads and display-name update.
+- Uses the project's publishable key loaded from ignored `res://supabase_credentials.cfg`; no secret/service-role key is included in the client.
+- Added `supabase_credentials.example.cfg`; the actual config is ignored by Git and must be supplied to each client export. CI does not yet inject it.
+- Session tokens are memory-only; persistent session storage is deferred until a secure cross-platform keystore solution is approved.
+- No UI, local cloud cache, profile migration, account recovery, email deep-link callback or trusted server result API is present.
+- GDScript source and input-validation test added, but Godot CLI/parser and GUT are unavailable in this session. Status: SOURCE ADDED — NOT VERIFIED.
