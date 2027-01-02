@@ -56,7 +56,10 @@
 - [ ] Introduce stable DAKI account IDs and provider-link records while retaining EOS as an identity provider option.
 - [ ] Define account linking, session revocation, recovery and deletion.
 - [x] Add the Godot CloudAccount Auth/snapshot service source using the Supabase publishable key and RLS-scoped Data API.
-- [ ] Integrate account UI, secure refresh-token persistence, email-confirmation callback and export-time credentials injection.
+- [x] Add main-menu account UI source for sign-up/sign-in, cloud snapshot, display-name update and local sign-out (runtime NOT VERIFIED).
+- [ ] Implement secure refresh-token persistence using an approved cross-platform secure-storage adapter.
+- [ ] Implement email-confirmation callback/deep-link handling.
+- [ ] Inject the ignored client credentials file into approved GitHub Actions client exports without exposing it in logs/artifacts.
 - [ ] Create migration from local profile only after explicit user consent and data policy review.
 - [ ] Implement server-authenticated result submission, signature/identity validation and idempotent result processing using a trusted match-server identity.
 - [ ] Separate online ranked progression from offline/LAN stats.
@@ -117,3 +120,10 @@ Development can use local mocks and CI integration tests without purchasing host
 - Publishable key is loaded from ignored `supabase_credentials.cfg`; no service-role key is shipped.
 - Tokens remain memory-only; no login UI, durable cache or account migration yet.
 - Godot parser/GUT and all platform runtime checks remain NOT RUN.
+
+
+### Main-menu account UI source milestone — 2027-01-02
+- Added `ui/main_menu/account_panel.gd` and connected the Account action in the main menu.
+- Supports email/password sign-in, signup confirmation notice, cloud profile/progression/wallet/inventory summary, display-name update and local-scope sign-out.
+- UI source and localization are committed. Godot parser/runtime and all platform tests remain NOT RUN.
+- Account recovery, email deep-link callback, secure token persistence and Actions credentials injection remain open.
