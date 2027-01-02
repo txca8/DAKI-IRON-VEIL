@@ -91,19 +91,21 @@ func sign_up(email: String, password: String, display_name: String) -> Dictionar
 		return result
 
 	var response_data: Variant = result.data
-	if response_data is Dictionary and response_data.has("access_token"):
-		if not _apply_session(response_data):
-			return {"ok": false, "error": "Auth returned an incomplete session.", "status": result.status}
+	if not response_data is Dictionary:
+		return {"ok": false, "error": "Auth returned an invalid signup response.", "status": result.status}
+	if response_data.has("access_token") and not _apply_session(response_data):
+		return {"ok": false, "error": "Auth returned an incomplete session.", "status": result.status}
 
-	var user_data: Dictionary = {}
-	if response_data is Dictionary:
-		var candidate: Variant = response_data.get("user", response_data)
-		if candidate is Dictionary:
-			user_data = candidate
+	var user_data: Variant = response_data.get("user", response_data)
+	if not user_data is Dictionary:
+		return {"ok": false, "error": "Auth returned an invalid user record.", "status": result.status}
+	var created_user_id := str(user_data.get("id", _user_id))
+	if created_user_id.is_empty():
+		return {"ok": false, "error": "Auth did not return a user ID.", "status": result.status}
 	return {
 		"ok": true,
 		"confirmation_required": not has_session(),
-		"user_id": str(user_data.get("id", _user_id)),
+		"user_id": created_user_id,
 		"status": result.status,
 	}
 
@@ -148,6 +150,7 @@ func refresh_session() -> Dictionary:
 	if result.ok:
 		if not result.data is Dictionary or not _apply_session(result.data):
 			result = {"ok": false, "error": "Auth returned an incomplete refreshed session.", "status": result.status}
+			_clear_session()
 	elif result.status == 400 or result.status == 401:
 		_clear_session()
 	_refresh_in_progress = false
