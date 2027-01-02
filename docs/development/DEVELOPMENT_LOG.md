@@ -559,3 +559,15 @@ Do not describe planned work as completed work.
 - Verification: GitHub branch/head inspected; source files and D1 schema read; Cloudflare account access verified. No tests, builds, exports, CI or runtime checks were run.
 - Status: documentation-only; backend implementation remains blocked on selecting and provisioning an IONFALL-specific provider.
 - Event: EVT-20270102-145100-01.
+
+
+## 2027-01-02T15:20:00+03:00 — Supabase player database foundation
+- Inspected Supabase organization/project, migrations, public schema, extensions, Edge Functions and Security Advisor before modifying the database.
+- Reused the existing IONFALL Free project `vfihcububjccjuqlkoci` (PostgreSQL 17.12, eu-west-1); did not create another project.
+- Applied migrations `20270102120704_ionfall_player_data_v1` and `20270102120714_secure_rls_event_trigger_function`.
+- Created six player tables and enabled RLS on all of them. Client privileges are read-only for authoritative progression/economy/inventory/results; own profile creation and display_name update only.
+- Fixed an existing Security Advisor warning by revoking PUBLIC/anon/authenticated EXECUTE on `public.rls_auto_enable()`; the `ensure_rls` event trigger remains enabled.
+- Verified six public tables, six RLS-enabled tables, eight policies, zero authenticated write grants and cleared SECURITY DEFINER execution warnings. Three unused-index notices remain pending real workload.
+- No player data inserted, no secrets retrieved or exposed, no paid services enabled. No runtime/client integration or CI executed.
+- Free plan limits and inactivity pause documented in `docs/online-infrastructure/DATA_STORAGE_DESIGN.md`.
+- Event: EVT-20270102-152000-01.
