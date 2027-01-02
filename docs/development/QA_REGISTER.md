@@ -458,16 +458,17 @@ Only record checks that were actually executed. Planned checks belong under “P
 - Verify primary-database transaction atomicity for wallet + inventory + progression; analytics outbox retries must not duplicate rewards.
 - Simulate provider unavailability and quota boundaries. Confirm local/offline play remains available, cloud-only actions fail safely and unconfirmed rewards are not shown as permanent.
 - Verify database export, backup restore, migration rollback, account export/deletion and provider migration.
-- Status: NOT RUN — architecture documentation only; no IONFALL database, backend API or client integration exists.
+- Status: PARTIALLY VERIFIED — Supabase schema and Auth bootstrap exist; local/offline regression, client API and platform integration remain NOT RUN.
 
 
 ## QA-SUPABASE-PLAYER-001 — Initial player database security
 - Verify anonymous users cannot select or write any player table.
 - Verify authenticated users can select only their own rows in all six tables.
-- Verify authenticated users can create their own profile but cannot set avatar_key or alter identity ownership.
+- Verify the Auth trigger creates each new user's profile, progression and wallet rows atomically; clients cannot insert profiles directly.
+- Verify authenticated users can update only their own display_name; they cannot set avatar_key or alter identity ownership.
 - Verify authenticated users cannot mutate XP, level, rating, currency, wallet ledger, inventory or match results.
 - Verify trusted backend can create account bootstrap rows and atomically apply validated match rewards.
 - Verify duplicate idempotency keys cannot double-grant currency/rewards.
 - Verify Auth user deletion cascades only that user's player data.
 - Verify account export/deletion, backup restore, quota exhaustion, pause/restore and Android/Windows/Linux client flows.
-- Status: PARTIALLY VERIFIED — schema/RLS/grants/linter checked; no real Auth users or client/backend integration tests run.
+- Status: PARTIALLY VERIFIED — two synthetic Auth identities in rollback-only SQL transactions verified bootstrap, display-name fallback, two-account RLS isolation, own-name update and privilege boundaries. The committed combined regression script was adjusted after a private-schema lookup error but has NOT been rerun. No real Auth REST signup or Godot client integration test.
