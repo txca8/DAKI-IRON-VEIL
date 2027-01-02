@@ -639,3 +639,11 @@ Do not describe planned work as completed work.
 - Clear the password field when closing the account panel or switching modes; disable editable inputs while network operations are pending.
 - Source review only. Godot parser/runtime, GUT, live Auth and platform tests remain NOT RUN.
 - Event: EVT-20270102-153406-01.
+
+
+## 2027-01-02T15:35:43+03:00 — GitHub Actions Supabase client credential injection
+- Added tools/ci_supabase_credentials.py and tests/tooling/test_ci_supabase_credentials.py.
+- Wired the helper into desktop/Web and Android client export jobs. It writes ignored supabase_credentials.cfg with mode 0600, never prints the publishable key and fails closed if the Actions secret is missing or malformed.
+- The dedicated-server export remains unchanged. The repository secret SUPABASE_PUBLISHABLE_KEY still needs to be added manually; this session has no GitHub secret-management access.
+- No Python tests, CI, Godot export, build or runtime test was run.
+- Event: EVT-20270102-153543-01.
