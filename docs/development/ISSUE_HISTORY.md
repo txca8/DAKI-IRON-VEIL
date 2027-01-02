@@ -366,3 +366,15 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - No actual Auth REST signup, email confirmation, Godot client, refresh-token persistence, Edge Function, trusted match server or runtime platform test.
 - No local profile/EOS/gameplay/Lobby/boot.gd/assets changed. No CI/build/export run. No paid service or key exposure.
 - Supabase changelog reviewed; latest relevant breaking changes found concerned HTTP extension install schema, storage signed URL expiry, Kotlin SDK package move and Supabase CLI v3 local-first behavior. None applies to the SQL trigger migration or introduces a dependency.
+
+
+## EVT-20270102-152044-01 — Godot Supabase Auth and player-data client source
+- Inspected current `project.godot`, `export_presets.cfg`, `.gitignore`, online/EOS services and local profile boundaries before editing.
+- Added `core/cloud_account.gd` and registered it as the `CloudAccount` autoload. It provides email/password signup/sign-in, refresh, local-scope sign-out, RLS-scoped reads for profile/progression/wallet/inventory/recent matches/ledger, and display-name update.
+- The service loads the public publishable key from ignored `res://supabase_credentials.cfg`; added `supabase_credentials.example.cfg`. No secret/service-role key is committed or embedded.
+- Added the actual credentials file to the client export include filters for Linux, Windows, Android and Web. The dedicated-server export remains unchanged and excludes client credentials. Both Android presets already had Internet permission enabled.
+- Session tokens remain memory-only. No insecure plain-file token persistence or new native/third-party dependency was introduced.
+- Added `tests/unit/test_cloud_account.gd` for input validation. Tests were NOT RUN because no Godot CLI or GDScript parser is available in this session.
+- No login UI, password recovery, email deep-link callback, local snapshot cache, account linking, local-profile migration, CI credentials injection or trusted match-server API implemented.
+- No Godot runtime, Android/Windows/Linux/Web build or CI was run. Offline profile, EOS P2P, LAN, gameplay, Lobby, boot.gd and assets remain unchanged.
+- Event: EVT-20270102-152044-01.
