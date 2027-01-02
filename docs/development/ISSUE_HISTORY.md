@@ -446,3 +446,10 @@ Each event must identify the actor/work item, evidence, affected files, commit/t
 - Read-back confirms the CI helper and its four test cases are present, and both client export jobs call the helper. The Python tests and workflow were NOT RUN.
 - Repository Actions secret setup remains an owner action. No key value was retrieved, committed or printed.
 - Event timestamp (Iraq): 2027-01-02T15:37:06+03:00. Issue: E9K4V2U. Branch: fix/phase-2-test-failures.
+
+
+## EVT-20270102-153752-01 — Supabase CI helper isolated unit verification
+- Ran the current helper and matching test source in an isolated temporary directory with Python unittest; all 4 tests passed: valid config serialization, missing/wrong prefix rejection, whitespace/control rejection and private file mode 0600.
+- This was a local isolated helper test, not a run of GitHub Actions or the repository's full tooling suite. No workflow, Godot export, client build or runtime test was run.
+- Repository Actions secret SUPABASE_PUBLISHABLE_KEY remains unconfigured by this session. The CI jobs will fail closed until the owner adds it.
+- Event timestamp (Iraq): 2027-01-02T15:37:52+03:00. Issue: E9K4V2U. Branch: fix/phase-2-test-failures.
