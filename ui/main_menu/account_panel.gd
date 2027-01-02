@@ -44,7 +44,7 @@ func _init() -> void:
 	column.add_child(form)
 
 	form.add_child(UiStyle.label("ACCOUNT_EMAIL", &"DimLabel"))
-	_email.placeholder_text = "operator@example.com"
+	_email.placeholder_text = tr("ACCOUNT_EMAIL_PLACEHOLDER")
 	_email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
 	_email.text_submitted.connect(func(_value: String) -> void: _password.grab_focus())
 	form.add_child(_email)
@@ -58,7 +58,7 @@ func _init() -> void:
 
 	form.add_child(UiStyle.label("ACCOUNT_DISPLAY_NAME", &"DimLabel"))
 	_display_name.max_length = 24
-	_display_name.placeholder_text = "2–24 characters"
+	_display_name.placeholder_text = tr("ACCOUNT_NAME_PLACEHOLDER")
 	_display_name.text_submitted.connect(func(_value: String) -> void:
 		if CloudAccount.has_session():
 			_save_display_name()
@@ -112,6 +112,12 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
 
 
 func _toggle_mode() -> void:
