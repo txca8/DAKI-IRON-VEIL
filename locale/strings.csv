@@ -449,3 +449,5 @@ ACCOUNT_NAME_SAVED,Display name updated.
 ACCOUNT_SIGNUP_HINT,Choose a display name between 2 and 24 characters.
 ACCOUNT_SIGNIN_HINT,Enter your registered email and password.
 ACCOUNT_ERROR,Account request failed: %s
+ACCOUNT_EMAIL_PLACEHOLDER,operator@example.com
+ACCOUNT_NAME_PLACEHOLDER,2–24 characters
