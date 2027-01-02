@@ -70,6 +70,11 @@ jobs:
           EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
         run: bash tools/ci_eos_credentials.sh
 
+      - name: Supabase client credentials from Actions secret
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 tools/ci_supabase_credentials.py
+
       - name: Export desktop and web builds
         env:
           DAKI_BUILD_NUMBER: "0"
@@ -175,6 +180,11 @@ jobs:
           EOS_CLIENT_ID: ${{ secrets.EOS_CLIENT_ID }}
           EOS_CLIENT_SECRET: ${{ secrets.EOS_CLIENT_SECRET }}
         run: bash tools/ci_eos_credentials.sh
+
+      - name: Supabase client credentials from Actions secret
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python3 tools/ci_supabase_credentials.py
 
       # Release tags are signed with the DAKI Studios upload key. Other builds
       # are debug-signed.
