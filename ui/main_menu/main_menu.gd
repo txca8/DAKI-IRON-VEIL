@@ -24,6 +24,7 @@ const _Chamfer := preload("res://ui/main_menu/chamfer_style.gd")
 const _Segment := preload("res://ui/main_menu/segment_bar.gd")
 const _Icons := preload("res://ui/main_menu/lobby_icons.gd")
 const _Brand := preload("res://ui/main_menu/brand_banner.gd")
+const _AccountPanel := preload("res://ui/main_menu/account_panel.gd")
 const BRAND_TITLE := "IONFALL"
 
 const HUD_CYAN := Color("2EC5FF")
@@ -80,6 +81,7 @@ var _online_games: Array = []
 var _online_error: String = ""
 var _listing: bool = false
 var _profile_panel := ProfilePanel.new()
+var _account_panel: Control = _AccountPanel.new()
 var _settings := SettingsMenu.new()
 var _quit_panel: Control  ## "Quit IONFALL?", from Back on the home page
 var _update_notice: UpdateNotice
@@ -138,6 +140,7 @@ func _ready() -> void:
 	_build_empty_section(Page.EVENTS, "LOBBY_EVENTS")
 	move_child(_version_label, -1)
 	add_child(_profile_panel)
+	add_child(_account_panel)
 	add_child(_settings)
 	_quit_panel = _make_quit_panel()
 	add_child(_quit_panel)
@@ -153,6 +156,7 @@ func _ready() -> void:
 		_update_player_card()
 		_update_home_weapon()
 		(_first[Page.HOME] as Control).grab_focus())
+	_account_panel.connect("closed", func() -> void: (_first[Page.HOME] as Control).grab_focus())
 	if not MatchConfig.last_error.is_empty():
 		_show_status(tr(MatchConfig.last_error))
 		MatchConfig.last_error = ""
@@ -288,6 +292,7 @@ func _build_home_top() -> void:
 		tools.add_child(plus)
 	# INVITE opens the host page: that is where a LAN / online game is shared.
 	tools.add_child(_slim_button("+ INVITE", func() -> void: _show(Page.HOST), 0.0, 36.0))
+	tools.add_child(_slim_button("ACCOUNT_OPEN", func() -> void: _account_panel.call("open"), 104.0, 36.0))
 	var divider := ColorRect.new()
 	divider.color = Color(HUD_CYAN, 0.3)
 	divider.custom_minimum_size = Vector2(1, 28)
@@ -1352,7 +1357,7 @@ func _go_back() -> void:
 ## Escape / Android back: up to the home page, then asks to quit.
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel") or _settings.visible or _profile_panel.visible \
-			or (_update_notice.dialog != null and _update_notice.dialog.visible):
+			or _account_panel.visible or (_update_notice.dialog != null and _update_notice.dialog.visible):
 		return
 	get_viewport().set_input_as_handled()
 	if _quit_panel.visible:
